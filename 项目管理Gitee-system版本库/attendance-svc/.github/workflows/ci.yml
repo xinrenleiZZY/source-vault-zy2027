@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
+      ATTENDANCE_DB_PASSWORD: ci-only-db-password
+      HR_ATTENDANCE_SERVICE_TOKEN: ci-only-service-token
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install development dependencies without project packaging
+        run: uv sync --locked --no-install-project
+
+      - name: Check tracked sensitive files
+        run: |
+          blocked="$(
+            git ls-files |
+            grep -E '(^|/)(\.env|hr_attendance\.db)$|\.(xlsx|xls|db)$|^(data|outputs|backups|\.screenshots|web/node_modules|web/\.next|web/data)/' |
+            grep -v '^deploy/\.env\.example$' || true
+          )"
+          if [ -n "$blocked" ]; then
+            echo "Sensitive files are tracked:"
+            echo "$blocked"
+            exit 1
+          fi
+
+      - name: Ruff
+        run: .venv/bin/ruff check .
+
+      - name: Pytest
+        run: .venv/bin/python -m pytest
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Web install
+        working-directory: web
+        run: npm ci
+
+      - name: Web build
+        working-directory: web
+        run: npm run build
+
+      - name: Compose config
+        run: docker compose -f deploy/compose.yaml config --quiet
+
+      - name: API image build
+        run: docker compose -f deploy/compose.yaml build attendance-api

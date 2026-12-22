@@ -1,0 +1,34 @@
+# .cursorrules — Cursor 项目规则（适配层）
+# 完整规范见团队规范库 .ai/（v1.1.0）；本文件只放摘要。
+
+## 本仓库事实
+- 布局：平铺包 app/（非 src/）；端口 7609；部署 docker compose。
+- 核心计算/渲染：app/columns.py、app/messages.py —— 改动必须先补测试，禁止顺手大改。
+- 本地校验：pytest -q（离线，不连生产库/外网）。
+
+## 红线（违反即拒绝合并）
+- 禁止 print → 使用 logging。
+- 禁止裸 except / except Exception: pass → 只在边界捕获并转 app/exceptions.py 的领域异常。
+- 禁止"失败报成功"：空结果、字段缺失、解析失败必须与"本来没数据"区分并可告警。
+- 禁止硬编码密钥/内网地址/账号 → SecretStr + .env.example。
+- 禁止测试连生产库或真实外部系统 → 临时库 + 打桩网络边界。
+- 禁止非原子写共享文件、无锁并发 → 事务 + 单进程（--workers 1）。
+- 禁止相对导入与 sys.path 注入 → 一律绝对导入。
+- 禁止产出数据缺少 run_id / 时间 / 规则版本。
+- 禁止无回滚上生产。
+
+## 代码约定
+- 分层：routers(handlers) → services → ports；具体客户端只在 app/bootstrap.py 装配。
+- 配置：app/config.py 是唯一来源（pydantic-settings + SecretStr）；业务代码不读 os.environ。
+- 类型：函数 100% 标注；mypy --strict 已配置。
+- 外部调用：超时 + tenacity（仅可重试异常）；飞书消息发送刻意不自动重试（非幂等）。
+- 日志：分级正确、失败带 exc_info、敏感信息脱敏、必须轮转。
+- 数据：结构变更走 Alembic；init_schema() 只是启动兜底。
+
+## 生成代码时
+- 先读现有模块与 tests/，保持既有风格，不要引入第二套写法。
+- 不要生成"看起来对"的结论；需要时给出可复现验证命令。
+- 新增配置项必须同步 .env.example；行为变更必须同步 README / 接口文档 / CHANGELOG。
+
+## 提交前
+运行 pytest -q，并给出验证证据与回滚方案。

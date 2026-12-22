@@ -1,0 +1,79 @@
+# 可安装包元数据 + 工具配置的单一来源（CR-1 / CR-3 / CR-10 / CR-11）
+# 说明：保留现有 app/ 包布局（见 .ai/stacks/python-fastapi.md 第 4 节），只补齐"可安装"能力。
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "group-message-push-service"
+dynamic = ["version"]                      # 版本唯一来源：app/__init__.py::__version__
+description = "群消息推送服务：统一管理店铺绩效与亚马逊 Coupon 等飞书群消息推送"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "IT-钟" }]
+keywords = ["feishu", "alert", "fastapi", "report"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Private :: Do Not Upload",
+]
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.30,<1.0",
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.3,<3.0",
+    "requests>=2.31,<3.0",
+    "tenacity>=8.3,<10.0",
+    "cryptography>=42,<47",
+]
+
+# 运行依赖与开发依赖分离（CR-10.3）
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "alembic>=1.13",
+    "sqlalchemy>=2.0",
+]
+
+[tool.setuptools]
+packages = ["app", "app.routers"]
+
+[tool.setuptools.dynamic]
+version = { attr = "app.__version__" }
+
+[tool.setuptools.package-data]
+app = ["static/*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "BLE", "TID", "UP", "C90"]
+ignore = ["BLE001"]                        # 边界层允许宽捕获，但必须记日志（CR-5.3）
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10                         # CR-4 圈复杂度
+
+[tool.mypy]
+python_version = "3.11"
+strict = true                               # CR-3
+warn_unused_ignores = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["network: 需要外网的用例（默认跳过，见 TS-2）"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]

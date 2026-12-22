@@ -1,0 +1,28 @@
+{
+  "id": "product-purchase-progress",
+  "legacy_ids": ["purchase-progress"],
+  "name": "产品采购进度提醒",
+  "department": "产品部",
+  "version": "1.1.0",
+  "api_version": "v1",
+  "health": "/health",
+  "meta": "/meta",
+  "pages": [
+    { "id": "overview", "label": "产品采购进度", "path": "/purchase", "icon": "📊" },
+    { "id": "tasks", "label": "任务中心", "path": "/purchase/tasks", "icon": "⏱" },
+    { "id": "persons", "label": "采购人员管理", "path": "/purchase/persons", "icon": "👥" },
+    { "id": "logs", "label": "执行日志", "path": "/purchase/logs", "icon": "📜" }
+  ],
+  "tasks": [
+    { "id": "fill-check", "name": "填表检查", "trigger_type": "cron", "cron": "0 9 * * *", "page_path": "/purchase/tasks" },
+    { "id": "due-reminder", "name": "到期提醒", "trigger_type": "cron", "cron": "30 9 * * *", "page_path": "/purchase/tasks" },
+    { "id": "closing-check", "name": "收尾检查", "trigger_type": "cron", "cron": "0 17 * * *", "page_path": "/purchase/tasks" }
+  ],
+  "ui": { "mode": "platform" },
+  "capabilities": [
+    "persons.manage",
+    "jobs.remind",
+    "jobs.manage",
+    "runs.read"
+  ]
+}

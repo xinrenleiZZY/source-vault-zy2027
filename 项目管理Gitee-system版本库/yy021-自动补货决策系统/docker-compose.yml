@@ -1,0 +1,107 @@
+services:
+  # 说明：数据库复用现有独立容器 auto_replenish_db（host 端口 5433，数据卷独立），
+  # 因此本文件不声明 db 服务；全新环境部署时需自行准备 PostgreSQL 并调整 API 的 DATABASE_URL。
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      args:
+        # 发布脚本会传 GIT_SHA；直接 compose build 时默认 unknown
+        GIT_SHA: ${GIT_SHA:-unknown}
+    container_name: auto_replenish_api
+    restart: unless-stopped
+    init: true
+    ports:
+      - "9101:8001"
+    env_file:
+      # Phase 1 / G-09 环境分层：默认读根目录 .env；按环境切换用
+      #   $env:ENV_FILE="env/.env.staging"; docker compose up -d
+      - ${ENV_FILE:-.env}
+      # 新公司飞书应用机器人覆盖；后加载文件覆盖前文件的同名变量。
+      - env/.env.feishu-new
+    volumes:
+      # 挂载 p_id 数据目录（产品/箱规/标签/销量快照文件），同步抓取结果同时持久化到宿主机
+      - ./p_id:/app/p_id
+      # api_raw_responses 大响应未压缩 JSON 暂存；宿主机脚本负责同步到 NAS
+      - ./_archive:/app/_archive
+      # 导出中心：导出工单生成的 CSV 落盘目录（容器重建后仍可下载）
+      - ./exports:/app/exports
+    environment:
+      - TZ=Asia/Shanghai
+      - APP_ENV=production
+      - API_RAW_ARCHIVE_DIR=/app/_archive/api_raw
+      - 'API_RAW_NAS_BASE=\\192.168.40.3\home\yy021-Zenyth-Auto-DB\yy021-api-raw-archive\api_raw'
+      # 容器内鉴权失败时可连接宿主机浏览器(转发器18899→18800)自动刷新领星登录态
+      - LX_CDP_HOST=host.docker.internal
+      - LX_CDP_PORT=18899
+      # 复用现有独立数据库容器（auto_replenish_db，端口5433）
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@host.docker.internal:5433/auto_replenishment
+      # Phase 3 / B-03：调度器外置——API 不再跑 APScheduler，定时任务交给 scheduler 服务
+      - RUN_SCHEDULER_IN_API=false
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8001/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+
+  # ── Phase 3 / B-03：独立调度服务（与 API 同一镜像，仅入口不同）──
+  scheduler:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+    container_name: auto_replenish_scheduler
+    restart: unless-stopped
+    init: true
+    env_file:
+      - ${ENV_FILE:-.env}
+      - env/.env.feishu-new
+    volumes:
+      # 产品、标签、箱规等同步脚本共享 p_id JSON 缓存；未挂载时容器重建会丢文件。
+      - ./p_id:/app/p_id
+      # api_raw_responses 大响应未压缩 JSON 暂存；宿主机脚本负责同步到 NAS
+      - ./_archive:/app/_archive
+    environment:
+      - TZ=Asia/Shanghai
+      - APP_ENV=production
+      - API_RAW_ARCHIVE_DIR=/app/_archive/api_raw
+      - 'API_RAW_NAS_BASE=\\192.168.40.3\home\yy021-Zenyth-Auto-DB\yy021-api-raw-archive\api_raw'
+      - LX_CDP_HOST=host.docker.internal
+      - LX_CDP_PORT=18899
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@host.docker.internal:5433/auto_replenishment
+    command: ["python", "-m", "app.scheduler_service"]
+    # 调度服务没有 HTTP 端口，镜像自带的 /health 健康检查不适用 → 关闭
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        API_BASE_URL: http://api:8001
+    container_name: auto_replenish_web
+    restart: unless-stopped
+    init: true
+    ports:
+      - "9100:8000"
+    environment:
+      - TZ=Asia/Shanghai
+      - API_BASE_URL=http://api:8001
+      - NEXT_TELEMETRY_DISABLED=1
+      # Phase 0 / G-04：前端中间件在服务端把该 token 注入 /api/* 代理请求（不下发浏览器）
+      - API_AUTH_TOKEN=${API_AUTH_TOKEN}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

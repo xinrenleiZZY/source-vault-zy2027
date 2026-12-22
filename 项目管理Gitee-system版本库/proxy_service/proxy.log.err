@@ -1,0 +1,8 @@
+2026-08-12 16:30:16,030 [INFO] proxy_service: Æô¶¯ÁìÐÇAPI´úÀí·þÎñ: 0.0.0.0:5000 (debug=False)
+2026-08-12 16:30:16,051 [INFO] werkzeug: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://198.18.0.1:5000
+2026-08-12 16:30:16,052 [INFO] werkzeug: [33mPress CTRL+C to quit[0m
+2026-08-12 16:31:21,003 [WARNING] modules.storage: Redis not available, using memory fallback: Timeout connecting to server
+2026-08-12 16:31:21,007 [INFO] werkzeug: 127.0.0.1 - - [12/Aug/2026 16:31:21] "GET /health HTTP/1.1" 200 -

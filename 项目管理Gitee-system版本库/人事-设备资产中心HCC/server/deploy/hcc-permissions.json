@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "app_code": "hcc",
+  "app_name": "主机资产中心",
+  "permissions": [
+    {
+      "code": "hcc:app:access",
+      "name": "进入主机资产中心",
+      "type": "menu",
+      "resource": "app",
+      "action": "access",
+      "description": "允许通过门户 SSO 进入 HCC 主机资产中心；未分配该权限点的账号会被拒绝访问。",
+      "sort_order": 10
+    }
+  ]
+}

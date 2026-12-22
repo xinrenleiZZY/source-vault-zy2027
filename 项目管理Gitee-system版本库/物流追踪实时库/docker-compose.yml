@@ -1,0 +1,46 @@
+# 目录名是中文，必须显式指定项目名（否则 compose 报 project name must not be empty）
+name: logistics-realtime
+
+services:
+  api:
+    build: .
+    image: logistics-realtime:2.6.0
+    container_name: logistics-realtime-api
+    # 崩溃、被注销会话、机器重启后都由 Docker 自动拉起（替代原来的 Python 守护进程）
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Shanghai
+      APP_HOST: 0.0.0.0
+      APP_PORT: "7650"
+      DB_BACKEND: postgresql
+      # 旧 SQLite、日志、PID 和锁文件继续落到宿主机 ./data；业务数据在 PostgreSQL。
+      LOGISTICS_DB_PATH: /app/data/logistics.db
+      LOG_DIR: /app/data/logs
+      # Excel 一次性导入的源目录（宿主机只读挂载到 /imports）
+      IMPORT_DIR: /imports
+    ports:
+      - "7650:7650"
+    volumes:
+      - ./data:/app/data
+      - "E:/ZY2026/物流单跟踪/output:/imports:ro"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os,sys,urllib.request; p=os.environ.get('APP_PORT','7650'); sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:'+p+'/readyz', timeout=5).status==200 else 1)",
+        ]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3

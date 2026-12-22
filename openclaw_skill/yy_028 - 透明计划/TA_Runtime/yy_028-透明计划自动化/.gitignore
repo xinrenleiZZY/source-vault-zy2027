@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+playwright_profile/
+config.json
+data/db/
+data/logs/
+data/output/
+data/output_2/
+data/output_3/
+debug_screenshots/
+.pytest_cache/

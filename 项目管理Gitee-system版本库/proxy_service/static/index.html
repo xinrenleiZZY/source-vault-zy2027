@@ -1,0 +1,3149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>领星API服务站 - 管理仪表盘</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231a7f37'/%3E%3Ctext x='16' y='23' font-size='19' font-family='Arial' font-weight='bold' fill='%23fff' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+<style>
+  /* ─── 科技感主题变量（endspace inspired / 模型健康监控中心风格） ─── */
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f6f8fa;
+    --bg-tertiary: #f0f2f5;
+    --border-color: #d0d7de;
+    --text-primary: #1f2328;
+    --text-secondary: #656d76;
+    --text-tertiary: #8b949e;
+    --accent-green: #1a7f37;
+    --accent-red: #cf222e;
+    --accent-blue: #0969da;
+    --accent-orange: #9a6700;
+    --card-bg: #ffffff;
+    --card-shadow: 0 1px 3px rgba(31, 35, 40, 0.12);
+    --hover-bg: #f3f4f6;
+    --endspace-accent: #0969da;
+    --endspace-accent-dim: rgba(9, 105, 218, 0.15);
+    --endspace-grid-color: rgba(0, 0, 0, 0.03);
+    --endspace-border-active: #0969da;
+  }
+  .dark {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --border-color: #30363d;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-tertiary: #6e7681;
+    --accent-green: #3fb950;
+    --accent-red: #f85149;
+    --accent-blue: #58a6ff;
+    --accent-orange: #d29922;
+    --card-bg: #161b22;
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --hover-bg: #21262d;
+    --endspace-accent: #58a6ff;
+    --endspace-accent-dim: rgba(88, 166, 255, 0.15);
+    --endspace-grid-color: rgba(255, 255, 255, 0.02);
+    --endspace-border-active: #58a6ff;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    min-height:100vh;
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .hidden { display:none !important; }
+
+  /* ─── 科技网格背景 ─── */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(var(--endspace-grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--endspace-grid-color) 1px, transparent 1px);
+    background-size:40px 40px;
+    z-index:-1;
+    pointer-events:none;
+  }
+
+  /* ─── HUD 四角标记 ─── */
+  .hud-corner-tl, .hud-corner-tr, .hud-corner-bl, .hud-corner-br {
+    position:fixed; width:30px; height:30px; pointer-events:none; z-index:9999; opacity:0.4;
+  }
+  .hud-corner-tl { top:12px; left:12px; border-top:1px solid var(--endspace-accent); border-left:1px solid var(--endspace-accent); }
+  .hud-corner-tr { top:12px; right:12px; border-top:1px solid var(--endspace-accent); border-right:1px solid var(--endspace-accent); }
+  .hud-corner-bl { bottom:12px; left:12px; border-bottom:1px solid var(--endspace-accent); border-left:1px solid var(--endspace-accent); }
+  .hud-corner-br { bottom:12px; right:12px; border-bottom:1px solid var(--endspace-accent); border-right:1px solid var(--endspace-accent); }
+
+  /* ─── 扫描线 ─── */
+  .scan-vertical {
+    position:fixed; top:0; left:0; width:1px; height:100vh;
+    background:linear-gradient(180deg, transparent 0%, var(--endspace-accent) 50%, transparent 100%);
+    opacity:0.15; z-index:9998; pointer-events:none; animation:scanVertical 8s linear infinite;
+  }
+  @keyframes scanVertical { 0%{left:0} 100%{left:100vw} }
+  .scan-horizontal {
+    position:fixed; top:0; left:0; width:100vw; height:1px;
+    background:linear-gradient(90deg, transparent 0%, var(--endspace-accent) 50%, transparent 100%);
+    opacity:0.1; z-index:9998; pointer-events:none; animation:scanHorizontal 6s linear infinite;
+  }
+  @keyframes scanHorizontal { 0%{top:0} 100%{top:100vh} }
+
+  /* ─── 滚动条 ─── */
+  ::-webkit-scrollbar { width:8px; height:8px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border-color); border-radius:4px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--text-tertiary); }
+
+  /* ─── 艺术渐变标题 ─── */
+  .artistic-title {
+    display:inline-block;
+    background:linear-gradient(120deg,#22d3ee,#34d399,#fbbf24,#a78bfa,#f87171,#22d3ee);
+    background-size:300% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent !important;
+    animation:artisticFlow 5s linear infinite;
+    font-weight:700;
+    cursor:pointer; user-select:none;
+  }
+  @keyframes artisticFlow { 0%{background-position:0% 50%} 100%{background-position:300% 50%} }
+  .artistic-nav {
+    background:linear-gradient(120deg,#22d3ee,#34d399,#fbbf24);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    font-weight:700;
+  }
+
+  /* ─── 卡片 ─── */
+  .hzx-card, .card, .stat {
+    background:var(--card-bg);
+    border:1px solid var(--border-color);
+    border-radius:0.5rem;
+    padding:1.25rem;
+    transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+    box-shadow:var(--card-shadow);
+    position:relative;
+  }
+  .hzx-card:hover, .card:hover {
+    border-color:var(--endspace-border-active);
+    box-shadow:0 4px 12px rgba(0,0,0,0.1), 0 0 0 1px var(--endspace-accent-dim);
+    transform:translateY(-2px);
+  }
+
+  /* ─── 按钮 ─── */
+  .btn {
+    background:transparent;
+    border:1.5px solid var(--endspace-accent);
+    color:var(--endspace-accent);
+    padding:0.55rem 1.25rem;
+    font-weight:600;
+    font-size:0.9em;
+    border-radius:0.375rem;
+    cursor:pointer;
+    transition:all 0.2s;
+    position:relative;
+    overflow:hidden;
+    width:100%;
+    font-family:inherit;
+  }
+  .btn:hover:not(:disabled) {
+    background:var(--endspace-accent);
+    color:#fff;
+    transform:translateY(-1px);
+    box-shadow:0 4px 12px var(--endspace-accent-dim);
+  }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .btn-sm { width:auto; padding:7px 14px; font-size:13px; }
+  .btn-ghost { border-color:var(--border-color); color:var(--text-secondary); }
+  .btn-ghost:hover:not(:disabled) { background:var(--hover-bg); color:var(--text-primary); border-color:var(--text-tertiary); box-shadow:none; }
+  .btn-danger { border-color:var(--accent-red); color:var(--accent-red); }
+  .btn-danger:hover:not(:disabled) { background:var(--accent-red); color:#fff; box-shadow:0 4px 12px rgba(248,81,73,0.2); }
+
+  /* ─── 装饰分隔线 ─── */
+  .hzx-divider {
+    height:2px;
+    background:linear-gradient(90deg, transparent 0%, var(--endspace-accent) 50%, transparent 100%);
+    opacity:0.3;
+    margin:1rem 0;
+  }
+
+  /* ══════════ 加载动画 ══════════ */
+  #loading-cover {
+    position:fixed; inset:0; z-index:99999;
+    display:flex; align-items:center; justify-content:center;
+    background:#0f1419;
+    transition:opacity 0.35s ease;
+  }
+  #load-sweep {
+    position:absolute; inset:0; background:var(--endspace-accent); z-index:100; pointer-events:none;
+    transform:translateX(-100%);
+  }
+  #loading-cover .load-progress {
+    position:absolute; left:0; top:0; height:100%; width:8px; background:rgba(255,255,255,0.1);
+  }
+  #loading-cover .load-progress .bar {
+    position:absolute; left:0; top:0; width:100%;
+    background:var(--endspace-accent);
+    transition:height 0.1s linear;
+  }
+  #loading-cover .load-body {
+    position:relative; z-index:10; text-align:center;
+    font-family:'JetBrains Mono','Consolas',monospace;
+  }
+  #loading-cover .load-body h1 {
+    font-size:2.6rem; letter-spacing:0.15em; color:#fff; font-weight:700; margin-bottom:10px;
+  }
+  #loading-cover .load-body .pct { font-size:1.5rem; font-weight:700; color:var(--endspace-accent); margin-bottom:10px; }
+  #loading-cover .load-body .status {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:12px; letter-spacing:0.2em; color:rgba(255,255,255,0.6);
+  }
+  #loading-cover .load-body .dot {
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--endspace-accent); animation:pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  /* ══════════ 登录页 ══════════ */
+  #login-page {
+    display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px;
+  }
+  .login-card {
+    width:380px; max-width:100%; padding:38px 34px;
+    background:var(--card-bg);
+    border:1px solid var(--border-color);
+    border-radius:0.75rem;
+    box-shadow:var(--card-shadow), 0 0 0 1px var(--endspace-accent-dim);
+  }
+  .login-card .brand-row { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .login-card .brand-row h1 { font-size:20px; }
+  .login-card .sub { color:var(--text-secondary); font-size:13px; margin-bottom:24px; }
+  .login-card label { display:block; font-size:13px; color:var(--text-secondary); margin:14px 0 6px; }
+  .login-card input {
+    width:100%; padding:10px 12px; border-radius:8px;
+    border:1px solid var(--border-color);
+    background:var(--bg-primary); color:var(--text-primary);
+    font-size:14px; outline:none; transition:border-color 0.2s, box-shadow 0.2s;
+  }
+  .login-card input:focus { border-color:var(--endspace-accent); box-shadow:0 0 0 3px var(--endspace-accent-dim); }
+  .login-card .err { color:var(--accent-red); font-size:13px; margin-top:12px; min-height:18px; }
+  .login-card .btn { margin-top:20px; }
+  .brand-logo {
+    width:38px; height:38px; border-radius:50%; flex:0 0 38px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--accent-green); color:#fff; font-size:17px; font-weight:700;
+    box-shadow:0 0 12px var(--endspace-accent-dim);
+  }
+
+  /* ══════════ 主布局 ══════════ */
+  #main-page { display:none; min-height:100vh; }
+  .sidebar {
+    position:fixed; top:0; left:0; z-index:40;
+    width:256px; height:100vh;
+    display:flex; flex-direction:column;
+    background:var(--bg-secondary);
+    border-right:1px solid var(--border-color);
+    overflow:hidden;
+  }
+  .sidebar .brand { padding:24px 20px 18px; display:flex; align-items:center; gap:12px; }
+  .sidebar .brand h1 { font-size:16px; line-height:1.25; }
+  .sidebar .brand .ver { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+  .sidebar nav { flex:1; padding:0 10px; overflow-y:auto; }
+  .nav-item {
+    display:flex; align-items:center; gap:12px;
+    padding:10px 14px; margin:4px 0;
+    border-radius:8px; cursor:pointer;
+    font-size:14px; color:var(--text-secondary);
+    border-left:2px solid transparent;
+    transition:all 0.2s;
+    user-select:none;
+  }
+  .nav-item:hover { background:var(--hover-bg); color:var(--text-primary); border-left-color:var(--endspace-accent-dim); }
+  .nav-item.active {
+    background:var(--bg-tertiary); color:var(--text-primary); font-weight:600;
+    border-left-color:var(--endspace-accent);
+  }
+  .nav-item .icon { font-size:18px; width:22px; text-align:center; }
+  .sidebar-footer {
+    border-top:1px solid var(--border-color);
+    padding:14px 18px;
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--bg-secondary);
+  }
+  .sidebar-footer .copy { font-size:11px; color:var(--text-tertiary); }
+
+  .main { margin-left:256px; min-height:100vh; display:flex; flex-direction:column; }
+  .topbar {
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 24px;
+    background:var(--bg-secondary);
+    border-bottom:1px solid var(--border-color);
+    backdrop-filter:blur(8px);
+  }
+  .topbar h1 { font-size:16px; font-weight:600; }
+  .topbar .user { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-secondary); flex-wrap:wrap; }
+  .topbar a { text-decoration:none; }
+
+  .content { padding:24px; flex:1; }
+
+  /* ─── 仪表盘 ─── */
+  .dash-hero { margin-bottom:20px; }
+  .dash-hero h2 { font-size:26px; }
+  .dash-hero p { color:var(--text-secondary); font-size:13px; margin-top:4px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:24px; }
+  .stat .label { font-size:13px; color:var(--text-secondary); }
+  .stat .value { font-size:28px; font-weight:700; margin-top:6px; font-family:'JetBrains Mono','Consolas',monospace; }
+  .stat .sub { font-size:12px; color:var(--text-tertiary); margin-top:4px; }
+  .ok { color:var(--accent-green); } .warn { color:var(--accent-orange); } .err { color:var(--accent-red); }
+
+  .card { margin-bottom:20px; }
+  .card h3 { font-size:15px; margin-bottom:14px; }
+  .card .hint { font-size:12px; color:var(--text-secondary); margin-bottom:14px; line-height:1.6; }
+
+  /* ─── 表格 ─── */
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--text-secondary); font-weight:600; padding:9px 10px; border-bottom:1px solid var(--border-color); background:var(--bg-tertiary); }
+  td { padding:8px 10px; border-bottom:1px solid var(--border-color); vertical-align:top; }
+  tr:hover td { background:var(--endspace-accent-dim); }
+
+  /* ─── 表单 ─── */
+  .form-row { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  .form-row input, .form-row select, .form-row textarea {
+    flex:1; min-width:160px; padding:9px 12px; border-radius:8px;
+    border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);
+    font-size:13px; font-family:inherit; outline:none; transition:border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    border-color:var(--endspace-accent); box-shadow:0 0 0 3px var(--endspace-accent-dim);
+  }
+  textarea { box-sizing:border-box; resize:vertical; }
+  select option { background:var(--bg-primary); color:var(--text-primary); }
+
+  .tag { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; }
+  .tag-ok { background:rgba(63,185,80,0.15); color:var(--accent-green); }
+  .tag-off { background:rgba(148,163,184,0.15); color:var(--text-tertiary); }
+  .tag-cur { background:var(--endspace-accent-dim); color:var(--endspace-accent); }
+  .tag-err { background:rgba(239,68,68,0.15); color:#f87171; }
+  .tag-warn { background:rgba(245,158,11,0.15); color:#fbbf24; }
+
+  .msg { font-size:13px; min-height:18px; margin-top:6px; }
+  .msg.ok { color:var(--accent-green); } .msg.err { color:var(--accent-red); }
+  .mono { font-family:'JetBrains Mono','Consolas',monospace; font-size:12px; }
+  pre {
+    background:var(--bg-tertiary); border:1px solid var(--border-color); border-radius:8px; padding:12px;
+    font-size:12px; overflow:auto; max-height:400px;
+    font-family:'JetBrains Mono','Consolas',monospace;
+    color:var(--text-primary);
+  }
+  .json-view { color:var(--text-secondary); }
+  .loader {
+    display:inline-block; width:14px; height:14px;
+    border:2px solid var(--border-color); border-top-color:var(--endspace-accent);
+    border-radius:50%; animation:spin 0.8s linear infinite; vertical-align:-2px;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ─── 列表页通用组件（调用日志 / 接口库共用；.log-* 与 .list-* 等价） ─── */
+  .log-head, .list-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .log-head h3, .list-head h3 { margin-bottom:6px; }
+  .log-head .hint, .list-head .hint { margin-bottom:14px; }
+  .log-stats, .list-stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .log-chip, .list-chip {
+    display:flex; flex-direction:column; gap:2px; min-width:92px;
+    padding:8px 14px; border:1px solid var(--border-color); border-radius:10px;
+    background:var(--bg-secondary); transition:border-color 0.2s;
+  }
+  .log-chip:hover, .list-chip:hover { border-color:var(--endspace-accent); }
+  .log-chip .k, .list-chip .k { font-size:11px; color:var(--text-secondary); letter-spacing:0.02em; }
+  .log-chip .v, .list-chip .v { font-size:18px; font-weight:700; font-family:'JetBrains Mono','Consolas',monospace; }
+  .log-chip.acc .v, .list-chip.acc .v { color:var(--endspace-accent); }
+  .log-chip.ok .v, .list-chip.ok .v { color:var(--accent-green); }
+  .log-chip.bad .v, .list-chip.bad .v { color:var(--accent-red); }
+
+  .log-filter, .list-filter {
+    display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;
+    padding:14px; margin-bottom:16px;
+    border:1px solid var(--border-color); border-radius:10px; background:var(--bg-secondary);
+  }
+  .lf-field { display:flex; flex-direction:column; gap:5px; min-width:140px; }
+  .lf-field.lf-grow { flex:1; min-width:200px; }
+  .lf-field label { font-size:11px; font-weight:600; color:var(--text-secondary); letter-spacing:0.02em; }
+  .lf-field input, .lf-field select {
+    width:100%; padding:8px 10px; border-radius:8px; font-size:13px; font-family:inherit; outline:none;
+    border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);
+    transition:border-color 0.2s, box-shadow 0.2s;
+  }
+  .lf-field input:focus, .lf-field select:focus {
+    border-color:var(--endspace-accent); box-shadow:0 0 0 3px var(--endspace-accent-dim);
+  }
+  .lf-actions { display:flex; gap:8px; align-items:center; }
+
+  .log-table-wrap, .list-table-wrap { overflow-x:auto; border:1px solid var(--border-color); border-radius:10px; }
+  /* 固定布局 + 列宽：URL 列占剩余宽度，长地址自动换行，窗口变窄时自适应 */
+  .log-table, .list-table { width:100%; border-collapse:collapse; font-size:13px; table-layout:fixed; }
+  .log-table { min-width:840px; }
+  .log-table col.c-time { width:152px; }   /* 2026-10-07 01:29:50 */
+  .log-table col.c-user { width:152px; }
+  .log-table col.c-url { width:auto; }     /* 占剩余宽度并自动换行 */
+  .log-table col.c-status { width:74px; }
+  .log-table col.c-dur { width:76px; }
+  .log-table col.c-err { width:200px; }
+  .log-table th, .list-table th {
+    position:sticky; top:0; z-index:1; white-space:nowrap; text-align:left;
+    color:var(--text-secondary); font-weight:600; padding:10px 12px;
+    border-bottom:1px solid var(--border-color); background:var(--bg-tertiary);
+  }
+  .log-table td, .list-table td {
+    padding:9px 12px; border-bottom:1px solid var(--border-color); vertical-align:top;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .log-table tbody tr:last-child td, .list-table tbody tr:last-child td { border-bottom:none; }
+  .log-table tbody tr:hover td, .list-table tbody tr:hover td { background:var(--endspace-accent-dim); }
+  .log-table tr.log-row-fail td { background:rgba(248,81,73,0.05); }
+  .log-table td.log-cell-url, .list-table td.cell-wrap { white-space:normal; word-break:break-all; overflow-wrap:anywhere; line-height:1.55; }
+  .log-table td.log-cell-err { white-space:normal; overflow-wrap:anywhere; color:var(--accent-red); line-height:1.55; }
+  .log-clamp, .list-clamp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  /* 窄窗口（含未最大化）隐藏「备注」列，失败原因并入 URL 单元格下方显示 */
+  .log-inline-err { display:none; margin-top:4px; color:var(--accent-red); white-space:normal; overflow-wrap:anywhere; }
+  .log-empty, .list-empty { padding:36px 10px; text-align:center; color:var(--text-tertiary); font-size:13px; }
+  .log-empty.err { color:var(--accent-red); }
+
+  .log-pager, .list-pager { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:14px; }
+  .log-pager .pg-info, .list-pager .pg-info { font-size:12px; color:var(--text-secondary); }
+  .log-pager .pg-info b, .list-pager .pg-info b { color:var(--text-primary); font-family:'JetBrains Mono','Consolas',monospace; }
+  .log-pager .pg-btns, .list-pager .pg-btns { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .pg-btn {
+    min-width:34px; padding:5px 10px; font-size:12px; font-family:inherit;
+    border:1px solid var(--border-color); border-radius:7px;
+    background:transparent; color:var(--text-secondary); cursor:pointer; transition:all 0.15s;
+  }
+  .pg-btn:hover:not(:disabled) { border-color:var(--endspace-accent); color:var(--endspace-accent); }
+  .pg-btn.active { background:var(--endspace-accent); border-color:var(--endspace-accent); color:#fff; font-weight:600; }
+  .pg-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .pg-size { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-secondary); white-space:nowrap; }
+  .pg-size select {
+    padding:5px 8px; border-radius:7px; font-size:12px; font-family:inherit;
+    border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);
+  }
+
+  /* ─── 日志表：窗口不够宽时收起「备注」列，避免 URL 列被挤压 / 出现横向滚动 ─── */
+  @media (max-width: 1160px) {
+    .log-table { min-width:660px; }
+    .log-table col.c-err { width:0; }
+    .log-table th.col-err, .log-table td.col-err { display:none; }
+    .log-inline-err {
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    }
+  }
+
+  /* ─── 接口库表：列宽 + 自适应（窄窗口逐级收起「参数」「类型/来源」列） ─── */
+  .list-table { min-width:1080px; }
+  /* 列宽写在表头单元格上（固定布局取首行宽度；用 colgroup 会与隐藏列冲突） */
+  .list-table th.c-name { width:210px; }
+  .list-table th.c-method { width:76px; }
+  .list-table th.c-kind { width:78px; }
+  .list-table th.c-source { width:76px; }
+  .list-table th.c-params { width:240px; }
+  .list-table th.c-ops { width:170px; min-width:170px; }
+  .list-table td.c-ops { white-space:nowrap; }
+  .list-ops { display:flex; gap:8px; align-items:center; }
+  .list-table td.c-ops .btn { min-width:64px; justify-content:center; }
+  .list-name { font-weight:600; }
+  .list-sub { color:var(--text-secondary); font-size:12px; margin-top:3px; }
+  .list-inline-tags { display:none; gap:6px; margin-top:5px; flex-wrap:wrap; }
+  .list-table td.c-params, .list-table td.c-name { white-space:normal; overflow-wrap:anywhere; }
+
+  @media (max-width: 1360px) {
+    .list-table { min-width:780px; }
+    .list-table th.c-params, .list-table td.c-params { display:none; }
+  }
+  @media (max-width: 1120px) {
+    .list-table { min-width:640px; }
+    .list-table th.c-kind, .list-table td.c-kind,
+    .list-table th.c-source, .list-table td.c-source { display:none; }
+    .list-inline-tags { display:inline-flex; }
+  }
+
+  /* ─── 移动端 ─── */
+  @media (max-width: 960px) {
+    .sidebar { position:static; width:100%; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; padding:10px 12px; border-right:none; border-bottom:1px solid var(--border-color); overflow:visible; }
+    .sidebar .brand { padding:4px 12px 4px 0; }
+    .sidebar nav { display:flex; flex-wrap:wrap; gap:4px; padding:0; overflow:visible; }
+    .nav-item { margin:2px; padding:6px 10px; border-left:none; border-bottom:2px solid transparent; font-size:13px; }
+    .nav-item.active { border-left:none; border-bottom-color:var(--endspace-accent); }
+    .sidebar-footer { border-top:none; padding:0 4px; min-width:220px; }
+    .portal-account-popover { left:10px; bottom:64px; }
+    .portal-notification-popover { left:10px; right:10px; width:auto; bottom:64px; }
+    .main { margin-left:0; }
+    .content { padding:14px; }
+    .topbar { padding:10px 14px; flex-wrap:wrap; gap:8px; }
+    .log-head, .list-head { flex-direction:column; gap:0; }
+    .log-stats, .list-stats { width:100%; }
+    .log-chip, .list-chip { flex:1; min-width:0; }
+    .log-filter, .list-filter { flex-direction:column; align-items:stretch; }
+    .lf-field, .lf-field.lf-grow { min-width:0; }
+    .lf-actions { justify-content:flex-end; }
+    .log-pager, .list-pager { flex-direction:column; align-items:stretch; }
+  }
+
+  /* ─── 任务中心 / 运行日志 ─── */
+  .account-actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .task-click { cursor:pointer; }
+  .task-click:hover td { background:var(--endspace-accent-dim); }
+  .task-actions { display:flex; gap:6px; align-items:center; }
+  .task-detail-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .task-detail-meta { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:12px; color:var(--text-secondary); font-size:12px; }
+  .runtime-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .runtime-toolbar label { display:flex; gap:6px; align-items:center; color:var(--text-secondary); font-size:12px; }
+  .runtime-console {
+    min-height:420px; max-height:68vh; margin:0; white-space:pre-wrap;
+    overflow:auto; line-height:1.55; background:#080d12; color:#b7d6c2;
+    border-color:rgba(63,185,80,0.2);
+  }
+  .runtime-path { font-size:11px; color:var(--text-tertiary); word-break:break-all; }
+
+  /* ─── AI 解析左右工作区 / 保存接口弹窗 ─── */
+  .ai-workspace { display:grid; grid-template-columns:minmax(320px,0.9fr) minmax(420px,1.1fr); gap:18px; align-items:start; }
+  .ai-pane { min-width:0; }
+  .ai-input-pane textarea { width:100%; min-height:390px; }
+  .ai-pane-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+  .ai-pane-head h3 { margin:0; }
+  .ai-action-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .ai-response-card { min-height:520px; }
+  .ai-response-card pre { min-height:180px; max-height:360px; margin-bottom:0; }
+  .ai-field { margin-bottom:12px; min-width:0; }
+  .ai-field label { display:block; font-size:12px; color:var(--text-secondary); margin-bottom:6px; }
+  .ai-field input, .ai-field select, .ai-field textarea {
+    width:100%; box-sizing:border-box; padding:9px 11px; border-radius:8px;
+    border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);
+    font-size:13px; font-family:inherit; outline:none;
+  }
+  .ai-field textarea { resize:vertical; }
+  .ai-field input, .ai-field select { min-width:0; max-width:100%; }
+  .modal-card .form-row { align-items:flex-end; }
+  .modal-mask {
+    position:fixed; inset:0; z-index:100001; display:flex; align-items:center; justify-content:center;
+    padding:20px; background:rgba(0,0,0,0.72); backdrop-filter:blur(5px);
+  }
+  .modal-card {
+    width:min(760px,96vw); max-height:92vh; overflow:auto;
+    background:var(--bg-secondary); border:1px solid var(--border-color);
+    border-radius:14px; padding:22px; box-shadow:0 24px 80px rgba(0,0,0,0.55);
+  }
+  .modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+  .modal-head h3 { margin:0; }
+  .modal-close { border:none; background:transparent; color:var(--text-secondary); font-size:24px; cursor:pointer; }
+
+  /* ─── 企业级 API 调试台 ─── */
+  .api-debug-shell {
+    display:grid; grid-template-columns:280px minmax(360px,0.9fr) minmax(420px,1.1fr);
+    gap:16px; align-items:start;
+  }
+  .api-debug-card { min-width:0; margin-bottom:0; }
+  .api-debug-nav { position:sticky; top:78px; max-height:calc(100vh - 100px); overflow:auto; }
+  .api-debug-title { display:flex; align-items:center; gap:9px; margin-bottom:12px; }
+  .api-debug-title .logo { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; background:var(--endspace-accent-dim); color:var(--endspace-accent); font-weight:800; }
+  .account-switch-box { padding:10px; border:1px solid var(--border-color); border-radius:9px; margin-bottom:12px; background:var(--bg-tertiary); }
+  .account-switch-box label { display:block; font-size:11px; color:var(--text-secondary); margin-bottom:6px; }
+  .account-switch-box select { width:100%; padding:8px; border-radius:7px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary); }
+  .account-switch-box button { width:100%; margin-top:7px; }
+  .api-search-box { position:relative; margin:12px 0; }
+  .api-search-box input { width:100%; box-sizing:border-box; padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary); }
+  .call-api-list { display:flex; flex-direction:column; gap:5px; }
+  .call-api-item {
+    width:100%; text-align:left; padding:8px 9px; border-radius:8px; cursor:pointer;
+    border:1px solid transparent; background:transparent; color:var(--text-primary);
+  }
+  .call-api-item:hover { background:var(--hover-bg); border-color:var(--border-color); }
+  .call-api-item.active { background:var(--endspace-accent-dim); border-color:var(--endspace-accent); }
+  .call-api-item .name { font-size:12px; font-weight:600; line-height:1.35; }
+  .call-api-item .meta { font-size:10px; color:var(--text-tertiary); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .api-debug-request h3, .api-debug-response h3 { margin-bottom:14px; }
+  .api-debug-section { border-top:1px solid var(--border-color); margin-top:16px; padding-top:14px; }
+  .api-debug-section-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; }
+  .api-debug-section-head label, .api-debug-section-head span { font-size:12px; font-weight:600; color:var(--text-secondary); }
+  .api-url-row { display:grid; grid-template-columns:96px minmax(0,1fr); gap:8px; }
+  .api-url-row select, .api-url-row input, #call-body {
+    width:100%; box-sizing:border-box; padding:9px 10px; border-radius:8px;
+    border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary);
+    font-size:12px; font-family:'JetBrains Mono','Consolas',monospace;
+  }
+  #call-body { min-height:300px; resize:vertical; line-height:1.5; }
+  .api-readonly-headers { padding:10px 12px; border:1px dashed var(--border-color); border-radius:8px; background:var(--bg-tertiary); color:var(--text-secondary); font-size:11px; line-height:1.7; }
+  .api-request-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .api-response-tabs { display:flex; gap:6px; border-bottom:1px solid var(--border-color); margin-bottom:14px; }
+  .api-response-tab { padding:8px 10px; border:none; border-bottom:2px solid transparent; background:transparent; color:var(--text-secondary); cursor:pointer; font-size:12px; }
+  .api-response-tab.active { color:var(--text-primary); border-bottom-color:var(--endspace-accent); }
+  .api-response-status { padding:9px 12px; border-radius:8px; background:rgba(148,163,184,0.1); color:var(--text-secondary); font-size:12px; margin-bottom:10px; }
+  .api-response-status.ok { background:rgba(63,185,80,0.12); color:var(--accent-green); }
+  .api-response-status.err { background:rgba(239,68,68,0.12); color:var(--accent-red); }
+  .api-response-meta { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; font-size:11px; color:var(--text-tertiary); }
+  #call-result, #call-code { min-height:480px; max-height:calc(100vh - 260px); margin:0; white-space:pre-wrap; word-break:break-word; }
+  .api-doc-block { font-size:13px; line-height:1.8; color:var(--text-secondary); }
+  .api-doc-block code { color:var(--endspace-accent); }
+
+  /* ─── 数据分析平台 ─── */
+  .data-platform-grid { display:grid; grid-template-columns:270px minmax(0,1fr); gap:16px; align-items:start; }
+  .data-dataset-pane { position:sticky; top:78px; max-height:calc(100vh - 100px); overflow:auto; margin-bottom:0; }
+  .data-dataset-list { display:flex; flex-direction:column; gap:7px; }
+  .data-dataset-item { width:100%; text-align:left; padding:10px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-tertiary); color:var(--text-primary); cursor:pointer; }
+  .data-dataset-item:hover { border-color:var(--endspace-accent); }
+  .data-dataset-item.active { border-color:var(--endspace-accent); background:var(--endspace-accent-dim); }
+  .data-dataset-item .name { font-family:'JetBrains Mono','Consolas',monospace; font-size:12px; font-weight:600; }
+  .data-dataset-item .meta { display:flex; justify-content:space-between; gap:8px; margin-top:5px; font-size:10px; color:var(--text-tertiary); }
+  .data-main-pane { min-width:0; }
+  .data-overview-cards { display:grid; grid-template-columns:repeat(4,minmax(120px,1fr)); gap:10px; margin-bottom:14px; }
+  .data-kpi { padding:12px 14px; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-secondary); }
+  .data-kpi .k { font-size:11px; color:var(--text-secondary); }
+  .data-kpi .v { font-size:22px; font-weight:700; margin-top:5px; font-family:'JetBrains Mono','Consolas',monospace; }
+  .data-kpi.acc .v { color:var(--endspace-accent); }
+  .data-kpi.ok .v { color:var(--accent-green); }
+  .data-tabs { display:flex; gap:6px; border-bottom:1px solid var(--border-color); margin:4px 0 14px; }
+  .data-tab { padding:8px 11px; border:none; border-bottom:2px solid transparent; background:transparent; color:var(--text-secondary); cursor:pointer; font-size:12px; }
+  .data-tab.active { color:var(--text-primary); border-bottom-color:var(--endspace-accent); }
+  .data-filter-grid { display:grid; grid-template-columns:repeat(5,minmax(110px,1fr)) auto; gap:9px; align-items:end; }
+  .data-filter-grid .lf-field { min-width:0; }
+  .data-table-wrap { overflow-x:auto; border:1px solid var(--border-color); border-radius:10px; }
+  .data-record-table { width:100%; min-width:900px; border-collapse:collapse; table-layout:fixed; font-size:12px; }
+  .data-record-table th { width:auto; }
+  .data-record-table th.c-id { width:70px; } .data-record-table th.c-time { width:165px; }
+  .data-record-table th.c-url { width:auto; } .data-record-table th.c-num { width:80px; }
+  .data-record-table th.c-op { width:90px; }
+  .data-record-table td { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .data-record-table td.wrap { white-space:normal; word-break:break-all; }
+  .data-pager { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; font-size:12px; color:var(--text-secondary); }
+  .data-distribution-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .data-bar-row { display:grid; grid-template-columns:minmax(120px,1fr) 2fr 54px; gap:10px; align-items:center; margin:9px 0; font-size:11px; }
+  .data-bar-track { height:8px; background:var(--bg-tertiary); border-radius:999px; overflow:hidden; }
+  .data-bar-fill { height:100%; background:linear-gradient(90deg,var(--endspace-accent),var(--accent-green)); border-radius:999px; }
+  .data-field-table { width:100%; border-collapse:collapse; font-size:12px; }
+  .data-field-table td { white-space:normal; word-break:break-all; }
+  .data-detail-pre { max-height:65vh; margin:0; }
+
+  /* ─── 企业门户：左下账号与通知 ─── */
+  .sidebar-footer {
+    position:relative; border-top:1px solid var(--border-color);
+    padding:12px; background:var(--bg-secondary);
+  }
+  .portal-footer-row { display:flex; align-items:stretch; gap:8px; }
+  .portal-account-button {
+    flex:1; min-width:0; display:flex; align-items:center; gap:9px; padding:8px;
+    border:1px solid var(--border-color); border-radius:10px; background:var(--bg-tertiary);
+    color:var(--text-primary); cursor:pointer; text-align:left;
+  }
+  .portal-account-button:hover { border-color:var(--endspace-accent); }
+  .portal-avatar {
+    width:34px; height:34px; border-radius:50%; flex:0 0 34px; object-fit:cover;
+    display:grid; place-items:center; background:var(--endspace-accent-dim);
+    background-size:cover; background-position:center;
+    color:var(--endspace-accent); font-weight:700;
+  }
+  .portal-account-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .portal-account-copy strong { font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .portal-account-copy small { font-size:10px; color:var(--text-secondary); display:flex; align-items:center; gap:4px; }
+  .portal-online-dot { width:6px; height:6px; border-radius:50%; background:var(--accent-green); display:inline-block; }
+  .portal-bell-button {
+    width:42px; border:1px solid var(--border-color); border-radius:10px; position:relative;
+    background:var(--bg-tertiary); color:var(--text-primary); cursor:pointer; font-size:18px;
+  }
+  .portal-bell-button:hover { border-color:var(--endspace-accent); }
+  .portal-bell-badge {
+    position:absolute; top:-6px; right:-5px; min-width:18px; height:18px; padding:0 4px;
+    border-radius:999px; background:var(--accent-red); color:#fff; font-size:10px;
+    display:grid; place-items:center; border:2px solid var(--bg-secondary);
+  }
+  .portal-account-popover, .portal-notification-popover {
+    position:fixed; left:14px; bottom:72px; z-index:100002;
+    background:var(--bg-secondary); border:1px solid var(--border-color);
+    border-radius:13px; box-shadow:0 18px 60px rgba(0,0,0,0.5);
+  }
+  .portal-account-popover { width:318px; padding:14px; }
+  .portal-notification-popover { width:390px; max-height:min(620px,75vh); overflow:auto; }
+  .portal-popover-head { display:flex; align-items:center; gap:10px; padding:6px 4px 10px; }
+  .portal-popover-head .portal-avatar { width:48px; height:48px; flex-basis:48px; font-size:18px; }
+  .portal-popover-identity { flex:1; min-width:0; }
+  .portal-popover-identity strong { display:block; font-size:15px; }
+  .portal-popover-identity small { display:block; margin-top:4px; color:var(--text-secondary); font-size:11px; }
+  .portal-admin-pill { padding:3px 9px; border:1px solid #ef7777; border-radius:7px; color:#ef7777; font-size:10px; font-weight:700; }
+  .portal-popover-label { padding:9px 4px; border-top:1px solid var(--border-color); color:var(--text-tertiary); font-size:11px; }
+  .portal-menu-item {
+    width:100%; border:none; border-radius:8px; background:transparent; color:var(--text-primary);
+    display:flex; align-items:center; gap:11px; padding:9px 8px; cursor:pointer; text-align:left; font-size:13px;
+  }
+  .portal-menu-item:hover { background:var(--hover-bg); }
+  .portal-menu-item .icon { width:20px; text-align:center; }
+  .portal-menu-item.danger { color:var(--accent-red); }
+  .portal-menu-divider { border-top:1px solid var(--border-color); margin:7px 0; }
+  .portal-notification-head { display:flex; align-items:center; justify-content:space-between; padding:14px 14px 8px; }
+  .portal-notification-head h3 { margin:0; }
+  .portal-notification-head p { margin:3px 0 0; font-size:11px; color:var(--text-secondary); }
+  .portal-notification-tabs { display:flex; gap:5px; padding:0 14px 10px; }
+  .portal-notification-tab { border:none; background:transparent; color:var(--text-secondary); font-size:11px; padding:5px 8px; cursor:pointer; border-bottom:2px solid transparent; }
+  .portal-notification-tab.active { color:var(--text-primary); border-bottom-color:var(--endspace-accent); }
+  .portal-notification-list { border-top:1px solid var(--border-color); }
+  .portal-notification-item { padding:11px 14px; border-bottom:1px solid var(--border-color); display:flex; gap:9px; }
+  .portal-notification-item.unread { background:var(--endspace-accent-dim); }
+  .portal-notification-icon { width:28px; height:28px; border-radius:8px; display:grid; place-items:center; background:var(--bg-tertiary); flex:0 0 28px; }
+  .portal-notification-body { flex:1; min-width:0; }
+  .portal-notification-title { display:flex; justify-content:space-between; gap:8px; }
+  .portal-notification-title strong { font-size:12px; }
+  .portal-notification-title time { color:var(--text-tertiary); font-size:10px; white-space:nowrap; }
+  .portal-notification-desc { color:var(--text-secondary); font-size:11px; line-height:1.55; margin-top:5px; }
+  .portal-notification-actions { display:flex; gap:7px; margin-top:7px; }
+  .portal-notification-actions button { border:none; background:transparent; color:var(--endspace-accent); font-size:10px; cursor:pointer; padding:0; }
+  .portal-notification-empty { padding:36px 14px; text-align:center; color:var(--text-tertiary); font-size:12px; }
+  .portal-login-sep { display:flex; align-items:center; gap:10px; color:var(--text-tertiary); font-size:11px; margin:18px 0 12px; }
+  .portal-login-sep::before, .portal-login-sep::after { content:""; flex:1; height:1px; background:var(--border-color); }
+  @media (max-width: 1150px) {
+    .data-overview-cards { grid-template-columns:repeat(2,1fr); }
+    .data-filter-grid { grid-template-columns:repeat(2,1fr); }
+    .data-distribution-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width: 820px) {
+    .data-platform-grid { grid-template-columns:1fr; }
+    .data-dataset-pane { position:static; max-height:none; }
+  }
+  @media (max-width: 1380px) {
+    .api-debug-shell { grid-template-columns:270px minmax(0,1fr); }
+    .api-debug-response { grid-column:1/-1; }
+  }
+  @media (max-width: 860px) {
+    .api-debug-shell { grid-template-columns:1fr; }
+    .api-debug-nav { position:static; max-height:none; }
+    .api-debug-response { grid-column:auto; }
+  }
+  @media (max-width: 1100px) {
+    .ai-workspace { grid-template-columns:1fr; }
+    .ai-input-pane textarea { min-height:240px; }
+  }
+</style>
+</head>
+<body id="lx-root">
+
+<!-- ══════════ 加载动画 ══════════ -->
+<div id="loading-cover">
+  <div id="load-sweep"></div>
+  <div class="load-progress"><div class="bar" id="load-bar" style="height:0%"></div></div>
+  <div class="load-body">
+    <h1>LX · API</h1>
+    <div class="pct" id="load-pct">0%</div>
+    <div class="status"><span class="dot"></span><span id="load-label">INITIALIZING</span></div>
+  </div>
+</div>
+
+<!-- HUD 四角标记 + 扫描线 -->
+<div class="hud-corner-tl"></div>
+<div class="hud-corner-tr"></div>
+<div class="hud-corner-bl"></div>
+<div class="hud-corner-br"></div>
+<div class="scan-vertical"></div>
+<div class="scan-horizontal"></div>
+
+<!-- ══════════ 登录页 ══════════ -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="brand-row">
+      <div class="brand-logo">L</div>
+      <h1 class="artistic-title">领星API服务站</h1>
+    </div>
+    <p class="sub">管理控制台 · 登录后管理用户与领星账号</p>
+    <label>用户 ID</label>
+    <input id="login-user" placeholder="user_id" value="demo_user">
+    <label>密码</label>
+    <input id="login-pass" type="password" placeholder="password" value="demo123">
+    <div class="err" id="login-err"></div>
+    <button class="btn" id="login-btn" onclick="doLogin()">登 录</button>
+    <div class="portal-login-sep">企业统一身份</div>
+    <button class="btn btn-sm btn-ghost" id="portal-login-btn" style="width:100%;display:none" onclick="portalLogin()">通过企业门户登录</button>
+  </div>
+</div>
+
+<!-- ══════════ 主页面 ══════════ -->
+<div id="main-page">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">L</div>
+      <div>
+        <h1 class="artistic-nav">领星API服务站</h1>
+        <div class="ver">LX-API · 多用户数据代理网关</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-item active" data-panel="dash" onclick="switchPanel('dash')"><span class="icon">📈</span>仪表盘</div>
+      <div class="nav-item" data-panel="users" onclick="switchPanel('users')"><span class="icon">👥</span>用户管理</div>
+      <div class="nav-item" data-panel="accounts" onclick="switchPanel('accounts')"><span class="icon">🔑</span>领星账号</div>
+      <div class="nav-item" data-panel="ai" onclick="switchPanel('ai')"><span class="icon">🤖</span>接口解析</div>
+      <div class="nav-item" data-panel="apilib" onclick="switchPanel('apilib')"><span class="icon">📚</span>接口库</div>
+      <div class="nav-item" data-panel="call" onclick="switchPanel('call')"><span class="icon">🚀</span>API 调试台</div>
+      <div class="nav-item" data-panel="data" onclick="switchPanel('data')"><span class="icon">📊</span>数据分析</div>
+      <div class="nav-item" data-panel="tasks" onclick="switchPanel('tasks')"><span class="icon">🧵</span>任务中心</div>
+      <div class="nav-item" data-panel="logs" onclick="switchPanel('logs')"><span class="icon">📜</span>调用日志</div>
+      <div class="nav-item" data-panel="runtime" onclick="switchPanel('runtime')"><span class="icon">🧾</span>运行日志</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="portal-footer-row">
+        <button class="portal-account-button" id="portal-account-trigger" onclick="togglePortalAccountMenu(event)">
+          <span class="portal-avatar" id="portal-footer-avatar">L</span>
+          <span class="portal-account-copy">
+            <strong id="portal-footer-name">本地账户</strong>
+            <small><i class="portal-online-dot"></i><span id="portal-footer-role">已登录</span></small>
+          </span>
+        </button>
+        <button class="portal-bell-button" id="portal-bell-button" title="通知" onclick="togglePortalNotifications(event)">
+          🔔<span class="portal-bell-badge" id="portal-bell-badge" style="display:none">0</span>
+        </button>
+      </div>
+
+      <div class="portal-account-popover" id="portal-account-popover" style="display:none" onclick="event.stopPropagation()">
+        <div class="portal-popover-head">
+          <span class="portal-avatar" id="portal-menu-avatar">L</span>
+          <div class="portal-popover-identity">
+            <strong id="portal-menu-name">本地账户</strong>
+            <small id="portal-menu-role">已登录</small>
+          </div>
+          <span class="portal-admin-pill" id="portal-admin-pill" style="display:none">ADMIN</span>
+        </div>
+        <div class="portal-popover-label" id="portal-login-source">本地账户登录</div>
+        <button class="portal-menu-item" onclick="window.open('/docs','_blank')"><span class="icon">?</span>帮助</button>
+        <button class="portal-menu-item" onclick="window.open('/docs','_blank')"><span class="icon">▤</span>API 文档</button>
+        <button class="portal-menu-item" onclick="openPortalProfile()"><span class="icon">♙</span>个人中心</button>
+        <button class="portal-menu-item" onclick="openPortalHome()"><span class="icon">◎</span>前往门户官网</button>
+        <div class="portal-menu-divider"></div>
+        <button class="portal-menu-item" onclick="syncPortalAccount()"><span class="icon">⟳</span>同步门户账号</button>
+        <button class="portal-menu-item" id="portal-menu-login" onclick="portalLogin()"><span class="icon">＠</span>企业门户登录</button>
+        <button class="portal-menu-item" onclick="toggleTheme()"><span class="icon">◐</span>切换主题</button>
+        <div class="portal-menu-divider"></div>
+        <button class="portal-menu-item danger" onclick="portalLogout()"><span class="icon">⇥</span>退出登录</button>
+        <button class="portal-menu-item danger" onclick="portalLogoutPortal()"><span class="icon">↗</span>退出企业门户</button>
+      </div>
+
+      <div class="portal-notification-popover" id="portal-notification-popover" style="display:none" onclick="event.stopPropagation()">
+        <div class="portal-notification-head">
+          <div><h3>通知</h3><p id="portal-notification-summary">正在加载…</p></div>
+          <button class="btn btn-sm btn-ghost" onclick="markAllPortalNotificationsRead()">全部已读</button>
+        </div>
+        <div class="portal-notification-tabs">
+          <button class="portal-notification-tab active" data-notification-filter="all" onclick="setNotificationFilter('all')">全部</button>
+          <button class="portal-notification-tab" data-notification-filter="unread" onclick="setNotificationFilter('unread')">未读</button>
+        </div>
+        <div class="portal-notification-list" id="portal-notification-list"><div class="portal-notification-empty">正在加载通知…</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1>📊 管理仪表盘</h1>
+      <div class="user">
+        <span id="top-user"></span>
+        <span class="tag" id="top-health"></span>
+        <a href="/docs" class="btn btn-sm">📘 开发文档</a>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- 仪表盘 -->
+      <div class="panel" id="panel-dash">
+        <div class="dash-hero">
+          <h2 class="artistic-title">领星 API 服务站</h2>
+          <p>多用户 · 多账号 · 领星 ERP 数据代理网关 — 一次绑定，随时取数</p>
+        </div>
+        <div class="hzx-divider"></div>
+        <div class="stats" id="dash-stats"></div>
+        <div class="card"><h3>服务健康</h3><div id="dash-health"></div></div>
+        <div class="card"><h3>配额使用</h3><div id="dash-quota"></div></div>
+      </div>
+
+      <!-- 用户管理 -->
+      <div class="panel hidden" id="panel-users">
+        <div class="card">
+          <h3>创建用户</h3>
+          <div class="form-row">
+            <input id="new-user-id" placeholder="user_id">
+            <input id="new-user-name" placeholder="真实姓名">
+            <input id="new-user-pass" placeholder="password" type="password">
+            <button class="btn btn-sm" onclick="createUser()">创建</button>
+          </div>
+          <div class="msg" id="user-msg"></div>
+        </div>
+        <div class="card"><h3>用户列表</h3><div id="user-list"></div></div>
+        <div class="card" id="user-edit-card" style="display:none">
+          <h3>编辑用户</h3>
+          <div class="form-row">
+            <input id="u-edit-id" type="hidden">
+            <input id="u-edit-name" placeholder="真实姓名">
+            <input id="u-edit-company" placeholder="company_id">
+            <input id="u-edit-uid" placeholder="uid">
+          </div>
+          <div class="form-row">
+            <select id="u-edit-status" style="width:120px"><option value="active">active</option><option value="disabled">disabled</option></select>
+            <input id="u-edit-pass" type="password" placeholder="新密码（留空不修改）" style="flex:2">
+          </div>
+          <button class="btn btn-sm" onclick="saveUserEdit()">💾 保存</button>
+          <button class="btn btn-sm btn-ghost" onclick="document.getElementById('user-edit-card').style.display='none'">取消</button>
+          <div class="msg" id="u-edit-msg"></div>
+        </div>
+      </div>
+
+      <!-- 领星账号 -->
+      <div class="panel hidden" id="panel-accounts">
+        <div class="card">
+          <h3>绑定领星账号（自动登录）</h3>
+          <div class="hint">提交后服务端通过 headless 浏览器自动登录，约 1-3 分钟，期间请耐心等待。</div>
+          <div class="form-row">
+            <input id="lx-username" placeholder="领星账号">
+            <input id="lx-password" placeholder="领星密码" type="password">
+            <button class="btn btn-sm" id="lx-bind-btn" onclick="bindLx()">绑定/登录</button>
+          </div>
+          <div class="msg" id="lx-msg"></div>
+        </div>
+        <div class="card">
+          <h3>领星账号（当前用户 + 全局共享）</h3>
+          <div class="hint">每个账号独立浏览器。需要人工处理 MFA 时点击“打开浏览器”，登录完成后点击“获取登录态”；“检测”只检查当前账号并尝试自动恢复。</div>
+          <div class="form-row" style="margin-bottom:10px">
+            <button class="btn btn-sm" id="login-check-btn" onclick="checkLoginNow()">🩺 立即检测登录态</button>
+            <span class="hint" style="margin:0" id="login-check-info"></span>
+          </div>
+          <div class="msg" id="login-check-msg"></div>
+          <div id="acct-list"></div>
+        </div>
+      </div>
+
+      <!-- 接口解析 (AI) -->
+      <div class="panel hidden" id="panel-ai">
+        <div class="ai-workspace">
+          <section class="card ai-pane ai-input-pane">
+            <div class="ai-pane-head">
+              <h3>🤖 DeepSeek 接口解析</h3>
+              <span class="tag tag-cur">左侧输入</span>
+            </div>
+            <div class="hint">浏览器 F12 → Network → 找到目标接口，复制 Request URL、Payload 或整段 cURL。AI 会还原 URL、请求方式和完整参数。</div>
+            <textarea id="ai-text"
+              placeholder='例如：
+URL: https://gw.lingxingerp.com/listing-api/api/product/showOnline
+Method: POST
+用途: 在线商品列表，按 MSKU 搜索、分页
+Payload: {"offset":0,"length":50,"search_field":"msku","exact_search":0,...}'>
+            </textarea>
+            <div class="ai-action-row">
+              <button class="btn btn-sm" id="ai-btn" onclick="aiParse()">🔍 AI 解析</button>
+              <button class="btn btn-sm" id="ai-save-trigger-btn" onclick="openSaveApiModal()" disabled>💾 保存接口</button>
+            </div>
+            <div class="msg" id="ai-msg"></div>
+          </section>
+
+          <section class="card ai-pane ai-response-card">
+            <div class="ai-pane-head">
+              <h3>检测结果响应</h3>
+              <span class="tag tag-off" id="ai-response-state">等待解析</span>
+            </div>
+            <div id="ai-result-card" style="display:none">
+              <div class="ai-field">
+                <label>接口名称</label>
+                <input id="ai-name" placeholder="接口名称">
+              </div>
+              <div class="form-row" style="margin-bottom:12px">
+                <div class="ai-field" style="flex:3;margin-bottom:0">
+                  <label>URL 地址</label>
+                  <input id="ai-url" placeholder="接口 URL">
+                </div>
+                <div class="ai-field" style="width:110px;margin-bottom:0">
+                  <label>请求方式</label>
+                  <select id="ai-method"><option>POST</option><option>GET</option></select>
+                </div>
+              </div>
+              <div class="ai-field">
+                <label>Payload 请求体（参数）</label>
+                <textarea id="ai-params" rows="5" placeholder='参数 JSON，如 {"offset":0,"length":200}'></textarea>
+              </div>
+              <div class="ai-field">
+                <label>介绍</label>
+                <textarea id="ai-desc" rows="2" placeholder="接口说明"></textarea>
+              </div>
+              <div class="ai-action-row" style="margin-bottom:10px">
+                <button class="btn btn-sm btn-ghost" onclick="aiTestCall()">🚀 重新试调</button>
+              </div>
+              <div class="hint" id="ai-trial-hint">解析后会自动试调；只有试调通过才能保存接口。</div>
+            </div>
+            <div class="hint" style="margin-top:16px">接口响应 / 试调结果</div>
+            <pre id="ai-response-view" class="json-view">等待输入接口信息并解析</pre>
+          </section>
+        </div>
+      </div>
+
+      <!-- 接口库 -->
+      <div class="panel hidden" id="panel-apilib">
+        <div class="card">
+          <div class="list-head">
+            <div>
+              <h3>📚 API 接口库</h3>
+              <div class="hint">已收录的领星接口，可按名称/URL 搜索、按类型与来源筛选、分页浏览；点「改」可编辑参数模板</div>
+            </div>
+            <div class="list-stats" id="lib-stats"></div>
+          </div>
+
+          <div class="list-filter">
+            <div class="lf-field lf-grow">
+              <label>关键字</label>
+              <input id="lib-keyword" placeholder="接口名称 / 导航备注 / URL / 说明" onkeydown="if(event.key==='Enter'){libQuery()}">
+            </div>
+            <div class="lf-field">
+              <label>类型</label>
+              <select id="lib-kind">
+                <option value="">全部类型</option>
+                <option value="web">网页 API</option>
+                <option value="mcp">MCP 工具</option>
+              </select>
+            </div>
+            <div class="lf-field">
+              <label>来源</label>
+              <select id="lib-source">
+                <option value="">全部来源</option>
+                <option value="deepseek">AI 解析</option>
+                <option value="manual">手动添加</option>
+              </select>
+            </div>
+            <div class="lf-field">
+              <label>方法</label>
+              <select id="lib-method">
+                <option value="">全部方法</option>
+                <option value="POST">POST</option>
+                <option value="GET">GET</option>
+              </select>
+            </div>
+            <div class="lf-actions">
+              <button class="btn btn-sm" onclick="libQuery()">🔍 查询</button>
+              <button class="btn btn-sm btn-ghost" onclick="libReset()">↺ 重置</button>
+              <button class="btn btn-sm btn-ghost" onclick="exportApiLib()">⬇ 导出</button>
+              <button class="btn btn-sm btn-ghost" onclick="document.getElementById('apilib-import-file').click()">⬆ 导入</button>
+              <input type="file" id="apilib-import-file" accept=".json,application/json" style="display:none" onchange="importApiLibFile(this.files[0]); this.value=''">
+            </div>
+          </div>
+
+          <div id="apilib-list"><div class="list-empty"><span class="loader"></span> 加载中…</div></div>
+          <div class="list-pager" id="lib-pager"></div>
+        </div>
+        <div class="card" id="apilib-edit-card" style="display:none">
+          <h3>编辑接口</h3>
+          <div class="form-row">
+            <input id="lib-edit-id" type="hidden">
+            <input id="lib-edit-name" placeholder="接口名称">
+          </div>
+          <div class="form-row">
+            <input id="lib-edit-nav-note" placeholder="接口导航备注，如：产品-产品管理">
+          </div>
+          <div class="form-row">
+            <input id="lib-edit-url" placeholder="接口 URL" style="flex:3">
+            <select id="lib-edit-method" style="width:100px"><option>POST</option><option>GET</option></select>
+          </div>
+          <div class="form-row">
+            <textarea id="lib-edit-params" rows="3" style="flex:1;padding:9px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-primary);color:var(--text-primary);font-size:13px;font-family:'JetBrains Mono','Consolas',monospace"
+              placeholder='参数 JSON，如 {"offset":0,"length":200}'></textarea>
+          </div>
+          <div class="form-row">
+            <textarea id="lib-edit-desc" rows="2" style="flex:1;padding:9px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-primary);color:var(--text-primary);font-size:13px" placeholder="接口说明"></textarea>
+          </div>
+          <button class="btn btn-sm" onclick="saveLibEdit()">💾 保存修改</button>
+          <button class="btn btn-sm btn-ghost" onclick="document.getElementById('apilib-edit-card').style.display='none'">取消</button>
+          <div class="msg" id="lib-edit-msg"></div>
+        </div>
+      </div>
+
+      <!-- API 调用 -->
+      <div class="panel hidden" id="panel-call">
+        <div class="api-debug-shell">
+          <aside class="card api-debug-card api-debug-nav">
+            <div class="api-debug-title">
+              <div class="logo">API</div>
+              <div><h3 style="margin:0">API 调试台</h3><div class="hint" style="margin:2px 0 0">通用领星接口调试</div></div>
+            </div>
+            <div class="account-switch-box">
+              <label>当前账号</label>
+              <select id="call-account"><option value="">加载中…</option></select>
+              <button class="btn btn-sm btn-ghost" onclick="loadCallAccounts()">切换账号</button>
+            </div>
+            <div class="api-search-box">
+              <input id="call-api-search" placeholder="搜索 API 名称、导航备注或路径" oninput="renderCallApiList(this.value)">
+            </div>
+            <div class="api-debug-section-head">
+              <span>API 列表</span>
+              <span id="call-api-count">0</span>
+            </div>
+            <div class="call-api-list" id="call-api-list"><div class="hint">加载接口库…</div></div>
+          </aside>
+
+          <section class="card api-debug-card api-debug-request">
+            <div class="api-debug-title" style="justify-content:space-between">
+              <h3 id="call-title">自定义请求</h3>
+              <span class="tag tag-cur">代理调用</span>
+            </div>
+            <label class="hint" style="display:block;margin-bottom:6px">请求地址</label>
+            <div class="api-url-row">
+              <select id="call-method"><option>POST</option><option>GET</option></select>
+              <input id="call-url" placeholder="https://gw.lingxingerp.com/...">
+            </div>
+            <div class="api-debug-section">
+              <div class="api-debug-section-head"><span>请求头</span><span>自动注入</span></div>
+              <div class="api-readonly-headers">
+                Content-Type: application/json<br>
+                auth-token / X-AK-Company-Id / X-AK-Uid：由所选领星账号自动注入<br>
+                X-User-Id / X-User-Token：当前管理用户鉴权
+              </div>
+            </div>
+            <div class="api-debug-section">
+              <div class="api-debug-section-head">
+                <label>请求体</label>
+                <button class="btn btn-sm btn-ghost" onclick="formatCallBody()">格式化 JSON</button>
+              </div>
+              <textarea id="call-body" placeholder='{"offset":0,"length":200}'>{}</textarea>
+            </div>
+            <div class="api-request-actions">
+              <button class="btn btn-sm" id="call-send-btn" onclick="callApi()">开始调试</button>
+              <label class="hint" style="display:flex;gap:5px;align-items:center;margin:0">
+                <input type="checkbox" id="call-auto"> 自动翻页全量
+              </label>
+              <label class="hint" style="display:flex;gap:5px;align-items:center;margin:0">
+                <input type="checkbox" id="call-autosave" checked> 成功自动存库
+              </label>
+            </div>
+            <div class="msg" id="call-msg"></div>
+          </section>
+
+          <section class="card api-debug-card api-debug-response">
+            <div class="api-response-tabs">
+              <button class="api-response-tab active" data-call-tab="result" onclick="switchCallTab('result')">调试结果</button>
+              <button class="api-response-tab" data-call-tab="code" onclick="switchCallTab('code')">示例代码</button>
+              <button class="api-response-tab" data-call-tab="docs" onclick="switchCallTab('docs')">开发文档</button>
+            </div>
+            <div id="call-tab-result">
+              <div class="api-response-status" id="call-response-status">等待发送请求</div>
+              <div class="api-response-meta" id="call-response-meta"></div>
+              <pre id="call-result" class="json-view">选择接口或填写自定义 URL 后开始调试</pre>
+            </div>
+            <div id="call-tab-code" style="display:none"><pre id="call-code" class="json-view">发送请求后生成示例代码</pre></div>
+            <div id="call-tab-docs" style="display:none">
+              <div class="api-doc-block">
+                <p><b>认证方式</b>：管理端请求使用 <code>X-User-Id</code> 和 <code>X-User-Token</code>；领星登录态由代理服务根据所选账号自动注入。</p>
+                <p><b>自动翻页</b>：请求体包含 <code>offset/length</code> 或 <code>page/pageSize</code> 时，可勾选自动翻页以收集完整数据。</p>
+                <p><b>任务追踪</b>：每次调用都会在“任务中心”生成任务，可查看阶段、结果并主动终止。</p>
+                <p><a class="btn btn-sm" href="/docs" target="_blank">打开完整开发文档</a></p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 数据仓库 -->
+      <div class="panel hidden" id="panel-data">
+        <div class="data-platform-grid">
+          <aside class="card data-dataset-pane">
+            <div class="list-head" style="margin-bottom:12px">
+              <div><h3>数据集</h3><div class="hint" style="margin-bottom:0">每个领星账号一个数据表</div></div>
+              <span class="tag tag-cur" id="data-dataset-count">0</span>
+            </div>
+            <div class="data-dataset-list" id="data-dataset-list"><div class="hint">加载中…</div></div>
+          </aside>
+          <div class="data-main-pane">
+            <div class="data-overview-cards" id="data-overview-cards"></div>
+            <div class="card">
+              <div class="list-head">
+                <div>
+                  <h3 id="data-current-title">选择数据集</h3>
+                  <div class="hint" id="data-current-sub">查看归档数据、字段结构和接口分布</div>
+                </div>
+                <div class="lf-actions">
+                  <button class="btn btn-sm btn-ghost" onclick="exportData('json')">⬇ JSON</button>
+                  <button class="btn btn-sm btn-ghost" onclick="exportData('csv')">⬇ CSV</button>
+                  <button class="btn btn-sm" onclick="refreshDataWorkspace()">↻ 刷新</button>
+                </div>
+              </div>
+              <div class="data-filter-grid">
+                <div class="lf-field"><label>开始日期（UTC）</label><input type="date" id="data-start"></div>
+                <div class="lf-field"><label>结束日期（UTC）</label><input type="date" id="data-end"></div>
+                <div class="lf-field"><label>状态</label><select id="data-status"><option value="all">全部</option><option value="success">success</option><option value="failed">failed</option></select></div>
+                <div class="lf-field"><label>接口 URL</label><input id="data-url" placeholder="包含关键字"></div>
+                <div class="lf-field"><label>全文关键字</label><input id="data-keyword" placeholder="URL / 请求体 / 响应"></div>
+                <div class="lf-actions"><button class="btn btn-sm" onclick="queryData(true)">查询</button><button class="btn btn-sm btn-ghost" onclick="resetDataFilters()">重置</button></div>
+              </div>
+              <div class="data-tabs">
+                <button class="data-tab active" data-data-tab="records" onclick="switchDataTab('records')">记录浏览</button>
+                <button class="data-tab" data-data-tab="fields" onclick="switchDataTab('fields')">字段分析</button>
+                <button class="data-tab" data-data-tab="distribution" onclick="switchDataTab('distribution')">数据分布</button>
+              </div>
+              <div id="data-tab-records">
+                <div id="data-record-list"><div class="log-empty">请选择数据集</div></div>
+                <div class="data-pager" id="data-pager"></div>
+              </div>
+              <div id="data-tab-fields" style="display:none">
+                <div class="hint" id="data-fields-summary">字段覆盖率按最近入库记录抽样计算</div>
+                <div id="data-field-list"></div>
+              </div>
+              <div id="data-tab-distribution" style="display:none">
+                <div class="data-distribution-grid">
+                  <div><h3>接口调用分布</h3><div id="data-interface-dist"></div></div>
+                  <div><h3>最近入库趋势</h3><div id="data-daily-dist"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 数据记录详情 -->
+      <div class="modal-mask" id="data-detail-modal" style="display:none" onclick="if(event.target===this) closeDataDetail()">
+        <div class="modal-card" style="width:min(1000px,96vw)" onclick="event.stopPropagation()">
+          <div class="modal-head">
+            <h3>数据记录详情</h3>
+            <button class="modal-close" onclick="closeDataDetail()">×</button>
+          </div>
+          <pre id="data-detail-content" class="json-view data-detail-pre">加载中…</pre>
+        </div>
+      </div>
+
+      <!-- 日志 -->
+      <div class="panel hidden" id="panel-logs">
+        <div class="card">
+          <div class="log-head">
+            <div>
+              <h3>📜 调用日志</h3>
+              <div class="hint">按时间倒序展示接口调用记录，支持日期、用户、状态筛选与分页浏览</div>
+            </div>
+            <div class="log-stats" id="log-stats"></div>
+          </div>
+
+          <div class="log-filter">
+            <div class="lf-field">
+              <label>开始日期</label>
+              <input type="date" id="log-start">
+            </div>
+            <div class="lf-field">
+              <label>结束日期</label>
+              <input type="date" id="log-end">
+            </div>
+            <div class="lf-field">
+              <label>用户</label>
+              <select id="log-user"><option value="">全部用户</option></select>
+            </div>
+            <div class="lf-field">
+              <label>状态</label>
+              <select id="log-status">
+                <option value="all">全部状态</option>
+                <option value="success">成功</option>
+                <option value="fail">失败</option>
+              </select>
+            </div>
+            <div class="lf-field lf-grow">
+              <label>关键字</label>
+              <input id="log-keyword" placeholder="接口 URL / 错误信息" onkeydown="if(event.key==='Enter'){logQuery()}">
+            </div>
+            <div class="lf-actions">
+              <button class="btn btn-sm" onclick="logQuery()">🔍 查询</button>
+              <button class="btn btn-sm btn-ghost" onclick="logReset()">↺ 重置</button>
+            </div>
+          </div>
+
+          <div id="log-list"><div class="log-empty"><span class="loader"></span> 加载中…</div></div>
+          <div class="log-pager" id="log-pager"></div>
+        </div>
+      </div>
+
+      <!-- 任务中心 -->
+      <div class="panel hidden" id="panel-tasks">
+        <div class="card">
+          <div class="log-head">
+            <div>
+              <h3>🧵 任务中心</h3>
+              <div class="hint">查看接受到的代理请求、运行阶段和结果。任务保留 7 天，最多显示最近 300 个。</div>
+            </div>
+            <button class="btn btn-sm" onclick="loadTasks()">↻ 刷新任务</button>
+          </div>
+          <div id="task-list"><div class="log-empty">加载中…</div></div>
+        </div>
+        <div class="card" id="task-detail-card" style="display:none">
+          <div class="task-detail-head">
+            <h3>任务运行详情</h3>
+            <button class="btn btn-sm btn-ghost" onclick="closeTaskDetail()">关闭</button>
+          </div>
+          <div class="task-detail-meta" id="task-detail-meta"></div>
+          <pre id="task-detail" class="json-view">请选择任务</pre>
+        </div>
+      </div>
+
+      <!-- 运行日志 -->
+      <div class="panel hidden" id="panel-runtime">
+        <div class="card">
+          <div class="log-head">
+            <div>
+              <h3>🧾 服务运行日志</h3>
+              <div class="hint">显示 API 启动、浏览器、登录态恢复、网络重试和任务执行等服务日志。</div>
+              <div class="runtime-path" id="runtime-log-path"></div>
+            </div>
+          </div>
+          <div class="runtime-toolbar">
+            <label>显示行数
+              <select id="runtime-lines" onchange="loadRuntimeLogs()">
+                <option value="100">100</option>
+                <option value="300" selected>300</option>
+                <option value="1000">1000</option>
+                <option value="3000">3000</option>
+              </select>
+            </label>
+            <label><input type="checkbox" id="runtime-auto" checked> 自动刷新 / 滚动到底部</label>
+            <button class="btn btn-sm" onclick="loadRuntimeLogs()">↻ 立即刷新</button>
+          </div>
+          <pre id="runtime-console" class="runtime-console">加载中…</pre>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 保存接口弹窗 -->
+<div class="modal-mask" id="ai-save-modal" style="display:none" onclick="if(event.target===this) closeSaveApiModal()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3>保存接口</h3>
+      <button class="modal-close" onclick="closeSaveApiModal()" title="关闭">×</button>
+    </div>
+    <div class="ai-field">
+      <label>接口名称 *</label>
+      <input id="ai-save-name" placeholder="如：在线商品列表">
+    </div>
+    <div class="ai-field">
+      <label>接口导航备注</label>
+      <input id="ai-save-nav-note" placeholder="产品-产品管理">
+    </div>
+    <div class="form-row" style="margin-bottom:12px">
+      <div class="ai-field" style="flex:3;margin-bottom:0">
+        <label>URL 地址 *</label>
+        <input id="ai-save-url" placeholder="https://gw.lingxingerp.com/...">
+      </div>
+      <div class="ai-field" style="width:120px;margin-bottom:0">
+        <label>请求方式</label>
+        <select id="ai-save-method"><option>POST</option><option>GET</option></select>
+      </div>
+    </div>
+    <div class="ai-field">
+      <label>Payload 请求体（参数）</label>
+      <textarea id="ai-save-params" rows="7" placeholder='{"offset": 0, "length": 200}'></textarea>
+    </div>
+    <div class="ai-field">
+      <label>介绍</label>
+      <textarea id="ai-save-desc" rows="4" placeholder="接口用途、参数说明和注意事项"></textarea>
+    </div>
+    <div class="msg" id="ai-save-modal-msg"></div>
+    <div class="ai-action-row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm btn-ghost" onclick="closeSaveApiModal()">取消</button>
+      <button class="btn btn-sm" id="ai-modal-save-btn" onclick="confirmSaveApi()">💾 保存到接口库</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOTP 配置弹窗 -->
+<div class="modal-mask" id="mfa-config-modal" style="display:none" onclick="if(event.target===this) closeMfaConfig()">
+  <div class="modal-card" style="width:min(520px,96vw)" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3>配置身份验证器 TOTP</h3>
+      <button class="modal-close" onclick="closeMfaConfig()">×</button>
+    </div>
+    <input id="mfa-username" type="hidden">
+    <div class="ai-field">
+      <label>领星账号</label>
+      <input id="mfa-account-display" readonly>
+    </div>
+    <div class="ai-field">
+      <label>TOTP Secret</label>
+      <input id="mfa-secret" type="password" autocomplete="off" placeholder="身份验证器提供的 Base32 Secret">
+    </div>
+    <div class="ai-field">
+      <label>算法</label>
+      <select id="mfa-algorithm"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select>
+    </div>
+    <div class="hint" id="mfa-config-status">
+      未配置时，领星 MFA 页面需要人工提交验证码。登录页的 6 位动态码无法反推出 Secret；
+      Secret 必须来自当初绑定身份验证器的二维码/otpauth URI，或已有的迁移包。
+    </div>
+    <div class="msg" id="mfa-config-msg"></div>
+    <div class="ai-action-row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm btn-danger" id="mfa-clear-btn" onclick="clearMfaConfig()">清除配置</button>
+      <button class="btn btn-sm btn-ghost" onclick="closeMfaConfig()">取消</button>
+      <button class="btn btn-sm" onclick="saveMfaConfig()">保存 TOTP</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "";
+let token = "";
+let taskPollTimer = null;
+let runtimePollTimer = null;
+let portalMe = null;
+let portalStatus = null;
+let portalNotifications = [];
+let portalNotificationFilter = "all";
+let portalNotificationTimer = null;
+
+// ══════════ 主题（亮色/暗色） ══════════
+function applyTheme(dark){
+  document.documentElement.classList.toggle("dark", dark);
+  localStorage.setItem("lx_theme", dark ? "dark" : "light");
+  const b = document.getElementById("theme-toggle");
+  if (b) b.textContent = dark ? "☀️ 亮色" : "🌙 深色";
+}
+function toggleTheme(){ applyTheme(!document.documentElement.classList.contains("dark")); }
+(function(){
+  const saved = localStorage.getItem("lx_theme");
+  applyTheme(saved ? saved === "dark" : true);
+})();
+
+// ══════════ 加载动画 ══════════
+(function(){
+  const cover = document.getElementById("loading-cover");
+  const pct = document.getElementById("load-pct");
+  const label = document.getElementById("load-label");
+  const bar = document.getElementById("load-bar");
+  const sweep = document.getElementById("load-sweep");
+  const started = Date.now();
+  const MIN = 1300;
+  let done = false;
+  const timer = setInterval(() => {
+    let p = Math.min(100, Math.round((Date.now() - started) / MIN * 100));
+    if (bar) bar.style.height = p + "%";
+    if (pct) pct.textContent = p + "%";
+    if (label) label.textContent = p >= 100 ? "READY" : (p < 30 ? "INITIALIZING" : "LOADING");
+    if (p >= 100 && !done){
+      done = true;
+      clearInterval(timer);
+      setTimeout(() => {
+        if (sweep) sweep.style.transition = "transform 0.8s ease-in-out", sweep.style.transform = "translateX(0)";
+        setTimeout(() => {
+          cover.style.opacity = "0";
+          cover.style.pointerEvents = "none";
+          setTimeout(() => { cover.style.display = "none"; }, 350);
+        }, 500);
+      }, 400);
+    }
+  }, 50);
+})();
+
+// ══════════ 工具 ══════════
+async function api(method, path, body, timeout=900000) {
+  const headers = {"Content-Type": "application/json"};
+  const uid = localStorage.getItem("lx_uid") || "";
+  if (uid) {
+    headers["X-User-Id"] = uid;
+    headers["X-User-Token"] = token || localStorage.getItem("lx_token") || "";
+  }
+  const opt = {method, headers};
+  if (body !== undefined) opt.body = JSON.stringify(body);
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const resp = await fetch(API + path, {...opt, signal: ctrl.signal});
+    clearTimeout(t);
+    return await resp.json();
+  } catch (e) {
+    clearTimeout(t);
+    return {success:false, message:"网络错误: " + e.message};
+  }
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function encArg(s){ return encodeURIComponent(String(s==null?"":s)).replace(/'/g,"%27"); }
+function short(s, n=50){ s=String(s==null?"":s); return s.length>n ? s.slice(0,n)+"…" : s; }
+
+// ══════════ 登录/登出 ══════════
+async function doLogin(){
+  const uid = document.getElementById("login-user").value.trim();
+  const pass = document.getElementById("login-pass").value;
+  const btn = document.getElementById("login-btn");
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> 登录中';
+  const r = await api("POST", "/api/user/login", {user_id:uid, password:pass});
+  btn.disabled = false; btn.textContent = "登 录";
+  if (!r.success){ document.getElementById("login-err").textContent = r.message || "登录失败"; return; }
+  token = r.user_token;
+  localStorage.setItem("lx_uid", uid);
+  localStorage.setItem("lx_token", r.user_token);
+  portalMe = null;
+  enterMain();
+}
+function enterMain(){
+  document.getElementById("login-page").style.display = "none";
+  document.getElementById("main-page").style.display = "block";
+  document.getElementById("top-user").textContent = "用户: " + localStorage.getItem("lx_uid");
+  updatePortalFooter();
+  startPortalNotificationPolling();
+  loadDashboard();
+}
+function doLogout(){
+  localStorage.removeItem("lx_uid");
+  localStorage.removeItem("lx_token");
+  token="";
+  portalMe=null;
+  location.reload();
+}
+
+// ══════════ 企业门户账户 / 通知 ══════════
+function portalRoleText(roles){
+  const labels = {admin:"管理员", gm:"管理员", user:"普通用户"};
+  return (roles || []).map(r=>labels[r]||r).join(" · ") || "门户用户";
+}
+function initials(value){
+  return Array.from(String(value||"L"))[0]?.toUpperCase() || "L";
+}
+function setPortalAvatar(id, me){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const avatar = me && me.avatar_url;
+  if (avatar){
+    el.textContent = "";
+    el.style.backgroundImage = `url("${String(avatar).replace(/"/g,'%22')}")`;
+  } else {
+    el.style.backgroundImage = "";
+    el.textContent = initials(me && (me.display_name||me.username) || localStorage.getItem("lx_uid"));
+  }
+}
+function updatePortalFooter(){
+  const isPortal = !!portalMe;
+  const name = isPortal ? (portalMe.display_name || portalMe.username || "门户账户")
+                        : (localStorage.getItem("lx_uid") || "本地账户");
+  const role = isPortal ? portalRoleText(portalMe.roles) : "本地账户";
+  document.getElementById("portal-footer-name").textContent = name;
+  document.getElementById("portal-footer-role").textContent = role;
+  document.getElementById("portal-menu-name").textContent = name;
+  document.getElementById("portal-menu-role").textContent = role;
+  document.getElementById("portal-login-source").textContent =
+    isPortal ? "已通过企业门户登录" : "本地账户登录";
+  setPortalAvatar("portal-footer-avatar", portalMe);
+  setPortalAvatar("portal-menu-avatar", portalMe);
+  const admin = isPortal && (portalMe.roles||[]).some(r=>r==="admin"||r==="gm");
+  document.getElementById("portal-admin-pill").style.display = admin ? "" : "none";
+  document.getElementById("portal-menu-login").style.display = isPortal ? "none" : "";
+  if (portalMe) document.getElementById("top-user").textContent = "用户: " + name;
+}
+async function portalLogin(){
+  const path = location.pathname + location.search;
+  location.href = "/api/auth/sso-redirect?path=" + encodeURIComponent(path);
+}
+async function loadPortalStatus(){
+  const r = await api("GET", "/api/portal/status");
+  portalStatus = r || {};
+  const btn = document.getElementById("portal-login-btn");
+  if (btn) btn.style.display = r.enabled ? "" : "none";
+  return r;
+}
+async function loadPortalSession(){
+  const r = await api("GET", "/api/portal/me");
+  if (!r.success || !r.authenticated) return false;
+  portalMe = r;
+  localStorage.setItem("lx_uid", r.user_id);
+  localStorage.removeItem("lx_token");
+  token = "";
+  enterMain();
+  return true;
+}
+function togglePortalAccountMenu(event){
+  event.stopPropagation();
+  document.getElementById("portal-notification-popover").style.display = "none";
+  const el = document.getElementById("portal-account-popover");
+  el.style.display = el.style.display === "none" ? "block" : "none";
+}
+function togglePortalNotifications(event){
+  event.stopPropagation();
+  document.getElementById("portal-account-popover").style.display = "none";
+  const el = document.getElementById("portal-notification-popover");
+  const opening = el.style.display === "none";
+  el.style.display = opening ? "block" : "none";
+  if (opening) loadPortalNotifications();
+}
+function openPortalProfile(){
+  const url = portalMe?.profile_url || (portalStatus?.portal_web_url ? portalStatus.portal_web_url.replace(/\/$/,"")+"/settings" : "");
+  if (url) window.open(url,"_blank","noopener");
+  else portalLogin();
+}
+function openPortalHome(){
+  const url = portalMe?.portal_web_url || portalStatus?.portal_web_url;
+  if (url) window.open(url,"_blank","noopener");
+  else portalLogin();
+}
+async function syncPortalAccount(){
+  if (!portalMe){ portalLogin(); return; }
+  const r = await api("POST", "/api/portal/sync", {});
+  alert(r.message || (r.success ? "门户账号已同步" : "同步失败"));
+  if (r.success) await loadPortalSession();
+}
+async function portalLogout(){
+  try { await api("POST", "/api/auth/logout", {}); } catch(e){}
+  localStorage.removeItem("lx_uid");
+  localStorage.removeItem("lx_token");
+  token = "";
+  portalMe = null;
+  location.reload();
+}
+async function portalLogoutPortal(){
+  try { await api("POST", "/api/auth/logout", {}); } catch(e){}
+  localStorage.removeItem("lx_uid");
+  localStorage.removeItem("lx_token");
+  token = "";
+  portalMe = null;
+  location.href = "/logout/portal?ts=" + Date.now();
+}
+function portalNotificationTime(value){
+  const d = new Date(Number(value) || value);
+  return isNaN(d.getTime()) ? "" : d.toLocaleString();
+}
+function renderPortalNotifications(){
+  const items = portalNotificationFilter === "unread"
+    ? portalNotifications.filter(x=>!x.read) : portalNotifications;
+  const unread = portalNotifications.filter(x=>!x.read).length;
+  document.getElementById("portal-notification-summary").textContent =
+    unread ? `${unread} 条未读` : "暂无未读通知";
+  const badge = document.getElementById("portal-bell-badge");
+  badge.style.display = unread ? "" : "none";
+  badge.textContent = unread > 99 ? "99+" : String(unread);
+  document.querySelectorAll("[data-notification-filter]").forEach(x=>
+    x.classList.toggle("active", x.dataset.notificationFilter===portalNotificationFilter));
+  const el = document.getElementById("portal-notification-list");
+  if (!items.length){
+    el.innerHTML = '<div class="portal-notification-empty">暂无通知</div>';
+    return;
+  }
+  const icons = {warning:"⚠", success:"✓", error:"×", info:"i"};
+  el.innerHTML = items.map(item=>`
+    <article class="portal-notification-item ${item.read?"":"unread"}">
+      <span class="portal-notification-icon">${icons[item.type]||"i"}</span>
+      <div class="portal-notification-body">
+        <div class="portal-notification-title"><strong>${esc(item.title)}</strong><time>${esc(portalNotificationTime(item.createdAt))}</time></div>
+        ${item.description?`<div class="portal-notification-desc">${esc(item.description)}</div>`:""}
+        <div class="portal-notification-actions">
+          ${item.acknowledged?"<span>已确认</span>":`<button onclick="ackPortalNotification('${encArg(item.id)}')">已确认</button>`}
+          <button onclick="markPortalNotificationRead('${encArg(item.id)}',${item.read?false:true})">${item.read?"标为未读":"标为已读"}</button>
+          ${item.href?`<button onclick="openPortalNotification('${encArg(item.id)}')">查看</button>`:""}
+        </div>
+      </div>
+    </article>`).join("");
+}
+async function loadPortalNotifications(){
+  if (!portalMe){
+    portalNotifications = [];
+    document.getElementById("portal-notification-summary").textContent = "请先通过企业门户登录";
+    document.getElementById("portal-notification-list").innerHTML = '<div class="portal-notification-empty">当前为本地账户，未连接门户通知</div>';
+    document.getElementById("portal-bell-badge").style.display = "none";
+    return;
+  }
+  const r = await api("GET", "/api/portal/notifications?limit=100");
+  if (!r.success){
+    document.getElementById("portal-notification-list").innerHTML =
+      `<div class="portal-notification-empty">${esc(r.message||"通知加载失败")}</div>`;
+    return;
+  }
+  portalNotifications = r.items || [];
+  renderPortalNotifications();
+}
+function setNotificationFilter(filter){
+  portalNotificationFilter = filter;
+  renderPortalNotifications();
+}
+async function markPortalNotificationRead(id, read){
+  await api("POST", `/api/portal/notifications/${encodeURIComponent(id)}/read`, {read});
+  await loadPortalNotifications();
+}
+async function ackPortalNotification(id){
+  await api("POST", `/api/portal/notifications/${encodeURIComponent(id)}/acknowledge`, {});
+  await loadPortalNotifications();
+}
+async function markAllPortalNotificationsRead(){
+  await api("POST", "/api/portal/notifications/read-all", {});
+  await loadPortalNotifications();
+}
+function openPortalNotification(id){
+  const item = portalNotifications.find(x=>x.id===id);
+  if (!item || !item.href) return;
+  const href = /^https?:\/\//i.test(item.href)
+    ? item.href
+    : (portalMe?.portal_web_url || portalStatus?.portal_web_url || "").replace(/\/$/,"") + "/" + item.href.replace(/^\//,"");
+  window.open(href,"_blank","noopener");
+  markPortalNotificationRead(id,true);
+}
+function startPortalNotificationPolling(){
+  if (portalNotificationTimer) clearInterval(portalNotificationTimer);
+  if (portalMe){
+    loadPortalNotifications();
+    portalNotificationTimer = setInterval(loadPortalNotifications, 30000);
+  }
+}
+document.addEventListener("pointerdown",(event)=>{
+  const account = document.getElementById("portal-account-popover");
+  const notifications = document.getElementById("portal-notification-popover");
+  if (account && !account.contains(event.target) && !event.target.closest("#portal-account-trigger")) account.style.display="none";
+  if (notifications && !notifications.contains(event.target) && !event.target.closest("#portal-bell-button")) notifications.style.display="none";
+});
+
+// ══════════ 面板切换 ══════════
+function switchPanel(name){
+  if (taskPollTimer) { clearInterval(taskPollTimer); taskPollTimer = null; }
+  if (runtimePollTimer) { clearInterval(runtimePollTimer); runtimePollTimer = null; }
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active", n.dataset.panel===name));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));
+  const el = document.getElementById("panel-"+name);
+  el.classList.remove("hidden");
+  if (name==="dash") loadDashboard();
+  else if (name==="users") loadUsers();
+  else if (name==="accounts") loadAccounts();
+  else if (name==="apilib") loadApiLib();
+  else if (name==="call") { loadApiLibForCall(); loadCallAccounts(); }
+  else if (name==="data") loadTables();
+  else if (name==="logs") { logState.usersLoaded = false; loadLogs(); }  // 每次进入刷新用户下拉
+  else if (name==="tasks") {
+    loadTasks();
+    taskPollTimer = setInterval(()=>loadTasks(true), 3000);
+  }
+  else if (name==="runtime") {
+    loadRuntimeLogs();
+    runtimePollTimer = setInterval(()=>{
+      if (document.getElementById("runtime-auto").checked) loadRuntimeLogs(true);
+    }, 3000);
+  }
+}
+
+// ══════════ 仪表盘 ══════════
+async function loadDashboard(){
+  const [health, info, quota] = await Promise.all([
+    api("GET", "/health"), api("GET", "/api/user/info"), api("GET", "/api/quota")
+  ]);
+  // 健康状态
+  document.getElementById("top-health").textContent = health.status || "unknown";
+  document.getElementById("top-health").className = "tag " + (health.status==="healthy" ? "tag-ok" : "tag-off");
+  // 统计卡
+  const h = health || {}, b = h.browser || {}, i = info || {};
+  const acctList = await api("GET", "/api/auth/accounts");
+  const nAcct = acctList.available_count != null ? acctList.available_count : (acctList.accounts||[]).length;
+  const stats = [
+    {label:"服务状态", value:h.status||"-", sub:"Redis: "+(h.redis?"可用":"未连")+" · 浏览器: "+(b.connected?"已连接":"断开"), cls:h.status==="healthy"?"ok":"warn"},
+    {label:"可用领星账号", value:nAcct, sub:"当前: "+(acctList.current_account||"-"), cls:"ok"},
+    {label:"今日配额", value:(i.quota?i.quota.daily_used:0)+" / "+(i.quota?i.quota.daily_limit:0), sub:"每分钟: "+(i.quota?i.quota.minute_used:0)+"/"+(i.quota?i.quota.minute_limit:0), cls:"ok"},
+    {label:"领星登录态", value:i.has_lingxing_token?"已登录":"未登录", sub:"company_id: "+(i.company_id||"-"), cls:i.has_lingxing_token?"ok":"warn"},
+  ];
+  document.getElementById("dash-stats").innerHTML = stats.map(s=>
+    `<div class="stat"><div class="label">${s.label}</div><div class="value ${s.cls}">${esc(s.value)}</div><div class="sub">${esc(s.sub)}</div></div>`).join("");
+  document.getElementById("dash-health").innerHTML = `<pre class="json-view">${esc(JSON.stringify(h,null,2))}</pre>`;
+  document.getElementById("dash-quota").innerHTML = `<pre class="json-view">${esc(JSON.stringify(i.quota||{},null,2))}</pre>`;
+}
+
+// ══════════ 用户管理 ══════════
+async function createUser(){
+  const uid = document.getElementById("new-user-id").value.trim();
+  const realName = document.getElementById("new-user-name").value.trim();
+  const pass = document.getElementById("new-user-pass").value;
+  const r = await api("POST", "/api/user/register", {user_id:uid, real_name:realName, password:pass});
+  const m = document.getElementById("user-msg");
+  m.textContent = r.message || (r.success?"成功":"失败");
+  m.className = "msg " + (r.success?"ok":"err");
+  if (r.success) loadUsers();
+}
+async function delUser(uid){
+  if (!confirm("确认删除用户 " + uid + " ?")) return;
+  const r = await api("POST", "/api/user/delete", {user_id:uid});
+  alert(r.message || (r.success?"已删除":"删除失败"));
+  loadUsers();
+}
+async function loadUsers(){
+  const r = await api("GET", "/api/user/list");
+  const users = r.users || [];
+  const me = localStorage.getItem("lx_uid");
+  document.getElementById("user-list").innerHTML = users.length ? `
+    <table><tr><th>user_id</th><th>真实姓名</th><th>company_id</th><th>uid</th><th>状态</th><th>领星登录</th><th></th></tr>
+    ${users.map(u=>`<tr>
+      <td>${esc(u.user_id)} ${u.user_id===me?'<span class="tag tag-cur">我</span>':""}</td>
+      <td>${esc(u.real_name||"-")}</td>
+      <td class="mono">${esc(u.company_id||"-")}</td>
+      <td>${esc(u.uid||"-")}</td>
+      <td>${u.status==="active"?'<span class="tag tag-ok">active</span>':'<span class="tag tag-off">'+esc(u.status||"disabled")+'</span>'}</td>
+      <td>${u.has_lingxing_token?'<span class="tag tag-ok">已登录</span>':'<span class="tag tag-off">未登录</span>'}</td>
+      <td>
+        <button class="btn btn-sm btn-ghost" onclick="editUser('${esc(u.user_id)}')">改</button>
+        ${u.user_id===me?"":`<button class="btn btn-sm btn-danger" onclick="delUser('${esc(u.user_id)}')">删</button>`}
+      </td>
+    </tr>`).join("")}</table>`
+    : '<div class="hint">暂无用户</div>';
+}
+function editUser(uid){
+  api("GET", "/api/user/list").then(r=>{
+    const u = (r.users||[]).find(x=>x.user_id===uid);
+    if (!u) return;
+    document.getElementById("u-edit-id").value = u.user_id;
+    document.getElementById("u-edit-name").value = u.real_name||"";
+    document.getElementById("u-edit-company").value = u.company_id||"";
+    document.getElementById("u-edit-uid").value = u.uid||"";
+    document.getElementById("u-edit-status").value = u.status||"active";
+    document.getElementById("u-edit-pass").value = "";
+    document.getElementById("u-edit-msg").textContent = "";
+    document.getElementById("user-edit-card").style.display = "";
+  });
+}
+async function saveUserEdit(){
+  const payload = {user_id: document.getElementById("u-edit-id").value};
+  const realName = document.getElementById("u-edit-name").value.trim();
+  const company = document.getElementById("u-edit-company").value.trim();
+  const uid = document.getElementById("u-edit-uid").value.trim();
+  const status = document.getElementById("u-edit-status").value;
+  const pass = document.getElementById("u-edit-pass").value;
+  payload.real_name = realName;
+  if (company) payload.company_id = company;
+  if (uid) payload.uid = uid;
+  payload.status = status;
+  if (pass) payload.password = pass;
+  const r = await api("POST", "/api/user/update", payload);
+  const m = document.getElementById("u-edit-msg");
+  m.textContent = r.message || (r.success?"已保存":"失败");
+  m.className = "msg " + (r.success?"ok":"err");
+  if (r.success){ document.getElementById("user-edit-card").style.display="none"; loadUsers(); }
+}
+
+// ══════════ 领星账号 ══════════
+async function bindLx(){
+  const username = document.getElementById("lx-username").value.trim();
+  const password = document.getElementById("lx-password").value;
+  const btn = document.getElementById("lx-bind-btn");
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> 自动登录中(1-3分钟)...';
+  const r = await api("POST", "/api/auth/login", {username, password}, 900000);
+  btn.disabled = false; btn.textContent = "绑定/登录";
+  const m = document.getElementById("lx-msg");
+  m.textContent = r.success ? ("成功: " + r.company_id) : (r.message || "失败");
+  m.className = "msg " + (r.success?"ok":"err");
+  if (r.success) loadAccounts();
+}
+async function switchAcct(un){
+  const r = await api("POST", "/api/auth/switch", {username:un});
+  if (r.success) loadAccounts();
+  else alert(r.message);
+}
+async function releaseBrowser(username){
+  if (!confirm("确认释放账号浏览器端口（将关闭该账号浏览器进程）？")) return;
+  const r = await api("POST", "/api/browser/release", {username});
+  alert(r.message || (r.success?"已释放":"失败"));
+  loadAccounts();
+}
+async function restartBrowser(username){
+  const r = await api("POST", "/api/browser/restart", {username});
+  alert(r.message || (r.success?"已重建":"失败"));
+  loadAccounts();
+}
+async function openAccountBrowser(username){
+  const m = document.getElementById("lx-msg");
+  m.textContent = "正在打开可见浏览器…";
+  m.className = "msg";
+  const r = await api("POST", "/api/browser/open", {username}, 300000);
+  m.textContent = r.message || (r.success ? "浏览器已打开" : "打开失败");
+  m.className = "msg " + (r.success ? "ok" : "err");
+  if (r.success && r.remote_url) window.open(r.remote_url, "_blank", "noopener");
+  loadAccounts();
+}
+async function captureAccountLogin(username){
+  const m = document.getElementById("lx-msg");
+  m.textContent = "正在从浏览器捕获登录态…";
+  m.className = "msg";
+  const r = await api("POST", "/api/browser/capture", {username}, 300000);
+  m.textContent = r.message || (r.success ? "登录态已捕获" : "捕获失败");
+  m.className = "msg " + (r.success ? "ok" : "err");
+  loadAccounts();
+}
+async function checkAccount(username){
+  const m = document.getElementById("lx-msg");
+  m.textContent = "正在单独检测 " + username + "…";
+  m.className = "msg";
+  const r = await api("POST", "/api/auth/check", {username}, 900000);
+  m.textContent = r.message || (r.success ? "检测完成" : "检测失败");
+  m.className = "msg " + (r.success ? "ok" : "err");
+  loadAccounts();
+}
+async function openMfaConfig(username){
+  const r = await api("GET", "/api/auth/mfa/"+encodeURIComponent(username));
+  if (!r.success){ alert(r.message || "读取 TOTP 配置失败"); return; }
+  document.getElementById("mfa-username").value = username;
+  document.getElementById("mfa-account-display").value = username;
+  document.getElementById("mfa-secret").value = "";
+  document.getElementById("mfa-algorithm").value = r.algorithm || "SHA1";
+  document.getElementById("mfa-config-status").textContent = r.configured
+    ? `当前已配置（${r.algorithm||"SHA1"}）。如需更换，请输入新的 Secret。`
+    : "当前未配置自动 TOTP。出现身份验证器 MFA 时仍可打开浏览器人工输入 6 位验证码；登录页不会暴露 Base32 Secret。";
+  document.getElementById("mfa-clear-btn").style.display = r.configured ? "" : "none";
+  document.getElementById("mfa-config-msg").textContent = "";
+  document.getElementById("mfa-config-modal").style.display = "flex";
+}
+function closeMfaConfig(){
+  document.getElementById("mfa-config-modal").style.display = "none";
+}
+async function saveMfaConfig(){
+  const username = document.getElementById("mfa-username").value;
+  const secret = document.getElementById("mfa-secret").value.trim();
+  const algorithm = document.getElementById("mfa-algorithm").value;
+  const m = document.getElementById("mfa-config-msg");
+  if (!secret){ m.textContent = "请输入 TOTP Secret"; m.className = "msg err"; return; }
+  const r = await api("POST", "/api/auth/mfa/"+encodeURIComponent(username), {secret, algorithm});
+  m.textContent = r.message || (r.success ? "TOTP 配置已保存" : "保存失败");
+  m.className = "msg " + (r.success ? "ok" : "err");
+  if (r.success){
+    setTimeout(closeMfaConfig, 500);
+    loadAccounts();
+  }
+}
+async function clearMfaConfig(){
+  const username = document.getElementById("mfa-username").value;
+  if (!confirm(`确认清除 ${username} 的 TOTP 配置？`)) return;
+  const r = await api("DELETE", "/api/auth/mfa/"+encodeURIComponent(username));
+  document.getElementById("mfa-config-msg").textContent = r.message || (r.success ? "已清除" : "清除失败");
+  document.getElementById("mfa-config-msg").className = "msg " + (r.success ? "ok" : "err");
+  if (r.success){ setTimeout(closeMfaConfig, 500); loadAccounts(); }
+}
+async function loadAccounts(){
+  const [r, stR] = await Promise.all([
+    api("GET", "/api/auth/accounts"),
+    api("GET", "/api/auth/status"),
+  ]);
+  const acctsByName = new Map();
+  (r.accounts || []).forEach(a => {
+    const key = a.username || a.company_id;
+    acctsByName.set(key, {...a, is_own:true, is_current:!!a.is_current});
+  });
+  (r.available_accounts || []).forEach(a => {
+    const key = a.username || a.company_id;
+    const own = acctsByName.get(key) || {};
+    acctsByName.set(key, {...own, ...a, is_own:!!(a.is_own || own.is_own)});
+  });
+  const accts = Array.from(acctsByName.values());
+  const stMap = {};
+  (stR.statuses || []).forEach(s => { stMap[s.username] = s; });
+  const portBase = r.cdp_port_base || 19000;
+  const infoEl = document.getElementById("login-check-info");
+  infoEl.textContent = stR.enabled
+    ? `每 ${Math.round((stR.interval || 3600) / 3600 * 10) / 10} 小时自动检测 · 下次全量检测 ${stR.next_check_at || "启动后60秒"}`
+    : "定时检测未启用";
+  document.getElementById("acct-list").innerHTML =
+    `<div class="hint">CDP 端口池起始: <span class="mono">${portBase}</span>（每个账号从端口池分配独立端口）</div>` +
+    (accts.length ? `
+    <table><tr><th>company_id</th><th>领星账号</th><th>归属</th><th>uid</th><th>CDP端口</th><th>浏览器</th><th>状态</th><th>登录态</th><th></th></tr>
+    ${accts.map(a=>`<tr>
+      <td class="mono">${esc(a.company_id)}</td>
+      <td>${esc(a.username||"-")}<div style="margin-top:4px">${a.mfa_configured?`<span class="tag tag-ok">TOTP自动验证 ${esc(a.mfa_algorithm||"SHA1")}</span>`:'<span class="tag tag-off">自动TOTP未配置</span>'}</div></td>
+      <td>${a.is_own?'<span class="tag tag-cur">当前用户</span>':'<span class="tag tag-off">全局共享</span>'}</td>
+      <td>${esc(a.uid||"-")}</td>
+      <td class="mono">${a.cdp_port ? a.cdp_port : "-"}</td>
+      <td>${a.browser_online?'<span class="tag tag-ok">在线</span>':'<span class="tag tag-off">离线</span>'}</td>
+      <td>${a.is_current?'<span class="tag tag-cur">当前</span>':''} ${a.has_token?'<span class="tag tag-ok">有token</span>':'<span class="tag tag-off">无</span>'}</td>
+      <td>${loginStatusCell(stMap[a.username||""])}</td>
+      <td>
+        <div class="account-actions">
+          ${a.is_own && !a.is_current ? `<button class="btn btn-sm btn-ghost" onclick="switchAcct(decodeURIComponent('${encArg(a.username||a.company_id)}'))">切换</button>` : ""}
+          <button class="btn btn-sm" onclick="checkAccount(decodeURIComponent('${encArg(a.username)}'))">检测</button>
+          <button class="btn btn-sm btn-ghost" onclick="openMfaConfig(decodeURIComponent('${encArg(a.username)}'))">配置TOTP</button>
+          <button class="btn btn-sm btn-ghost" onclick="openAccountBrowser(decodeURIComponent('${encArg(a.username)}'))">打开浏览器</button>
+          <button class="btn btn-sm btn-ghost" onclick="captureAccountLogin(decodeURIComponent('${encArg(a.username)}'))">获取登录态</button>
+          <button class="btn btn-sm btn-ghost" onclick="restartBrowser(decodeURIComponent('${encArg(a.username)}'))">重启</button>
+          <button class="btn btn-sm btn-danger" onclick="releaseBrowser(decodeURIComponent('${encArg(a.username)}'))">释放</button>
+        </div>
+      </td>
+    </tr>`).join("")}</table>`
+    : '<div class="hint">尚未绑定领星账号。在上方填写领星账号密码点击「绑定/登录」。</div>');
+}
+
+function loginTag(s){
+  const map = {
+    ok: ["tag-ok", "有效"],
+    expired: ["tag-err", "已过期"],
+    error: ["tag-err", "异常"],
+    needs_2fa: ["tag-warn", "需二次验证"],
+    no_token: ["tag-off", "无token"],
+    checking: ["tag-cur", "检测中"],
+    unchecked: ["tag-off", "未检测"],
+  };
+  const hit = map[s] || ["tag-off", s || "未知"];
+  return `<span class="tag ${hit[0]}">${hit[1]}</span>`;
+}
+
+function loginStatusCell(st){
+  st = st || {};
+  const timeHtml = st.checked_at
+    ? `<div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">${esc(st.checked_at)}</div>`
+    : "";
+  const msgHtml = st.message
+    ? `<div style="font-size:11px;color:var(--text-tertiary);margin-top:2px;max-width:200px;word-break:break-all">${esc(st.message)}</div>`
+    : "";
+  return loginTag(st.status) + timeHtml + msgHtml;
+}
+
+async function checkLoginNow(){
+  const btn = document.getElementById("login-check-btn");
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> 检测中...';
+  const m = document.getElementById("login-check-msg");
+  const r = await api("POST", "/api/auth/check", {});
+  btn.disabled = false; btn.textContent = "🩺 立即检测登录态";
+  if (!r.success){
+    m.textContent = r.message || "检测启动失败";
+    m.className = "msg err";
+  } else {
+    m.textContent = r.message;
+    m.className = "msg ok";
+    setTimeout(loadAccounts, 6000);  // 等后台探测完成后刷新状态
+  }
+}
+
+// ══════════ 任务中心 ══════════
+let currentTaskId = "";
+
+function taskStatusTag(status){
+  const map = {
+    queued:["tag-off","排队"],
+    running:["tag-cur","运行中"],
+    cancelling:["tag-warn","终止中"],
+    succeeded:["tag-ok","成功"],
+    failed:["tag-err","失败"],
+    cancelled:["tag-warn","已终止"],
+    interrupted:["tag-err","已中断"],
+  };
+  const hit = map[status] || ["tag-off", status || "未知"];
+  return `<span class="tag ${hit[0]}">${hit[1]}</span>`;
+}
+function taskTitle(t){
+  const req = t.request || {};
+  if (t.kind === "proxy_batch") return `批量请求 × ${req.api_count||0}`;
+  return req.api_name || req.url || "代理请求";
+}
+async function loadTasks(silent=false){
+  const wrap = document.getElementById("task-list");
+  if (!wrap) return;
+  if (!silent) wrap.innerHTML = '<div class="log-empty"><span class="loader"></span> 加载中…</div>';
+  const r = await api("GET", "/api/tasks?limit=100");
+  if (!r.success){
+    if (!silent) wrap.innerHTML = `<div class="log-empty err">${esc(r.message||"加载失败")}</div>`;
+    return;
+  }
+  const tasks = r.tasks || [];
+  if (!tasks.length){
+    wrap.innerHTML = '<div class="log-empty">暂无任务。通过 API 调用测试或外部接口发起请求后会显示在这里。</div>';
+    return;
+  }
+  wrap.innerHTML = `
+    <div class="log-table-wrap">
+      <table class="log-table">
+        <thead><tr><th>时间</th><th>用户</th><th>任务</th><th>状态</th><th>耗时</th><th>结果</th><th>操作</th></tr></thead>
+        <tbody>${tasks.map(t=>`
+          <tr class="task-click" onclick="openTaskDetail('${esc(t.task_id)}')">
+            <td class="mono">${esc((t.created_at||"").replace("T"," "))}</td>
+            <td class="mono">${esc(t.user_id||"-")}</td>
+            <td class="log-cell-url">${esc(taskTitle(t))}<div class="mono">${esc(t.kind||"")} · ${esc(t.task_id||"")}</div></td>
+            <td>${taskStatusTag(t.status)}</td>
+            <td class="mono">${t.duration!=null?Number(t.duration).toFixed(2)+"s":"-"}</td>
+            <td class="log-cell-err">${esc((t.result||{}).message||"-")}</td>
+            <td>
+              <div class="task-actions">
+                <button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();openTaskDetail('${esc(t.task_id)}')">详情</button>
+                ${["queued","running","cancelling"].includes(t.status)?`<button class="btn btn-sm btn-danger" onclick="event.stopPropagation();cancelTask('${esc(t.task_id)}')">终止</button>`:""}
+              </div>
+            </td>
+          </tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+  if (currentTaskId && document.getElementById("task-detail-card").style.display !== "none"){
+    openTaskDetail(currentTaskId, true);
+  }
+}
+async function openTaskDetail(taskId, silent=false){
+  currentTaskId = taskId;
+  const r = await api("GET", "/api/tasks/"+encodeURIComponent(taskId));
+  const card = document.getElementById("task-detail-card");
+  card.style.display = "";
+  if (!r.success){
+    if (!silent) document.getElementById("task-detail").textContent = r.message || "加载失败";
+    return;
+  }
+  const t = r.task || {};
+  document.getElementById("task-detail-meta").innerHTML = `
+    <span>任务 <b class="mono">${esc(t.task_id)}</b></span>
+    <span>状态 ${taskStatusTag(t.status)}</span>
+    <span>用户 <b>${esc(t.user_id||"-")}</b></span>
+    <span>耗时 <b>${t.duration!=null?Number(t.duration).toFixed(3)+"s":"-"}</b></span>`;
+  document.getElementById("task-detail").textContent = JSON.stringify(t, null, 2);
+}
+function closeTaskDetail(){
+  currentTaskId = "";
+  document.getElementById("task-detail-card").style.display = "none";
+}
+async function cancelTask(taskId){
+  if (!confirm("确认主动终止该任务？正在进行的单个网络请求需要等本次超时或返回后才能退出。")) return;
+  const r = await api("POST", "/api/tasks/"+encodeURIComponent(taskId)+"/cancel", {});
+  alert(r.message || (r.success ? "终止请求已接受" : "终止失败"));
+  loadTasks(true);
+  if (currentTaskId === taskId) openTaskDetail(taskId, true);
+}
+
+// ══════════ 运行日志 ══════════
+async function loadRuntimeLogs(silent=false){
+  const el = document.getElementById("runtime-console");
+  if (!el) return;
+  const count = document.getElementById("runtime-lines").value || "300";
+  if (!silent) el.textContent = "加载中…";
+  const r = await api("GET", "/api/system/logs?lines="+encodeURIComponent(count));
+  document.getElementById("runtime-log-path").textContent =
+    r.log_file ? `日志文件：${r.log_file}` : "";
+  if (!r.success){
+    if (!silent) el.textContent = r.message || "加载失败";
+    return;
+  }
+  const text = (r.lines || []).join("");
+  if (text !== el.textContent){
+    el.textContent = text || "运行日志暂时为空";
+    if (document.getElementById("runtime-auto").checked) el.scrollTop = el.scrollHeight;
+  }
+}
+
+// ══════════ API 调用 ══════════
+let callLibApis = [];
+let callSelectedApiId = "";
+let callLastResult = null;
+
+async function loadCallAccounts(){
+  const r = await api("GET", "/api/auth/accounts");
+  const sel = document.getElementById("call-account");
+  const previous = sel.value;
+  const av = r.available_accounts || r.accounts || [];
+  sel.innerHTML = '<option value="">当前账号（默认）</option>' +
+    av.map(a=>`<option value="${esc(a.username)}">${esc(a.username)}${a.is_current?" (当前)":""}</option>`).join("");
+  if (previous && av.some(a=>a.username===previous)) sel.value = previous;
+}
+async function loadApiLibForCall(){
+  const r = await api("GET", "/api/api-lib/list");
+  callLibApis = r.apis || [];
+  document.getElementById("call-api-count").textContent = callLibApis.length;
+  renderCallApiList(document.getElementById("call-api-search").value || "");
+}
+function renderCallApiList(keyword=""){
+  const q = String(keyword || "").trim().toLowerCase();
+  const rows = callLibApis.filter(a=>{
+    if (!q) return true;
+    return [a.name,a.nav_note,a.url,a.description].join(" ").toLowerCase().includes(q);
+  });
+  const el = document.getElementById("call-api-list");
+  el.innerHTML = rows.length ? rows.map(a=>`
+    <button class="call-api-item ${a.id===callSelectedApiId?"active":""}" onclick="selectCallApi('${esc(a.id)}')">
+      <div class="name">${esc(a.name)}</div>
+      <div class="meta">${esc(a.method||"POST")} · ${esc(a.nav_note || a.url || "")}</div>
+    </button>`).join("") : '<div class="hint">没有匹配的接口</div>';
+}
+function selectCallApi(id){
+  const a = callLibApis.find(x=>x.id===id);
+  if (!a) return;
+  callSelectedApiId = id;
+  document.getElementById("call-title").textContent = a.name || "自定义请求";
+  document.getElementById("call-method").value = (a.method || "POST").toUpperCase();
+  document.getElementById("call-url").value = a.url || "";
+  document.getElementById("call-body").value = JSON.stringify(a.params || {}, null, 2);
+  document.getElementById("call-msg").textContent = "";
+  renderCallApiList(document.getElementById("call-api-search").value || "");
+  updateCallCode();
+}
+function switchCallTab(name){
+  document.querySelectorAll(".api-response-tab").forEach(x=>x.classList.toggle("active",x.dataset.callTab===name));
+  ["result","code","docs"].forEach(x=>{
+    document.getElementById("call-tab-"+x).style.display = x===name ? "" : "none";
+  });
+}
+function formatCallBody(){
+  const el = document.getElementById("call-body");
+  try {
+    el.value = JSON.stringify(JSON.parse(el.value || "{}"), null, 2);
+    document.getElementById("call-msg").textContent = "JSON 已格式化";
+  } catch(e) {
+    document.getElementById("call-msg").textContent = "请求体 JSON 格式错误";
+  }
+}
+function currentCallRequest(){
+  const url = document.getElementById("call-url").value.trim();
+  const method = document.getElementById("call-method").value;
+  const raw = document.getElementById("call-body").value.trim();
+  const body = raw ? JSON.parse(raw) : {};
+  const account = document.getElementById("call-account").value;
+  return {url, method, body, account};
+}
+function updateCallCode(){
+  try {
+    const req = currentCallRequest();
+    const uid = localStorage.getItem("lx_uid") || "YOUR_USER_ID";
+    const body = JSON.stringify(req.body, null, 2);
+    const token = "YOUR_USER_TOKEN";
+    const payload = {
+      url:req.url, method:req.method, body:req.body
+    };
+    if (req.account) payload.account = req.account;
+    const py = `import requests\n\nresp = requests.request(\n    "${req.method}",\n    "${location.origin}/api/proxy",\n    headers={\n        "X-User-Id": "${uid}",\n        "X-User-Token": "${token}",\n        "Content-Type": "application/json",\n    },\n    json=${JSON.stringify(payload, null, 4)},\n    timeout=600,\n)\nprint(resp.status_code)\nprint(resp.json())\n`;
+    const curlBody = JSON.stringify(payload).replace(/'/g,"'\\''");
+    const curl = `curl -X ${req.method} "${location.origin}/api/proxy" \\\n  -H "X-User-Id: ${uid}" \\\n  -H "X-User-Token: ${token}" \\\n  -H "Content-Type: application/json" \\\n  -d '${curlBody}'`;
+    document.getElementById("call-code").textContent = `# Python\n${py}\n# cURL\n${curl}`;
+  } catch(e) {
+    document.getElementById("call-code").textContent = "请求体 JSON 格式错误，暂无法生成示例代码。";
+  }
+}
+async function callApi(){
+  const m = document.getElementById("call-msg");
+  const btn = document.getElementById("call-send-btn");
+  let req;
+  try { req = currentCallRequest(); }
+  catch(e){ m.textContent = "请求体 JSON 格式错误"; m.className = "msg err"; return; }
+  if (!req.url){ m.textContent = "请求 URL 必填"; m.className = "msg err"; return; }
+  const auto = document.getElementById("call-auto").checked;
+  const selected = callLibApis.find(a=>a.id===callSelectedApiId && a.url===req.url);
+  const payload = selected
+    ? {api_id:selected.id, body:req.body, method:req.method, auto_pagination:auto}
+    : {url:req.url, body:req.body, method:req.method, auto_pagination:auto};
+  if (req.account) payload.account = req.account;
+  m.textContent = "请求执行中…";
+  m.className = "msg";
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> 调试中…';
+  document.getElementById("call-response-status").textContent = "请求执行中…";
+  document.getElementById("call-response-status").className = "api-response-status";
+  switchCallTab("result");
+  const r = await api("POST", "/api/proxy", payload);
+  btn.disabled = false; btn.textContent = "开始调试";
+  callLastResult = r;
+  const data = r.data || [];
+  const returned = Array.isArray(data) ? data.length : (data && typeof data === "object" ? "对象" : "—");
+  const httpStatus = r.error==="task_cancelled" ? 499 : (r.success ? 200 : 400);
+  const statusEl = document.getElementById("call-response-status");
+  statusEl.textContent = r.success ? `调用成功 · HTTP ${httpStatus}` : `调用失败 · HTTP ${httpStatus} · ${r.message || ""}`;
+  statusEl.className = "api-response-status " + (r.success ? "ok" : "err");
+  document.getElementById("call-response-meta").innerHTML = `
+    <span>状态码 <b class="mono">${httpStatus}</b></span>
+    <span>total <b class="mono">${r.total ?? "-"}</b></span>
+    <span>返回 <b class="mono">${returned}</b></span>
+    <span>页数 <b class="mono">${r.pages ?? "-"}</b></span>
+    <span>耗时 <b class="mono">${r.duration!=null?Number(r.duration).toFixed(2)+"s":"-"}</b></span>
+    <span>任务 <b class="mono">${esc(r.task_id||"-")}</b></span>`;
+  const responsePreview = {
+    success:r.success, error:r.error, message:r.message,
+    total:r.total, pages:r.pages, returned,
+    data:Array.isArray(data) && data.length>50
+      ? {preview:data.slice(0,50),truncated:true,total_items:data.length}
+      : data
+  };
+  document.getElementById("call-result").textContent = JSON.stringify(responsePreview, null, 2);
+  updateCallCode();
+  let saved = "";
+  if (r.success && !selected && req.url && document.getElementById("call-autosave").checked){
+    saved = await autoSaveLib(req.url, req.body);
+  }
+  m.textContent = r.success ? `成功：total=${r.total}，本次返回 ${returned} 条${saved?"，" + saved:""}` : (r.message||"失败");
+  document.getElementById("call-msg").className = "msg " + (r.success?"ok":"err");
+  if (saved) loadApiLibForCall();
+}
+
+["call-url","call-method","call-body","call-account"].forEach(id=>{
+  const el = document.getElementById(id);
+  const update = ()=>{
+    if (id === "call-url"){
+      const selected = callLibApis.find(a=>a.id===callSelectedApiId);
+      if (!selected || selected.url !== el.value.trim()){
+        callSelectedApiId = "";
+        document.getElementById("call-title").textContent = "自定义请求";
+        renderCallApiList(document.getElementById("call-api-search").value || "");
+      }
+    }
+    updateCallCode();
+  };
+  el.addEventListener("input", update);
+  el.addEventListener("change", update);
+});
+
+// 自定义 URL 调用成功后，自动保存到接口库（同 URL 已存在则跳过）
+async function autoSaveLib(url, body){
+  try {
+    const list = await api("GET", "/api/api-lib/list");
+    if ((list.apis||[]).some(a => a.url === url)) return "已在接口库中";
+    const seg = url.split("/").filter(Boolean).pop() || "自定义接口";
+    const name = (seg.charAt(0).toUpperCase() + seg.slice(1)).replace(/[-_]/g, " ");
+    const r = await api("POST", "/api/api-lib/add", {
+      name, url, method: "POST", params: body||{},
+      description: "接口调用面板自定义添加", source: "manual",
+    });
+    return r.success ? "已自动保存到接口库" : ("自动存库失败: "+(r.message||""));
+  } catch(e){ return ""; }
+}
+
+// ══════════ AI 接口解析 ══════════
+let aiTrialOk = false;
+let aiParsed = false;
+let aiLastResponse = null;
+
+function setAiResponseState(text, cls="tag-off"){
+  const el = document.getElementById("ai-response-state");
+  el.textContent = text;
+  el.className = "tag " + cls;
+}
+function renderAiResponse(obj){
+  aiLastResponse = obj;
+  document.getElementById("ai-response-view").textContent = JSON.stringify(obj, null, 2);
+}
+function setAiTrialOk(ok, msg){
+  aiTrialOk = !!ok;
+  const btn = document.getElementById("ai-save-trigger-btn");
+  if (btn) btn.disabled = !aiParsed;
+  const hint = document.getElementById("ai-trial-hint");
+  if (hint){
+    hint.textContent = ok
+      ? "✅ 试调通过，可以点击「保存接口」。"
+      : (msg || "接口不通：试调未通过，请调整参数后重新试调。");
+  }
+  if (aiParsed) {
+    setAiResponseState(ok ? "试调通过" : "接口不通", ok ? "tag-ok" : "tag-err");
+  }
+}
+function readAiEditor(){
+  let params = {};
+  const ps = document.getElementById("ai-params").value.trim();
+  if (ps) params = JSON.parse(ps);
+  return {
+    name: document.getElementById("ai-name").value.trim(),
+    url: document.getElementById("ai-url").value.trim(),
+    method: document.getElementById("ai-method").value,
+    params,
+    description: document.getElementById("ai-desc").value.trim(),
+  };
+}
+async function aiParse(){
+  const text = document.getElementById("ai-text").value.trim();
+  const m = document.getElementById("ai-msg");
+  if (!text){ m.textContent = "请输入接口信息"; m.className = "msg err"; return; }
+  aiParsed = false;
+  aiTrialOk = false;
+  document.getElementById("ai-save-trigger-btn").disabled = true;
+  setAiResponseState("解析中", "tag-cur");
+  renderAiResponse({status:"running", message:"正在调用 DeepSeek 并试调接口…"});
+  const btn = document.getElementById("ai-btn");
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> AI 解析中...';
+  const r = await api("POST", "/api/ai/parse", {text, trial: true}, 300000);
+  btn.disabled = false; btn.textContent = "🔍 AI 解析";
+  if (!r.success){
+    m.textContent = r.message||"解析失败";
+    m.className="msg err";
+    renderAiResponse(r);
+    setAiResponseState("解析失败", "tag-err");
+    setAiTrialOk(false);
+    return;
+  }
+  aiParsed = true;
+  document.getElementById("ai-name").value = r.name || "";
+  document.getElementById("ai-url").value = r.url || "";
+  document.getElementById("ai-method").value = r.method || "POST";
+  document.getElementById("ai-params").value = JSON.stringify(r.params||{}, null, 2);
+  document.getElementById("ai-desc").value = r.description || "";
+  document.getElementById("ai-result-card").style.display = "";
+  document.getElementById("ai-save-trigger-btn").disabled = false;
+  renderAiResponse({
+    parsed: {
+      name:r.name, url:r.url, method:r.method,
+      params:r.params, description:r.description
+    },
+    trial:r.trial || {run:false}
+  });
+  const t = r.trial || {};
+  if (t.run && t.success){
+    m.textContent = `✅ 解析完成，试调通过（返回 ${t.returned} 条${t.total!=null ? "，total="+t.total : ""}）`;
+    m.className = "msg ok";
+    setAiTrialOk(true);
+  } else if (t.run){
+    m.textContent = `❌ 接口不通：${t.message || "接口调用失败"}（请调整参数后重新试调）`;
+    m.className = "msg err";
+    setAiTrialOk(false);
+  } else {
+    m.textContent = "解析完成，但尚未试调。请先点击「重新试调」。";
+    m.className = "msg err";
+    setAiTrialOk(false);
+  }
+}
+function openSaveApiModal(){
+  const m = document.getElementById("ai-msg");
+  if (!aiParsed){
+    m.textContent = "请先完成 AI 解析。";
+    m.className = "msg err";
+    return;
+  }
+  if (!aiTrialOk){
+    m.textContent = "接口不通：试调未通过，不能保存。请调整 URL、请求方式或参数后重新试调。";
+    m.className = "msg err";
+    return;
+  }
+  let def;
+  try { def = readAiEditor(); }
+  catch(e){ m.textContent = "参数 JSON 格式错误"; m.className = "msg err"; return; }
+  document.getElementById("ai-save-name").value = def.name;
+  document.getElementById("ai-save-nav-note").value = "";
+  document.getElementById("ai-save-url").value = def.url;
+  document.getElementById("ai-save-method").value = def.method;
+  document.getElementById("ai-save-params").value = JSON.stringify(def.params, null, 2);
+  document.getElementById("ai-save-desc").value = def.description;
+  document.getElementById("ai-save-modal-msg").textContent = "";
+  document.getElementById("ai-save-modal-msg").className = "msg";
+  document.getElementById("ai-save-modal").style.display = "flex";
+}
+function closeSaveApiModal(){
+  document.getElementById("ai-save-modal").style.display = "none";
+}
+async function confirmSaveApi(){
+  const m = document.getElementById("ai-save-modal-msg");
+  const btn = document.getElementById("ai-modal-save-btn");
+  const payload = {
+    name: document.getElementById("ai-save-name").value.trim(),
+    nav_note: document.getElementById("ai-save-nav-note").value.trim(),
+    url: document.getElementById("ai-save-url").value.trim(),
+    method: document.getElementById("ai-save-method").value,
+    description: document.getElementById("ai-save-desc").value.trim(),
+    source: "deepseek",
+  };
+  try {
+    const ps = document.getElementById("ai-save-params").value.trim();
+    payload.params = ps ? JSON.parse(ps) : {};
+  } catch(e) {
+    m.textContent = "Payload JSON 格式错误";
+    m.className = "msg err";
+    return;
+  }
+  if (!payload.name || !payload.url){
+    m.textContent = "接口名称和 URL 必填";
+    m.className = "msg err";
+    return;
+  }
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> 检测中...';
+  const trial = await api("POST", "/api/ai/trial", {
+    url:payload.url, method:payload.method, body:payload.params
+  }, 600000);
+  if (!trial.success){
+    btn.disabled = false; btn.textContent = "💾 保存到接口库";
+    m.textContent = `接口不通：${trial.message || "试调失败"}`;
+    m.className = "msg err";
+    setAiTrialOk(false, m.textContent);
+    return;
+  }
+  btn.innerHTML = '<span class="loader"></span> 保存中...';
+  const saved = await api("POST", "/api/api-lib/add", payload);
+  btn.disabled = false; btn.textContent = "💾 保存到接口库";
+  if (!saved.success){
+    m.textContent = saved.message || "保存失败";
+    m.className = "msg err";
+    return;
+  }
+  m.textContent = saved.message || "接口已保存";
+  m.className = "msg ok";
+  setTimeout(closeSaveApiModal, 500);
+  loadApiLib();
+}
+async function aiTestCall(){
+  let def;
+  try { def = readAiEditor(); }
+  catch(e){
+    const m = document.getElementById("ai-msg");
+    m.textContent = "参数 JSON 格式错误"; m.className = "msg err"; return;
+  }
+  if (!def.url){
+    const m = document.getElementById("ai-msg");
+    m.textContent = "URL 必填"; m.className = "msg err"; return;
+  }
+  const m = document.getElementById("ai-msg");
+  m.textContent = "试调中，请稍候...";
+  m.className = "msg";
+  setAiResponseState("试调中", "tag-cur");
+  const r = await api("POST", "/api/ai/trial", {url:def.url, method:def.method, body:def.params}, 600000);
+  const data = r.data;
+  const sample = Array.isArray(data) ? data.slice(0,3) : data;
+  renderAiResponse({
+    success:r.success, total:r.total, message:r.message,
+    returned:Array.isArray(data)?data.length:"-", sample
+  });
+  if (r.success){
+    m.textContent = `✅ 试调成功：total=${r.total ?? "-"} ${r.message || ""}`;
+    m.className = "msg ok";
+    setAiTrialOk(true);
+  } else {
+    m.textContent = `❌ 接口不通：${r.message || "未知错误"}`;
+    m.className = "msg err";
+    setAiTrialOk(false);
+  }
+}
+["ai-url","ai-method","ai-params"].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener("input", ()=>{
+    if (aiParsed && aiTrialOk) setAiTrialOk(false, "接口定义已修改，请重新试调。");
+  });
+  el.addEventListener("change", ()=>{
+    if (aiParsed && aiTrialOk) setAiTrialOk(false, "接口定义已修改，请重新试调。");
+  });
+});
+
+// ══════════ 接口库 ══════════
+const LIB_PAGE_SIZES = [20, 30, 50, 100, 200];
+const libState = {page:1, page_size:20, keyword:"", kind:"", source:"", method:"", apis:[]};
+
+function libKindTag(a){
+  const kind = a.kind || "web";
+  if (kind === "mcp") return '<span class="tag tag-warn">MCP</span>';
+  return '<span class="tag tag-cur">网页</span>';
+}
+function libSourceTag(a){
+  return a.source === "deepseek"
+    ? '<span class="tag tag-ok">AI</span>'
+    : '<span class="tag tag-off">手动</span>';
+}
+function libFiltered(){
+  const kw = libState.keyword.trim().toLowerCase();
+  return (libState.apis || []).filter(a=>{
+    if (libState.kind && (a.kind || "web") !== libState.kind) return false;
+    if (libState.source && (a.source || "manual") !== libState.source) return false;
+    if (libState.method && (a.method || "") !== libState.method) return false;
+    if (kw){
+      const hay = [a.name, a.nav_note, a.url, a.description, (a.meta||{}).tool].join(" ").toLowerCase();
+      if (hay.indexOf(kw) < 0) return false;
+    }
+    return true;
+  });
+}
+function renderLibStats(rows){
+  const total = rows.length;
+  const web = rows.filter(a=>(a.kind || "web") === "web").length;
+  const mcp = total - web;
+  const ai = rows.filter(a=>a.source === "deepseek").length;
+  document.getElementById("lib-stats").innerHTML = `
+    <div class="list-chip acc"><span class="k">接口总数</span><span class="v">${total}</span></div>
+    <div class="list-chip"><span class="k">网页 API</span><span class="v">${web}</span></div>
+    <div class="list-chip"><span class="k">MCP 工具</span><span class="v">${mcp}</span></div>
+    <div class="list-chip ok"><span class="k">AI 解析</span><span class="v">${ai}</span></div>`;
+}
+function renderLibTable(rows){
+  const el = document.getElementById("apilib-list");
+  if (!rows.length){
+    el.innerHTML = '<div class="list-empty">没有符合条件的接口。到「接口解析」用 AI 生成，或调整筛选条件。</div>';
+    return;
+  }
+  el.innerHTML = `
+    <div class="list-table-wrap">
+      <table class="list-table">
+        <thead><tr>
+          <th class="c-name">名称</th>
+          <th class="c-method">方法</th>
+          <th class="c-kind">类型</th>
+          <th class="c-source">来源</th>
+          <th class="c-url">接口 URL</th>
+          <th class="c-params">参数</th>
+          <th class="c-ops">操作</th>
+        </tr></thead>
+        <tbody>
+        ${rows.map(a=>{
+          const params = JSON.stringify(a.params || {});
+          const tool = ((a.meta||{}).tool) || "";
+          return `<tr>
+          <td class="c-name">
+            <span class="list-name">${esc(a.name)}</span>
+            ${a.nav_note?`<div class="list-sub">${esc(a.nav_note)}</div>`:""}
+            ${a.description?`<div class="list-sub list-clamp" title="${esc(a.description)}">${esc(a.description)}</div>`:""}
+            <div class="list-inline-tags">${libKindTag(a)}${libSourceTag(a)}</div>
+          </td>
+          <td class="mono c-method">${esc(a.method||"POST")}</td>
+          <td class="c-kind">${libKindTag(a)}</td>
+          <td class="c-source">${libSourceTag(a)}</td>
+          <td class="mono cell-wrap c-url" title="${esc(a.url)}">${esc(a.url||"-")}${
+            tool?`<div class="list-sub mono">tool: ${esc(tool)}</div>`:""}</td>
+          <td class="mono c-params" style="font-size:11px">
+            <span class="list-clamp" title="${esc(params)}">${esc(short(params,180)) || "-"}</span>
+          </td>
+          <td class="c-ops">
+            <div class="list-ops">
+              <button class="btn btn-sm btn-ghost" onclick="editApi('${esc(a.id)}')">编辑</button>
+              <button class="btn btn-sm btn-danger" onclick="delApi('${esc(a.id)}')">删除</button>
+            </div>
+          </td>
+        </tr>`;}).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+function renderLibPager(total, page, pages, size){
+  const el = document.getElementById("lib-pager");
+  const from = total ? (page-1)*size+1 : 0, to = Math.min(page*size, total);
+  let winFrom = Math.max(1, page-2), winTo = Math.min(pages, winFrom+4);
+  winFrom = Math.max(1, winTo-4);
+  const pageBtns = [];
+  for (let i=winFrom;i<=winTo;i++){
+    pageBtns.push(`<button class="pg-btn${i===page?" active":""}" onclick="libGoPage(${i})">${i}</button>`);
+  }
+  const sizeOpts = LIB_PAGE_SIZES.map(n=>`<option value="${n}"${n===size?" selected":""}>${n}</option>`).join("");
+  el.innerHTML = `
+    <div class="pg-info">共 <b>${total}</b> 个接口 · 第 ${page}/${pages} 页${total?` · 当前显示 ${from}-${to}`:""}</div>
+    <div class="pg-btns">
+      <button class="pg-btn" onclick="libGoPage(1)" ${page<=1?"disabled":""}>«</button>
+      <button class="pg-btn" onclick="libGoPage(${page-1})" ${page<=1?"disabled":""}>‹ 上一页</button>
+      ${winFrom>1?'<span class="pg-info">…</span>':""}
+      ${pageBtns.join("")}
+      ${winTo<pages?'<span class="pg-info">…</span>':""}
+      <button class="pg-btn" onclick="libGoPage(${page+1})" ${page>=pages?"disabled":""}>下一页 ›</button>
+      <button class="pg-btn" onclick="libGoPage(${pages})" ${page>=pages?"disabled":""}>»</button>
+      <div class="pg-size">每页
+        <select onchange="libSetSize(this.value)">${sizeOpts}</select> 个
+      </div>
+    </div>`;
+}
+function libRender(){
+  const rows = libFiltered();
+  const total = rows.length;
+  const size = libState.page_size;
+  const pages = Math.max(1, Math.ceil(total / size));
+  libState.page = Math.min(Math.max(1, libState.page), pages);
+  const start = (libState.page - 1) * size;
+  renderLibStats(rows);
+  renderLibTable(rows.slice(start, start + size));
+  renderLibPager(total, libState.page, pages, size);
+}
+async function loadApiLib(){
+  const el = document.getElementById("apilib-list");
+  el.innerHTML = '<div class="list-empty"><span class="loader"></span> 加载中…</div>';
+  const r = await api("GET", "/api/api-lib/list");
+  if (!r.success){
+    document.getElementById("lib-stats").innerHTML = "";
+    document.getElementById("lib-pager").innerHTML = "";
+    el.innerHTML = `<div class="list-empty err">加载失败：${esc(r.message||"未知错误")}</div>`;
+    return;
+  }
+  libState.apis = r.apis || [];
+  // 新增的接口排在前面，便于刚添加/导入后立即看到
+  libState.apis.sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  libRender();
+}
+
+function libQuery(){
+  libState.keyword = document.getElementById("lib-keyword").value.trim();
+  libState.kind = document.getElementById("lib-kind").value;
+  libState.source = document.getElementById("lib-source").value;
+  libState.method = document.getElementById("lib-method").value;
+  libState.page = 1;
+  libRender();
+}
+function libReset(){
+  document.getElementById("lib-keyword").value = "";
+  document.getElementById("lib-kind").value = "";
+  document.getElementById("lib-source").value = "";
+  document.getElementById("lib-method").value = "";
+  libState.keyword = ""; libState.kind = ""; libState.source = ""; libState.method = "";
+  libState.page = 1;
+  libRender();
+}
+function libGoPage(p){
+  if (!p || p < 1) return;
+  libState.page = p;
+  libRender();
+}
+function libSetSize(v){
+  libState.page_size = parseInt(v,10) || 20;
+  libState.page = 1;
+  libRender();
+}
+
+async function exportApiLib(){
+  const r = await api("GET", "/api/api-lib/export");
+  if (!r.success){ alert(r.message || "导出失败"); return; }
+  const blob = new Blob([JSON.stringify(r.apis || [], null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "lingxing_api_lib_" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(a.href);
+}
+
+function importApiLibFile(file){
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    let items = [];
+    try {
+      const obj = JSON.parse(reader.result);
+      items = Array.isArray(obj) ? obj : (obj.apis || obj.items || []);
+    } catch(e){ alert("JSON 解析失败: " + e.message); return; }
+    if (!items.length){ alert("文件中没有接口条目"); return; }
+    const r = await api("POST", "/api/api-lib/import", {apis: items}, 120000);
+    alert(r.message || (r.success ? "导入成功" : "导入失败"));
+    loadApiLib();
+  };
+  reader.readAsText(file);
+}
+function editApi(id){
+  api("GET", "/api/api-lib/list").then(r=>{
+    const a = (r.apis||[]).find(x=>x.id===id);
+    if (!a) return;
+    document.getElementById("lib-edit-id").value = a.id;
+    document.getElementById("lib-edit-name").value = a.name||"";
+    document.getElementById("lib-edit-nav-note").value = a.nav_note||"";
+    document.getElementById("lib-edit-url").value = a.url||"";
+    document.getElementById("lib-edit-method").value = a.method||"POST";
+    document.getElementById("lib-edit-params").value = JSON.stringify(a.params||{}, null, 2);
+    document.getElementById("lib-edit-desc").value = a.description||"";
+    document.getElementById("lib-edit-msg").textContent = "";
+    document.getElementById("apilib-edit-card").style.display = "";
+  });
+}
+async function saveLibEdit(){
+  let params = {};
+  const ps = document.getElementById("lib-edit-params").value.trim();
+  if (ps){ try { params = JSON.parse(ps); } catch(e){ document.getElementById("lib-edit-msg").textContent="参数 JSON 格式错误"; return; } }
+  const r = await api("POST", "/api/api-lib/update", {
+    api_id: document.getElementById("lib-edit-id").value,
+    name: document.getElementById("lib-edit-name").value.trim(),
+    nav_note: document.getElementById("lib-edit-nav-note").value.trim(),
+    url: document.getElementById("lib-edit-url").value.trim(),
+    method: document.getElementById("lib-edit-method").value,
+    params, description: document.getElementById("lib-edit-desc").value.trim(),
+  });
+  const m = document.getElementById("lib-edit-msg");
+  m.textContent = r.message || (r.success?"已保存":"失败");
+  m.className = "msg " + (r.success?"ok":"err");
+  if (r.success){ document.getElementById("apilib-edit-card").style.display="none"; loadApiLib(); }
+}
+async function delApi(id){
+  if (!confirm("确认删除该接口？")) return;
+  const r = await api("POST", "/api/api-lib/delete", {api_id:id});
+  alert(r.message || "已删除");
+  loadApiLib();
+}
+
+// ══════════ 数据仓库 ══════════
+const DATA_PAGE_SIZES = [20, 50, 100, 200];
+const dataState = {
+  datasets: [], account: "", page: 1, page_size: 20,
+  tab: "records", stats: null, fieldsLoaded: false
+};
+function dataFilterParams(includePage=true){
+  const p = new URLSearchParams();
+  if (dataState.account) p.set("account", dataState.account);
+  p.set("start", document.getElementById("data-start").value || "");
+  p.set("end", document.getElementById("data-end").value || "");
+  p.set("status", document.getElementById("data-status").value || "all");
+  p.set("url", document.getElementById("data-url").value.trim());
+  p.set("keyword", document.getElementById("data-keyword").value.trim());
+  if (includePage){
+    p.set("page", dataState.page);
+    p.set("page_size", dataState.page_size);
+  }
+  return p;
+}
+function fmtDataTime(value){
+  if (!value) return "-";
+  const d = new Date(value);
+  return isNaN(d.getTime()) ? String(value).replace("T"," ") : d.toLocaleString();
+}
+function dataUrlLabel(url){
+  try {
+    const u = new URL(url);
+    const parts = u.pathname.split("/").filter(Boolean);
+    return parts.slice(-2).join("/") || u.host;
+  } catch(e) { return url || "-"; }
+}
+async function loadTables(){
+  const r = await api("GET", "/api/data/overview");
+  dataState.datasets = r.datasets || [];
+  document.getElementById("data-dataset-count").textContent = dataState.datasets.length;
+  renderDataDatasets();
+  if (!dataState.datasets.length){
+    document.getElementById("data-overview-cards").innerHTML = "";
+    document.getElementById("data-dataset-list").innerHTML = '<div class="hint">暂无数据。成功调用接口并达到入库条件后会创建数据集。</div>';
+    document.getElementById("data-record-list").innerHTML = '<div class="log-empty">暂无归档数据</div>';
+    document.getElementById("data-current-title").textContent = "暂无数据集";
+    return;
+  }
+  const exists = dataState.datasets.some(x=>x.account===dataState.account);
+  if (!exists) dataState.account = dataState.datasets[0].account;
+  await selectDataset(dataState.account);
+}
+function renderDataDatasets(){
+  document.getElementById("data-dataset-list").innerHTML = dataState.datasets.map(x=>`
+    <button class="data-dataset-item ${x.account===dataState.account?"active":""}" onclick="selectDataset('${encArg(x.account)}')">
+      <div class="name">${esc(x.account)}</div>
+      <div class="meta"><span>${x.records} 条记录</span><span>${x.interfaces} 个接口</span></div>
+      <div class="meta"><span>${esc(fmtDataTime(x.latest))}</span></div>
+    </button>`).join("");
+}
+async function selectDataset(account){
+  dataState.account = account;
+  dataState.page = 1;
+  dataState.fieldsLoaded = false;
+  renderDataDatasets();
+  const ds = dataState.datasets.find(x=>x.account===account) || {};
+  document.getElementById("data-current-title").textContent = "数据集：" + account;
+  document.getElementById("data-current-sub").textContent =
+    `${ds.records||0} 条归档记录 · ${ds.interfaces||0} 个接口 · 最近入库 ${fmtDataTime(ds.latest)}`;
+  await refreshDataWorkspace();
+}
+async function refreshDataWorkspace(){
+  if (!dataState.account) return;
+  const params = dataFilterParams(true);
+  const statsParams = dataFilterParams(false);
+  const [page, stats] = await Promise.all([
+    api("GET", "/api/data/query?"+params.toString(), undefined, 120000),
+    api("GET", "/api/data/stats?"+statsParams.toString(), undefined, 120000),
+  ]);
+  renderDataOverview(page, stats);
+  renderDataRecords(page);
+  if (dataState.tab==="fields") await loadDataFields(true);
+  if (dataState.tab==="distribution") renderDataDistribution(stats);
+}
+function renderDataOverview(page, stats){
+  dataState.stats = stats;
+  const totalArchives = dataState.datasets.reduce((n,x)=>n+(x.records||0),0);
+  const cards = [
+    ["数据集", dataState.datasets.length, "acc"],
+    ["归档记录", page.total || 0, "ok"],
+    ["接口数量", stats.interfaces || 0, ""],
+    ["最近入库", fmtDataTime(stats.latest), ""],
+  ];
+  document.getElementById("data-overview-cards").innerHTML = cards.map(x=>
+    `<div class="data-kpi ${x[2]}"><div class="k">${x[0]}</div><div class="v">${esc(x[1])}</div></div>`).join("");
+  document.getElementById("data-current-sub").textContent =
+    `当前筛选 ${page.total||0} 条 · ${stats.interfaces||0} 个接口 · 全部数据集 ${totalArchives} 条`;
+}
+function renderDataRecords(r){
+  const rows = r.rows || [];
+  const el = document.getElementById("data-record-list");
+  if (!rows.length){
+    el.innerHTML = '<div class="log-empty">没有符合条件的数据记录</div>';
+    document.getElementById("data-pager").innerHTML = "";
+    return;
+  }
+  el.innerHTML = `<div class="data-table-wrap"><table class="data-record-table">
+    <thead><tr><th class="c-id">ID</th><th class="c-time">入库时间</th><th class="c-url">接口</th><th class="c-num">数据条数</th><th class="c-num">total</th><th class="c-num">状态</th><th class="c-op">操作</th></tr></thead>
+    <tbody>${rows.map(x=>`<tr>
+      <td class="mono">${x.id}</td>
+      <td class="mono">${esc(fmtDataTime(x.fetch_time))}</td>
+      <td class="wrap" title="${esc(x.api_url)}">${esc(dataUrlLabel(x.api_url))}<div class="list-sub mono">${esc(x.api_url)}</div></td>
+      <td class="mono">${x.item_count||0}</td>
+      <td class="mono">${x.total ?? "-"}</td>
+      <td>${x.status==="success"?'<span class="tag tag-ok">success</span>':`<span class="tag tag-warn">${esc(x.status||"-")}</span>`}</td>
+      <td><button class="btn btn-sm btn-ghost" onclick="openDataDetail(${x.id})">详情</button></td>
+    </tr>`).join("")}</tbody></table></div>`;
+  renderDataPager(r);
+}
+function renderDataPager(r){
+  const page = r.page||1, pages = r.pages||1, total = r.total||0;
+  const opts = DATA_PAGE_SIZES.map(n=>`<option value="${n}"${n===dataState.page_size?" selected":""}>${n}</option>`).join("");
+  document.getElementById("data-pager").innerHTML = `
+    <div>共 <b>${total}</b> 条 · 第 ${page}/${pages} 页</div>
+    <div class="task-actions">
+      <button class="btn btn-sm btn-ghost" onclick="dataGoPage(${page-1})" ${page<=1?"disabled":""}>上一页</button>
+      <button class="btn btn-sm btn-ghost" onclick="dataGoPage(${page+1})" ${page>=pages?"disabled":""}>下一页</button>
+      <label class="hint" style="display:flex;gap:5px;align-items:center;margin:0">每页
+        <select onchange="dataSetPageSize(this.value)">${opts}</select> 条
+      </label>
+    </div>`;
+}
+async function queryData(reset=true){
+  if (!dataState.account) return;
+  if (reset) dataState.page = 1;
+  dataState.fieldsLoaded = false;
+  await refreshDataWorkspace();
+}
+function resetDataFilters(){
+  ["data-start","data-end","data-url","data-keyword"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("data-status").value = "all";
+  dataState.page = 1;
+  queryData(false);
+}
+function dataGoPage(page){
+  if (page<1) return;
+  dataState.page = page;
+  refreshDataWorkspace();
+}
+function dataSetPageSize(value){
+  dataState.page_size = parseInt(value,10)||20;
+  dataState.page = 1;
+  refreshDataWorkspace();
+}
+function switchDataTab(name){
+  dataState.tab = name;
+  document.querySelectorAll(".data-tab").forEach(x=>x.classList.toggle("active",x.dataset.dataTab===name));
+  ["records","fields","distribution"].forEach(x=>{
+    document.getElementById("data-tab-"+x).style.display = x===name ? "" : "none";
+  });
+  if (name==="fields") loadDataFields();
+  if (name==="distribution") renderDataDistribution(dataState.stats || {});
+}
+async function loadDataFields(force=false){
+  if (!dataState.account) return;
+  if (dataState.fieldsLoaded && !force) return;
+  const el = document.getElementById("data-field-list");
+  el.innerHTML = '<div class="log-empty"><span class="loader"></span> 分析字段中…</div>';
+  const p = dataFilterParams(false);
+  p.set("sample", "200");
+  const r = await api("GET", "/api/data/fields?"+p.toString(), undefined, 120000);
+  if (!r.success){ el.innerHTML = `<div class="log-empty err">${esc(r.message||"字段分析失败")}</div>`; return; }
+  dataState.fieldsLoaded = true;
+  document.getElementById("data-fields-summary").textContent =
+    `抽样 ${r.sample_archives||0} 个归档、${r.sample_records||0} 条业务记录；覆盖率按抽样记录计算。`;
+  const fields = r.fields || [];
+  el.innerHTML = fields.length ? `<div class="data-table-wrap"><table class="data-field-table">
+    <thead><tr><th>字段</th><th>覆盖率</th><th>类型</th><th>示例值</th></tr></thead>
+    <tbody>${fields.map(f=>`<tr>
+      <td class="mono">${esc(f.field)}</td>
+      <td><b>${f.coverage}%</b><div class="data-bar-track"><div class="data-bar-fill" style="width:${f.coverage}%"></div></div></td>
+      <td class="mono">${esc(Object.entries(f.types||{}).map(x=>x[0]+":"+x[1]).join(", "))}</td>
+      <td>${esc(f.example||"-")}</td>
+    </tr>`).join("")}</tbody></table></div>`
+    : '<div class="log-empty">当前抽样数据没有可分析的对象字段</div>';
+}
+function renderDataDistribution(stats){
+  dataState.stats = stats;
+  const ifaces = stats.interface_breakdown || [];
+  const maxIface = Math.max(1,...ifaces.map(x=>Number(x.records)||0));
+  document.getElementById("data-interface-dist").innerHTML = ifaces.length ? ifaces.map(x=>`
+    <div class="data-bar-row"><span title="${esc(x.api_url)}">${esc(dataUrlLabel(x.api_url))}</span>
+      <div class="data-bar-track"><div class="data-bar-fill" style="width:${(x.records/maxIface*100).toFixed(1)}%"></div></div>
+      <span class="mono">${x.records}</span></div>`).join("") : '<div class="hint">暂无接口分布数据</div>';
+  const daily = stats.daily || [];
+  const maxDay = Math.max(1,...daily.map(x=>Number(x.records)||0));
+  document.getElementById("data-daily-dist").innerHTML = daily.length ? daily.map(x=>`
+    <div class="data-bar-row"><span class="mono">${esc(x.day)}</span>
+      <div class="data-bar-track"><div class="data-bar-fill" style="width:${(x.records/maxDay*100).toFixed(1)}%"></div></div>
+      <span class="mono">${x.records}</span></div>`).join("") : '<div class="hint">暂无每日入库数据</div>';
+}
+async function openDataDetail(id){
+  const r = await api("GET", `/api/data/record?account=${encodeURIComponent(dataState.account)}&id=${encodeURIComponent(id)}`);
+  document.getElementById("data-detail-content").textContent =
+    r.success ? JSON.stringify(r.record, null, 2) : (r.message || "加载失败");
+  document.getElementById("data-detail-modal").style.display = "flex";
+}
+function closeDataDetail(){ document.getElementById("data-detail-modal").style.display = "none"; }
+async function exportData(format){
+  if (!dataState.account){ alert("请先选择数据集"); return; }
+  const p = dataFilterParams(false);
+  p.set("format", format);
+  p.set("limit", "10000");
+  const headers = {
+    "X-User-Id": localStorage.getItem("lx_uid") || "",
+    "X-User-Token": token || localStorage.getItem("lx_token") || "",
+  };
+  const resp = await fetch("/api/data/export?"+p.toString(), {headers});
+  if (!resp.ok){
+    let msg = "导出失败";
+    try { msg = (await resp.json()).message || msg; } catch(e){}
+    alert(msg); return;
+  }
+  const blob = await resp.blob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `lx_data_${dataState.account}.${format}`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+
+// ══════════ 日志 ══════════
+const LOG_PAGE_SIZES = [20, 30, 50, 100, 200];
+const logState = {page:1, page_size:20, scope:"all", user:"", status:"all", start:"", end:"",
+                  keyword:"", usersLoaded:false, serverTzOffset:0};
+const logTz = -new Date().getTimezoneOffset();  // 浏览器时区相对 UTC 的分钟偏移
+
+function logParams(){
+  const p = new URLSearchParams();
+  p.set("scope", logState.scope);
+  if (logState.user) p.set("user", logState.user);
+  p.set("status", logState.status || "all");
+  if (logState.start) p.set("start", logState.start);
+  if (logState.end) p.set("end", logState.end);
+  if (logState.keyword) p.set("keyword", logState.keyword);
+  p.set("tz", logTz);
+  p.set("page", logState.page);
+  p.set("page_size", logState.page_size);
+  return p.toString();
+}
+
+async function loadLogUsers(){
+  if (logState.usersLoaded) return;
+  const sel = document.getElementById("log-user");
+  const me = localStorage.getItem("lx_uid");
+  const r = await api("GET", "/api/logs/users");
+  const users = r.users || [];
+  sel.innerHTML = '<option value="">全部用户</option>' + users.map(u=>{
+    const label = (u.user_id||"-") + (u.company_id ? `（${u.company_id}）` : "") + (u.user_id===me ? " · 我" : "");
+    return `<option value="${esc(u.user_id)}">${esc(label)}</option>`;
+  }).join("");
+  if (!users.some(u=>u.user_id===me)) {
+    sel.innerHTML += `<option value="${esc(me)}">${esc(me)} · 我</option>`;
+  }
+  logState.usersLoaded = true;
+  sel.value = logState.user;
+}
+
+function pad2(n){ return n<10 ? "0"+n : ""+n; }
+function fmtDateObj(d){
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ` +
+         `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+}
+function fmtLogTime(log){
+  // 新日志带 UTC 秒级时间戳：按浏览器本地时区展示
+  if (log && typeof log.ts === "number" && isFinite(log.ts)) {
+    const d = new Date(log.ts * 1000);
+    if (!isNaN(d.getTime())) return fmtDateObj(d);
+  }
+  const s = String((log && log.timestamp) || "");
+  // 旧日志的 timestamp 是服务器本地时间：先换算成 UTC 再转浏览器本地时区
+  const naive = s.slice(0,19).replace(" ","T");
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(naive)) {
+    const utcMs = Date.parse(naive + "Z") - (logState.serverTzOffset || 0) * 60000;
+    const d = new Date(utcMs);
+    if (!isNaN(d.getTime())) return fmtDateObj(d);
+  }
+  return s.length>=19 ? s.slice(0,19).replace("T"," ") : (s || "-");
+}
+
+function renderLogStats(r){
+  const total = r.total||0, ok = r.success_count||0, bad = r.fail_count||0;
+  const rate = total ? (ok/total*100) : 0;
+  document.getElementById("log-stats").innerHTML = `
+    <div class="log-chip acc"><span class="k">总调用</span><span class="v">${total}</span></div>
+    <div class="log-chip ok"><span class="k">成功</span><span class="v">${ok}</span></div>
+    <div class="log-chip bad"><span class="k">失败</span><span class="v">${bad}</span></div>
+    <div class="log-chip"><span class="k">成功率</span><span class="v">${rate.toFixed(1)}%</span></div>`;
+}
+
+function renderLogTable(logs){
+  const el = document.getElementById("log-list");
+  if (!logs.length){ el.innerHTML = '<div class="log-empty">没有符合条件的调用记录</div>'; return; }
+  el.innerHTML = `
+    <div class="log-table-wrap">
+      <table class="log-table">
+        <colgroup>
+          <col class="c-time">
+          <col class="c-user">
+          <col class="c-url">
+          <col class="c-status">
+          <col class="c-dur">
+          <col class="c-err">
+        </colgroup>
+        <thead><tr>
+          <th>时间</th>
+          <th>用户</th>
+          <th>接口 URL</th>
+          <th>状态</th>
+          <th>耗时</th>
+          <th class="col-err">备注</th>
+        </tr></thead>
+        <tbody>
+        ${logs.map(l=>`<tr class="${l.success?"":"log-row-fail"}">
+          <td class="mono">${esc(fmtLogTime(l))}</td>
+          <td class="mono">${esc(l.user_id||"-")}</td>
+          <td class="mono log-cell-url" title="${esc(l.url)}">${esc(l.url||"-")}${
+            (!l.success && l.error) ? `<span class="log-inline-err" title="${esc(l.error)}">${esc(l.error)}</span>` : ""}</td>
+          <td>${l.success?'<span class="tag tag-ok">成功</span>':'<span class="tag tag-err">失败</span>'}</td>
+          <td class="mono">${l.duration!=null?Number(l.duration).toFixed(1)+"s":"-"}</td>
+          <td class="log-cell-err col-err"><span class="log-clamp" title="${esc(l.error)}">${esc(l.error)||"-"}</span></td>
+        </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderLogPager(r){
+  const el = document.getElementById("log-pager");
+  const page = r.page||1, pages = r.pages||1, size = r.page_size||logState.page_size, total = r.total||0;
+  const from = total ? (page-1)*size+1 : 0, to = Math.min(page*size, total);
+  let winFrom = Math.max(1, page-2), winTo = Math.min(pages, winFrom+4);
+  winFrom = Math.max(1, winTo-4);
+  const pageBtns = [];
+  for (let i=winFrom;i<=winTo;i++){
+    pageBtns.push(`<button class="pg-btn${i===page?" active":""}" onclick="logGoPage(${i})">${i}</button>`);
+  }
+  const sizeOpts = LOG_PAGE_SIZES.map(n=>`<option value="${n}"${n===size?" selected":""}>${n}</option>`).join("");
+  el.innerHTML = `
+    <div class="pg-info">共 <b>${total}</b> 条记录 · 第 ${page}/${pages} 页${total?` · 当前显示 ${from}-${to}`:""}</div>
+    <div class="pg-btns">
+      <button class="pg-btn" onclick="logGoPage(1)" ${page<=1?"disabled":""}>«</button>
+      <button class="pg-btn" onclick="logGoPage(${page-1})" ${page<=1?"disabled":""}>‹ 上一页</button>
+      ${winFrom>1?'<span class="pg-info">…</span>':""}
+      ${pageBtns.join("")}
+      ${winTo<pages?'<span class="pg-info">…</span>':""}
+      <button class="pg-btn" onclick="logGoPage(${page+1})" ${page>=pages?"disabled":""}>下一页 ›</button>
+      <button class="pg-btn" onclick="logGoPage(${pages})" ${page>=pages?"disabled":""}>»</button>
+      <div class="pg-size">每页
+        <select onchange="logSetSize(this.value)">${sizeOpts}</select> 条
+      </div>
+    </div>`;
+}
+
+async function loadLogs(){
+  const wrap = document.getElementById("log-list");
+  wrap.innerHTML = '<div class="log-empty"><span class="loader"></span> 加载中…</div>';
+  await loadLogUsers();
+  const r = await api("GET", "/api/logs?" + logParams());
+  if (!r.success){
+    document.getElementById("log-stats").innerHTML = "";
+    document.getElementById("log-pager").innerHTML = "";
+    wrap.innerHTML = `<div class="log-empty err">加载失败：${esc(r.message||"未知错误")}</div>`;
+    return;
+  }
+  logState.page = r.page || logState.page;
+  logState.page_size = r.page_size || logState.page_size;
+  if (typeof r.server_tz_offset === "number") logState.serverTzOffset = r.server_tz_offset;
+  renderLogStats(r);
+  renderLogTable(r.logs || []);
+  renderLogPager(r);
+}
+
+function logGoPage(p){
+  if (!p || p < 1) return;
+  logState.page = p;
+  loadLogs();
+}
+function logSetSize(v){
+  logState.page_size = parseInt(v,10) || 20;
+  logState.page = 1;
+  loadLogs();
+}
+function logQuery(){
+  logState.start = document.getElementById("log-start").value;
+  logState.end = document.getElementById("log-end").value;
+  logState.user = document.getElementById("log-user").value;
+  logState.status = document.getElementById("log-status").value || "all";
+  logState.keyword = document.getElementById("log-keyword").value.trim();
+  logState.scope = "all";
+  logState.page = 1;
+  loadLogs();
+}
+function logReset(){
+  document.getElementById("log-start").value = "";
+  document.getElementById("log-end").value = "";
+  document.getElementById("log-user").value = "";
+  document.getElementById("log-status").value = "all";
+  document.getElementById("log-keyword").value = "";
+  logState.start = ""; logState.end = ""; logState.user = "";
+  logState.status = "all"; logState.keyword = "";
+  logState.scope = "all"; logState.page = 1;
+  loadLogs();
+}
+
+// ══════════ 初始化 ══════════
+(async function init(){
+  await loadPortalStatus();
+  if (await loadPortalSession()) return;
+  const uid = localStorage.getItem("lx_uid");
+  if (!uid) return;
+  document.getElementById("login-user").value = uid;
+  // 恢复持久化 token，校验通过则直接进入（无需重新登录）
+  const t = localStorage.getItem("lx_token");
+  if (t) {
+    token = t;
+    const r = await api("GET", "/api/user/info");
+    if (r && r.success) { enterMain(); return; }
+    localStorage.removeItem("lx_token");  // 后端会话已失效，清掉待重新登录
+  }
+  document.getElementById("login-err").textContent = "会话已过期，请重新登录";
+})();
+</script>
+</body>
+</html>

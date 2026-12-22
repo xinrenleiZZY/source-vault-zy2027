@@ -1,0 +1,26 @@
+{
+  "id": "purchase-monitor",
+  "name": "采购群监控",
+  "department": "采购部",
+  "version": "1.0.0",
+  "api_version": "v1",
+  "health": "/health",
+  "meta": "/meta",
+  "pages": [
+    { "id": "monitor", "label": "群监控面板", "path": "/monitor", "icon": "📡" },
+    { "id": "products", "label": "产品列表", "path": "/procurement/products", "icon": "📦" },
+    { "id": "config", "label": "采购部配置", "path": "/procurement/config", "icon": "⚙️" }
+  ],
+  "tasks": [
+    { "id": "message-worker", "name": "群消息持续监控", "trigger_type": "event", "page_path": "/monitor" }
+  ],
+  "ui": { "mode": "platform" },
+  "capabilities": [
+    "monitor.status",
+    "monitor.logs",
+    "monitor.products",
+    "monitor.start_stop",
+    "monitor.download",
+    "monitor.resend"
+  ]
+}

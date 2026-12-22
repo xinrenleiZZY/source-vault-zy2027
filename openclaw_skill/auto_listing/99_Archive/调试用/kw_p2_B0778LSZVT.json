@@ -1,0 +1,641 @@
+[
+  {
+    "marketplace": "US",
+    "keyword": "santa hats bulk",
+    "keywordCn": "圣诞老人帽子散装",
+    "keywordJp": "サンタ帽子バルク",
+    "departments": [
+      {
+        "code": "fashion",
+        "label": "Clothing, Shoes & Jewelry"
+      },
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "arts-crafts",
+        "label": "Arts, Crafts & Sewing"
+      }
+    ],
+    "month": "2026.05",
+    "supplement": "N",
+    "searches": 639,
+    "purchases": 78,
+    "purchaseRate": 0.1216,
+    "monopolyClickRate": 0.2456,
+    "products": 10494,
+    "adProducts": 23,
+    "supplyDemandRatio": 0.06,
+    "avgPrice": 27.99,
+    "avgRatings": null,
+    "avgRating": 4,
+    "bidMin": 0.41,
+    "bidMax": 0.68,
+    "bid": 0.54,
+    "cvsShareRate": 0.3125,
+    "wordCount": 3,
+    "titleDensity": 5,
+    "spr": 2,
+    "relevancy": 6.7,
+    "amazonChoice": true,
+    "searchRank": 1727748,
+    "trends": null,
+    "clicks": 295,
+    "impressions": 16234
+  },
+  {
+    "marketplace": "US",
+    "keyword": "mini santa hats",
+    "keywordCn": "迷你圣诞帽",
+    "keywordJp": "ミニサンタ帽子",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "arts-crafts",
+        "label": "Arts, Crafts & Sewing"
+      },
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "Y",
+    "searches": null,
+    "purchases": null,
+    "purchaseRate": null,
+    "monopolyClickRate": 0.3528,
+    "products": 3056,
+    "adProducts": 18,
+    "supplyDemandRatio": 0,
+    "avgPrice": 4.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.62,
+    "bidMax": 1.04,
+    "bid": 0.83,
+    "cvsShareRate": 0.3333,
+    "wordCount": 3,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": 26.7,
+    "amazonChoice": true,
+    "searchRank": null,
+    "trends": null,
+    "clicks": null,
+    "impressions": null
+  },
+  {
+    "marketplace": "US",
+    "keyword": "mini santa hat",
+    "keywordCn": "迷你圣诞帽",
+    "keywordJp": "ミニサンタ帽子",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "arts-crafts",
+        "label": "Arts, Crafts & Sewing"
+      },
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "Y",
+    "searches": null,
+    "purchases": null,
+    "purchaseRate": null,
+    "monopolyClickRate": 0.3492,
+    "products": 3682,
+    "adProducts": 18,
+    "supplyDemandRatio": 0,
+    "avgPrice": 4.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.52,
+    "bidMax": 0.86,
+    "bid": 0.69,
+    "cvsShareRate": 0.2594,
+    "wordCount": 3,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": 17.8,
+    "amazonChoice": true,
+    "searchRank": null,
+    "trends": null,
+    "clicks": null,
+    "impressions": null
+  },
+  {
+    "marketplace": "US",
+    "keyword": "small santa hat",
+    "keywordCn": "小圣诞老人帽子",
+    "keywordJp": "小さなサンタの帽子",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "fashion",
+        "label": "Clothing, Shoes & Jewelry"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "Y",
+    "searches": null,
+    "purchases": null,
+    "purchaseRate": null,
+    "monopolyClickRate": 0.3546,
+    "products": 61634,
+    "adProducts": 2,
+    "supplyDemandRatio": 0,
+    "avgPrice": 5.99,
+    "avgRatings": null,
+    "avgRating": 4.4,
+    "bidMin": 0.73,
+    "bidMax": 1.21,
+    "bid": 0.97,
+    "cvsShareRate": 0.2853,
+    "wordCount": 3,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": 13.3,
+    "amazonChoice": true,
+    "searchRank": null,
+    "trends": null,
+    "clicks": null,
+    "impressions": null
+  },
+  {
+    "marketplace": "US",
+    "keyword": "christmas silverware holders",
+    "keywordCn": "圣诞银器架",
+    "keywordJp": "クリスマスの銀器ホルダー",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "Y",
+    "searches": null,
+    "purchases": null,
+    "purchaseRate": null,
+    "monopolyClickRate": 0.2307,
+    "products": 13850,
+    "adProducts": 37,
+    "supplyDemandRatio": 0,
+    "avgPrice": 9.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.31,
+    "bidMax": 0.8,
+    "bid": 0.55,
+    "cvsShareRate": 0,
+    "wordCount": 3,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": 46.7,
+    "amazonChoice": true,
+    "searchRank": null,
+    "trends": null,
+    "clicks": null,
+    "impressions": null
+  },
+  {
+    "marketplace": "US",
+    "keyword": "utensil holder",
+    "keywordCn": "器皿架",
+    "keywordJp": "道具立て",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      }
+    ],
+    "month": "2026.05",
+    "supplement": "N",
+    "searches": 196684,
+    "purchases": 3875,
+    "purchaseRate": 0.0197,
+    "monopolyClickRate": 0.2708,
+    "products": 29844,
+    "adProducts": 455,
+    "supplyDemandRatio": 6.59,
+    "avgPrice": 19.99,
+    "avgRatings": null,
+    "avgRating": 4.8,
+    "bidMin": 0.77,
+    "bidMax": 1.2,
+    "bid": 1.05,
+    "cvsShareRate": 0.0564,
+    "wordCount": 2,
+    "titleDensity": 38,
+    "spr": 88,
+    "relevancy": 6.3,
+    "amazonChoice": true,
+    "searchRank": 2945,
+    "trends": null,
+    "clicks": 93689,
+    "impressions": 5063398
+  },
+  {
+    "marketplace": "US",
+    "keyword": "silverware caddy",
+    "keywordCn": "银器盒",
+    "keywordJp": "銀食器キャディ",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      }
+    ],
+    "month": "2026.05",
+    "supplement": "N",
+    "searches": 24285,
+    "purchases": 614,
+    "purchaseRate": 0.0253,
+    "monopolyClickRate": 0.1631,
+    "products": 2883,
+    "adProducts": 198,
+    "supplyDemandRatio": 8.42,
+    "avgPrice": 16.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.43,
+    "bidMax": 0.77,
+    "bid": 0.6,
+    "cvsShareRate": 0.1463,
+    "wordCount": 2,
+    "titleDensity": 21,
+    "spr": 15,
+    "relevancy": 9.4,
+    "amazonChoice": true,
+    "searchRank": 65838,
+    "trends": null,
+    "clicks": 10325,
+    "impressions": 640186
+  },
+  {
+    "marketplace": "US",
+    "keyword": "silverware holder",
+    "keywordCn": "银器架",
+    "keywordJp": "シルバーウェアホルダー",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      }
+    ],
+    "month": "2026.05",
+    "supplement": "N",
+    "searches": 23245,
+    "purchases": 651,
+    "purchaseRate": 0.028,
+    "monopolyClickRate": 0.2723,
+    "products": 9417,
+    "adProducts": 164,
+    "supplyDemandRatio": 2.47,
+    "avgPrice": 12.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.54,
+    "bidMax": 0.95,
+    "bid": 0.81,
+    "cvsShareRate": 0.2615,
+    "wordCount": 2,
+    "titleDensity": 11,
+    "spr": 15,
+    "relevancy": 15.6,
+    "amazonChoice": true,
+    "searchRank": 70917,
+    "trends": null,
+    "clicks": 9557,
+    "impressions": 547396
+  },
+  {
+    "marketplace": "US",
+    "keyword": "utensil caddy",
+    "keywordCn": "器皿盒",
+    "keywordJp": "ユティリティーキャディ",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "industrial",
+        "label": "Industrial & Scientific"
+      }
+    ],
+    "month": "2026.05",
+    "supplement": "N",
+    "searches": 22757,
+    "purchases": 423,
+    "purchaseRate": 0.0186,
+    "monopolyClickRate": 0.155,
+    "products": 5821,
+    "adProducts": 276,
+    "supplyDemandRatio": 3.91,
+    "avgPrice": 23.39,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.5,
+    "bidMax": 0.83,
+    "bid": 0.66,
+    "cvsShareRate": 0.1586,
+    "wordCount": 2,
+    "titleDensity": 13,
+    "spr": 10,
+    "relevancy": 9.4,
+    "amazonChoice": true,
+    "searchRank": 70506,
+    "trends": null,
+    "clicks": 11063,
+    "impressions": 673917
+  },
+  {
+    "marketplace": "US",
+    "keyword": "spoon holder",
+    "keywordCn": "勺子架",
+    "keywordJp": "スプーンホルダー",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      }
+    ],
+    "month": "2026.05",
+    "supplement": "N",
+    "searches": 19665,
+    "purchases": 385,
+    "purchaseRate": 0.0196,
+    "monopolyClickRate": 0.149,
+    "products": 16667,
+    "adProducts": 129,
+    "supplyDemandRatio": 1.18,
+    "avgPrice": 7.99,
+    "avgRatings": null,
+    "avgRating": 4.8,
+    "bidMin": 0.97,
+    "bidMax": 1.61,
+    "bid": 1.29,
+    "cvsShareRate": 0.1355,
+    "wordCount": 2,
+    "titleDensity": 24,
+    "spr": 9,
+    "relevancy": 6.3,
+    "amazonChoice": true,
+    "searchRank": 82152,
+    "trends": null,
+    "clicks": 8197,
+    "impressions": 502945
+  },
+  {
+    "marketplace": "US",
+    "keyword": "christmas cutlery holders for table",
+    "keywordCn": "圣诞餐具架",
+    "keywordJp": "クリスマスカトラリーホルダー（テーブル用",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "Y",
+    "searches": null,
+    "purchases": null,
+    "purchaseRate": null,
+    "monopolyClickRate": 0.2757,
+    "products": 3651,
+    "adProducts": 21,
+    "supplyDemandRatio": 0,
+    "avgPrice": 11.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": null,
+    "bidMax": null,
+    "bid": null,
+    "cvsShareRate": 0.1668,
+    "wordCount": 5,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": null,
+    "amazonChoice": true,
+    "searchRank": null,
+    "trends": null,
+    "clicks": null,
+    "impressions": null
+  },
+  {
+    "marketplace": "US",
+    "keyword": "holiday utensil holder",
+    "keywordCn": "节日餐具架",
+    "keywordJp": "ハロウィン用の調理器具収納",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "arts-crafts",
+        "label": "Arts, Crafts & Sewing"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "Y",
+    "searches": null,
+    "purchases": null,
+    "purchaseRate": null,
+    "monopolyClickRate": 0.4117,
+    "products": 3547,
+    "adProducts": 5,
+    "supplyDemandRatio": 0,
+    "avgPrice": 14.99,
+    "avgRatings": null,
+    "avgRating": 3.4,
+    "bidMin": 0.47,
+    "bidMax": 1.08,
+    "bid": 0.74,
+    "cvsShareRate": 0.2727,
+    "wordCount": 3,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": null,
+    "amazonChoice": true,
+    "searchRank": null,
+    "trends": null,
+    "clicks": null,
+    "impressions": null
+  },
+  {
+    "marketplace": "US",
+    "keyword": "christmas silverware holders pockets",
+    "keywordCn": "圣诞银器持有人口袋",
+    "keywordJp": "クリスマスの銀器ホルダーポケット",
+    "departments": [
+      {
+        "code": "garden",
+        "label": "Home / Garden"
+      },
+      {
+        "code": "mobile",
+        "label": "Cell Phones & Accessories"
+      },
+      {
+        "code": "tools",
+        "label": "Tools & Home Improvement"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "Y",
+    "searches": null,
+    "purchases": null,
+    "purchaseRate": null,
+    "monopolyClickRate": null,
+    "products": 2224,
+    "adProducts": null,
+    "supplyDemandRatio": 0,
+    "avgPrice": null,
+    "avgRatings": null,
+    "avgRating": null,
+    "bidMin": 0.42,
+    "bidMax": 0.53,
+    "bid": 0.47,
+    "cvsShareRate": null,
+    "wordCount": 4,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": null,
+    "amazonChoice": false,
+    "searchRank": null,
+    "trends": null,
+    "clicks": null,
+    "impressions": null
+  },
+  {
+    "marketplace": "US",
+    "keyword": "christmas silverware holder pockets",
+    "keywordCn": "圣诞银器架口袋",
+    "keywordJp": "クリスマス・シルバーウェア・ホルダー・ポケット",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "Y",
+    "searches": null,
+    "purchases": null,
+    "purchaseRate": null,
+    "monopolyClickRate": 0.1976,
+    "products": 240,
+    "adProducts": 5,
+    "supplyDemandRatio": 0,
+    "avgPrice": 19.9,
+    "avgRatings": null,
+    "avgRating": 4.8,
+    "bidMin": null,
+    "bidMax": null,
+    "bid": null,
+    "cvsShareRate": 0.0882,
+    "wordCount": 4,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": null,
+    "amazonChoice": true,
+    "searchRank": null,
+    "trends": null,
+    "clicks": null,
+    "impressions": null
+  },
+  {
+    "marketplace": "US",
+    "keyword": "christmas silverware holder pocket",
+    "keywordCn": "圣诞餐具收纳袋",
+    "keywordJp": "クリスマス用の銀器収納ポケット",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      },
+      {
+        "code": "handmade",
+        "label": "Handmade"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "Y",
+    "searches": null,
+    "purchases": null,
+    "purchaseRate": null,
+    "monopolyClickRate": 0.3287,
+    "products": 2183,
+    "adProducts": 15,
+    "supplyDemandRatio": 0,
+    "avgPrice": 8.99,
+    "avgRatings": null,
+    "avgRating": 4.4,
+    "bidMin": null,
+    "bidMax": null,
+    "bid": null,
+    "cvsShareRate": 0.1667,
+    "wordCount": 4,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": null,
+    "amazonChoice": true,
+    "searchRank": null,
+    "trends": null,
+    "clicks": null,
+    "impressions": null
+  }
+]

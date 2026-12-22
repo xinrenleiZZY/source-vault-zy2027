@@ -1,0 +1,56 @@
+{
+  "loginToDashboardVisibleMs": 2991,
+  "apiRequestCount": 7,
+  "counts": {
+    "/api/branding/logo": 2,
+    "/api/v1/iam/auth/refresh": 1,
+    "/api/portal/bootstrap": 1,
+    "/api/analytics/presence": 1,
+    "/api/notifications": 1,
+    "/api/portal/dashboard": 1
+  },
+  "entries": [
+    {
+      "path": "/api/branding/logo",
+      "start": 97.4,
+      "duration": 9.6,
+      "transferSize": 0
+    },
+    {
+      "path": "/api/branding/logo",
+      "start": 98.1,
+      "duration": 13.7,
+      "transferSize": 0
+    },
+    {
+      "path": "/api/v1/iam/auth/refresh",
+      "start": 102.4,
+      "duration": 276.2,
+      "transferSize": 1541
+    },
+    {
+      "path": "/api/portal/bootstrap",
+      "start": 382,
+      "duration": 260,
+      "transferSize": 12051
+    },
+    {
+      "path": "/api/analytics/presence",
+      "start": 672.6,
+      "duration": 132,
+      "transferSize": 329
+    },
+    {
+      "path": "/api/notifications",
+      "start": 673.1,
+      "duration": 117.1,
+      "transferSize": 926
+    },
+    {
+      "path": "/api/portal/dashboard",
+      "start": 673.5,
+      "duration": 406.2,
+      "transferSize": 16403
+    }
+  ]
+}

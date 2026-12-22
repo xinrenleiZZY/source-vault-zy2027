@@ -1,0 +1,196 @@
+name: attendance-svc
+
+services:
+  attendance-db:
+    image: postgres:16-alpine
+    container_name: attendance-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hr_attendance
+      POSTGRES_USER: attendance
+      POSTGRES_PASSWORD: ${ATTENDANCE_DB_PASSWORD:?ATTENDANCE_DB_PASSWORD is required}
+      TZ: Asia/Shanghai
+    volumes:
+      - attendance-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U attendance -d hr_attendance"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - attendance-network
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  attendance-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    image: attendance-api:0.1.0
+    container_name: attendance-api
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      DATABASE_URL: postgresql+psycopg://attendance:${ATTENDANCE_DB_PASSWORD:?ATTENDANCE_DB_PASSWORD is required}@attendance-db:5432/hr_attendance
+      HR_ATTENDANCE_SERVICE_TOKEN: ${HR_ATTENDANCE_SERVICE_TOKEN:?HR_ATTENDANCE_SERVICE_TOKEN is required}
+      SCHEDULER_ENABLED: ${SCHEDULER_ENABLED:-true}
+      CONNECTOR_SYNC_ENABLED: ${CONNECTOR_SYNC_ENABLED:-true}
+      CONNECTOR_SYNC_INTERVAL_HOURS: ${CONNECTOR_SYNC_INTERVAL_HOURS:-6}
+      FEISHU_WRITE_ENABLED: "false"
+      FEISHU_SCHEDULE_WRITE_ENABLED: "true"
+      FEISHU_SCHEDULER_APP_SECRET: ${FEISHU_SCHEDULER_APP_SECRET:-}
+      FEISHU_HR_REMINDER_APP_SECRET: ${FEISHU_HR_REMINDER_APP_SECRET:-}
+      FEISHU_JIUSHENG_ATTENDANCE_APP_SECRET: ${FEISHU_JIUSHENG_ATTENDANCE_APP_SECRET:-}
+      FEISHU_XUYU_ATTENDANCE_APP_SECRET: ${FEISHU_XUYU_ATTENDANCE_APP_SECRET:-}
+      FEISHU_JIUHUI_ATTENDANCE_APP_SECRET: ${FEISHU_JIUHUI_ATTENDANCE_APP_SECRET:-}
+      FEISHU_SENXUDA_ATTENDANCE_APP_SECRET: ${FEISHU_SENXUDA_ATTENDANCE_APP_SECRET:-}
+    depends_on:
+      attendance-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/hr-attendance/health', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    networks:
+      - attendance-network
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  attendance-web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmmirror.com}
+    image: attendance-web:0.1.0
+    container_name: attendance-web
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      ATTENDANCE_API_URL: http://attendance-api:8000
+      ATTENDANCE_SERVICE_TOKEN: ${HR_ATTENDANCE_SERVICE_TOKEN:?HR_ATTENDANCE_SERVICE_TOKEN is required}
+      ATTENDANCE_DEV_HEADERS_ENABLED: ${ATTENDANCE_DEV_HEADERS_ENABLED:-false}
+      ATTENDANCE_DEV_UID: ${ATTENDANCE_DEV_UID:-local-hr}
+      ATTENDANCE_DEV_TENANT_ID: ${ATTENDANCE_DEV_TENANT_ID:-1}
+      ATTENDANCE_DEV_NAME: ${ATTENDANCE_DEV_NAME:-本地人事}
+      ATTENDANCE_DEV_PERMISSIONS: ${ATTENDANCE_DEV_PERMISSIONS:-*}
+      ATTENDANCE_DEV_COMPANY_IDS: ${ATTENDANCE_DEV_COMPANY_IDS:-C_HUANRONG}
+      PORTAL_API_URL: ${PORTAL_API_URL:-http://host.docker.internal:6683}
+      PORTAL_WEB_URL: ${PORTAL_WEB_URL:-http://192.168.40.194:6690}
+      PORTAL_IAM_API_URL: ${PORTAL_IAM_API_URL:-http://host.docker.internal:6683}
+      PORTAL_JWKS_URL: ${PORTAL_JWKS_URL:-http://host.docker.internal:6683/api/v1/iam/.well-known/jwks.json}
+      PORTAL_ISSUER: ${PORTAL_ISSUER:-portal}
+      PORTAL_AUDIENCE: ${PORTAL_AUDIENCE:-portal}
+      PORTAL_COMPANY_SCOPE_MAP: ${PORTAL_COMPANY_SCOPE_MAP:-{}}
+      PORTAL_PUBLIC_BASE_URL: ${PORTAL_PUBLIC_BASE_URL:-http://192.168.0.193:7800}
+      ATTENDANCE_REQUIRED_PERMISSIONS: ${ATTENDANCE_REQUIRED_PERMISSIONS:-attendance:overview:read,attendance:company:read}
+      APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-false}
+      ATTENDANCE_BOOT_CONFIG_FILE: /app/data/boot.json
+    volumes:
+      - attendance-web-data:/app/data
+    ports:
+      - "0.0.0.0:7800:3000"
+    depends_on:
+      attendance-api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    networks:
+      - attendance-network
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    image: attendance-api:0.1.0
+    environment:
+      TZ: Asia/Shanghai
+      DATABASE_URL: postgresql+psycopg://attendance:${ATTENDANCE_DB_PASSWORD:?ATTENDANCE_DB_PASSWORD is required}@attendance-db:5432/hr_attendance
+    depends_on:
+      attendance-db:
+        condition: service_healthy
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    networks:
+      - attendance-network
+
+  db-backup:
+    profiles: ["tools"]
+    image: postgres:16-alpine
+    environment:
+      TZ: Asia/Shanghai
+      PGHOST: attendance-db
+      PGDATABASE: hr_attendance
+      PGUSER: attendance
+      PGPASSWORD: ${ATTENDANCE_DB_PASSWORD:?ATTENDANCE_DB_PASSWORD is required}
+    volumes:
+      - ../backups:/backups
+    depends_on:
+      attendance-db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        file="/backups/hr_attendance_$$(date +%Y%m%d_%H%M%S).dump"
+        pg_dump -Fc -f "$$file"
+        pg_restore -l "$$file" >/dev/null
+        echo "$$file"
+    restart: "no"
+    networks:
+      - attendance-network
+
+volumes:
+  attendance-db-data:
+    name: attendance-db-data
+  attendance-web-data:
+    name: attendance-web-data
+
+networks:
+  attendance-network:
+    name: attendance-network

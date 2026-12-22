@@ -1,0 +1,1905 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>API 文档 · 物流追踪实时库</title>
+<style>
+  :root {
+    color-scheme: light;
+    --accent: #4d6bfe;
+    --accent-hover: #3c56da;
+    --accent-soft: #eef1ff;
+    --accent-line: #cdd5ff;
+    --text: #20242c;
+    --text-strong: #111827;
+    --text-muted: #687080;
+    --text-faint: #8b93a3;
+    --bg: #ffffff;
+    --bg-soft: #f7f8fb;
+    --bg-side: #fbfbfd;
+    --border: #e5e7eb;
+    --border-strong: #d7dae1;
+    --code-bg: #10131a;
+    --code-text: #e8ebf2;
+    --code-muted: #9aa4b8;
+    --green: #11845b;
+    --green-soft: #eaf8f1;
+    --orange: #a15c00;
+    --orange-soft: #fff6e8;
+    --red: #c93636;
+    --red-soft: #fff0f0;
+    --shadow: 0 8px 28px rgba(23, 32, 60, .08);
+    --header-h: 64px;
+    --subnav-h: 48px;
+    --radius: 12px;
+    --mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+  }
+  body.dark {
+    color-scheme: dark;
+    --accent: #7f94ff;
+    --accent-hover: #9eaeff;
+    --accent-soft: #202743;
+    --accent-line: #3d4c82;
+    --text: #d9deea;
+    --text-strong: #f5f7fb;
+    --text-muted: #a3abba;
+    --text-faint: #7f8797;
+    --bg: #11141a;
+    --bg-soft: #171b23;
+    --bg-side: #141820;
+    --border: #282e39;
+    --border-strong: #363d49;
+    --code-bg: #090c12;
+    --code-text: #e8ebf2;
+    --code-muted: #929db1;
+    --green: #55d6a1;
+    --green-soft: #142b23;
+    --orange: #f6b85f;
+    --orange-soft: #2e2415;
+    --red: #ff8585;
+    --red-soft: #321b1e;
+    --shadow: 0 8px 28px rgba(0, 0, 0, .24);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+      "Microsoft YaHei", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    transition: background-color .2s, color .2s;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input { font: inherit; }
+  button { color: inherit; }
+  ::selection { background: var(--accent-soft); color: var(--text-strong); }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  .announcement {
+    position: relative;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 7px 54px;
+    background: #4d6bfe;
+    color: #fff;
+    font-size: 13px;
+    text-align: center;
+  }
+  .announcement a {
+    margin-left: 6px;
+    border-bottom: 1px solid rgba(255,255,255,.55);
+    font-weight: 650;
+  }
+  .announcement-close {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #fff;
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .announcement-close:hover { background: rgba(255,255,255,.14); }
+  body.announcement-hidden .announcement { display: none; }
+
+  .docs-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--header-h);
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(260px, 520px) minmax(220px, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 0 28px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+  }
+  .docs-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .docs-logo {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #4d6bfe, #18a77b);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    box-shadow: 0 5px 14px rgba(77,107,254,.22);
+  }
+  .brand-copy { min-width: 0; }
+  .brand-title {
+    display: block;
+    overflow: hidden;
+    color: var(--text-strong);
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    color: var(--text-faint);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: .08em;
+  }
+
+  .search { position: relative; width: 100%; }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background: var(--bg-soft);
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+  }
+  .search-box:focus-within {
+    border-color: var(--accent);
+    background: var(--bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent);
+  }
+  .search-box svg { flex: 0 0 auto; color: var(--text-faint); }
+  .search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .search input::placeholder { color: var(--text-faint); }
+  .keycap {
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--text-faint);
+    font-size: 10px;
+    line-height: 17px;
+  }
+  .search-results {
+    position: absolute;
+    top: 45px;
+    left: 0;
+    right: 0;
+    display: none;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .search-results.open { display: block; }
+  .search-result {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+  .search-result:hover, .search-result:focus {
+    outline: 0;
+    background: var(--accent-soft);
+  }
+  .search-result strong { display: block; color: var(--text-strong); font-size: 13px; }
+  .search-result span { display: block; color: var(--text-muted); font-size: 11px; }
+  .search-empty { padding: 18px 10px; color: var(--text-faint); text-align: center; font-size: 12px; }
+
+  .header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .header-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .header-action:hover { background: var(--bg-soft); color: var(--text-strong); }
+  .header-action.accent {
+    padding: 0 12px;
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .header-action.accent:hover { border-color: var(--accent); }
+  .menu-toggle { display: none; }
+
+  .subnav {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 35;
+    height: var(--subnav-h);
+    display: flex;
+    align-items: stretch;
+    gap: 30px;
+    padding: 0 28px 0 322px;
+    overflow-x: auto;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    scrollbar-width: none;
+  }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav a {
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .subnav a:hover, .subnav a.active {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .docs-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 900px) 210px;
+    justify-content: center;
+    gap: 42px;
+    max-width: 1510px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+  .sidebar {
+    position: sticky;
+    top: calc(var(--header-h) + var(--subnav-h));
+    align-self: start;
+    height: calc(100vh - var(--header-h) - var(--subnav-h));
+    overflow-y: auto;
+    padding: 26px 14px 80px 0;
+    background: var(--bg-side);
+    border-right: 1px solid var(--border);
+  }
+  .sidebar-group { margin-bottom: 22px; }
+  .sidebar-title {
+    margin: 0 12px 7px;
+    color: var(--text-faint);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  .sidebar a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 34px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .sidebar a:hover { background: var(--bg-soft); color: var(--text-strong); }
+  .sidebar a.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .method-mini {
+    flex: 0 0 auto;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .03em;
+  }
+  .sidebar a.active .method-mini { color: currentColor; }
+
+  .article {
+    min-width: 0;
+    padding: 42px 0 110px;
+  }
+  .doc-section {
+    scroll-margin-top: calc(var(--header-h) + var(--subnav-h) + 22px);
+    margin-bottom: 60px;
+  }
+  .doc-section > h2 {
+    margin: 0 0 14px;
+    color: var(--text-strong);
+    font-size: 25px;
+    line-height: 1.35;
+    letter-spacing: -.02em;
+  }
+  .doc-section > h2 .section-kicker {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+  }
+  h3 {
+    margin: 30px 0 10px;
+    color: var(--text-strong);
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  h4 {
+    margin: 20px 0 8px;
+    color: var(--text-strong);
+    font-size: 14px;
+  }
+  p { margin: 9px 0; color: var(--text-muted); }
+  .lead { color: var(--text-muted); font-size: 15px; line-height: 1.85; }
+  .inline-code,
+  p code,
+  td code,
+  .notice code {
+    padding: 2px 5px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg-soft);
+    color: var(--text-strong);
+    font-family: var(--mono);
+    font-size: .91em;
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    margin: 0 0 34px;
+    padding: 32px 34px 30px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background:
+      radial-gradient(circle at 92% 10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 31%),
+      linear-gradient(135deg, var(--bg), var(--bg-soft));
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -38px;
+    bottom: -58px;
+    width: 210px;
+    height: 210px;
+    border: 1px solid color-mix(in srgb, var(--accent) 19%, transparent);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 22px color-mix(in srgb, var(--accent) 3%, transparent),
+      0 0 0 54px color-mix(in srgb, var(--accent) 2%, transparent);
+    pointer-events: none;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+  }
+  .eyebrow::before { content: ""; width: 19px; height: 2px; background: var(--accent); }
+  .hero h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 36px;
+    line-height: 1.3;
+    letter-spacing: -.035em;
+  }
+  .hero .lead { position: relative; z-index: 1; max-width: 690px; margin: 13px 0 20px; }
+  .hero-meta { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+  .hero-badge strong { color: var(--text-strong); font-weight: 650; }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 13%, transparent);
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0 24px;
+  }
+  .quick-card {
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+  }
+  .quick-card .quick-label { color: var(--text-faint); font-size: 11px; font-weight: 650; letter-spacing: .04em; }
+  .quick-card .quick-value {
+    display: block;
+    overflow: hidden;
+    margin-top: 5px;
+    color: var(--text-strong);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .quick-card .quick-note { margin-top: 5px; color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 20px 0;
+    counter-reset: docs-step;
+  }
+  .step {
+    position: relative;
+    padding: 17px 16px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    counter-increment: docs-step;
+  }
+  .step::before {
+    content: counter(docs-step, decimal-leading-zero);
+    position: absolute;
+    top: 13px;
+    right: 14px;
+    color: var(--accent-line);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .step strong { display: block; padding-right: 27px; color: var(--text-strong); font-size: 13px; }
+  .step p { margin: 6px 0 0; font-size: 12px; line-height: 1.65; }
+
+  .notice {
+    display: flex;
+    gap: 11px;
+    margin: 17px 0;
+    padding: 13px 15px;
+    border: 1px solid var(--accent-line);
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .notice.warning {
+    border-color: color-mix(in srgb, var(--orange) 32%, var(--border));
+    background: var(--orange-soft);
+  }
+  .notice-icon {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .notice.warning .notice-icon { background: var(--orange); }
+  .notice strong { color: var(--text-strong); }
+
+  .endpoint {
+    margin: 16px 0 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgba(20, 27, 46, .03);
+  }
+  .endpoint-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 17px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .method {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .035em;
+  }
+  .method.get { background: var(--green-soft); color: var(--green); }
+  .method.post { background: var(--accent-soft); color: var(--accent); }
+  .endpoint-title { min-width: 0; flex: 1; }
+  .endpoint-path {
+    display: block;
+    overflow-wrap: anywhere;
+    color: var(--text-strong);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.45;
+  }
+  .endpoint-summary { margin: 3px 0 0; color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+  .endpoint-body { padding: 10px 18px 20px; }
+  .endpoint-body > p:first-child { margin-top: 8px; }
+  .endpoint-body h4 { margin-top: 20px; }
+  .endpoint-body h4:first-child { margin-top: 8px; }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .tag.required { background: var(--red-soft); color: var(--red); }
+  .tag.optional { background: var(--bg-soft); color: var(--text-muted); }
+
+  .table-wrap {
+    width: 100%;
+    margin: 11px 0 16px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 650;
+    text-align: left;
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--text-strong); white-space: nowrap; }
+  .mono-cell { font-family: var(--mono); font-size: 11px; }
+
+  .code-tabs { display: flex; gap: 2px; margin-top: 13px; padding: 0 2px; overflow-x: auto; scrollbar-width: none; }
+  .code-tabs::-webkit-scrollbar { display: none; }
+  .code-tab {
+    padding: 6px 11px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text-faint);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .code-tab:hover { color: var(--text); }
+  .code-tab.active { border-bottom-color: var(--accent); color: var(--accent); font-weight: 650; }
+  .code-panel { display: none; }
+  .code-panel.active { display: block; }
+  .code-block {
+    position: relative;
+    margin: 8px 0 16px;
+    border: 1px solid color-mix(in srgb, var(--code-bg) 70%, var(--border));
+    border-radius: 9px;
+    background: var(--code-bg);
+    overflow: hidden;
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 34px;
+    padding: 0 8px 0 13px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    color: var(--code-muted);
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+  .copy-button {
+    padding: 4px 7px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 5px;
+    background: rgba(255,255,255,.04);
+    color: #c4ccda;
+    font-family: inherit;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .copy-button:hover { background: rgba(255,255,255,.09); color: #fff; }
+  .copy-button.copied { border-color: rgba(95,216,165,.5); color: #82e2b9; }
+  pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    color: var(--code-text);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    tab-size: 2;
+  }
+  .tok-key { color: #9fbdff; }
+  .tok-str { color: #a6e3a1; }
+  .tok-num { color: #f7c56b; }
+  .tok-comment { color: #7b879b; }
+  .tok-cmd { color: #b692ff; }
+  .placeholder { color: #f0bb77; }
+
+  .endpoint-list { display: grid; gap: 8px; margin: 14px 0; }
+  .endpoint-row {
+    display: grid;
+    grid-template-columns: 54px minmax(170px, 1fr) minmax(180px, 1.4fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .endpoint-row .method { justify-self: start; }
+  .endpoint-row code { overflow-wrap: anywhere; color: var(--text-strong); font-family: var(--mono); font-size: 11px; }
+  .endpoint-row span { color: var(--text-muted); font-size: 12px; }
+
+  .timeline { position: relative; margin: 20px 0; padding-left: 24px; }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    bottom: 7px;
+    width: 1px;
+    background: var(--border-strong);
+  }
+  .timeline-item { position: relative; margin-bottom: 22px; }
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 6px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .timeline-item strong { color: var(--text-strong); }
+  .timeline-item p { margin: 3px 0 0; font-size: 12px; }
+
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + var(--subnav-h));
+    align-self: start;
+    max-height: calc(100vh - var(--header-h) - var(--subnav-h));
+    overflow-y: auto;
+    padding: 32px 0 65px;
+  }
+  .toc-title {
+    margin: 0 0 9px 11px;
+    color: var(--text-strong);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  .toc a {
+    display: block;
+    padding: 5px 10px 5px 12px;
+    border-left: 1px solid var(--border);
+    color: var(--text-faint);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .toc a:hover { color: var(--text); }
+  .toc a.active { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+  .footer {
+    margin-top: 70px;
+    padding: 24px 0 4px;
+    border-top: 1px solid var(--border);
+    color: var(--text-faint);
+    font-size: 11px;
+  }
+  .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .footer a { color: var(--accent); }
+  .toast {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 100;
+    max-width: min(360px, calc(100vw - 44px));
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--text-strong);
+    color: var(--bg);
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .18s, transform .18s;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  .sidebar-overlay { display: none; }
+
+  @media (max-width: 1240px) {
+    .docs-layout { grid-template-columns: 250px minmax(0, 1fr); gap: 34px; }
+    .toc { display: none; }
+  }
+  @media (max-width: 980px) {
+    .docs-header {
+      grid-template-columns: auto minmax(160px, 1fr) auto;
+      gap: 12px;
+      padding: 0 16px;
+    }
+    .brand-copy .brand-sub { display: none; }
+    .menu-toggle { display: inline-flex; }
+    .header-action.hide-tablet { display: none; }
+    .subnav { padding: 0 16px; gap: 22px; }
+    .docs-layout { display: block; max-width: 900px; padding: 0 22px; }
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: var(--header-h);
+      z-index: 45;
+      width: min(310px, 86vw);
+      height: calc(100vh - var(--header-h));
+      padding: 20px 14px 60px;
+      border-right: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transform: translateX(-102%);
+      transition: transform .2s ease;
+    }
+    .sidebar.open { transform: none; }
+    .sidebar-overlay {
+      position: fixed;
+      inset: var(--header-h) 0 0;
+      z-index: 44;
+      border: 0;
+      background: rgba(12, 16, 24, .32);
+    }
+    .sidebar-overlay.open { display: block; }
+    .article { padding-top: 28px; }
+  }
+  @media (max-width: 700px) {
+    :root { --header-h: 58px; --subnav-h: 44px; }
+    .announcement { justify-content: flex-start; padding-left: 14px; padding-right: 46px; font-size: 11px; }
+    .docs-header { grid-template-columns: auto minmax(0, 1fr) auto; padding: 0 12px; }
+    .search { min-width: 0; }
+    .docs-logo { width: 31px; height: 31px; flex-basis: 31px; }
+    .brand-copy { display: none; }
+    .header-action.accent { display: none; }
+    .header-actions { gap: 0; }
+    .keycap { display: none; }
+    .search-box { height: 36px; }
+    .subnav { padding: 0 13px; gap: 19px; }
+    .subnav a { font-size: 12px; }
+    .docs-layout { padding: 0 14px; }
+    .article { padding-bottom: 75px; }
+    .hero { padding: 24px 20px; border-radius: 13px; }
+    .hero h1 { font-size: 29px; }
+    .hero .lead { font-size: 14px; }
+    .quick-grid, .steps { grid-template-columns: 1fr; }
+    .step { min-height: 92px; }
+    .doc-section { margin-bottom: 46px; }
+    .doc-section > h2 { font-size: 22px; }
+    .endpoint-head { padding: 14px 13px 12px; gap: 9px; }
+    .endpoint-body { padding: 8px 13px 17px; }
+    .endpoint-path { font-size: 12px; }
+    .endpoint-row { grid-template-columns: 50px 1fr; gap: 8px; }
+    .endpoint-row span { grid-column: 2; }
+    pre { padding: 12px; font-size: 11px; }
+    .footer-row { display: block; }
+    .footer-row span + span { display: block; margin-top: 5px; }
+  }
+  @media print {
+    .announcement, .docs-header, .subnav, .sidebar, .toc, .toast, .copy-button { display: none !important; }
+    .docs-layout { display: block; max-width: none; padding: 0; }
+    .article { padding: 0; }
+    .endpoint, .code-block, .table-wrap { break-inside: avoid; }
+    body { color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="announcement" id="announcement">
+  <span>API v2 文档已上线。推荐从「快速开始」完成首次调用，在线调试请使用 Swagger。</span>
+  <a href="#quickstart">查看调用示例</a>
+  <button class="announcement-close" id="announcementClose" aria-label="关闭公告">×</button>
+</div>
+
+<header class="docs-header">
+  <a class="docs-brand" href="/docs" aria-label="物流追踪实时库 API 文档首页">
+    <span class="docs-logo">物流</span>
+    <span class="brand-copy">
+      <span class="brand-title">物流追踪实时库</span>
+      <span class="brand-sub">DEVELOPER DOCS</span>
+    </span>
+  </a>
+
+  <div class="search" id="search">
+    <div class="search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.4-3.4"></path>
+      </svg>
+      <input id="searchInput" type="search" autocomplete="off" placeholder="搜索接口、参数或错误码" aria-label="搜索 API 文档">
+      <span class="keycap">Ctrl K</span>
+    </div>
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+
+  <div class="header-actions">
+    <a class="header-action hide-tablet" href="/">返回控制台</a>
+    <button class="header-action hide-tablet" id="themeButton" title="切换深浅色" aria-label="切换深浅色">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M20.4 15.1A8.5 8.5 0 0 1 8.9 3.6 8.5 8.5 0 1 0 20.4 15Z"></path>
+      </svg>
+      <span>主题</span>
+    </button>
+    <a class="header-action accent" href="/swagger" target="_blank" rel="noopener" data-swagger>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M8 9 4 12l4 3M16 9l4 3-4 3M14 5l-4 14"></path>
+      </svg>
+      Swagger
+    </a>
+    <button class="header-action menu-toggle" id="menuButton" aria-label="打开文档导航" aria-expanded="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<nav class="subnav" aria-label="文档主导航">
+  <a class="active" href="#quickstart">快速开始</a>
+  <a href="#conventions">API 指南</a>
+  <a href="#arrival-query">API 文档</a>
+  <a href="#errors">错误码</a>
+  <a href="#versions">版本记录</a>
+</nav>
+
+<button class="sidebar-overlay" id="sidebarOverlay" aria-label="关闭文档导航"></button>
+
+<div class="docs-layout">
+  <aside class="sidebar" id="sidebar" aria-label="文档目录">
+    <div class="sidebar-group">
+      <div class="sidebar-title">开始使用</div>
+      <a href="#overview" class="active">文档概览</a>
+      <a href="#quickstart">首次调用</a>
+      <a href="#authentication">认证与请求头</a>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-title">通用约定</div>
+      <a href="#conventions">响应结构</a>
+      <a href="#limits">日期、限流与边界</a>
+      <a href="#errors">错误码</a>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-title">到货查询 API</div>
+      <a href="#arrival-query"><span>按 ASIN 查询</span><span class="method-mini">GET</span></a>
+      <a href="#arrival-query-post"><span>批量查询</span><span class="method-mini">POST</span></a>
+      <a href="#arrival-export"><span>全量同步</span><span class="method-mini">GET</span></a>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-title">数据接入 API</div>
+      <a href="#records-push"><span>推送物流记录</span><span class="method-mini">POST</span></a>
+      <a href="#summary"><span>系统概览</span><span class="method-mini">GET</span></a>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-title">成本表 API</div>
+      <a href="#costs"><span>动态字段查询</span><span class="method-mini">GET</span></a>
+      <a href="#costs"><span>按品名 / SKU</span><span class="method-mini">GET</span></a>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-title">其他参考</div>
+      <a href="#internal-api">网页数据接口</a>
+      <a href="#operations">运维探针</a>
+      <a href="/swagger" target="_blank" rel="noopener" data-swagger>Swagger 调试</a>
+      <a href="#versions">版本与兼容</a>
+    </div>
+  </aside>
+
+  <main class="article">
+    <section class="doc-section" id="overview" data-toc="文档概览">
+      <div class="hero">
+        <p class="eyebrow">LOGISTICS REALTIME · API REFERENCE</p>
+        <h1>物流追踪实时库 API</h1>
+        <p class="lead">用统一 REST API 按 ASIN 查询到货时间、同步包含品名与货件信息的全量到货记录，或从其他业务系统推送物流跟踪表。所有业务接口使用 JSON 与统一的响应结构。</p>
+        <div class="hero-meta">
+          <span class="hero-badge"><span class="live-dot"></span><strong>REST API</strong></span>
+          <span class="hero-badge"><strong>v2.0</strong> 当前版本</span>
+          <span class="hero-badge"><strong>JSON</strong> 请求与响应</span>
+          <span class="hero-badge"><strong>UTC+8</strong> 业务时区</span>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <div class="quick-card">
+          <span class="quick-label">服务地址</span>
+          <span class="quick-value"><span data-origin>http://192.168.1.10:7650</span></span>
+          <div class="quick-note">按当前打开文档的地址自动识别</div>
+        </div>
+        <div class="quick-card">
+          <span class="quick-label">业务鉴权</span>
+          <span class="quick-value">X-API-Token</span>
+          <div class="quick-note">令牌由服务维护方提供，只放在请求头</div>
+        </div>
+        <div class="quick-card">
+          <span class="quick-label">到货规则</span>
+          <span class="quick-value">ETA + 14 天</span>
+          <div class="quick-note">默认偏移值，以服务端配置为准</div>
+        </div>
+      </div>
+
+      <p>如果你是首次接入，建议依次完成「确认地址与令牌 → 发起一次查询 → 按响应结构处理结果」。所有接口失败时都会返回机器可读的 <code>error_code</code> 和本次请求的 <code>run_id</code>，便于排查。</p>
+    </section>
+
+    <section class="doc-section" id="quickstart" data-toc="首次调用">
+      <h2><span class="section-kicker">GETTING STARTED</span>首次调用</h2>
+      <p class="lead">物流追踪实时库与普通 REST API 的调用方式一致。先向维护方获取服务地址和 <code>X-API-Token</code>，再请求一次 ASIN 到货查询即可验证连通性。</p>
+
+      <div class="steps">
+        <div class="step">
+          <strong>确认服务地址</strong>
+          <p>使用当前服务来源：<code>/</code>。局域网调用时确保防火墙已放行 7650 端口。</p>
+        </div>
+        <div class="step">
+          <strong>配置访问令牌</strong>
+          <p>所有业务请求都通过 <code>X-API-Token</code> 请求头认证；推送接口还需 <code>X-Push-Token</code>。</p>
+        </div>
+        <div class="step">
+          <strong>调用第一个接口</strong>
+          <p>查询任意有效 ASIN，并检查响应中的 <code>code</code>、<code>data.items</code> 与 <code>meta.run_id</code>。</p>
+        </div>
+      </div>
+
+      <h3>发起查询</h3>
+      <div class="code-block">
+        <div class="code-head"><span>curl</span><button class="copy-button" type="button">复制</button></div>
+        <pre><code><span class="tok-cmd">curl</span> --request GET \
+  --url <span class="placeholder">"<span data-origin>http://192.168.1.10:7650</span>/api/v1/arrival/query?asins=B08DNLTQQ3"</span> \
+  --header <span class="placeholder">"X-API-Token: &lt;your-api-token&gt;"</span></code></pre>
+      </div>
+
+      <div class="notice">
+        <span class="notice-icon">i</span>
+        <div><strong>不要使用示例令牌。</strong>令牌是服务端配置的真实凭证。示例中的占位符需要替换成维护方单独提供的值，并且不应写入前端代码、URL 查询参数或公开仓库。</div>
+      </div>
+
+      <h3>多语言示例</h3>
+      <div class="code-tabs" data-code-group="quickstart">
+        <button class="code-tab active" type="button" data-code-tab="curl">cURL</button>
+        <button class="code-tab" type="button" data-code-tab="python">Python</button>
+        <button class="code-tab" type="button" data-code-tab="javascript">JavaScript</button>
+      </div>
+      <div class="code-panel active" data-code-panel="curl">
+        <div class="code-block">
+          <div class="code-head"><span>shell</span><button class="copy-button" type="button">复制</button></div>
+          <pre><code><span class="tok-cmd">curl</span> --request GET \
+  --url <span class="placeholder">"<span data-origin>http://192.168.1.10:7650</span>/api/v1/arrival/query?asins=B08DNLTQQ3,B0H5VPQMN3"</span> \
+  --header <span class="placeholder">"X-API-Token: &lt;your-api-token&gt;"</span></code></pre>
+        </div>
+      </div>
+      <div class="code-panel" data-code-panel="python">
+        <div class="code-block">
+          <div class="code-head"><span>Python</span><button class="copy-button" type="button">复制</button></div>
+          <pre><code><span class="tok-key">import</span> requests
+
+base_url = <span class="placeholder">"<span data-origin>http://192.168.1.10:7650</span>"</span>
+headers = {<span class="tok-str">"X-API-Token"</span>: <span class="placeholder">"&lt;your-api-token&gt;"</span>}
+
+response = requests.get(
+    f<span class="tok-str">"{base_url}/api/v1/arrival/query"</span>,
+    params={<span class="tok-str">"asins"</span>: <span class="tok-str">"B08DNLTQQ3,B0H5VPQMN3"</span>},
+    headers=headers,
+    timeout=<span class="tok-num">15</span>,
+)
+response.raise_for_status()
+payload = response.json()
+<span class="tok-key">print</span>(payload[<span class="tok-str">"data"</span>][<span class="tok-str">"items"</span>])</code></pre>
+        </div>
+      </div>
+      <div class="code-panel" data-code-panel="javascript">
+        <div class="code-block">
+          <div class="code-head"><span>JavaScript</span><button class="copy-button" type="button">复制</button></div>
+          <pre><code><span class="tok-key">const</span> baseUrl = <span class="placeholder">"<span data-origin>http://192.168.1.10:7650</span>"</span>;
+<span class="tok-key">const</span> response = <span class="tok-key">await</span> fetch(
+  <span class="tok-str">`${baseUrl}/api/v1/arrival/query?asins=B08DNLTQQ3,B0H5VPQMN3`</span>,
+  {
+    headers: {
+      <span class="tok-str">"X-API-Token"</span>: <span class="placeholder">"&lt;your-api-token&gt;"</span>,
+    },
+  },
+);
+<span class="tok-key">const</span> payload = <span class="tok-key">await</span> response.json();
+console.log(payload.data.items);</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="authentication" data-toc="认证与请求头">
+      <h2><span class="section-kicker">AUTHENTICATION</span>认证与请求头</h2>
+      <p>服务支持 <code>token</code> 与临时 <code>open</code> 两种鉴权模式。<code>open</code> 仅用于已登记的过渡场景，生产调用应始终使用令牌模式。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>请求头</th><th>适用接口</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="mono-cell">X-API-Token</td><td>所有 <code>/api/v1/*</code> 与 <code>/api/ui/*</code></td><td>由服务端 <code>API_TOKEN</code> 配置，缺失或错误返回 <code>401 UNAUTHORIZED</code>。</td></tr>
+            <tr><td class="mono-cell">X-Push-Token</td><td><code>POST /api/v1/records/push</code></td><td>推送数据的第二道凭证，对应服务端 <code>PUSH_TOKEN</code>。</td></tr>
+            <tr><td class="mono-cell">Content-Type</td><td>所有 POST 请求</td><td>固定为 <code>application/json</code>。</td></tr>
+            <tr><td class="mono-cell">X-Request-Id</td><td>可选</td><td>调用方可传入自定义请求标识，服务端会结合请求上下文生成响应头 <code>X-Run-Id</code>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notice warning">
+        <span class="notice-icon">!</span>
+        <div><strong>浏览器跨域调用需要白名单。</strong>如果页面来自其他域名，维护方必须在服务端 <code>CORS_ORIGINS</code> 中加入该来源。不要为了省事放开为任意来源后携带生产令牌。</div>
+      </div>
+
+      <h3>判断当前鉴权模式</h3>
+      <p>无需令牌请求 <code>GET /readyz</code>，读取返回的 <code>auth_mode</code>：<code>token</code> 表示需要令牌，<code>open</code> 表示临时开放。</p>
+    </section>
+
+    <section class="doc-section" id="conventions" data-toc="响应结构">
+      <h2><span class="section-kicker">API CONVENTIONS</span>通用约定</h2>
+      <p>所有业务接口都返回统一响应信封。成功时 <code>code</code> 为 <code>0</code>，失败时为非零。请优先判断 HTTP 状态码，再依据 <code>code</code> 与 <code>error_code</code> 处理业务错误。</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>JSON · 成功响应</span><button class="copy-button" type="button">复制</button></div>
+        <pre><code>{
+  <span class="tok-key">"code"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"error_code"</span>: <span class="tok-str">"OK"</span>,
+  <span class="tok-key">"message"</span>: <span class="tok-str">"ok"</span>,
+  <span class="tok-key">"data"</span>: {},
+  <span class="tok-key">"meta"</span>: {
+    <span class="tok-key">"run_id"</span>: <span class="tok-str">"3f2a9c1d5b7e4a06"</span>
+  }
+}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="mono-cell">code</td><td>integer</td><td><code>0</code> 成功，非 <code>0</code> 失败，兼容旧调用方。</td></tr>
+            <tr><td class="mono-cell">error_code</td><td>string</td><td>稳定的机器可读错误码，如 <code>UNAUTHORIZED</code>。</td></tr>
+            <tr><td class="mono-cell">message</td><td>string</td><td>面向开发者的错误说明，文案可能优化，不建议用于分支判断。</td></tr>
+            <tr><td class="mono-cell">data</td><td>object / null</td><td>业务数据。不同接口结构见对应章节。</td></tr>
+            <tr><td class="mono-cell">meta</td><td>object</td><td>运行信息，例如 <code>run_id</code>、<code>dry_run</code>。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="doc-section" id="limits" data-toc="日期、限流与边界">
+      <h2><span class="section-kicker">RULES &amp; LIMITS</span>日期、限流与边界</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>项目</th><th>默认值</th><th>行为</th></tr></thead>
+          <tbody>
+            <tr><td>日期格式</td><td class="mono-cell">YYYY-MM-DD</td><td>查询日期与推送日期都应使用标准日期；无法解析的推送记录会进入 <code>rejected</code>。</td></tr>
+            <tr><td>到货偏移</td><td class="mono-cell">14 天</td><td>到货时间 = 预计到港时间 + <code>ARRIVAL_OFFSET_DAYS</code>；实际值以响应 <code>arrival_offset_days</code> 为准。</td></tr>
+            <tr><td>单次查询 ASIN</td><td class="mono-cell">200</td><td>GET 用逗号/分号分隔，POST 用数组；服务会自动去重并转为大写。</td></tr>
+            <tr><td>单批推送记录</td><td class="mono-cell">20,000</td><td>超过服务端 <code>MAX_PUSH_RECORDS</code> 时请求校验失败，请拆分批次。</td></tr>
+            <tr><td>请求体上限</td><td class="mono-cell">8 MiB</td><td>超限返回 <code>413</code>，建议调用方主动分批。</td></tr>
+            <tr><td>限流</td><td>按服务配置</td><td>触发时返回 <code>429 RATE_LIMITED</code>，按 <code>meta.retry_after_seconds</code> 退避。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice">
+        <span class="notice-icon">i</span>
+        <div>同一 ASIN 可能关联多个货件和多个到港时间，因此查询返回的是明细数组，而不是一个值。消费全量同步数据时，建议按 <code>(ASIN, shipment_id, time)</code> 去重或整表替换。</div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="arrival-query" data-toc="按 ASIN 查询">
+      <h2><span class="section-kicker">ARRIVAL API</span>按 ASIN 查询</h2>
+      <p>查询一个或多个 ASIN 的到货明细，包含货件号、品名、预计到港时间、最终到货时间及数据来源。</p>
+
+      <article class="endpoint">
+        <div class="endpoint-head">
+          <span class="method get">GET</span>
+          <div class="endpoint-title">
+            <code class="endpoint-path">/api/v1/arrival/query</code>
+            <p class="endpoint-summary">按 ASIN 查询到货时间，多个 ASIN 使用逗号或分号分隔。</p>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <h4>请求头</h4>
+          <p><code>X-API-Token: &lt;your-api-token&gt;</code></p>
+
+          <h4>查询参数</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>参数</th><th>必填</th><th>类型</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td class="mono-cell">asins</td><td><span class="tag required">必填</span></td><td>string</td><td>ASIN 列表，如 <code>B08DNLTQQ3,B0H5VPQMN3</code>，也支持分号。</td></tr>
+                <tr><td class="mono-cell">start_date</td><td><span class="tag optional">可选</span></td><td>date</td><td>按最终到货时间过滤，起始日期，格式 <code>YYYY-MM-DD</code>。</td></tr>
+                <tr><td class="mono-cell">end_date</td><td><span class="tag optional">可选</span></td><td>date</td><td>按最终到货时间过滤，结束日期，包含当天。</td></tr>
+                <tr><td class="mono-cell">upcoming_only</td><td><span class="tag optional">可选</span></td><td>boolean</td><td>为 <code>true</code> 时只返回今天及之后的到货记录。</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>请求示例</h4>
+          <div class="code-block">
+            <div class="code-head"><span>curl</span><button class="copy-button" type="button">复制</button></div>
+            <pre><code><span class="tok-cmd">curl</span> --request GET \
+  --url <span class="placeholder">"<span data-origin>http://192.168.1.10:7650</span>/api/v1/arrival/query?asins=B08DNLTQQ3,B0H5VPQMN3&upcoming_only=true"</span> \
+  --header <span class="placeholder">"X-API-Token: &lt;your-api-token&gt;"</span></code></pre>
+          </div>
+
+          <h4>响应示例</h4>
+          <div class="code-block">
+            <div class="code-head"><span>200 OK · application/json</span><button class="copy-button" type="button">复制</button></div>
+            <pre><code>{
+  <span class="tok-key">"code"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"error_code"</span>: <span class="tok-str">"OK"</span>,
+  <span class="tok-key">"message"</span>: <span class="tok-str">"ok"</span>,
+  <span class="tok-key">"data"</span>: {
+    <span class="tok-key">"items"</span>: [
+      {
+        <span class="tok-key">"asin"</span>: <span class="tok-str">"B08DNLTQQ3"</span>,
+        <span class="tok-key">"shipment_id"</span>: <span class="tok-str">"FBA19N96FNV7"</span>,
+        <span class="tok-key">"product_name"</span>: <span class="tok-str">"示例商品名称"</span>,
+        <span class="tok-key">"quantity"</span>: <span class="tok-str">"117"</span>,
+        <span class="tok-key">"channel"</span>: <span class="tok-str">"义乌-示例渠道"</span>,
+        <span class="tok-key">"tracking_numbers"</span>: <span class="tok-str">""</span>,
+        <span class="tok-key">"sailing_date"</span>: <span class="tok-str">"2026-09-03"</span>,
+        <span class="tok-key">"eta_date"</span>: <span class="tok-str">"2026-09-13"</span>,
+        <span class="tok-key">"arrival_date"</span>: <span class="tok-str">"2026-09-27"</span>,
+        <span class="tok-key">"inspection"</span>: <span class="tok-str">"否"</span>,
+        <span class="tok-key">"source_file"</span>: <span class="tok-str">"2026-08-29~2026-09-04物流跟踪表.xlsx"</span>,
+        <span class="tok-key">"last_updated_at"</span>: <span class="tok-str">"2026-09-08T10:10:55+08:00"</span>,
+        <span class="tok-key">"run_id"</span>: <span class="tok-str">"3f2a9c1d5b7e4a06"</span>
+      }
+    ],
+    <span class="tok-key">"total"</span>: <span class="tok-num">1</span>,
+    <span class="tok-key">"arrival_offset_days"</span>: <span class="tok-num">14</span>
+  },
+  <span class="tok-key">"meta"</span>: { <span class="tok-key">"run_id"</span>: <span class="tok-str">"3f2a9c1d5b7e4a06"</span> }
+}</code></pre>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="doc-section" id="arrival-query-post" data-toc="批量查询">
+      <h2><span class="section-kicker">ARRIVAL API</span>批量查询</h2>
+      <p>当 ASIN 较多、超长 URL 会影响网关时，改用 POST 请求并在 JSON body 中传递数组。日期与 <code>upcoming_only</code> 仍使用查询参数。</p>
+
+      <article class="endpoint">
+        <div class="endpoint-head">
+          <span class="method post">POST</span>
+          <div class="endpoint-title">
+            <code class="endpoint-path">/api/v1/arrival/query</code>
+            <p class="endpoint-summary">通过 JSON 数组提交 ASIN，响应结构与 GET 查询一致。</p>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <h4>请求体</h4>
+          <div class="code-block">
+            <div class="code-head"><span>application/json</span><button class="copy-button" type="button">复制</button></div>
+            <pre><code>{
+  <span class="tok-key">"asins"</span>: [
+    <span class="tok-str">"B08DNLTQQ3"</span>,
+    <span class="tok-str">"B0H5VPQMN3"</span>
+  ]
+}</code></pre>
+          </div>
+          <p>POST 请求的 <code>asins</code> 会自动去重、转大写，单次最多查询服务端的 <code>MAX_ASINS</code> 个 ASIN。校验失败返回 <code>422</code>，错误详情只包含字段名与原因，不回显请求体。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="doc-section" id="arrival-export" data-toc="全量同步">
+      <h2><span class="section-kicker">ARRIVAL API</span>全量同步</h2>
+      <p>供下游系统同步完整的货件到货记录，每条固定返回 <code>ASIN</code>、<code>品名</code>、<code>shipment_id</code>、<code>发货量</code> 与 <code>time</code>。需要每个 ASIN 只保留最早到货时间时，设置 <code>earliest_only=true</code>。</p>
+
+      <article class="endpoint">
+        <div class="endpoint-head">
+          <span class="method get">GET</span>
+          <div class="endpoint-title">
+            <code class="endpoint-path">/api/v1/arrival/export</code>
+            <p class="endpoint-summary">导出全部货件的 ASIN、品名、货件号、发货量与到货时间，供其他系统入库。</p>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>参数</th><th>默认值</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td class="mono-cell">earliest_only</td><td><code>false</code></td><td>为 <code>true</code> 时，每个 ASIN 只返回最早一条到货时间。</td></tr>
+                <tr><td class="mono-cell">start_date</td><td>空</td><td>到货时间下限，格式 <code>YYYY-MM-DD</code>。</td></tr>
+                <tr><td class="mono-cell">end_date</td><td>空</td><td>到货时间上限，包含当天。</td></tr>
+                <tr><td class="mono-cell">upcoming_only</td><td><code>false</code></td><td>只返回今天及之后的到货时间。</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-head"><span>200 OK · application/json</span><button class="copy-button" type="button">复制</button></div>
+            <pre><code>{
+  <span class="tok-key">"code"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"data"</span>: {
+    <span class="tok-key">"items"</span>: [
+      {
+        <span class="tok-key">"ASIN"</span>: <span class="tok-str">"B08DNLTQQ3"</span>,
+        <span class="tok-key">"品名"</span>: <span class="tok-str">"90shine-JI-万圣节涂色本60本23版"</span>,
+        <span class="tok-key">"shipment_id"</span>: <span class="tok-str">"FBA19N96FNV7"</span>,
+        <span class="tok-key">"发货量"</span>: <span class="tok-str">"117"</span>,
+        <span class="tok-key">"time"</span>: <span class="tok-str">"2026-09-27"</span>
+      }
+    ],
+    <span class="tok-key">"total"</span>: <span class="tok-num">1</span>,
+    <span class="tok-key">"earliest_only"</span>: <span class="tok-num">true</span>,
+    <span class="tok-key">"generated_at"</span>: <span class="tok-str">"2026-09-08T10:15:00+08:00"</span>,
+    <span class="tok-key">"run_id"</span>: <span class="tok-str">"9c1f4a7b2d3e5f80"</span>,
+    <span class="tok-key">"logic_version"</span>: <span class="tok-str">"arrival=eta+sailing_offset_days;v2"</span>
+  },
+  <span class="tok-key">"meta"</span>: {
+    <span class="tok-key">"run_id"</span>: <span class="tok-str">"9c1f4a7b2d3e5f80"</span>,
+    <span class="tok-key">"request_log_id"</span>: <span class="tok-num">128</span>
+  }
+}</code></pre>
+          </div>
+          <p><code>GET /api/v1/arrival/all</code> 是此接口的兼容别名，行为与参数完全相同。</p>
+          <div class="notice">
+            <span class="notice-icon">i</span>
+            <div>每次成功返回全量数据都会记录请求时间、调用方 IP、User-Agent、筛选条件、返回条数和 <code>run_id</code>。可用响应中的 <code>meta.request_log_id</code> 定位本次审计记录。</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="doc-section" id="records-push" data-toc="推送物流记录">
+      <h2><span class="section-kicker">INGEST API</span>推送物流记录</h2>
+      <p>其他业务系统可将物流跟踪表以 JSON 推送入库。接口按 <code>source + push_id</code> 幂等，返回逐条拒绝原因，避免数据静默丢失。</p>
+
+      <article class="endpoint">
+        <div class="endpoint-head">
+          <span class="method post">POST</span>
+          <div class="endpoint-title">
+            <code class="endpoint-path">/api/v1/records/push</code>
+            <p class="endpoint-summary">接收物流表 JSON 数据，支持试运行、幂等重试与部分接受。</p>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="notice warning">
+            <span class="notice-icon">!</span>
+            <div><strong>此接口需要两个令牌。</strong>同时发送 <code>X-API-Token</code> 与 <code>X-Push-Token</code>。可选查询参数 <code>dry_run=true</code> 只校验、不写库。</div>
+          </div>
+
+          <h4>请求体字段</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>字段</th><th>必填</th><th>类型</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td class="mono-cell">source</td><td><span class="tag required">必填</span></td><td>string</td><td>来源系统标识，最长 100 字符。</td></tr>
+                <tr><td class="mono-cell">push_id</td><td><span class="tag optional">可选</span></td><td>string</td><td>同一来源下的幂等键；不传时由服务端生成。</td></tr>
+                <tr><td class="mono-cell">table_name</td><td><span class="tag optional">可选</span></td><td>string</td><td>来源表名，如「物流跟踪表」「未开船物流表」。</td></tr>
+                <tr><td class="mono-cell">data_date</td><td><span class="tag optional">可选</span></td><td>date</td><td>数据导出日期，用于给省略年份的日期补年份。</td></tr>
+                <tr><td class="mono-cell">records</td><td><span class="tag required">必填</span></td><td>array</td><td>物流记录数组，至少 1 条，最多 20,000 条。</td></tr>
+                <tr><td class="mono-cell">records[].ASIN</td><td><span class="tag required">必填</span></td><td>scalar</td><td>也接受英文别名 <code>asin</code>；缺失时该条进入 <code>rejected</code>。</td></tr>
+                <tr><td class="mono-cell">records[].货件单号</td><td><span class="tag required">必填</span></td><td>scalar</td><td>也接受英文别名 <code>shipment_id</code>；缺失时该条进入 <code>rejected</code>。</td></tr>
+                <tr><td class="mono-cell">其余物流字段</td><td><span class="tag optional">可选</span></td><td>scalar</td><td>品名、发货量、物流渠道、跟踪编号、开船时间、预计到港时间、是否查验。</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>请求示例</h4>
+          <div class="code-block">
+            <div class="code-head"><span>application/json</span><button class="copy-button" type="button">复制</button></div>
+            <pre><code>{
+  <span class="tok-key">"source"</span>: <span class="tok-str">"物流单跟踪-上海电脑"</span>,
+  <span class="tok-key">"push_id"</span>: <span class="tok-str">"20260908_001"</span>,
+  <span class="tok-key">"table_name"</span>: <span class="tok-str">"物流跟踪表"</span>,
+  <span class="tok-key">"data_date"</span>: <span class="tok-str">"2026-09-08"</span>,
+  <span class="tok-key">"records"</span>: [
+    {
+      <span class="tok-key">"品名"</span>: <span class="tok-str">"示例商品名称"</span>,
+      <span class="tok-key">"ASIN"</span>: <span class="tok-str">"B08DNLTQQ3"</span>,
+      <span class="tok-key">"货件单号"</span>: <span class="tok-str">"FBA19N96FNV7"</span>,
+      <span class="tok-key">"发货量"</span>: <span class="tok-num">117</span>,
+      <span class="tok-key">"物流渠道"</span>: <span class="tok-str">"义乌-示例渠道"</span>,
+      <span class="tok-key">"跟踪编号"</span>: <span class="tok-str">"876733726978,876733726989"</span>,
+      <span class="tok-key">"开船时间"</span>: <span class="tok-str">"2026-09-03"</span>,
+      <span class="tok-key">"预计到港时间"</span>: <span class="tok-str">"2026-09-13"</span>,
+      <span class="tok-key">"是否查验"</span>: <span class="tok-str">"否"</span>
+    }
+  ]
+}</code></pre>
+          </div>
+
+          <h4>成功响应</h4>
+          <div class="code-block">
+            <div class="code-head"><span>200 OK · application/json</span><button class="copy-button" type="button">复制</button></div>
+            <pre><code>{
+  <span class="tok-key">"code"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"error_code"</span>: <span class="tok-str">"OK"</span>,
+  <span class="tok-key">"message"</span>: <span class="tok-str">"修改更新成功"</span>,
+  <span class="tok-key">"data"</span>: {
+    <span class="tok-key">"push_id"</span>: <span class="tok-str">"20260908_001"</span>,
+    <span class="tok-key">"duplicated"</span>: <span class="tok-num">false</span>,
+    <span class="tok-key">"source"</span>: <span class="tok-str">"物流单跟踪-上海电脑"</span>,
+    <span class="tok-key">"status"</span>: <span class="tok-str">"success"</span>,
+    <span class="tok-key">"accepted"</span>: <span class="tok-num">1</span>,
+    <span class="tok-key">"inserted"</span>: <span class="tok-num">1</span>,
+    <span class="tok-key">"updated"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"rejected"</span>: [],
+    <span class="tok-key">"logic_version"</span>: <span class="tok-str">"arrival=eta+sailing_offset_days;v2"</span>
+  },
+  <span class="tok-key">"meta"</span>: {
+    <span class="tok-key">"run_id"</span>: <span class="tok-str">"3f2a9c1d5b7e4a06"</span>,
+    <span class="tok-key">"dry_run"</span>: <span class="tok-num">false</span>
+  }
+}</code></pre>
+          </div>
+
+          <h4>结果状态</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>status</th><th>含义</th><th>调用方处理</th></tr></thead>
+              <tbody>
+                <tr><td class="mono-cell">success</td><td>全部记录接受并写入。</td><td>正常完成。</td></tr>
+                <tr><td class="mono-cell">partial</td><td>部分记录被拒绝，其余记录已写入。</td><td>检查 <code>rejected[].reason</code>，修正后按业务策略重推。</td></tr>
+                <tr><td class="mono-cell">dry-run</td><td>只完成校验，没有写入数据。</td><td>确认结果后去掉 <code>dry_run=true</code> 正式提交。</td></tr>
+                <tr><td class="mono-cell">rejected</td><td>整批记录均被拒绝，返回 HTTP <code>422</code>。</td><td>整批未入库；修正后可使用同一 <code>push_id</code> 重推。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>重复推送同一 <code>source + push_id</code> 时 <code>duplicated</code> 为 <code>true</code>，新增与更新计数均为 <code>0</code>。被拒批次不占用幂等键。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="doc-section" id="summary" data-toc="系统概览">
+      <h2><span class="section-kicker">DATA API</span>系统数据概览</h2>
+      <p>获取当前数据量、到港时间覆盖情况、ASIN 数量、结构版本，以及最近一次导入、推送和全量数据请求摘要。</p>
+      <article class="endpoint">
+        <div class="endpoint-head">
+          <span class="method get">GET</span>
+          <div class="endpoint-title">
+            <code class="endpoint-path">/api/v1/summary</code>
+            <p class="endpoint-summary">返回实时库概览与当前规则版本。</p>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-block">
+            <div class="code-head"><span>200 OK · application/json</span><button class="copy-button" type="button">复制</button></div>
+            <pre><code>{
+  <span class="tok-key">"code"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"error_code"</span>: <span class="tok-str">"OK"</span>,
+  <span class="tok-key">"data"</span>: {
+    <span class="tok-key">"total_file_rows"</span>: <span class="tok-num">1250</span>,
+    <span class="tok-key">"total_records"</span>: <span class="tok-num">820</span>,
+    <span class="tok-key">"records_with_eta"</span>: <span class="tok-num">691</span>,
+    <span class="tok-key">"distinct_asins"</span>: <span class="tok-num">436</span>,
+    <span class="tok-key">"arrival_offset_days"</span>: <span class="tok-num">14</span>,
+    <span class="tok-key">"schema_version"</span>: <span class="tok-num">4</span>,
+    <span class="tok-key">"logic_version"</span>: <span class="tok-str">"arrival=eta+sailing_offset_days;v2"</span>,
+    <span class="tok-key">"last_import"</span>: <span class="tok-num">null</span>,
+    <span class="tok-key">"last_push"</span>: <span class="tok-num">null</span>,
+    <span class="tok-key">"last_data_request"</span>: {
+      <span class="tok-key">"id"</span>: <span class="tok-num">128</span>,
+      <span class="tok-key">"endpoint"</span>: <span class="tok-str">"/api/v1/arrival/export"</span>,
+      <span class="tok-key">"requested_at"</span>: <span class="tok-str">"2026-10-29T10:15:00+08:00"</span>,
+      <span class="tok-key">"total"</span>: <span class="tok-num">820</span>,
+      <span class="tok-key">"status"</span>: <span class="tok-str">"success"</span>
+    }
+  },
+  <span class="tok-key">"meta"</span>: { <span class="tok-key">"run_id"</span>: <span class="tok-str">"3f2a9c1d5b7e4a06"</span> }
+}</code></pre>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="doc-section" id="costs" data-toc="飞书成本表">
+      <h2><span class="section-kicker">COST API</span>飞书成本表查询</h2>
+      <p>成本表由飞书多维表格定时同步，默认每小时一次。接口响应中的 <code>fields</code> 保留源表全部字段与原始值；<code>normalized_fields</code> 稳定返回采购成本、包装规格长/宽/高、单箱重量、单箱计重单位和单箱数量，供下游系统直接读取。网页入口为 <a href="/costs"><strong>/costs</strong></a>。</p>
+      <article class="endpoint">
+        <div class="endpoint-head">
+          <span class="method get">GET</span>
+          <div class="endpoint-title">
+            <code class="endpoint-path">/api/v1/costs</code>
+            <p class="endpoint-summary">按任意字段组合筛选，分页返回完整原始字段。</p>
+          </div>
+        </div>
+        <div class="endpoint-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>参数</th><th>必填</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td class="mono-cell">product_name</td><td>否</td><td>品名，默认包含匹配。</td></tr>
+                <tr><td class="mono-cell">sku</td><td>否</td><td>SKU，默认包含匹配。</td></tr>
+                <tr><td class="mono-cell">fields</td><td>否</td><td>字段名到筛选值的 JSON 对象，例如 <code>{"是否更新":"已更新"}</code>。</td></tr>
+                <tr><td class="mono-cell">match_mode</td><td>否</td><td><code>contains</code>（默认）或 <code>exact</code>。</td></tr>
+                <tr><td class="mono-cell">page / page_size</td><td>否</td><td>默认 1 / 50，页大小最大 500。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>专用入口：<code>/api/v1/costs/by-product</code> 必填 <code>product_name</code>；<code>/api/v1/costs/by-sku</code> 必填 <code>sku</code>。两者响应结构与 <code>/api/v1/costs</code> 相同。</p>
+          <h4>POST 方式</h4>
+          <p>以下三个路径同时支持 <span class="method post">POST</span>，筛选条件放在 JSON 请求体中：</p>
+          <div class="endpoint-list">
+            <div class="endpoint-row"><span class="method post">POST</span><code>/api/v1/costs</code><span>品名、SKU、任意字段组合查询</span></div>
+            <div class="endpoint-row"><span class="method post">POST</span><code>/api/v1/costs/by-product</code><span>请求体必填 product_name</span></div>
+            <div class="endpoint-row"><span class="method post">POST</span><code>/api/v1/costs/by-sku</code><span>请求体必填 sku</span></div>
+          </div>
+          <div class="code-block">
+            <div class="code-head"><span>POST 请求体示例</span><button class="copy-button" type="button">复制</button></div>
+            <pre><code>{
+  <span class="tok-key">"sku"</span>: <span class="tok-str">"Halloween"</span>,
+  <span class="tok-key">"fields"</span>: {
+    <span class="tok-key">"是否更新"</span>: <span class="tok-str">"已更新"</span>,
+    <span class="tok-key">"采购总成本"</span>: <span class="tok-str">"49"</span>
+  },
+  <span class="tok-key">"match_mode"</span>: <span class="tok-str">"contains"</span>,
+  <span class="tok-key">"page"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"page_size"</span>: <span class="tok-num">50</span>
+}</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-head"><span>响应示例</span><button class="copy-button" type="button">复制</button></div>
+            <pre><code>{
+  <span class="tok-key">"code"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"data"</span>: {
+    <span class="tok-key">"items"</span>: [{
+      <span class="tok-key">"record_id"</span>: <span class="tok-str">"recvoLfQ3pJRAV"</span>,
+      <span class="tok-key">"fields"</span>: {
+        <span class="tok-key">"SKU"</span>: <span class="tok-str">"Halloween-Skeleton-kitchen-set"</span>,
+        <span class="tok-key">"品名"</span>: <span class="tok-str">"骷髅跳舞厨房地垫毛巾套装"</span>,
+        <span class="tok-key">"采购总成本"</span>: <span class="tok-str">"49.486"</span>,
+        <span class="tok-key">"包装规格长"</span>: <span class="tok-num">52.5</span>,
+        <span class="tok-key">"包装规格宽"</span>: <span class="tok-num">40</span>,
+        <span class="tok-key">"包装规格高"</span>: <span class="tok-num">30</span>,
+        <span class="tok-key">"单箱重量"</span>: <span class="tok-num">12.8</span>,
+        <span class="tok-key">"单箱重量单位"</span>: <span class="tok-str">"kg"</span>,
+        <span class="tok-key">"单箱数量(pcs)"</span>: <span class="tok-num">24</span>
+      },
+      <span class="tok-key">"normalized_fields"</span>: {
+        <span class="tok-key">"采购成本"</span>: <span class="tok-str">"49.486"</span>,
+        <span class="tok-key">"包装规格长"</span>: <span class="tok-num">52.5</span>,
+        <span class="tok-key">"包装规格宽"</span>: <span class="tok-num">40</span>,
+        <span class="tok-key">"包装规格高"</span>: <span class="tok-num">30</span>,
+        <span class="tok-key">"单箱重量"</span>: <span class="tok-num">12.8</span>,
+        <span class="tok-key">"单箱计重单位"</span>: <span class="tok-str">"kg"</span>,
+        <span class="tok-key">"单箱数量"</span>: <span class="tok-num">24</span>
+      },
+      <span class="tok-key">"synced_at"</span>: <span class="tok-str">"2026-11-04T15:00:00+08:00"</span>
+    }],
+    <span class="tok-key">"total"</span>: <span class="tok-num">1</span>,
+    <span class="tok-key">"page"</span>: <span class="tok-num">1</span>,
+    <span class="tok-key">"page_size"</span>: <span class="tok-num">50</span>
+  }
+}</code></pre>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="doc-section" id="internal-api" data-toc="网页数据接口">
+      <h2><span class="section-kicker">WEB CLIENT API</span>网页数据接口</h2>
+      <p>这些接口供项目自带的网页控制台使用，与开放 API 共用 <code>X-API-Token</code> 鉴权。普通业务集成优先使用 <code>/api/v1</code>。</p>
+      <div class="endpoint-list">
+        <div class="endpoint-row"><span class="method get">GET</span><code>/api/ui/summary</code><span>网页仪表盘统计</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><code>/api/ui/records</code><span>分页查询物流表原始快照，支持筛选</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><code>/api/ui/import-logs</code><span>Excel 导入批次记录</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><code>/api/ui/push-logs</code><span>JSON 推送批次记录</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><code>/api/ui/request-logs</code><span>全量数据请求审计记录</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><code>/api/ui/costs</code><span>成本表分页与动态字段筛选</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><code>/api/ui/costs/meta</code><span>成本表字段、同步状态与记录数</span></div>
+        <div class="endpoint-row"><span class="method post">POST</span><code>/api/ui/costs/sync</code><span>立即同步一次飞书成本表</span></div>
+      </div>
+      <h4>/api/ui/records 查询参数</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>参数</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="mono-cell">asin</td><td>ASIN 精确匹配。</td></tr>
+            <tr><td class="mono-cell">shipment_id</td><td>货件单号模糊匹配。</td></tr>
+            <tr><td class="mono-cell">keyword</td><td>品名、渠道、跟踪编号、货件单号模糊匹配。</td></tr>
+            <tr><td class="mono-cell">has_eta</td><td>空=全部；<code>true</code>=有预计到港；<code>false</code>=无。</td></tr>
+            <tr><td class="mono-cell">eta_from / eta_to</td><td>预计到港时间范围，格式 <code>YYYY-MM-DD</code>。</td></tr>
+            <tr><td class="mono-cell">source_file</td><td>来源文件名模糊匹配。</td></tr>
+            <tr><td class="mono-cell">page / page_size</td><td>分页参数，网页接口当前 <code>page_size</code> 上限为 500。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="doc-section" id="operations" data-toc="运维探针">
+      <h2><span class="section-kicker">OPERATIONS</span>运维探针</h2>
+      <p>运维端点不进入 OpenAPI 业务契约，也不返回业务物流数据，可用于健康检查和监控。</p>
+      <div class="endpoint-list">
+        <div class="endpoint-row"><span class="method get">GET</span><code>/healthz</code><span>存活探针，返回 <code>{"status":"ok"}</code></span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><code>/readyz</code><span>数据库与结构就绪状态，同时返回鉴权模式</span></div>
+        <div class="endpoint-row"><span class="method get">GET</span><code>/metrics</code><span>请求、4xx/5xx、限流等进程内计数</span></div>
+      </div>
+    </section>
+
+    <section class="doc-section" id="errors" data-toc="错误码">
+      <h2><span class="section-kicker">ERROR HANDLING</span>错误码</h2>
+      <p>调用方应根据 HTTP 状态码决定重试策略，用 <code>error_code</code> 做程序分支，用 <code>run_id</code> 联系维护方排查。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>HTTP</th><th>error_code</th><th>触发场景</th><th>建议</th></tr></thead>
+          <tbody>
+            <tr><td class="mono-cell">400</td><td class="mono-cell">INVALID_INPUT</td><td>日期格式、ASIN、查询参数不合法。</td><td>修正参数后再试。</td></tr>
+            <tr><td class="mono-cell">401</td><td class="mono-cell">UNAUTHORIZED</td><td>API 或推送令牌缺失/错误。</td><td>检查两个请求头，不要放在 URL。</td></tr>
+            <tr><td class="mono-cell">413</td><td class="mono-cell">INVALID_INPUT</td><td>请求体超过服务端上限。</td><td>拆分批次。</td></tr>
+            <tr><td class="mono-cell">422</td><td class="mono-cell">INVALID_INPUT</td><td>JSON 结构或字段类型错误。</td><td>按 <code>invalid_fields</code> 修正。</td></tr>
+            <tr><td class="mono-cell">422</td><td class="mono-cell">ALL_RECORDS_REJECTED</td><td>整批记录均不合格，一行未入库。</td><td>按 <code>rejected[].reason</code> 修正后重推。</td></tr>
+            <tr><td class="mono-cell">429</td><td class="mono-cell">RATE_LIMITED</td><td>请求频率超过限制。</td><td>按 <code>retry_after_seconds</code> 指数退避。</td></tr>
+            <tr><td class="mono-cell">500</td><td class="mono-cell">INTERNAL_ERROR</td><td>服务内部异常。</td><td>携带 <code>run_id</code> 反馈维护方。</td></tr>
+            <tr><td class="mono-cell">503</td><td class="mono-cell">SCHEMA_MISMATCH / STORAGE_ERROR</td><td>库结构不匹配或存储不可用。</td><td>联系维护方，不要高频重试。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>错误响应示例</h3>
+      <div class="code-block">
+        <div class="code-head"><span>401 Unauthorized</span><button class="copy-button" type="button">复制</button></div>
+        <pre><code>{
+  <span class="tok-key">"code"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"error_code"</span>: <span class="tok-str">"UNAUTHORIZED"</span>,
+  <span class="tok-key">"message"</span>: <span class="tok-str">"API Token无效或缺失"</span>,
+  <span class="tok-key">"data"</span>: <span class="tok-num">null</span>,
+  <span class="tok-key">"meta"</span>: {}
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="doc-section" id="versions" data-toc="版本与兼容">
+      <h2><span class="section-kicker">VERSIONING</span>版本与兼容</h2>
+      <p>业务接口路径固定为 <code>/api/v1</code>。服务优先新增字段并保留旧字段；令牌要求、失败语义等破坏性变更会通过变更日志和上线清单通知调用方。</p>
+      <div class="timeline">
+        <div class="timeline-item">
+          <strong>v2.0 · 当前</strong>
+          <p>统一响应加入 <code>error_code</code>，推送结果提供 <code>status</code> 与 <code>logic_version</code>；默认启用令牌鉴权。</p>
+        </div>
+        <div class="timeline-item">
+          <strong>API 文档页</strong>
+          <p>新增 <code>/docs</code> 可视化开发文档；Swagger 调试入口迁移至 <code>/swagger</code>。</p>
+        </div>
+      </div>
+      <div class="notice">
+        <span class="notice-icon">i</span>
+        <div>需要交互式调试时使用 <a href="/swagger" target="_blank" rel="noopener" data-swagger><strong>Swagger</strong></a>。Swagger 是否开放由服务端 <code>ENABLE_DOCS</code> 控制；本页始终可访问，便于查询接口约定。</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-row">
+        <span>物流追踪实时库 · API 文档 · 更新于 2026-10-29</span>
+        <span><a href="/">返回控制台</a> · <a href="#overview">回到顶部</a></span>
+      </div>
+    </footer>
+  </main>
+
+  <aside class="toc" id="toc" aria-label="本页目录">
+    <div class="toc-title">本页目录</div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const origin = window.location.origin;
+  $$("[data-origin]").forEach((node) => { node.textContent = origin; });
+
+  const themeKey = "logistics_docs_theme";
+  const savedTheme = localStorage.getItem(themeKey);
+  if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+    document.body.classList.add("dark");
+  }
+  const themeButton = $("#themeButton");
+  if (themeButton) {
+    themeButton.addEventListener("click", () => {
+      const dark = document.body.classList.toggle("dark");
+      localStorage.setItem(themeKey, dark ? "dark" : "light");
+    });
+  }
+
+  if (localStorage.getItem("logistics_docs_announcement") === "closed") {
+    document.body.classList.add("announcement-hidden");
+  }
+  $("#announcementClose")?.addEventListener("click", () => {
+    document.body.classList.add("announcement-hidden");
+    localStorage.setItem("logistics_docs_announcement", "closed");
+  });
+
+  let toastTimer;
+  function toast(message) {
+    const node = $("#toast");
+    node.textContent = message;
+    node.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove("show"), 1800);
+  }
+
+  async function copyText(text, button) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    const oldText = button.textContent;
+    button.textContent = "已复制";
+    button.classList.add("copied");
+    toast("代码已复制");
+    setTimeout(() => {
+      button.textContent = oldText;
+      button.classList.remove("copied");
+    }, 1600);
+  }
+
+  $$(".copy-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const block = button.closest(".code-block");
+      const code = block?.querySelector("pre code");
+      if (code) copyText(code.innerText, button);
+    });
+  });
+
+  $$("[data-code-group]").forEach((tabs) => {
+    const panelRoot = tabs.parentElement;
+    const tabsInGroup = $$(".code-tab", tabs);
+    const panels = $$("[data-code-panel]", panelRoot);
+    tabsInGroup.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.codeTab;
+        tabsInGroup.forEach((item) => item.classList.toggle("active", item === tab));
+        panels.forEach((panel) => panel.classList.toggle("active", panel.dataset.codePanel === target));
+      });
+    });
+  });
+
+  const sections = $$(".doc-section[data-toc]");
+  const toc = $("#toc");
+  sections.forEach((section) => {
+    const link = document.createElement("a");
+    link.href = "#" + section.id;
+    link.textContent = section.dataset.toc;
+    link.dataset.section = section.id;
+    toc.appendChild(link);
+  });
+
+  function setActiveSection(id) {
+    $$(".sidebar a, #toc a").forEach((link) => {
+      link.classList.toggle("active", link.getAttribute("href") === "#" + id);
+    });
+    const mainNav = {
+      overview: "quickstart", quickstart: "quickstart", authentication: "quickstart",
+      conventions: "conventions", limits: "conventions", errors: "errors", versions: "versions"
+    };
+    if (mainNav[id]) {
+      $$(".subnav a").forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + mainNav[id]);
+      });
+    }
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    const visible = entries
+      .filter((entry) => entry.isIntersecting)
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (visible.length) setActiveSection(visible[0].target.id);
+  }, { rootMargin: "-130px 0px -65% 0px", threshold: 0 });
+  sections.forEach((section) => observer.observe(section));
+  setActiveSection("overview");
+
+  const searchInput = $("#searchInput");
+  const searchResults = $("#searchResults");
+  const searchItems = sections.map((section) => ({
+    id: section.id,
+    title: section.dataset.toc,
+    text: section.innerText.replace(/\s+/g, " ").trim(),
+  })).concat([
+    { id: "arrival-query", title: "GET 查询到货时间", text: "asins arrival query start_date end_date upcoming_only" },
+    { id: "arrival-query-post", title: "POST 批量查询 ASIN", text: "arrival query body asins" },
+    { id: "arrival-export", title: "GET 全量同步", text: "export all ASIN 品名 shipment_id 发货量 time earliest_only request_log_id 请求审计" },
+    { id: "records-push", title: "POST 推送物流记录", text: "push records source push_id 品名 ASIN 货件单号 发货量 物流渠道 开船时间 预计到港时间 dry_run" },
+    { id: "summary", title: "GET 系统数据概览", text: "summary total_records schema_version logic_version last_data_request" },
+    { id: "errors", title: "401 UNAUTHORIZED", text: "令牌认证失败" },
+    { id: "errors", title: "422 ALL_RECORDS_REJECTED", text: "整批推送被拒" },
+    { id: "errors", title: "429 RATE_LIMITED", text: "请求限流" },
+  ]);
+
+  function closeSearch() {
+    searchResults.classList.remove("open");
+    searchInput.setAttribute("aria-expanded", "false");
+  }
+
+  function searchDocs(query) {
+    const term = query.trim().toLowerCase();
+    if (!term) {
+      searchResults.classList.remove("open");
+      searchResults.innerHTML = "";
+      return;
+    }
+    const unique = [];
+    const seen = new Set();
+    for (const item of searchItems) {
+      const haystack = (item.title + " " + item.text).toLowerCase();
+      const key = item.id + ":" + item.title;
+      if (haystack.includes(term) && !seen.has(key)) {
+        unique.push(item);
+        seen.add(key);
+      }
+      if (unique.length >= 8) break;
+    }
+    searchResults.innerHTML = "";
+    if (!unique.length) {
+      const empty = document.createElement("div");
+      empty.className = "search-empty";
+      empty.textContent = "没有找到匹配内容，试试“ASIN”“推送”或“401”";
+      searchResults.appendChild(empty);
+    } else {
+      unique.forEach((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "search-result";
+        const strong = document.createElement("strong");
+        strong.textContent = item.title;
+        const small = document.createElement("span");
+        small.textContent = item.text.slice(0, 78) + (item.text.length > 78 ? "…" : "");
+        button.append(strong, small);
+        button.addEventListener("click", () => {
+          closeSearch();
+          document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        searchResults.appendChild(button);
+      });
+    }
+    searchResults.classList.add("open");
+    searchInput.setAttribute("aria-expanded", "true");
+  }
+
+  searchInput.addEventListener("input", () => searchDocs(searchInput.value));
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      searchInput.value = "";
+      closeSearch();
+      searchInput.blur();
+    }
+    if (event.key === "Enter") {
+      $(".search-result", searchResults)?.click();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!$("#search").contains(event.target)) closeSearch();
+  });
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+  });
+
+  const sidebar = $("#sidebar");
+  const overlay = $("#sidebarOverlay");
+  const menuButton = $("#menuButton");
+  function setMenu(open) {
+    sidebar.classList.toggle("open", open);
+    overlay.classList.toggle("open", open);
+    menuButton.setAttribute("aria-expanded", String(open));
+  }
+  menuButton?.addEventListener("click", () => setMenu(!sidebar.classList.contains("open")));
+  overlay.addEventListener("click", () => setMenu(false));
+  $$("a", sidebar).forEach((link) => link.addEventListener("click", () => setMenu(false)));
+
+  fetch("/openapi.json", { cache: "no-store" })
+    .then((response) => {
+      if (!response.ok) throw new Error("disabled");
+    })
+    .catch(() => {
+      $$("[data-swagger]").forEach((link) => {
+        link.removeAttribute("href");
+        link.setAttribute("aria-disabled", "true");
+        link.title = "Swagger 已由服务端关闭";
+        link.style.opacity = "0.55";
+        link.style.cursor = "not-allowed";
+        link.addEventListener("click", (event) => event.preventDefault());
+      });
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{
+  "id": "it-task-remind",
+  "name": "IT任务提醒",
+  "department": "IT部",
+  "description": "每天 10:00 读取 IT 任务排期表，把「未开始」且有 IT 对接人的任务在 IT 部群 @ 到负责人。",
+  "version": "1.0.1",
+  "api_version": "v1",
+  "container_port": 8000,
+  "token_env": "IT_REMIND_SERVICE_TOKEN",
+  "env": [
+    "IT_REMIND_APP_SECRET",
+    "IT_REMIND_SERVICE_TOKEN"
+  ],
+  "database": {
+    "enabled": true,
+    "name": "jxspace_it_task_remind",
+    "fallback_local": true,
+    "local_volume": "jxspace-module-it-task-remind-data",
+    "local_mount": "/app/data"
+  },
+  "ui": {
+    "mode": "platform"
+  },
+  "keywords": [
+    "IT",
+    "任务",
+    "提醒",
+    "排期",
+    "未开始",
+    "对接"
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "label": "IT任务提醒",
+      "path": "/it-task-remind",
+      "icon": "📌",
+      "description": "今日待提醒任务、@对象与最近发送记录",
+      "keywords": [
+        "IT任务",
+        "提醒",
+        "未开始"
+      ]
+    }
+  ],
+  "menu": [
+    {
+      "path": "/it-task-remind",
+      "label": "IT任务提醒",
+      "icon": "📌"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "daily-remind",
+      "name": "每日未开始任务提醒",
+      "trigger_type": "cron",
+      "cron": "0 10 * * *",
+      "description": "每天 10:00 在 IT 部群 @ 有未开始任务的 IT 对接人",
+      "page_path": "/it-task-remind"
+    }
+  ]
+}

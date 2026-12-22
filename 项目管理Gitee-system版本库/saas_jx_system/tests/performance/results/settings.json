@@ -1,0 +1,8 @@
+{
+  "apiPaths": [
+    "/api/branding/logo",
+    "/api/analytics/presence",
+    "/api/feishu/binding/me"
+  ],
+  "authMeCount": 0
+}

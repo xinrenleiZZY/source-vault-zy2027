@@ -1,0 +1,1163 @@
+{
+  "query_context": {
+    "asin": "B0DWXJRPRG",
+    "time_type": "latelyDay",
+    "time_value": "30",
+    "listing_search": false
+  },
+  "summary": {
+    "total_keywords_in_period": 112,
+    "top_keywords_analyzed": 50
+  },
+  "primary_signals": {
+    "declining": [
+      {
+        "keyword": "4th of july party favors",
+        "traffic_share": 0.0029,
+        "contri_change": -0.0384,
+        "contri_severity": "minor",
+        "keyword_health": "standard",
+        "organic_rank": "p2,40/48",
+        "sp_rank": null,
+        "rank_evolution": "gap_detected",
+        "gap_severity": "severe",
+        "traffic_dependency": "natural_dominant"
+      },
+      {
+        "keyword": "patriotic party favors",
+        "traffic_share": 0.0035,
+        "contri_change": -0.0289,
+        "contri_severity": "minor",
+        "keyword_health": "standard",
+        "organic_rank": "p2,38/48",
+        "sp_rank": null,
+        "rank_evolution": "gap_detected",
+        "gap_severity": "severe",
+        "traffic_dependency": "natural_dominant"
+      },
+      {
+        "keyword": "fourth of july party favors",
+        "traffic_share": 0.001,
+        "contri_change": -0.0139,
+        "contri_severity": "minor",
+        "keyword_health": "standard",
+        "organic_rank": "p2,32/48",
+        "sp_rank": null,
+        "rank_evolution": "gap_detected",
+        "gap_severity": "severe",
+        "traffic_dependency": "natural_dominant"
+      }
+    ],
+    "gaining": [
+      {
+        "keyword": "4th of july gift bags",
+        "traffic_share": 0.1834,
+        "contri_change": 0.1789,
+        "contri_severity": "growing",
+        "organic_rank": "p1,23/48",
+        "sp_rank": "p1,1/12",
+        "sbv_rank": "sbv,2,middle",
+        "rank_evolution": "gap_detected",
+        "gap_severity": "moderate"
+      },
+      {
+        "keyword": "patriotic gift bags",
+        "traffic_share": 0.2345,
+        "contri_change": 0.1779,
+        "contri_severity": "growing",
+        "organic_rank": "p1,34/48",
+        "sp_rank": "p1,2/12",
+        "sbv_rank": "sbv,1,bottom",
+        "rank_evolution": "declining"
+      },
+      {
+        "keyword": "red white and blue gift bags",
+        "traffic_share": 0.1035,
+        "contri_change": 0.0963,
+        "contri_severity": "growing",
+        "organic_rank": "p1,8/48",
+        "sp_rank": null,
+        "sbv_rank": "sbv,1,middle",
+        "rank_evolution": "gap_detected",
+        "gap_severity": "severe"
+      }
+    ],
+    "rank_gaps": [
+      {
+        "keyword": "4th of july gift bags",
+        "traffic_share": 0.1834,
+        "contri_change": 0.1789,
+        "contri_severity": "growing",
+        "organic_rank": "p1,23/48",
+        "sp_rank": "p1,1/12",
+        "sbv_rank": "sbv,2,middle",
+        "gap_severity": "moderate",
+        "traffic_dependency": "natural_dominant",
+        "keyword_health": "volatile"
+      },
+      {
+        "keyword": "red white and blue gift bags",
+        "traffic_share": 0.1035,
+        "contri_change": 0.0963,
+        "contri_severity": "growing",
+        "organic_rank": "p1,8/48",
+        "sp_rank": null,
+        "sbv_rank": "sbv,1,middle",
+        "gap_severity": "severe",
+        "traffic_dependency": "natural_dominant",
+        "keyword_health": "volatile"
+      },
+      {
+        "keyword": "patriotic bags",
+        "traffic_share": 0.0817,
+        "contri_change": 0.08,
+        "contri_severity": "growing",
+        "organic_rank": "p1,12/48",
+        "sp_rank": "p1,2/12",
+        "gap_severity": "severe",
+        "traffic_dependency": "natural_dominant",
+        "keyword_health": "volatile"
+      }
+    ]
+  },
+  "secondary_signals": {
+    "count": 87,
+    "hint": "??? 87 ???????????????????th of july gifts???party favors 4th of july???patriotic wrapping paper ??????????????,
+    "keywords": [
+      "??th of july gifts",
+      "??arty favors 4th of july",
+      "??atriotic wrapping paper",
+      "??merican flag gift bag",
+      "??atriotic bags",
+      "??th of july bags",
+      "??emorial day party favors",
+      "??tar bag",
+      "??th of july goodie bags",
+      "??ed white and blue bags",
+      "??ed white and blue party favors",
+      "??ed clear bag",
+      "??tar gift bags",
+      "??emorial day gift bags",
+      "??atriotic goodie bags",
+      "??ed gift bags with handles",
+      "??ed gift bags",
+      "??th of july treat bags",
+      "??atriotic treat bags",
+      "??merican flag bag",
+      "??atriotic bag",
+      "??ed white blue gift bags",
+      "??ed goodie bags",
+      "??th of july bag",
+      "??atriotic gift bag",
+      "??atriotic tote bag",
+      "??ourth of july gift bags",
+      "??hite goodie bags",
+      "??th of july party favors adults",
+      "??ed white and blue goodie bags",
+      "??sa bag",
+      "??vc gift bags with handles",
+      "??ed white and blue bag",
+      "??ed white blue party favors",
+      "??ed white and blue treat bags",
+      "??ed white and blue candy individually wrapped",
+      "??ed white and blue gifts",
+      "??lue and white gift bags",
+      "??ed gift bags bulk",
+      "??emorial day goodie bags",
+      "??merican candy",
+      "??ourth of july goodie bags",
+      "??atriotic party favor",
+      "??sa hacky sack",
+      "??th of july bags",
+      "??emorial day party favors",
+      "??tar bag",
+      "??ed white and blue party favors",
+      "??th of july goodie bags",
+      "??ed white and blue bags",
+      "??ed clear bag",
+      "??tar gift bags",
+      "??emorial day gift bags",
+      "??atriotic party favor",
+      "??atriotic goodie bags",
+      "??ed gift bags with handles",
+      "??ed gift bags",
+      "??merican flag bag",
+      "??th of july treat bags",
+      "??atriotic treat bags",
+      "??ed white blue gift bags",
+      "??ed goodie bags",
+      "??th of july bag",
+      "??arty favors 4th of july",
+      "??atriotic party favors",
+      "??atriotic gift bag",
+      "??atriotic tote bag",
+      "??th of july gifts",
+      "??th of july party favors",
+      "??ourth of july gift bags",
+      "??hite goodie bags",
+      "??lue and white gift bags",
+      "??th of july party favors adults",
+      "??ed white and blue goodie bags",
+      "??vc gift bags with handles",
+      "??sa bag",
+      "??ed white and blue gifts",
+      "??ed white and blue bag",
+      "??ed white blue party favors",
+      "??ed white and blue treat bags",
+      "??ed gift bags bulk",
+      "??merican flag gift bag",
+      "??atriotic wrapping paper",
+      "??emorial day goodie bags",
+      "??ourth of july party favors",
+      "??ourth of july goodie bags",
+      "??sa hacky sack"
+    ]
+  },
+  "top_keywords": [
+    {
+      "keyword": "patriotic gift bags",
+      "traffic_share": 0.2345,
+      "contri_change": 0.1779,
+      "contri_severity": "growing",
+      "natural_ratio": 0.52,
+      "traffic_dependency": "mixed",
+      "organic_rank": "p1,34/48",
+      "sp_rank": "p1,2/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "sbv",
+        "recSp"
+      ],
+      "top3_click_share": 0.27,
+      "top3_conversion_share": 0.14,
+      "search_volume": 1853,
+      "aba_rank": 827186,
+      "cpc_median": 0.43,
+      "sp_campaign_id": "A0676820140XTSTWEQHK2",
+      "rank_evolution": "declining",
+      "rank_before": 23,
+      "rank_after": 31,
+      "keyword_health": "volatile",
+      "sbv_rank": "sbv,1,bottom",
+      "sbv_campaign_id": "200069297596971"
+    },
+    {
+      "keyword": "4th of july gift bags",
+      "traffic_share": 0.1834,
+      "contri_change": 0.1789,
+      "contri_severity": "growing",
+      "natural_ratio": 0.74,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,23/48",
+      "sp_rank": "p1,1/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "sbv",
+        "recSp"
+      ],
+      "cpc_median": 0.35,
+      "sp_campaign_id": "A0676820140XTSTWEQHK2",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "moderate",
+      "keyword_health": "volatile",
+      "sbv_rank": "sbv,2,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "red white and blue gift bags",
+      "traffic_share": 0.1035,
+      "contri_change": 0.0963,
+      "contri_severity": "growing",
+      "natural_ratio": 0.98,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,8/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "sbv"
+      ],
+      "cpc_median": 0.51,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "volatile",
+      "sbv_rank": "sbv,1,middle",
+      "sbv_campaign_id": "200069297596971"
+    },
+    {
+      "keyword": "patriotic bags",
+      "traffic_share": 0.0817,
+      "contri_change": 0.08,
+      "contri_severity": "growing",
+      "natural_ratio": 0.73,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,12/48",
+      "sp_rank": "p1,2/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "recSp"
+      ],
+      "cpc_median": 0.4,
+      "sp_campaign_id": "A0676820140XTSTWEQHK2",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "volatile"
+    },
+    {
+      "keyword": "4th of july bags",
+      "traffic_share": 0.0539,
+      "contri_change": 0.0544,
+      "contri_severity": "growing",
+      "natural_ratio": 0.86,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,8/48",
+      "sp_rank": "p1,1/12",
+      "channel_coverage": [
+        "nf",
+        "sp"
+      ],
+      "cpc_median": 0.44,
+      "sp_campaign_id": "A0676820140XTSTWEQHK2",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "volatile"
+    },
+    {
+      "keyword": "memorial day party favors",
+      "traffic_share": 0.0526,
+      "contri_change": 0.0365,
+      "contri_severity": "growing",
+      "natural_ratio": 0.97,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,5/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "moderate",
+      "keyword_health": "volatile"
+    },
+    {
+      "keyword": "star bag",
+      "traffic_share": 0.0335,
+      "contri_change": 0.0361,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,43/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.35,
+      "top3_conversion_share": 0.07,
+      "search_volume": 4984,
+      "aba_rank": 302471,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red white and blue party favors",
+      "traffic_share": 0.0305,
+      "contri_change": 0.0216,
+      "contri_severity": "growing",
+      "natural_ratio": 0.95,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,34/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.22,
+      "top3_conversion_share": 0.15,
+      "search_volume": 1479,
+      "aba_rank": 1038684,
+      "cpc_median": 0.53,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "4th of july goodie bags",
+      "traffic_share": 0.0291,
+      "contri_change": 0.0307,
+      "contri_severity": "growing",
+      "natural_ratio": 0.71,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,31/48",
+      "sp_rank": "p1,2/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "sbv",
+        "recSp"
+      ],
+      "cpc_median": 0.4,
+      "sp_campaign_id": "A0676820140XTSTWEQHK2",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,1,bottom",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "red white and blue bags",
+      "traffic_share": 0.0252,
+      "contri_change": 0.0271,
+      "contri_severity": "growing",
+      "natural_ratio": 0.73,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,4/48",
+      "sp_rank": "p1,1/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "recSp"
+      ],
+      "sp_campaign_id": "A0676820140XTSTWEQHK2",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red clear bag",
+      "traffic_share": 0.0163,
+      "contri_change": 0.0175,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,35/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.35,
+      "top3_conversion_share": 0.1,
+      "search_volume": 3080,
+      "aba_rank": 494899,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "star gift bags",
+      "traffic_share": 0.0149,
+      "contri_change": 0.011,
+      "contri_severity": "growing",
+      "natural_ratio": 0.58,
+      "traffic_dependency": "mixed",
+      "organic_rank": "p1,22/48",
+      "sp_rank": "p1,1/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "sbv"
+      ],
+      "top3_click_share": 0.2,
+      "top3_conversion_share": 0.18,
+      "search_volume": 1368,
+      "aba_rank": 1123693,
+      "sp_campaign_id": "A0676820140XTSTWEQHK2",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,2,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "memorial day gift bags",
+      "traffic_share": 0.0085,
+      "contri_change": 0.0091,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,14/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "patriotic party favor",
+      "traffic_share": 0.0081,
+      "contri_change": 0.0009,
+      "contri_severity": "stable",
+      "natural_ratio": 0.99,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,37/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "sbv"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "moderate",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,2,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "patriotic goodie bags",
+      "traffic_share": 0.007,
+      "contri_change": 0.0075,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,9/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red gift bags with handles",
+      "traffic_share": 0.0068,
+      "contri_change": 0.0073,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,26/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.23,
+      "top3_conversion_share": 0.15,
+      "search_volume": 2499,
+      "aba_rank": 611311,
+      "cpc_median": 1.08,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red gift bags",
+      "traffic_share": 0.0061,
+      "contri_change": 0.0065,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,46/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.22,
+      "top3_conversion_share": 0.19,
+      "search_volume": 13378,
+      "aba_rank": 108279,
+      "cpc_median": 1,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "american flag bag",
+      "traffic_share": 0.0059,
+      "contri_change": 0.0061,
+      "contri_severity": "stable",
+      "natural_ratio": 0.94,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,34/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "4th of july treat bags",
+      "traffic_share": 0.0059,
+      "contri_change": 0.0064,
+      "contri_severity": "stable",
+      "natural_ratio": 0.66,
+      "traffic_dependency": "mixed",
+      "organic_rank": "p1,25/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "sbv"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,1,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "patriotic treat bags",
+      "traffic_share": 0.0058,
+      "contri_change": 0.0063,
+      "contri_severity": "stable",
+      "natural_ratio": 0.66,
+      "traffic_dependency": "mixed",
+      "organic_rank": "p2,7/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "sbv"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,1,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "patriotic bag",
+      "traffic_share": 0.0055,
+      "contri_change": 0.0059,
+      "contri_severity": "stable",
+      "natural_ratio": 0,
+      "traffic_dependency": "fully_paid",
+      "organic_rank": null,
+      "sp_rank": "p1,2/12",
+      "channel_coverage": [
+        "sp"
+      ],
+      "sp_campaign_id": "A0676820140XTSTWEQHK2",
+      "rank_evolution": "no_organic",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red white blue gift bags",
+      "traffic_share": 0.0053,
+      "contri_change": 0.0057,
+      "contri_severity": "stable",
+      "natural_ratio": 0.63,
+      "traffic_dependency": "mixed",
+      "organic_rank": "p1,3/48",
+      "sp_rank": "p1,2/12",
+      "channel_coverage": [
+        "nf",
+        "sp"
+      ],
+      "sp_campaign_id": "A0676820140XTSTWEQHK2",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red goodie bags",
+      "traffic_share": 0.0048,
+      "contri_change": 0.0052,
+      "contri_severity": "stable",
+      "natural_ratio": 0.87,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,14/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "sbv"
+      ],
+      "top3_click_share": 0.24,
+      "top3_conversion_share": 0.21,
+      "search_volume": 1929,
+      "aba_rank": 794467,
+      "cpc_median": 0.35,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,2,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "4th of july bag",
+      "traffic_share": 0.004,
+      "contri_change": 0.0043,
+      "contri_severity": "stable",
+      "natural_ratio": 0.89,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,21/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "sbv"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,1,bottom",
+      "sbv_campaign_id": "200069297596971"
+    },
+    {
+      "keyword": "party favors 4th of july",
+      "traffic_share": 0.0036,
+      "contri_change": -0.0026,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,31/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "patriotic party favors",
+      "traffic_share": 0.0035,
+      "contri_change": -0.0289,
+      "contri_severity": "minor",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,38/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.14,
+      "top3_conversion_share": 0.07,
+      "search_volume": 2757,
+      "aba_rank": 553635,
+      "cpc_median": 0.59,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "patriotic gift bag",
+      "traffic_share": 0.0034,
+      "contri_change": 0.0036,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,37/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "patriotic tote bag",
+      "traffic_share": 0.0032,
+      "contri_change": 0.003,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,35/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "4th of july gifts",
+      "traffic_share": 0.003,
+      "contri_change": -0.009,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,22/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "4th of july party favors",
+      "traffic_share": 0.0029,
+      "contri_change": -0.0384,
+      "contri_severity": "minor",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,40/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.17,
+      "top3_conversion_share": 0.05,
+      "search_volume": 4171,
+      "aba_rank": 363399,
+      "cpc_median": 0.62,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "fourth of july gift bags",
+      "traffic_share": 0.0027,
+      "contri_change": 0.0029,
+      "contri_severity": "stable",
+      "natural_ratio": 0.97,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,4/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "white goodie bags",
+      "traffic_share": 0.0023,
+      "contri_change": 0.0025,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,46/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.35,
+      "top3_conversion_share": 0.37,
+      "search_volume": 2247,
+      "aba_rank": 681097,
+      "cpc_median": 1.24,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "blue and white gift bags",
+      "traffic_share": 0.0022,
+      "contri_change": 0.0013,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,7/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "cpc_median": 0.68,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "4th of july party favors adults",
+      "traffic_share": 0.0022,
+      "contri_change": 0.0023,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,22/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red white and blue goodie bags",
+      "traffic_share": 0.0022,
+      "contri_change": 0.0023,
+      "contri_severity": "stable",
+      "natural_ratio": 0.8,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,14/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "sbv"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,1,middle",
+      "sbv_campaign_id": "200069297596971"
+    },
+    {
+      "keyword": "pvc gift bags with handles",
+      "traffic_share": 0.002,
+      "contri_change": 0.0018,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,16/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "cpc_median": 0.35,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "usa bag",
+      "traffic_share": 0.0018,
+      "contri_change": 0.0019,
+      "contri_severity": "stable",
+      "natural_ratio": 0.59,
+      "traffic_dependency": "mixed",
+      "organic_rank": "p1,22/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red white and blue gifts",
+      "traffic_share": 0.0017,
+      "contri_change": 0.0014,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,11/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red white and blue bag",
+      "traffic_share": 0.0015,
+      "contri_change": 0.0016,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,32/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red white blue party favors",
+      "traffic_share": 0.0015,
+      "contri_change": 0.0016,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,34/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "red white and blue treat bags",
+      "traffic_share": 0.0014,
+      "contri_change": 0.0015,
+      "contri_severity": "stable",
+      "natural_ratio": 0.44,
+      "traffic_dependency": "mixed",
+      "organic_rank": "p1,23/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "sbv"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,1,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "red white and blue candy individually wrapped",
+      "traffic_share": 0.0014,
+      "contri_change": 0.0015,
+      "contri_severity": "stable",
+      "natural_ratio": 0,
+      "traffic_dependency": "fully_paid",
+      "organic_rank": null,
+      "sp_rank": null,
+      "channel_coverage": [
+        "sbv"
+      ],
+      "cpc_median": 0.43,
+      "rank_evolution": "no_organic",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,2,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "red gift bags bulk",
+      "traffic_share": 0.0013,
+      "contri_change": 0.0013,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,48/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.21,
+      "top3_conversion_share": 0.25,
+      "search_volume": 1474,
+      "aba_rank": 1042289,
+      "cpc_median": 0.62,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "american flag gift bag",
+      "traffic_share": 0.0011,
+      "contri_change": -0.0002,
+      "contri_severity": "stable",
+      "natural_ratio": 0.83,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,24/48",
+      "sp_rank": "p1,9/12",
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "sp_campaign_id": "A04564312TGBK21NNA06H",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,1,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "patriotic wrapping paper",
+      "traffic_share": 0.001,
+      "contri_change": -0.0012,
+      "contri_severity": "stable",
+      "natural_ratio": 0.54,
+      "traffic_dependency": "mixed",
+      "organic_rank": "p3,37/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "sbv"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,2,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "memorial day goodie bags",
+      "traffic_share": 0.001,
+      "contri_change": 0.0011,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,12/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "fourth of july party favors",
+      "traffic_share": 0.001,
+      "contri_change": -0.0139,
+      "contri_severity": "minor",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p2,32/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "cpc_median": 0.49,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "american candy",
+      "traffic_share": 0.001,
+      "contri_change": 0.001,
+      "contri_severity": "stable",
+      "natural_ratio": 0,
+      "traffic_dependency": "fully_paid",
+      "organic_rank": null,
+      "sp_rank": null,
+      "channel_coverage": [
+        "sbv"
+      ],
+      "top3_click_share": 0.21,
+      "top3_conversion_share": 0.17,
+      "search_volume": 1616,
+      "aba_rank": 950245,
+      "rank_evolution": "no_organic",
+      "gap_severity": "severe",
+      "keyword_health": "standard",
+      "sbv_rank": "sbv,2,middle",
+      "sbv_campaign_id": "300052214082206"
+    },
+    {
+      "keyword": "fourth of july goodie bags",
+      "traffic_share": 0.0009,
+      "contri_change": 0.001,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,22/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "usa hacky sack",
+      "traffic_share": 0.0008,
+      "contri_change": 0.0009,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,47/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    }
+  ]
+}

@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="群消息推送服务 API 开发文档：店铺绩效、Coupon、机器人、人员、群与推送记录">
+  <title>群消息推送服务 · API 开发文档</title>
+  <style>
+    :root {
+      --blue: #3b82f6;
+      --blue-strong: #2563eb;
+      --blue-soft: #eef5ff;
+      --blue-line: #bfdbfe;
+      --text: #1f2937;
+      --muted: #64748b;
+      --subtle: #94a3b8;
+      --line: #e5e7eb;
+      --surface: #fff;
+      --surface-soft: #f8fafc;
+      --code: #111827;
+      --code-text: #e5e7eb;
+      --green: #15803d;
+      --red: #dc2626;
+      --amber: #b45309;
+      --shadow: 0 8px 30px rgba(15, 23, 42, .08);
+      --topbar-h: 66px;
+      --tabs-h: 47px;
+    }
+    html[data-theme="dark"] {
+      --blue: #60a5fa;
+      --blue-strong: #3b82f6;
+      --blue-soft: #172554;
+      --blue-line: #1e40af;
+      --text: #e5e7eb;
+      --muted: #aab4c4;
+      --subtle: #7c8798;
+      --line: #2b3442;
+      --surface: #111827;
+      --surface-soft: #0f172a;
+      --code: #020617;
+      --code-text: #e2e8f0;
+      --green: #4ade80;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --shadow: 0 10px 35px rgba(0, 0, 0, .28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 120px; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--surface);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei",
+        "Noto Sans", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+    button, input { font: inherit; }
+    a { color: var(--blue-strong); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: .92em;
+    }
+    .announcement {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 5px 48px;
+      color: #fff;
+      background: linear-gradient(90deg, #3977d5, #4d8dea);
+      font-size: 13px;
+    }
+    .announcement a { color: #fff; font-weight: 700; text-decoration: underline; }
+    .announcement .close {
+      position: absolute; right: 16px; border: 0; color: #fff; background: none;
+      cursor: pointer; font-size: 18px; line-height: 1;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      height: var(--topbar-h);
+      display: flex; align-items: center; gap: 24px;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 245px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 13px;
+      background: linear-gradient(145deg, #4f93f5, #2563eb);
+      box-shadow: 0 5px 14px rgba(37, 99, 235, .26);
+    }
+    .brand-title { font-size: 16px; font-weight: 800; white-space: nowrap; }
+    .brand-version { color: var(--muted); font-size: 12px; }
+    .search-wrap { position: relative; flex: 1; max-width: 440px; }
+    .search {
+      width: 100%; height: 36px; padding: 0 70px 0 38px;
+      color: var(--text); background: var(--surface-soft);
+      border: 1px solid var(--line); border-radius: 8px; outline: none;
+    }
+    .search:focus { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 18%, transparent); }
+    .search-icon { position: absolute; left: 13px; top: 8px; color: var(--muted); }
+    .search-key {
+      position: absolute; right: 9px; top: 8px; color: var(--subtle);
+      border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px;
+      background: var(--surface); font-size: 11px;
+    }
+    .search-results {
+      position: absolute; top: 42px; left: 0; right: 0; display: none;
+      max-height: 420px; overflow: auto; padding: 6px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 10px; box-shadow: var(--shadow); z-index: 80;
+    }
+    .search-results.open { display: block; }
+    .search-result {
+      width: 100%; text-align: left; border: 0; background: transparent;
+      color: var(--text); padding: 8px 10px; border-radius: 6px; cursor: pointer;
+    }
+    .search-result:hover { background: var(--blue-soft); }
+    .search-result small { color: var(--muted); margin-left: 8px; }
+    .top-actions { margin-left: auto; display: flex; align-items: center; gap: 20px; color: var(--muted); white-space: nowrap; }
+    .top-actions a, .top-actions button {
+      color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: none;
+    }
+    .top-actions a:hover, .top-actions button:hover { color: var(--blue-strong); text-decoration: none; }
+    .main-tabs {
+      position: sticky; top: var(--topbar-h); z-index: 35;
+      height: var(--tabs-h); display: flex; align-items: stretch; gap: 30px;
+      padding: 0 38px; overflow-x: auto;
+      border-bottom: 1px solid var(--line); background: var(--surface);
+    }
+    .main-tab {
+      position: relative; border: 0; background: none; color: var(--text);
+      font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .main-tab.active { color: var(--blue-strong); }
+    .main-tab.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+      background: var(--blue-strong);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 760px) 210px;
+      justify-content: center; gap: 52px;
+      padding: 28px 34px 90px;
+    }
+    .sidebar, .toc {
+      position: sticky; top: 126px; align-self: start; max-height: calc(100vh - 145px);
+      overflow: auto;
+    }
+    .side-group { margin-bottom: 24px; }
+    .side-label, .toc-label {
+      margin-bottom: 8px; color: var(--text); font-weight: 800;
+      font-size: 13px;
+    }
+    .side-link {
+      display: block; padding: 5px 10px; border-radius: 6px;
+      color: var(--muted); line-height: 1.55; cursor: pointer;
+    }
+    .side-link:hover { color: var(--blue-strong); background: var(--surface-soft); }
+    .side-link.active { color: var(--blue-strong); background: var(--blue-soft); font-weight: 600; }
+    .toc { border-left: 1px solid var(--line); padding-left: 18px; }
+    .toc a { display: block; padding: 4px 0; color: var(--muted); font-size: 13px; }
+    .toc a:hover { color: var(--blue-strong); text-decoration: none; }
+    .toc a.level-3 { padding-left: 12px; font-size: 12.5px; }
+    .doc-view { display: none; min-width: 0; }
+    .doc-view.active { display: block; }
+    .eyebrow { color: var(--muted); font-size: 13px; margin-bottom: 2px; }
+    h1 { margin: 0 0 16px; font-size: 31px; line-height: 1.25; letter-spacing: -.6px; }
+    h2 {
+      margin: 42px 0 14px; padding-top: 2px; font-size: 22px; line-height: 1.35;
+      scroll-margin-top: 130px;
+    }
+    h3 { margin: 28px 0 10px; font-size: 17px; scroll-margin-top: 130px; }
+    p { margin: 10px 0; }
+    .lead { color: var(--muted); font-size: 15px; }
+    .callout {
+      margin: 16px 0; padding: 12px 15px; border-radius: 8px;
+      border: 1px solid var(--blue-line); background: var(--blue-soft);
+    }
+    .callout.warn { border-color: color-mix(in srgb, var(--amber) 38%, var(--line)); background: color-mix(in srgb, var(--amber) 8%, var(--surface)); }
+    .callout strong { display: block; margin-bottom: 3px; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 14px 0 22px;
+      border: 1px solid var(--line); font-size: 13px;
+    }
+    th, td { text-align: left; padding: 10px 12px; border: 1px solid var(--line); vertical-align: top; }
+    th { background: var(--surface-soft); font-weight: 800; }
+    td code { white-space: nowrap; }
+    .endpoint {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin: 14px 0; padding: 11px 14px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--surface-soft);
+    }
+    .method {
+      display: inline-flex; align-items: center; height: 24px; padding: 0 9px;
+      border-radius: 5px; background: var(--blue-soft); color: var(--blue-strong);
+      font-size: 12px; font-weight: 900; letter-spacing: .3px;
+    }
+    .endpoint code { border: 0; background: transparent; padding: 0; font-weight: 700; }
+    .code-block { position: relative; margin: 12px 0 22px; }
+    pre {
+      margin: 0; min-height: 44px; overflow: auto; padding: 15px 17px;
+      color: var(--code-text); background: var(--code); border-radius: 8px;
+      font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+    }
+    .copy-code {
+      position: absolute; right: 9px; top: 8px; padding: 4px 9px;
+      border: 1px solid #374151; border-radius: 5px;
+      background: #1f2937; color: #d1d5db; font-size: 11px; cursor: pointer;
+      opacity: .72;
+    }
+    .copy-code:hover { opacity: 1; }
+    .badge {
+      display: inline-block; padding: 1px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .badge.good { color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+    .badge.bad { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, var(--line)); }
+    ul, ol { padding-left: 22px; }
+    li { margin: 5px 0; }
+    .footer {
+      border-top: 1px solid var(--line); padding: 20px 34px;
+      color: var(--muted); text-align: center; font-size: 12px;
+    }
+    @media (max-width: 1200px) {
+      .layout { grid-template-columns: 210px minmax(0, 820px); }
+      .toc { display: none; }
+    }
+    @media (max-width: 880px) {
+      .topbar { padding: 0 14px; gap: 12px; }
+      .brand { min-width: 0; }
+      .brand-title { font-size: 14px; }
+      .brand-version, .top-actions { display: none; }
+      .main-tabs { padding: 0 16px; }
+      .layout { display: block; padding: 20px 18px 70px; }
+      .sidebar { position: static; display: flex; gap: 6px; overflow: auto; margin-bottom: 22px; max-height: none; }
+      .side-group { display: flex; gap: 4px; margin: 0; }
+      .side-label { display: none; }
+      .side-link { white-space: nowrap; }
+      h1 { font-size: 25px; }
+      h2 { font-size: 20px; }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="announcement" id="announcement">
+  <span>API 文档 v2.0 已更新：新增 Coupon 推送、消息形态、机器人维度人员与群配置</span>
+  <a href="#" data-jump-view="changelog">查看更新日志</a>
+  <button class="close" type="button" aria-label="关闭更新提示" onclick="this.parentElement.remove()">×</button>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="/" style="color:inherit;text-decoration:none">
+    <div class="logo">GM</div>
+    <div>
+      <div class="brand-title">群消息推送服务 API 文档</div>
+      <div class="brand-version">v2.0 · 店铺绩效 + Coupon</div>
+    </div>
+  </a>
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input class="search" id="docSearch" type="search" placeholder="搜索接口、参数或错误码" autocomplete="off">
+    <span class="search-key">Ctrl K</span>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <nav class="top-actions">
+    <a href="/">控制台</a>
+    <a href="/docs">Swagger ↗</a>
+    <a href="/openapi.json">OpenAPI ↗</a>
+    <button type="button" id="themeToggle" title="切换主题">◐</button>
+  </nav>
+</header>
+
+<nav class="main-tabs" id="mainTabs">
+  <button class="main-tab active" data-view="quickstart">快速开始</button>
+  <button class="main-tab" data-view="guide">API 指南</button>
+  <button class="main-tab" data-view="api">API 文档</button>
+  <button class="main-tab" data-view="errors">错误码</button>
+  <button class="main-tab" data-view="changelog">更新日志</button>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main>
+    <section class="doc-view active" data-view="quickstart">
+      <div class="eyebrow">快速开始</div>
+      <h1>1.1 首次调用 API</h1>
+      <p class="lead">本服务统一提供店铺绩效与亚马逊 Coupon 两类群消息推送能力。所有业务写入均使用 JSON 请求体。</p>
+
+      <h2 id="qs-services">服务入口</h2>
+      <table>
+        <thead><tr><th style="width:26%">服务</th><th style="width:44%">地址</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>控制台</td><td><code data-origin>/</code></td><td>推送、配置、人员与记录查询</td></tr>
+          <tr><td>开发文档</td><td><code data-origin>/api-docs.html</code></td><td>本页，包含指南、参数和示例</td></tr>
+          <tr><td>Swagger UI</td><td><code data-origin>/docs</code></td><td>在线调试与 OpenAPI 结构</td></tr>
+          <tr><td>OpenAPI JSON</td><td><code data-origin>/openapi.json</code></td><td>生成客户端或自动校验</td></tr>
+          <tr><td>健康检查</td><td><code data-origin>/healthz</code></td><td>查看版本、通道与服务数量</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="qs-auth">鉴权</h2>
+      <p>默认不开启鉴权。如环境变量配置了 <code>API_TOKEN</code>，所有 <code>/api/v1/*</code> 与 <code>/api/ui/*</code> 请求都需附加：</p>
+      <div class="code-block"><pre>X-API-Token: your-token</pre></div>
+
+      <h2 id="qs-first">第一个 Coupon 请求</h2>
+      <div class="endpoint"><span class="method">POST</span><code data-origin>/api/v1/services/coupon-monitor/send</code></div>
+      <div class="code-block"><pre>{
+  "personnel": [
+    ["Easyplay子账号", "运营-何紫欣", "Easyplay"],
+    ["Jollylife2", "运营-李柳娟", "JollylifeDirect"]
+  ],
+  "warning_stores": [
+    "['Easyplay子账号', '运营-何紫欣', 'Easyplay']"
+  ],
+  "mode": "post_md"
+}</pre><button class="copy-code">复制</button></div>
+      <div class="callout"><strong>人员 ID 从哪里来？</strong>系统读取 Coupon 服务当前所选机器人的人员列表，将第二列运营名称匹配为飞书用户 ID。</div>
+    </section>
+
+    <section class="doc-view" data-view="guide">
+      <div class="eyebrow">API 指南</div>
+      <h1>2.1 服务与消息模式</h1>
+      <p class="lead">两个业务服务共用发送、审计和返回信封，但业务参数不同。</p>
+
+      <h2 id="guide-services">服务对照</h2>
+      <table>
+        <thead><tr><th>服务</th><th>实际发送地址</th><th>业务参数</th></tr></thead>
+        <tbody>
+          <tr><td>店铺绩效</td><td><code>/api/v1/services/shop-performance/send</code></td><td><code>rows</code> 等</td></tr>
+          <tr><td>Coupon</td><td><code>/api/v1/services/coupon-monitor/send</code></td><td><code>personnel</code>、<code>warning_stores</code></td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="guide-shop">店铺绩效数据</h2>
+      <p>默认按 7 列解析：<b>店铺账号 / 运营 / 缺陷项 / 缺陷率 / APR / 状态 / 费用</b>。列顺序不同时传 <code>columns</code>。</p>
+      <div class="callout"><strong>兼容地址</strong>旧调用方仍可使用 <code>POST /api/v1/send</code> 和 <code>POST /api/v1/preview</code>。</div>
+
+      <h2 id="guide-coupon">Coupon 数据</h2>
+      <h3>人员列表</h3>
+      <p><code>personnel</code> 支持二维列表或运营名称数组。二维列表读取第二列，例如 <code>["Easyplay子账号","运营-何紫欣","Easyplay"]</code> 读取 <code>运营-何紫欣</code>。</p>
+      <h3>失败店铺列表</h3>
+      <p><code>warning_stores</code> 支持列表字面量，每个元素读取第一项店铺名；允许空数组。发送时同一行展示：</p>
+      <div class="code-block"><pre>上一轮失败店铺如下：【店铺A】 【店铺B】 【店铺C】</pre><button class="copy-code">复制</button></div>
+
+      <h2 id="guide-modes">消息形态</h2>
+      <table>
+        <thead><tr><th>mode</th><th>飞书 msg_type</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>post</code></td><td><code>post</code></td><td>富文本纯列表，@ 支持三类 ID</td></tr>
+          <tr><td><code>post_md</code></td><td><code>post</code></td><td>富文本 + Markdown 表格</td></tr>
+          <tr><td><code>card</code></td><td><code>interactive</code></td><td>交互卡片，人员组件支持 union_id</td></tr>
+          <tr><td><code>text</code></td><td><code>text</code></td><td>纯文本</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="guide-config">运行配置</h2>
+      <ul>
+        <li>服务选择机器人、默认群和群列表。</li>
+        <li>人员列表按机器人隔离。</li>
+        <li>机器人 Secret 只写不读；响应仅返回是否已配置。</li>
+        <li>页面保存后的配置存储在 SQLite，环境变量只负责首次初始化。</li>
+      </ul>
+    </section>
+
+    <section class="doc-view" data-view="api">
+      <div class="eyebrow">API 文档</div>
+      <h1>3.1 接口总览</h1>
+      <p class="lead">统一返回信封为 <code>{ code, message, data, meta }</code>。业务成功时 <code>code=0</code>。</p>
+
+      <h2 id="api-shop">店铺绩效推送</h2>
+      <div class="endpoint"><span class="method">POST</span><code data-origin>/api/v1/services/shop-performance/send</code></div>
+      <div class="code-block"><pre>{
+  "rows": [
+    ["Easyplay子账号", "运营-XXX", "Shipment placement issues",
+     "1.28%", "APR 6.83%", "6 Outstanding defects", "$110.40 in fees"]
+  ],
+  "mode": "post_md",
+  "at": true,
+  "only_issues": false
+}</pre><button class="copy-code">复制</button></div>
+      <p>只预览：<code>POST /api/v1/services/shop-performance/preview</code>；兼容地址：<code>POST /api/v1/send</code>。</p>
+
+      <h2 id="api-coupon">Coupon 推送</h2>
+      <div class="endpoint"><span class="method">POST</span><code data-origin>/api/v1/services/coupon-monitor/send</code></div>
+      <table>
+        <thead><tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>personnel</code></td><td>array</td><td>是</td><td>人员列表，二维列表读取第二列运营名</td></tr>
+          <tr><td><code>warning_stores</code></td><td>array</td><td>否</td><td>失败店铺，列表字面量读取第一项，可为空</td></tr>
+          <tr><td><code>mode</code></td><td>string</td><td>否</td><td>post / post_md / card / text</td></tr>
+          <tr><td><code>target</code></td><td>string</td><td>否</td><td>目标群名或 chat_id</td></tr>
+        </tbody>
+      </table>
+      <p>只预览：<code>POST /api/v1/services/coupon-monitor/preview</code>。</p>
+      <div class="callout"><strong>兼容参数名</strong><code>glv['当前店铺_pro']</code> 等价于 <code>personnel</code>；<code>glv['FailureShop']</code> 等价于 <code>warning_stores</code>。</div>
+
+      <h2 id="api-response">成功响应</h2>
+      <div class="code-block"><pre>{
+  "code": 0,
+  "message": "Coupon 群消息已发送",
+  "data": {
+    "batch_no": "CP20261110153000-a1b2c3",
+    "service_key": "coupon-monitor",
+    "status": "sent",
+    "sent": true,
+    "mode": "post_md",
+    "msg_type": "post",
+    "message_id": "om_xxxxxxxxxxxx"
+  },
+  "meta": { "run_id": "20261110153000-abcdef12" }
+}</pre><button class="copy-code">复制</button></div>
+
+      <h2 id="api-ui">配置与查询接口</h2>
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>GET</td><td><code>/api/v1/config</code></td><td>服务、机器人、群与基础配置</td></tr>
+          <tr><td>GET</td><td><code>/api/v1/records</code></td><td>推送记录查询</td></tr>
+          <tr><td>GET</td><td><code>/api/v1/summary</code></td><td>推送统计</td></tr>
+          <tr><td>GET</td><td><code>/api/ui/robots</code></td><td>机器人列表</td></tr>
+          <tr><td>POST/PUT/GET/DELETE</td><td><code>/api/ui/robots/{id}/personnel</code></td><td>机器人维度人员维护</td></tr>
+          <tr><td>POST</td><td><code>/api/ui/robots/{id}/personnel/import</code></td><td>按机器人批量导入姓名与用户 ID 映射</td></tr>
+          <tr><td>PUT</td><td><code>/api/ui/services/{service_key}</code></td><td>服务运行配置</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="doc-view" data-view="errors">
+      <div class="eyebrow">错误码</div>
+      <h1>4.1 HTTP 与业务错误</h1>
+      <table>
+        <thead><tr><th>HTTP</th><th>code</th><th>场景</th><th>处理建议</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge good">200</span></td><td>0</td><td>发送成功或预览成功</td><td>读取 <code>data</code></td></tr>
+          <tr><td><span class="badge bad">200</span></td><td>1</td><td>业务失败，如发送失败、人员未匹配</td><td>读取 <code>message</code> 与 <code>run_id</code></td></tr>
+          <tr><td>401</td><td>—</td><td>令牌缺失或错误</td><td>检查 <code>X-API-Token</code></td></tr>
+          <tr><td>404</td><td>—</td><td>记录不存在</td><td>检查批次号</td></tr>
+          <tr><td>422</td><td>—</td><td>参数或数据结构不合法</td><td>检查人员、店铺、mode 与行数</td></tr>
+          <tr><td>500</td><td>—</td><td>服务内部异常</td><td>使用响应头 <code>X-Run-Id</code> 查日志</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="errors-coupon">Coupon 常见问题</h2>
+      <ul>
+        <li><b>人员未找到：</b>当前所选机器人下没有匹配该运营名的人员，进入「人员列表」维护。</li>
+        <li><b>目标群为空：</b>在「服务配置」选择默认群或传入 <code>target</code>。</li>
+        <li><b>卡片模式 @ 不生效：</b>确认机器人人员列表中的用户 ID 有效；卡片人员组件支持三类 ID。</li>
+        <li><b>店铺格式错误：</b>传入如 <code>"['店铺','运营','代码']"</code>，系统取第一项。</li>
+      </ul>
+    </section>
+
+    <section class="doc-view" data-view="changelog">
+      <div class="eyebrow">更新日志</div>
+      <h1>5.1 文档与接口版本</h1>
+
+      <h2 id="change-200">v2.0 · 2026-11-10</h2>
+      <ul>
+        <li>系统更名为「群消息推送服务」，店铺绩效成为内置服务。</li>
+        <li>新增亚马逊 Coupon 预算监控与过期提醒。</li>
+        <li>Coupon 支持 <code>post</code>、<code>post_md</code>、<code>card</code>、<code>text</code>。</li>
+        <li>新增应用机器人、机器人维度人员和群列表配置。</li>
+        <li>新增服务运行配置页和独立开发文档页。</li>
+      </ul>
+
+      <h2 id="change-legacy">v1.x 兼容性</h2>
+      <p>原 <code>POST /api/v1/send</code>、<code>POST /api/v1/preview</code> 和店铺绩效数据格式继续兼容。</p>
+      <div class="callout"><strong>更新 API 时请同步本页</strong>更新请求字段、示例、错误码与版本记录，避免控制台和 Swagger 不一致。</div>
+    </section>
+  </main>
+  <aside class="toc" id="toc"></aside>
+</div>
+
+<footer class="footer">群消息推送服务 · API 开发文档 v2.0 · 端口 7609</footer>
+
+<script>
+  const sidebarData = {
+    quickstart: [["快速开始", [["qs-services", "服务入口"], ["qs-auth", "鉴权"], ["qs-first", "第一个 Coupon 请求"]]]],
+    guide: [["API 指南", [["guide-services", "服务对照"], ["guide-shop", "店铺绩效数据"], ["guide-coupon", "Coupon 数据"], ["guide-modes", "消息形态"], ["guide-config", "运行配置"]]]],
+    api: [["API 文档", [["api-shop", "店铺绩效推送"], ["api-coupon", "Coupon 推送"], ["api-response", "成功响应"], ["api-ui", "配置与查询接口"]]]],
+    errors: [["错误码", [["errors-coupon", "Coupon 常见问题"]]]],
+    changelog: [["更新日志", [["change-200", "v2.0"], ["change-legacy", "兼容性"]]]]
+  };
+  const viewLabel = { quickstart: "快速开始", guide: "API 指南", api: "API 文档", errors: "错误码", changelog: "更新日志" };
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function activateView(view, anchor) {
+    if (!sidebarData[view]) view = "quickstart";
+    document.querySelectorAll(".main-tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+    document.querySelectorAll(".doc-view").forEach(s => s.classList.toggle("active", s.dataset.view === view));
+    renderSidebar(view);
+    renderToc();
+    history.replaceState(null, "", "#" + view + (anchor ? "/" + anchor : ""));
+    if (anchor) requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView());
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function renderSidebar(view) {
+    document.getElementById("sidebar").innerHTML = sidebarData[view].map(([label, links]) =>
+      '<div class="side-group"><div class="side-label">' + esc(label) + '</div>' +
+      links.map(([id, text]) => '<a class="side-link" href="#' + view + "/" + id + '" data-view="' + view + '" data-anchor="' + id + '">' + esc(text) + '</a>').join("") +
+      '</div>'
+    ).join("");
+    document.querySelectorAll(".side-link").forEach(a => a.onclick = e => {
+      e.preventDefault(); activateView(a.dataset.view, a.dataset.anchor);
+    });
+  }
+  function renderToc() {
+    const current = document.querySelector(".doc-view.active");
+    const links = [...current.querySelectorAll("h2")].map(h =>
+      '<a class="level-2" href="#' + esc(h.id) + '">' + esc(h.textContent) + '</a>'
+    );
+    document.getElementById("toc").innerHTML = '<div class="toc-label">本页目录</div>' + links.join("");
+    document.querySelectorAll("#toc a").forEach(a => a.onclick = e => {
+      e.preventDefault(); document.querySelector(a.getAttribute("href"))?.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+  function jumpFromHash() {
+    const raw = decodeURIComponent(location.hash.replace(/^#/, ""));
+    const [view, anchor] = raw.split("/");
+    activateView(sidebarData[view] ? view : "quickstart", anchor || "");
+  }
+  document.querySelectorAll(".main-tab").forEach(b => b.onclick = () => activateView(b.dataset.view));
+  document.querySelectorAll("[data-jump-view]").forEach(a => a.onclick = e => {
+    e.preventDefault(); activateView(a.dataset.jumpView);
+  });
+  document.querySelectorAll("[data-origin]").forEach(el => el.textContent = location.origin + el.textContent);
+  document.querySelectorAll(".copy-code").forEach(btn => btn.onclick = async () => {
+    const text = btn.parentElement.querySelector("pre").textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = "已复制"; }
+    catch (_) { btn.textContent = "复制失败"; }
+    setTimeout(() => btn.textContent = "复制", 1400);
+  });
+  const search = document.getElementById("docSearch");
+  const results = document.getElementById("searchResults");
+  const searchItems = [...document.querySelectorAll(".doc-view h2, .doc-view h3, .doc-view h1")].map(el => ({
+    id: el.id, text: el.textContent, view: el.closest(".doc-view").dataset.view
+  })).filter(x => x.id);
+  search.addEventListener("input", () => {
+    const q = search.value.trim().toLowerCase();
+    if (!q) { results.classList.remove("open"); results.innerHTML = ""; return; }
+    const hits = searchItems.filter(x => x.text.toLowerCase().includes(q)).slice(0, 12);
+    results.innerHTML = hits.length ? hits.map(x =>
+      '<button class="search-result" data-view="' + x.view + '" data-anchor="' + x.id + '">' +
+      esc(x.text) + '<small>' + esc(viewLabel[x.view]) + '</small></button>'
+    ).join("") : '<div style="padding:12px;color:var(--muted)">未找到相关内容</div>';
+    results.classList.add("open");
+    results.querySelectorAll(".search-result").forEach(btn => btn.onclick = () => {
+      search.value = ""; results.classList.remove("open");
+      activateView(btn.dataset.view, btn.dataset.anchor);
+    });
+  });
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); search.focus(); }
+    if (e.key === "Escape") results.classList.remove("open");
+  });
+  const themeBtn = document.getElementById("themeToggle");
+  themeBtn.onclick = () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme === "dark";
+    root.dataset.theme = dark ? "light" : "dark";
+    localStorage.setItem("api_docs_theme", root.dataset.theme);
+  };
+  document.documentElement.dataset.theme = localStorage.getItem("api_docs_theme") || "light";
+  jumpFromHash();
+</script>
+</body>
+</html>

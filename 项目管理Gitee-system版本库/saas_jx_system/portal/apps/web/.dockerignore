@@ -1,0 +1,24 @@
+# 构建上下文排除项
+#
+# 为什么必须有 node_modules：
+#   Dockerfile 的 deps 阶段会在 Linux(alpine) 里 npm install 出正确的依赖，
+#   但 builder 阶段的 `COPY . .` 会把宿主机（Windows）的 node_modules 覆盖上去，
+#   里面是 @next/swc-win32-x64-msvc 等平台专有二进制 → 容器内 `npm run build`
+#   会报 “Failed to load SWC binary”。排除后由镜像内依赖提供，构建可复现。
+node_modules
+
+# 本地/上一次的构建产物，容器内会重新 build
+.next
+out
+
+# 环境与日志
+.env
+.env*.local
+npm-debug.log*
+yarn-error.log*
+
+# 版本控制与编辑器
+.git
+.gitignore
+.vscode
+.idea

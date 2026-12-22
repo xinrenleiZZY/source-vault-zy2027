@@ -1,0 +1,87 @@
+page_url: "https://huizhixin.lingxing.com/erp/listing"
+close_browser: false
+actions:
+  - index: 0
+    step_name: "点击站点选择器"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 1.0
+      wait_strategy: timeout
+  - index: 1
+    step_name: "输入站点搜索关键词"
+    action:
+      type: fill
+      on_not_found: skip
+      wait_before: 0.5
+      wait_after: 0.5
+      wait_strategy: timeout
+      value: "${SEARCH_KEYWORD_2}"
+      clear_first: true
+  - index: 2
+    step_name: "勾选站点"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 1.0
+      wait_strategy: timeout
+  - index: 3
+    step_name: "确认站点"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 2.0
+      wait_strategy: timeout
+  - index: 4
+    step_name: "打开搜索类型下拉"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 1.0
+      wait_strategy: timeout
+  - index: 5
+    step_name: "选择ASIN"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 1.0
+      wait_strategy: timeout
+  - index: 6
+    step_name: "输入ASIN"
+    action:
+      type: fill
+      on_not_found: skip
+      wait_before: 0.5
+      wait_after: 0.5
+      wait_strategy: timeout
+      value: "${FILL_VALUE_6}"
+      clear_first: true
+  - index: 7
+    step_name: "点击搜索"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 3.0
+      wait_strategy: timeout
+  - index: 8
+    step_name: "点击操作"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 2.0
+      wait_strategy: timeout
+  - index: 9
+    step_name: "点击编辑在线商品"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 2.0
+      wait_strategy: timeout

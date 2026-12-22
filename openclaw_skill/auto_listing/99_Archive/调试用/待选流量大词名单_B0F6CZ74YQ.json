@@ -1,0 +1,61 @@
+{
+  "asin": "B0F6CZ74YQ",
+  "product_name": "草莓毛毡横幅",
+  "classification_date": "2026-06-03",
+  "rules_applied": {
+    "search_volume_percentile": "Top 5% (proxy: traffic_score=5, 原JSON无search_volume字段)",
+    "relevance_score_min": 4,
+    "traffic_score_equals": 5,
+    "competition_score_equals": 1,
+    "conversion_score_min": 4,
+    "special_correction": "核心类目词可上调"
+  },
+  "thresholds": {
+    "注": "该JSON无search_volume字段，以traffic_score=5作为Top 5%代理条件",
+    "total_keywords": 76
+  },
+  "candidates": [
+    {
+      "keyword": "strawberry party decorations",
+      "search_volume": 0,
+      "relevance_score": 4,
+      "traffic_score": 4,
+      "competition_score": 3,
+      "conversion_score": 4,
+      "total_score": 15,
+      "assigned_role": "核心词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    },
+    {
+      "keyword": "strawberry decor",
+      "search_volume": 0,
+      "relevance_score": 3,
+      "traffic_score": 5,
+      "competition_score": 3,
+      "conversion_score": 3,
+      "total_score": 14,
+      "assigned_role": "场景词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    },
+    {
+      "keyword": "strawberry decorations",
+      "search_volume": 0,
+      "relevance_score": 3,
+      "traffic_score": 4,
+      "competition_score": 3,
+      "conversion_score": 3,
+      "total_score": 13,
+      "assigned_role": "场景词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    }
+  ]
+}

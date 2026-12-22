@@ -1,0 +1,103 @@
+{
+  "id": "newbie-track",
+  "name": "新人带教跟踪",
+  "department": "开发部",
+  "description": "新人每日填报跟踪、带教复核确认与超时升级。",
+  "version": "1.0.10",
+  "api_version": "v1",
+  "container_port": 8000,
+  "token_env": "NEWBIE_TRACK_SERVICE_TOKEN",
+  "env": [
+    "FEISHU_APP_SECRET",
+    "NEWBIE_TRACK_APP_SECRET",
+    "NEWBIE_TRACK_SERVICE_TOKEN"
+  ],
+  "keywords": [
+    "新人",
+    "带教",
+    "填报",
+    "跟踪",
+    "复核"
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "label": "新人带教跟踪",
+      "path": "/newbie-track",
+      "icon": "🧑‍🏫",
+      "description": "今日填报与带教复核状态",
+      "keywords": [
+        "新人",
+        "带教"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "assign-check",
+      "name": "任务分配核对",
+      "trigger_type": "cron",
+      "cron": "0 17 * * 1-6",
+      "description": "工作日 17:00 提醒带教核对今日任务是否漏分配",
+      "page_path": "/newbie-track"
+    },
+    {
+      "id": "first-remind",
+      "name": "首次填报提醒",
+      "trigger_type": "cron",
+      "cron": "30 17 * * 1-6",
+      "description": "工作日 17:30 提醒未填新人",
+      "page_path": "/newbie-track"
+    },
+    {
+      "id": "second-remind",
+      "name": "二次填报提醒",
+      "trigger_type": "cron",
+      "cron": "50 17 * * 1-6",
+      "description": "工作日 17:50 二次提醒",
+      "page_path": "/newbie-track"
+    },
+    {
+      "id": "fill-close",
+      "name": "填报汇总与待复核",
+      "trigger_type": "cron",
+      "cron": "0 18 * * 1-6",
+      "description": "工作日 18:00 汇总并给带教发确认单",
+      "page_path": "/newbie-track"
+    },
+    {
+      "id": "mentor-remind-1",
+      "name": "带教复核提醒一",
+      "trigger_type": "cron",
+      "cron": "0 9 * * 1-6",
+      "description": "工作日 09:00 提醒未确认带教",
+      "page_path": "/newbie-track"
+    },
+    {
+      "id": "mentor-remind-2",
+      "name": "带教复核提醒二",
+      "trigger_type": "cron",
+      "cron": "30 9 * * 1-6",
+      "description": "工作日 09:30 再次提醒",
+      "page_path": "/newbie-track"
+    },
+    {
+      "id": "mentor-escalate",
+      "name": "复核超时升级",
+      "trigger_type": "cron",
+      "cron": "0 10 * * 1-6",
+      "description": "工作日 10:00 升级至主管",
+      "page_path": "/newbie-track"
+    }
+  ],
+  "ui": {
+    "mode": "platform"
+  },
+  "database": {
+    "enabled": true,
+    "name": "hzx_newbie_track",
+    "fallback_local": true,
+    "local_volume": "hzx-module-newbie-track-data",
+    "local_mount": "/app/data"
+  }
+}

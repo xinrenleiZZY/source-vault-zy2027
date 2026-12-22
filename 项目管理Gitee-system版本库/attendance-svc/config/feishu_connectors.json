@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "connectors": [
+    {
+      "company_id": "C_HUANRONG",
+      "company_code": "huanrong",
+      "company_name": "广州桓荣科技有限公司",
+      "connector_id": "huanrong_attendance_bot",
+      "connector_name": "桓荣考勤机器人",
+      "app_key": "hr_leave_contract_reminder",
+      "capabilities": ["attendance_read", "contact_read"]
+    },
+    {
+      "company_id": "C_JIUSHENG",
+      "company_code": "jiusheng",
+      "company_name": "广州久昇电子商务科技有限公司",
+      "connector_id": "jiusheng_attendance_bot",
+      "connector_name": "久昇考勤机器人",
+      "app_key": "jiusheng_attendance",
+      "capabilities": ["attendance_read", "contact_read"]
+    },
+    {
+      "company_id": "C_XUYU",
+      "company_code": "xuyu",
+      "company_name": "广州旭聿贸易有限公司",
+      "connector_id": "xuyu_attendance_bot",
+      "connector_name": "旭聿考勤机器人",
+      "app_key": "xuyu_attendance",
+      "capabilities": ["attendance_read", "contact_read"]
+    },
+    {
+      "company_id": "C_JIUHUI",
+      "company_code": "jiuhui",
+      "company_name": "广州久辉国际贸易有限公司",
+      "connector_id": "jiuhui_attendance_bot",
+      "connector_name": "久辉考勤机器人",
+      "app_key": "jiuhui_attendance",
+      "capabilities": ["attendance_read", "contact_read"]
+    },
+    {
+      "company_id": "C_SENXUDA",
+      "company_code": "senxuda",
+      "company_name": "广州森旭达供应链有限公司",
+      "connector_id": "senxuda_attendance_bot",
+      "connector_name": "森旭达考勤机器人",
+      "app_key": "senxuda_attendance",
+      "capabilities": ["attendance_read", "contact_read"]
+    }
+  ]
+}

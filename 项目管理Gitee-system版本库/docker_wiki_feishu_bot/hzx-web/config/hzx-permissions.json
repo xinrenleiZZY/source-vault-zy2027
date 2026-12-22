@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0",
+  "app_code": "hzx",
+  "app_name": "HZX 管理中心",
+  "permissions": [
+    {
+      "code": "hzx:dashboard:view",
+      "name": "查看仪表盘与搜索中心",
+      "type": "menu",
+      "resource": "dashboard",
+      "action": "view",
+      "description": "查看 HZX 首页仪表盘和全局搜索中心",
+      "http_method": "GET",
+      "path_pattern": "/dashboard*",
+      "sort_order": 10
+    },
+    {
+      "code": "hzx:functions:view",
+      "name": "查看功能中心",
+      "type": "menu",
+      "resource": "functions",
+      "action": "view",
+      "description": "查看功能总览与功能模块入口",
+      "http_method": "GET",
+      "path_pattern": "/functions*",
+      "sort_order": 20
+    },
+    {
+      "code": "hzx:monitor:view",
+      "name": "查看采购群监控",
+      "type": "menu",
+      "resource": "monitor",
+      "action": "view",
+      "description": "查看采购群消息监控与采购配置页面",
+      "http_method": "GET",
+      "path_pattern": "/monitor*",
+      "sort_order": 30
+    },
+    {
+      "code": "hzx:product:view",
+      "name": "查看产品业务",
+      "type": "menu",
+      "resource": "product",
+      "action": "view",
+      "description": "查看产品设计跟进、排期、人员和异常页面",
+      "http_method": "GET",
+      "path_pattern": "/product*",
+      "sort_order": 40
+    },
+    {
+      "code": "hzx:purchase:view",
+      "name": "查看采购进度",
+      "type": "menu",
+      "resource": "purchase",
+      "action": "view",
+      "description": "查看产品采购进度、人员和任务中心",
+      "http_method": "GET",
+      "path_pattern": "/purchase*",
+      "sort_order": 50
+    },
+    {
+      "code": "hzx:development:view",
+      "name": "查看开发部业务",
+      "type": "menu",
+      "resource": "development",
+      "action": "view",
+      "description": "查看开发部日常问题记录、配置、排期和日志",
+      "http_method": "GET",
+      "path_pattern": "/development*",
+      "sort_order": 60
+    },
+    {
+      "code": "hzx:operations:view",
+      "name": "查看运营业务",
+      "type": "menu",
+      "resource": "operations",
+      "action": "view",
+      "description": "查看运营日报、任务中心与 IT 任务提醒",
+      "http_method": "GET",
+      "path_pattern": "/operations*",
+      "sort_order": 70
+    },
+    {
+      "code": "hzx:hr:view",
+      "name": "查看人事业务",
+      "type": "menu",
+      "resource": "hr",
+      "action": "view",
+      "description": "查看人事工作台和新人带教跟踪",
+      "http_method": "GET",
+      "path_pattern": "/hr*",
+      "sort_order": 80
+    },
+    {
+      "code": "hzx:logs:view",
+      "name": "查看运行日志",
+      "type": "menu",
+      "resource": "logs",
+      "action": "view",
+      "description": "查看系统运行日志和日志文件",
+      "http_method": "GET",
+      "path_pattern": "/logs*",
+      "sort_order": 90
+    },
+    {
+      "code": "hzx:settings:view",
+      "name": "查看系统设置",
+      "type": "menu",
+      "resource": "settings",
+      "action": "view",
+      "description": "查看系统配置、邮件反馈和模块状态页面",
+      "http_method": "GET",
+      "path_pattern": "/settings*",
+      "sort_order": 100
+    },
+    {
+      "code": "hzx:about:view",
+      "name": "查看系统信息",
+      "type": "menu",
+      "resource": "about",
+      "action": "view",
+      "description": "查看系统版本、开发者与运行环境信息",
+      "http_method": "GET",
+      "path_pattern": "/developer*",
+      "sort_order": 110
+    }
+  ]
+}

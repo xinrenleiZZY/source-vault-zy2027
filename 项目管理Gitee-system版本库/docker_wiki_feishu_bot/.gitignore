@@ -1,0 +1,59 @@
+# 环境变量与凭证
+.env
+cookie.txt
+请求数据.md
+
+# 运行时控制文件
+.monitor_heartbeat
+.monitor_stop
+.processed_ids.json
+
+# 日志
+monitor_logs.jsonl
+monitor_detail*.log
+monitor-data/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# Node
+node_modules/
+.next/
+
+# 系统文件
+Thumbs.db
+.DS_Store
+
+# 飞书下载的 xlsx 缓存目录
+26.6.23\ 导入单位加工费模板/
+
+# PyInstaller 构建
+HZX-应用框架/dist/
+HZX-应用框架/build/
+HZX-应用框架/*.spec
+
+# 备份文件
+HZX-应用框架/backup/
+
+# 敏感脚本
+HZX-应用框架/get_bot_open_id.py
+
+# 运行时数据
+HZX-应用框架/settings.json
+HZX-应用框架/tasks.json
+HZX-应用框架/logs/
+services/feishu-listener/data/
+
+# 敏感数据（领星/数据库/业务数据）
+领星zm.md
+backup.sql
+cg_wiki_sheet.json
+docker-compose.yml
+hzx-api/email_sender.py
+hzx-api/data/
+产品部功能源码/设计跟进/settings.json
+产品部功能源码/设计跟进/feishu_api_bot.py
+HZX-应用框架/reminder.db
+*.db

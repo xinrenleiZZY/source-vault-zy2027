@@ -1,0 +1,141 @@
+{
+  "measuredAt": "2026-12-09T08:13:00-03:00",
+  "environment": {
+    "database": "PostgreSQL 16.16",
+    "databaseSize": "31 MB",
+    "databasePingMs": {
+      "p50": 4.54,
+      "p95": 6.01
+    },
+    "redisPingMs": {
+      "p50": 0.1,
+      "p95": 0.24
+    }
+  },
+  "tenant1RowCounts": {
+    "iam_user": 61,
+    "iam_role": 228,
+    "iam_user_role": 462,
+    "iam_role_permission": 6739,
+    "iam_resource_grant": 208,
+    "apps": 33,
+    "vms": 25,
+    "favorites": 26,
+    "notifications": 157,
+    "visitor_events": 5691,
+    "user_presence": 328,
+    "vm_connection_sessions": 402
+  },
+  "sqlCountsPerWarmRequest": {
+    "/api/auth/me": 13,
+    "/api/apps": 23,
+    "/api/vms": 28,
+    "/api/analytics/dashboard": 25,
+    "/api/notifications": 18,
+    "/api/users?page=1&page_size=20": 197,
+    "/api/v1/iam/roles": 6,
+    "/api/v2/skill-center/dashboard": 13
+  },
+  "endpointLatencyMs": {
+    "/api/users?page=1&page_size=20": {
+      "samples": 10,
+      "p50": 1768.6,
+      "p95": 2031.6
+    },
+    "/api/users?page=1&page_size=50": {
+      "samples": 5,
+      "p50": 3012.5,
+      "p95": 3118.7
+    },
+    "/api/v1/iam/users?page=1&page_size=50": {
+      "samples": 10,
+      "p50": 845.2,
+      "p95": 965.0
+    },
+    "/api/v1/iam/roles": {
+      "samples": 20,
+      "p50": 102.2,
+      "p95": 144.4
+    },
+    "/api/notifications": {
+      "samples": 20,
+      "p50": 241.7,
+      "p95": 304.0
+    },
+    "/api/analytics/visitors": {
+      "samples": 10,
+      "p50": 236.9,
+      "p95": 302.2
+    },
+    "/api/v2/skill-center/dashboard": {
+      "samples": 10,
+      "p50": 209.8,
+      "p95": 239.4
+    }
+  },
+  "concurrencySweep": [
+    {
+      "endpoint": "/api/auth/me",
+      "concurrency": 1,
+      "rps": 4.94,
+      "p50Ms": 198.2,
+      "p95Ms": 291.9
+    },
+    {
+      "endpoint": "/api/auth/me",
+      "concurrency": 10,
+      "rps": 28.15,
+      "p50Ms": 311.8,
+      "p95Ms": 484.6
+    },
+    {
+      "endpoint": "/api/auth/me",
+      "concurrency": 20,
+      "rps": 22.5,
+      "p50Ms": 718.8,
+      "p95Ms": 1553.5
+    },
+    {
+      "endpoint": "/api/apps",
+      "concurrency": 1,
+      "rps": 3.3,
+      "p50Ms": 296.4,
+      "p95Ms": 444.9
+    },
+    {
+      "endpoint": "/api/apps",
+      "concurrency": 10,
+      "rps": 19.61,
+      "p50Ms": 453.5,
+      "p95Ms": 693.3
+    },
+    {
+      "endpoint": "/api/apps",
+      "concurrency": 20,
+      "rps": 18.24,
+      "p50Ms": 941.5,
+      "p95Ms": 1603.6
+    },
+    {
+      "endpoint": "/api/analytics/dashboard",
+      "concurrency": 1,
+      "rps": 3.34,
+      "p50Ms": 301.8,
+      "p95Ms": 399.8
+    },
+    {
+      "endpoint": "/api/analytics/dashboard",
+      "concurrency": 10,
+      "rps": 16.72,
+      "p50Ms": 530.3,
+      "p95Ms": 838.4
+    },
+    {
+      "endpoint": "/api/analytics/dashboard",
+      "concurrency": 20,
+      "rps": 17.17,
+      "p50Ms": 957.1,
+      "p95Ms": 1813.4
+    }
+  ]
+}

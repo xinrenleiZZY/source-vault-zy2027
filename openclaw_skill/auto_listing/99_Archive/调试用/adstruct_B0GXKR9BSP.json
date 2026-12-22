@@ -1,0 +1,24 @@
+{
+  "asin": "B0GXKR9BSP",
+  "country": "US",
+  "structureScope": "historical",
+  "ad_types": [
+    {
+      "type": "SP",
+      "campaign_count": 0
+    },
+    {
+      "type": "SB",
+      "campaign_count": 0
+    },
+    {
+      "type": "SBV",
+      "campaign_count": 0
+    }
+  ],
+  "total_campaign_count": 0,
+  "官网验证": {
+    "流量全景": "https://www.sif.com/timemachine-traffic?country=US&from=mcp_analysis&asin=B0GXKR9BSP",
+    "广告结构": "https://www.sif.com/adxray-structure?country=US&from=mcp_analysis&asin=B0GXKR9BSP"
+  }
+}

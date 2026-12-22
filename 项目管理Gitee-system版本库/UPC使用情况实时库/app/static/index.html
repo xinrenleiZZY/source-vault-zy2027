@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UPC 使用情况实时库</title>
+<style>
+  /* ─── 科技感主题变量（参考 模型健康监控中心 / endspace 风格） ─── */
+  :root {
+    --bg-primary: #f7f8fa;
+    --bg-secondary: #f6f8fa;
+    --bg-tertiary: #eef1f4;
+    --border-color: #d0d7de;
+    --text-primary: #1f2328;
+    --text-secondary: #57606a;
+    --text-tertiary: #8b949e;
+    --accent-blue: #0969da;
+    --accent-green: #1a7f37;
+    --accent-red: #cf222e;
+    --accent-orange: #9a6700;
+    --card-bg: #ffffff;
+    --card-shadow: 0 1px 3px rgba(31,35,40,.08), 0 1px 2px rgba(31,35,40,.04);
+    --hover-bg: #f3f4f6;
+    --code-bg: #0d1117;
+    --code-text: #e6edf3;
+    --endspace-accent: #0969da;
+    --endspace-accent-dim: rgba(9,105,218,.12);
+    --grid-color: rgba(9,105,218,.035);
+    --shadow-md: 0 10px 30px rgba(31,35,40,.16);
+    --shadow-lg: 0 20px 60px rgba(9,105,218,.18);
+    --radius: 12px;
+  }
+  body.dark {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --border-color: #30363d;
+    --text-primary: #e6edf3;
+    --text-secondary: #9da7b3;
+    --text-tertiary: #7d8590;
+    --accent-blue: #58a6ff;
+    --accent-green: #3fb950;
+    --accent-red: #f85149;
+    --accent-orange: #d29922;
+    --card-bg: #161b22;
+    --card-shadow: 0 1px 3px rgba(0,0,0,.35);
+    --hover-bg: #21262d;
+    --code-bg: #010409;
+    --code-text: #e6edf3;
+    --endspace-accent: #58a6ff;
+    --endspace-accent-dim: rgba(88,166,255,.14);
+    --grid-color: rgba(88,166,255,.03);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+      "Microsoft YaHei", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    transition: background-color .25s, color .25s;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+  /* ─── 顶栏 ─── */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    padding: 14px 26px;
+    background: color-mix(in srgb, var(--card-bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .logo {
+    width: 46px; height: 46px; flex: 0 0 46px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px; color: #fff; font-weight: 800; letter-spacing: .5px;
+    background: linear-gradient(135deg, #0969da, #1f883d);
+    box-shadow: 0 5px 16px var(--endspace-accent-dim);
+  }
+  .brand h1 {
+    margin: 0; font-size: 19px; line-height: 1.25; font-weight: 700;
+    background: linear-gradient(90deg, var(--text-primary), var(--endspace-accent));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand .sub { margin-top: 2px; font-size: 12px; color: var(--text-tertiary); }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .last-sync {
+    font-size: 12px; color: var(--text-secondary);
+    padding: 6px 12px; border: 1px solid var(--border-color);
+    border-radius: 999px; background: var(--bg-secondary);
+    white-space: nowrap;
+  }
+
+  /* ─── 按钮 ─── */
+  .hzx-btn {
+    background: transparent; border: 1.5px solid var(--endspace-accent);
+    color: var(--endspace-accent); padding: 7px 16px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all .2s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .hzx-btn:hover:not(:disabled) {
+    background: var(--endspace-accent); color: #fff;
+    box-shadow: 0 4px 14px var(--endspace-accent-dim);
+    transform: translateY(-1px);
+  }
+  .hzx-btn:disabled { opacity: .55; cursor: not-allowed; }
+  .hzx-btn.soft {
+    border-color: var(--border-color); color: var(--text-secondary);
+    background: var(--bg-secondary);
+  }
+  .hzx-btn.soft:hover:not(:disabled) {
+    border-color: var(--endspace-accent); color: var(--endspace-accent);
+    background: var(--endspace-accent-dim); transform: none;
+  }
+  .link-btn {
+    border: none; background: transparent; color: var(--endspace-accent);
+    cursor: pointer; font-size: 12px; padding: 2px 6px;
+    border-radius: 6px; white-space: nowrap;
+  }
+  .link-btn:hover { background: var(--endspace-accent-dim); }
+
+  main { position: relative; z-index: 1; max-width: 1560px; margin: 0 auto; padding: 22px 26px 70px; }
+
+  /* ─── 统计卡片 ─── */
+  .cards {
+    display: grid; gap: 14px; margin-bottom: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
+  }
+  .card {
+    position: relative; overflow: hidden;
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: var(--radius); padding: 14px 16px 12px;
+    box-shadow: var(--card-shadow);
+    transition: all .25s cubic-bezier(.4,0,.2,1);
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent 85%);
+    opacity: .9;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--endspace-accent);
+    box-shadow: 0 8px 20px var(--endspace-accent-dim);
+  }
+  .card .label { font-size: 12px; color: var(--text-tertiary); }
+  .card .num {
+    margin-top: 5px; font-size: 25px; font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  .card .note { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+  /* ─── 页签 ─── */
+  .tabs {
+    display: flex; gap: 4px; padding: 6px;
+    background: var(--bg-secondary); border: 1px solid var(--border-color);
+    border-radius: 12px; width: fit-content; max-width: 100%;
+    overflow-x: auto; margin-bottom: 16px;
+  }
+  .tab {
+    border: none; background: transparent; color: var(--text-secondary);
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+    transition: all .18s;
+  }
+  .tab:hover { color: var(--text-primary); background: var(--hover-bg); }
+  .tab.active {
+    background: var(--card-bg); color: var(--endspace-accent);
+    font-weight: 700; box-shadow: var(--card-shadow);
+  }
+
+  /* ─── 子页签（异常 UPC 页内切换） ─── */
+  .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .subtab {
+    border: 1px solid var(--border-color); background: var(--bg-secondary);
+    color: var(--text-secondary); padding: 6px 14px; border-radius: 999px;
+    cursor: pointer; font-size: 12.5px; font-weight: 600; transition: all .18s;
+  }
+  .subtab:hover { color: var(--text-primary); border-color: var(--endspace-accent); }
+  .subtab.active {
+    background: var(--endspace-accent-dim); color: var(--endspace-accent);
+    border-color: var(--endspace-accent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0; }
+  .hint {
+    margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px;
+    line-height: 1.7; color: var(--text-secondary);
+    background: var(--bg-secondary); border-left: 3px solid var(--accent-orange);
+  }
+
+  /* ─── 面板 ─── */
+  .panel {
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 14px; padding: 18px; box-shadow: var(--card-shadow);
+  }
+  .view-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .view-title { margin: 0; font-size: 15px; font-weight: 700; }
+  .view-title small { font-weight: 400; color: var(--text-tertiary); margin-left: 8px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input[type="search"], select {
+    padding: 7px 12px; border: 1px solid var(--border-color); border-radius: 8px;
+    background: var(--bg-secondary); color: var(--text-primary);
+    font-size: 13px; min-width: 170px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type="search"]:focus, select:focus {
+    border-color: var(--endspace-accent);
+    box-shadow: 0 0 0 3px var(--endspace-accent-dim);
+  }
+  .toolbar label {
+    display: flex; align-items: center; gap: 6px; color: var(--text-secondary);
+    font-size: 13px; cursor: pointer; user-select: none;
+  }
+
+  /* ─── 表格 ─── */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--bg-secondary); color: var(--text-secondary);
+    font-weight: 600; font-size: 12px; text-align: left;
+    padding: 10px 12px; border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 9px 12px; border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background-color .12s; }
+  tbody tr:hover td { background: var(--hover-bg); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .ellip {
+    display: inline-block; max-width: 220px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
+  }
+  .ellip.wide { max-width: 340px; }
+  .empty { text-align: center; color: var(--text-tertiary); padding: 42px 0; font-size: 13px; }
+  .pager {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 8px; margin-top: 14px; color: var(--text-secondary); font-size: 13px;
+    flex-wrap: wrap;
+  }
+
+  /* ─── 状态徽标 ─── */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 10px; border-radius: 999px; font-size: 12px;
+    white-space: nowrap; line-height: 1.6;
+  }
+  .pill.good { background: rgba(63,185,80,.14); color: var(--accent-green); }
+  .pill.warn { background: rgba(210,153,34,.16); color: var(--accent-orange); }
+  .pill.bad  { background: rgba(248,81,73,.13); color: var(--accent-red); }
+  .pill.info { background: var(--endspace-accent-dim); color: var(--endspace-accent); }
+  .pill.gray { background: var(--bg-tertiary); color: var(--text-tertiary); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  /* ─── 弹窗 ─── */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 22px;
+    background: rgba(13,17,23,.58); backdrop-filter: blur(3px);
+    animation: fadeIn .18s ease;
+  }
+  .modal {
+    width: min(680px, 100%); max-height: 88vh;
+    display: flex; flex-direction: column;
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 16px; box-shadow: var(--shadow-md);
+    overflow: hidden; animation: popIn .2s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .modal.wide { width: min(980px, 100%); }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 15px 20px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+  }
+  .modal-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .modal-head .meta { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+  .modal-close {
+    border: none; cursor: pointer; width: 30px; height: 30px;
+    border-radius: 8px; font-size: 18px; line-height: 1; color: var(--text-secondary);
+    background: var(--bg-tertiary); transition: all .15s;
+  }
+  .modal-close:hover { color: #fff; background: var(--accent-red); }
+  .modal-body { padding: 18px 20px; overflow-y: auto; }
+  .kv-grid {
+    display: grid; gap: 0; margin-bottom: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden;
+  }
+  .kv { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; background: var(--card-bg); }
+  .kv:nth-child(odd) { background: var(--bg-secondary); }
+  .kv .k { font-size: 11px; color: var(--text-tertiary); }
+  .kv .v { font-size: 13px; color: var(--text-primary); word-break: break-all; }
+  .raw-block { margin-top: 12px; }
+  .raw-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; }
+  pre {
+    margin: 0; padding: 12px 14px;
+    background: var(--code-bg); color: var(--code-text);
+    border-radius: 10px; font-size: 12px; line-height: 1.55;
+    overflow: auto; max-height: 260px; white-space: pre-wrap; word-break: break-word;
+  }
+  .modal-section-title { font-size: 13px; font-weight: 700; margin: 16px 0 8px; }
+  .modal-section-title:first-child { margin-top: 0; }
+  .copy-btn { font-size: 11px; padding: 2px 8px; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ─── Toast ─── */
+  .toast {
+    position: fixed; top: 22px; right: 24px; z-index: 200; max-width: 440px;
+    background: var(--code-bg); color: #fff; border-radius: 10px;
+    padding: 11px 16px; font-size: 13px; box-shadow: var(--shadow-md);
+    opacity: 0; transform: translateY(-8px); transition: all .2s;
+    border-left: 4px solid var(--accent-green);
+  }
+  .toast.err { border-left-color: var(--accent-red); }
+  .toast.show { opacity: 1; transform: none; }
+
+  @media (max-width: 720px) {
+    main { padding: 14px 12px 60px; }
+    .topbar { padding: 12px 14px; }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+    .ellip { max-width: 120px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">UPC</div>
+    <div>
+      <h1>UPC 使用情况实时库</h1>
+      <div class="sub">领星 UPC 使用情况 · 每小时 / 请求触发同步 · 预分配 &amp; 审核凭证</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="last-sync" id="lastSyncText">最后同步：-</span>
+    <button class="hzx-btn" id="themeBtn" title="切换深浅色">◐ 主题</button>
+    <a class="hzx-btn soft" style="text-decoration:none" href="/docs" target="_blank">API 文档</a>
+    <button class="hzx-btn" id="syncBtn">⟳ 立即同步</button>
+  </div>
+</header>
+
+<main>
+  <section class="cards" id="cards"></section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="upc">UPC 库</button>
+    <button class="tab" data-tab="passes">预分配通行证</button>
+    <button class="tab" data-tab="usage">使用记录</button>
+    <button class="tab" data-tab="audits">审核记录</button>
+    <button class="tab" data-tab="syncs">同步记录</button>
+    <button class="tab" data-tab="abnormal">异常 UPC</button>
+  </nav>
+
+  <section class="panel">
+    <!-- UPC -->
+    <section id="view-upc">
+      <div class="view-head">
+        <h3 class="view-title">UPC 使用情况<small>点击行内「详情」查看完整字段</small></h3>
+        <div class="toolbar">
+          <input type="search" id="upcKeyword" placeholder="UPC / 备注 / 使用人；多个 UPC 可用空格、逗号或换行批量搜索">
+          <select id="upcStatus">
+            <option value="">全部状态</option>
+            <option value="unused">未使用</option>
+            <option value="used">已使用</option>
+          </select>
+          <label><input type="checkbox" id="upcBlank"> 仅可分配</label>
+          <button class="hzx-btn soft" id="upcSearchBtn">查询</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>UPC</th><th>状态</th><th>备注</th><th>使用人</th><th>使用时间</th>
+            <th>创建人</th><th>最近变化</th><th>最后同步</th><th style="width:70px"></th>
+          </tr></thead>
+          <tbody id="upcBody"></tbody>
+        </table>
+      </div>
+      <div id="upcEmpty" class="empty" style="display:none">暂无数据</div>
+      <div class="pager" id="upcPager"></div>
+    </section>
+
+    <!-- 通行证 -->
+    <section id="view-passes" style="display:none">
+      <div class="view-head">
+        <h3 class="view-title">预分配通行证<small>超过 12 小时未审核将自动过期释放</small></h3>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>ASIN</th><th>UPC</th><th>通行证</th><th>状态</th><th>分配时间</th>
+            <th>过期时间</th><th>确认时间</th><th style="width:70px"></th>
+          </tr></thead>
+          <tbody id="passesBody"></tbody>
+        </table>
+      </div>
+      <div id="passesEmpty" class="empty" style="display:none">暂无数据</div>
+      <div class="pager" id="passesPager"></div>
+    </section>
+
+    <!-- 使用记录 -->
+    <section id="view-usage" style="display:none">
+      <div class="view-head">
+        <h3 class="view-title">使用记录<small>入库 / 同步变化 / 预分配 / 审核 / 释放 / 过期</small></h3>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>时间</th><th>事件</th><th>ASIN</th><th>UPC</th><th>来源</th>
+            <th>备注变化</th><th>状态变化</th><th style="width:70px"></th>
+          </tr></thead>
+          <tbody id="usageBody"></tbody>
+        </table>
+      </div>
+      <div id="usageEmpty" class="empty" style="display:none">暂无数据</div>
+      <div class="pager" id="usagePager"></div>
+    </section>
+
+    <!-- 审核记录 -->
+    <section id="view-audits" style="display:none">
+      <div class="view-head">
+        <h3 class="view-title">审核记录<small>单组 / 批量审核凭证与核验详情</small></h3>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>时间</th><th>ASIN</th><th>UPC</th><th>通行证</th><th>结果</th>
+            <th>审核凭证</th><th style="width:70px"></th>
+          </tr></thead>
+          <tbody id="auditsBody"></tbody>
+        </table>
+      </div>
+      <div id="auditsEmpty" class="empty" style="display:none">暂无数据</div>
+      <div class="pager" id="auditsPager"></div>
+    </section>
+
+    <!-- 同步记录 -->
+    <section id="view-syncs" style="display:none">
+      <div class="view-head">
+        <h3 class="view-title">同步记录<small>每小时 / 请求触发 / 手动</small></h3>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>开始时间</th><th>结束时间</th><th>原因</th><th>状态</th>
+            <th>拉取</th><th>变化</th><th>耗时</th><th style="width:70px"></th>
+          </tr></thead>
+          <tbody id="syncsBody"></tbody>
+        </table>
+      </div>
+      <div id="syncsEmpty" class="empty" style="display:none">暂无数据</div>
+      <div class="pager" id="syncsPager"></div>
+    </section>
+
+    <!-- 异常 UPC -->
+    <section id="view-abnormal" style="display:none">
+      <div class="subtabs">
+        <button class="subtab active" data-sub="upc">异常绑定 &amp; 残留 UPC</button>
+        <button class="subtab" data-sub="errors">导入失败异常</button>
+      </div>
+
+      <!-- 子视图：异常绑定 & 残留 UPC -->
+      <div id="sub-abnormal-upc">
+        <div class="view-head">
+          <h3 class="view-title">异常绑定 &amp; 残留 UPC<small>同一 ASIN 重复绑定，或备注非空但状态「未使用」的旧 UPC</small></h3>
+          <div class="toolbar">
+            <input type="search" id="abnKeyword" placeholder="UPC / ASIN / 使用人">
+            <select id="abnType">
+              <option value="">全部类型</option>
+              <option value="duplicate_binding">重复绑定</option>
+              <option value="remark_residual">备注残留</option>
+            </select>
+            <button class="hzx-btn soft" id="abnSearchBtn">查询</button>
+            <button class="hzx-btn soft" id="abnExportBtn">导出 CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>类型</th><th>UPC</th><th>绑定 ASIN</th><th>状态</th><th>同 ASIN 绑定数</th>
+              <th>使用人</th><th>使用时间</th><th>最近变化</th><th>最后同步</th><th style="width:70px"></th>
+            </tr></thead>
+            <tbody id="abnBody"></tbody>
+          </table>
+        </div>
+        <div id="abnEmpty" class="empty" style="display:none">暂无数据</div>
+        <div class="pager" id="abnPager"></div>
+      </div>
+
+      <!-- 子视图：导入失败异常 -->
+      <div id="sub-abnormal-errors" style="display:none">
+        <div class="view-head">
+          <h3 class="view-title">导入失败异常<small>阶段二上传透明计划失败 ASIN 明细</small></h3>
+          <div class="toolbar">
+            <input type="search" id="errAsin" placeholder="ASIN">
+            <input type="search" id="errReq" placeholder="批次 request_id">
+            <input type="date" id="errFrom" title="开始日期">
+            <input type="date" id="errTo" title="结束日期">
+            <button class="hzx-btn soft" id="errSearchBtn">查询</button>
+            <button class="hzx-btn soft" id="errExportBtn">导出 CSV</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>时间</th><th>ASIN</th><th>FNSKU</th><th>GTIN/UPC</th><th>MSKU</th>
+              <th>错误信息</th><th>行号</th><th>失败数</th><th style="width:70px"></th>
+            </tr></thead>
+            <tbody id="errBody"></tbody>
+          </table>
+        </div>
+        <div id="errEmpty" class="empty" style="display:none">暂无数据</div>
+        <div class="pager" id="errPager"></div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop" style="display:none">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalTitle"></h3>
+        <div class="meta" id="modalMeta"></div>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PAGE_SIZE = 20;
+const state = {
+  tab: "upc",
+  upc: { page: 1, status: "", keyword: "", codes: "", blank: false },
+  passes: { page: 1 },
+  usage: { page: 1 },
+  audits: { page: 1 },
+  syncs: { page: 1 },
+  abnormal: { sub: "upc", page: 1, type: "", keyword: "" },
+  errors: { page: 1, asin: "", request_id: "", date_from: "", date_to: "" },
+};
+const rows = { upc: [], passes: [], usage: [], audits: [], syncs: [], abnormal: [], errors: [] };
+const $ = (s) => document.querySelector(s);
+
+function esc(v) {
+  if (v === null || v === undefined) return "";
+  return String(v).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function fmtDT(v) {
+  if (!v) return "";
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return esc(v);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function prettyJSON(v) {
+  if (v === null || v === undefined) return "null";
+  let obj = v;
+  if (typeof obj === "string") {
+    try { obj = JSON.parse(obj); } catch (e) { return obj; }
+  }
+  try { return JSON.stringify(obj, null, 2); } catch (e) { return String(v); }
+}
+
+async function api(url, options) {
+  const resp = await fetch(url, options);
+  let j = null;
+  try { j = await resp.json(); } catch (e) { j = null; }
+  if (!j || typeof j !== "object" || !("code" in j)) throw new Error(`接口响应异常 HTTP ${resp.status}`);
+  if (j.code !== 0) throw new Error(j.message || "接口错误");
+  return j;
+}
+
+function toast(message, type = "ok") {
+  const el = $("#toast");
+  el.textContent = message;
+  el.className = `toast show ${type === "err" ? "err" : ""}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), type === "err" ? 6000 : 3200);
+}
+
+function statusPill(text) {
+  const t = text || "";
+  let cls = "gray", dot = "";
+  if (["已使用", "passed", "confirmed", "success", "Enrolled"].includes(t)) {
+    cls = "good"; dot = '<span class="dot" style="background:var(--accent-green)"></span>';
+  } else if (["未使用", "allocated", "running", "pending"].includes(t)) {
+    cls = "warn"; dot = '<span class="dot" style="background:var(--accent-orange)"></span>';
+  } else if (["failed", "expired", "voided", "失败", "error"].includes(t)) {
+    cls = "bad"; dot = '<span class="dot" style="background:var(--accent-red)"></span>';
+  }
+  return `<span class="pill ${cls}">${dot}${esc(t)}</span>`;
+}
+
+function eventLabel(t) {
+  const map = {
+    sync_created: "首次入库", sync_change: "使用情况变化", pre_allocated: "预分配",
+    usage_confirmed: "确认使用", usage_rejected: "审核未通过",
+    pass_invalidated: "UPC释放·通行证作废", pass_expired: "超时过期·UPC释放",
+  };
+  return map[t] || esc(t);
+}
+
+function abnTypePill(t) {
+  if (t === "duplicate_binding") return '<span class="pill warn">重复绑定</span>';
+  if (t === "remark_residual") return '<span class="pill bad">备注残留</span>';
+  return `<span class="pill gray">${esc(t || "")}</span>`;
+}
+
+function ellip(v, wide = false) {
+  const text = v === null || v === undefined ? "" : String(v);
+  return `<span class="mono ellip ${wide ? "wide" : ""}" title="${esc(text)}">${esc(text)}</span>`;
+}
+
+function shortToken(t) {
+  const s = String(t || "");
+  return s.length > 18 ? s.slice(0, 8) + "…" + s.slice(-6) : s;
+}
+
+/* ─── 弹窗 ─── */
+function openModal(title, meta, bodyHTML, wide = false) {
+  $("#modalTitle").textContent = title;
+  $("#modalMeta").innerHTML = meta || "";
+  $("#modalBody").innerHTML = bodyHTML;
+  $("#modalBox").className = `modal${wide ? " wide" : ""}`;
+  $("#modalBackdrop").style.display = "flex";
+}
+
+function closeModal() { $("#modalBackdrop").style.display = "none"; }
+$("#modalClose").onclick = closeModal;
+$("#modalBackdrop").addEventListener("click", (e) => { if (e.target === $("#modalBackdrop")) closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+function kv(label, value, mono = false) {
+  return `<div class="kv"><span class="k">${esc(label)}</span><span class="v ${mono ? "mono" : ""}">${esc(value === null || value === undefined ? "" : value)}</span></div>`;
+}
+function rawBlock(label, obj) {
+  return `<div class="raw-block"><div class="raw-title">${esc(label)}</div><pre>${esc(prettyJSON(obj))}</pre></div>`;
+}
+function copyBtn(text) {
+  return `<button class="hzx-btn soft copy-btn" onclick="navigator.clipboard && navigator.clipboard.writeText('${esc(String(text))}') && toast('已复制')">复制</button>`;
+}
+
+function openRow(view, idx) {
+  const r = rows[view] && rows[view][idx];
+  if (!r) return;
+  if (view === "upc") {
+    const allocatable = r.is_used_desc === "未使用" && !(r.remark || "").trim();
+    openModal(
+      `UPC ${r.commodity_code}`,
+      `${statusPill(r.is_used_desc)} ${allocatable ? '<span class="pill good">可分配</span>' : ""} ${copyBtn(r.commodity_code)}`,
+      `<div class="kv-grid">${kv("UPC", r.commodity_code, true)}${kv("领星记录 ID", r.lingxing_id, true)}
+       ${kv("类型", r.code_type)}${kv("使用状态", r.is_used_desc)}${kv("是否使用", r.is_used)}
+       ${kv("备注", r.remark || "（空）", true)}${kv("使用人", r.use_user_name || "")}
+       ${kv("创建人", r.created_user_name || "")}</div>
+       <div class="kv-grid">${kv("使用时间", fmtDT(r.use_time))}${kv("创建时间", fmtDT(r.gmt_create))}
+       ${kv("首次入库", fmtDT(r.first_seen_at))}${kv("最近变化", fmtDT(r.last_change_at))}
+       ${kv("最后同步", fmtDT(r.last_synced_at))}</div>`,
+      true
+    );
+  } else if (view === "passes") {
+    openModal(
+      `通行证 · ${r.asin}`,
+      statusPill(r.status),
+      `<div class="kv-grid">${kv("ASIN", r.asin, true)}${kv("UPC", r.upc, true)}
+       ${kv("通行证", r.pass_token, true)}${kv("状态", r.status)}
+       ${kv("过期时间", fmtDT(r.expires_at))}${kv("失败/作废原因", r.fail_reason || "")}
+       ${kv("分配时间", fmtDT(r.allocated_at))}${kv("确认时间", fmtDT(r.confirmed_at))}</div>
+       ${rawBlock("申请上下文 audit_payload", r.audit_payload)}`,
+      true
+    );
+  } else if (view === "usage") {
+    openModal(
+      `使用记录 #${r.id} · ${eventLabel(r.event_type)}`,
+      `来源：<span class="pill info">${esc(r.source)}</span>`,
+      `<div class="kv-grid">${kv("时间", fmtDT(r.created_at))}${kv("事件", eventLabel(r.event_type))}
+       ${kv("来源", r.source)}${kv("ASIN", r.asin || "", true)}
+       ${kv("UPC", r.upc, true)}${kv("备注变化", `${r.remark_prev ?? ""} → ${r.remark_new ?? ""}`)}
+       ${kv("状态变化", `${r.is_used_prev ?? ""} → ${r.is_used_new ?? ""}`)}</div>
+       ${rawBlock("事件详情 detail", r.detail)}`,
+      true
+    );
+  } else if (view === "audits") {
+    const reasons = Array.isArray(r.reasons) ? r.reasons : [];
+    openModal(
+      `审核记录 #${r.id} · ${r.asin}`,
+      r.result === "passed"
+        ? '<span class="pill good">审核通过</span>'
+        : '<span class="pill bad">审核不通过</span>',
+      `<div class="kv-grid">${kv("时间", fmtDT(r.created_at))}${kv("ASIN", r.asin, true)}
+       ${kv("UPC", r.upc, true)}${kv("通行证", r.pass_token, true)}
+       ${kv("审核凭证", r.audit_token, true)}${kv("结果", r.result)}
+       ${kv("不通过原因", reasons.join("、") || "无")}</div>
+       ${rawBlock("核验详情 verified", r.verified)}
+       ${rawBlock("原始请求 request_payload", r.request_payload)}
+       ${rawBlock("签发凭证 certificate", r.certificate)}`,
+      true
+    );
+  } else if (view === "syncs") {
+    const dur = r.started_at && r.finished_at
+      ? Math.max(0, (new Date(r.finished_at) - new Date(r.started_at)) / 1000).toFixed(1) + "s"
+      : "-";
+    openModal(
+      `同步记录 #${r.id}`,
+      statusPill(r.status),
+      `<div class="kv-grid">${kv("原因", r.reason)}${kv("状态", r.status)}
+       ${kv("拉取条数", r.fetched)}${kv("变化条数", r.changed)}
+       ${kv("开始时间", fmtDT(r.started_at))}${kv("结束时间", fmtDT(r.finished_at))}
+       ${kv("耗时", dur)}${kv("错误", r.error || "无")}</div>`,
+      false
+    );
+  } else if (view === "abnormal") {
+    const related = Array.isArray(r.related_upcs) ? r.related_upcs : [];
+    openModal(
+      `异常 UPC ${r.commodity_code}`,
+      `${abnTypePill(r.abnormal_type)} ${statusPill(r.is_used_desc)} ${copyBtn(r.commodity_code)}`,
+      `<div class="kv-grid">${kv("UPC", r.commodity_code, true)}${kv("绑定 ASIN", r.asin, true)}
+       ${kv("异常类型", r.abnormal_type === "duplicate_binding" ? "重复绑定" : "备注残留")}
+       ${kv("使用状态", r.is_used_desc)}${kv("同 ASIN 绑定数", r.asin_upc_count)}
+       ${kv("使用人", r.use_user_name || "")}${kv("创建人", r.created_user_name || "")}</div>
+       <div class="kv-grid">${kv("使用时间", fmtDT(r.use_time))}${kv("创建时间", fmtDT(r.gmt_create))}
+       ${kv("最近变化", fmtDT(r.last_change_at))}${kv("最后同步", fmtDT(r.last_synced_at))}</div>
+       <div class="raw-block"><div class="raw-title">同 ASIN 关联 UPC（${related.length}）</div>
+         <div class="chips">${related.map((u) => `<span class="pill ${u === r.commodity_code ? "info" : "gray"}">${esc(u)}</span>`).join("") || "无"}</div>
+       </div>
+       <div class="hint">处理建议：该 UPC 原绑定的 ASIN 已使用新的 UPC，原 UPC 进入系统弃用列表（备注非空）。如需重新启用，请手动清空原 UPC 备注。</div>`,
+      true
+    );
+  } else if (view === "errors") {
+    openModal(
+      `导入失败 · ${r.asin || r.request_id || ""}`,
+      `<span class="pill bad">失败</span> 行号 ${esc(r.row_no ?? "-")}`,
+      `<div class="kv-grid">${kv("时间", fmtDT(r.created_at))}${kv("批次", r.request_id, true)}
+       ${kv("ASIN", r.asin || "", true)}${kv("FNSKU", r.fnsku || "", true)}
+       ${kv("GTIN/UPC", r.gtin || "", true)}${kv("MSKU", r.msku || "", true)}
+       ${kv("行号", r.row_no)}${kv("成功数", r.succ_num)}${kv("失败数", r.fail_num)}</div>
+       <div class="kv-grid">${kv("错误信息", r.err_msg || r.msg || "")}</div>
+       ${r.file_url ? rawBlock("文件 file_url", r.file_url) : ""}`,
+      true
+    );
+  }
+}
+
+/* ─── 分页 ─── */
+function pagerHTML(containerId, total, page, pageSize) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  return `<span>共 ${total} 条 · 第 ${page} / ${pages} 页</span>
+    <button class="hzx-btn soft" data-page="${page-1}" ${page<=1?"disabled":""}>上一页</button>
+    <button class="hzx-btn soft" data-page="${page+1}" ${page>=pages?"disabled":""}>下一页</button>`;
+}
+function bindPager(containerId, key, fn) {
+  $(`#${containerId}`).querySelectorAll("button[data-page]").forEach((b) => {
+    b.onclick = () => {
+      const p = Number(b.dataset.page);
+      if (p < 1) return;
+      state[key].page = p;
+      fn().catch((e) => toast(`加载失败：${e.message}`, "err"));
+    };
+  });
+}
+
+/* ─── 汇总 ─── */
+async function loadSummary() {
+  try {
+    const j = await api("/api/ui/summary");
+    const d = j.data;
+    const last = d.last_sync;
+    const cards = [
+      { label: "UPC 总数", num: d.total, note: "全库", color: "var(--accent-blue)" },
+      { label: "已使用", num: d.used, note: "备注/状态已占用", color: "var(--accent-green)" },
+      { label: "未使用", num: d.unused, note: "领星未使用", color: "var(--accent-orange)" },
+      { label: "可分配", num: d.allocatable, note: "未使用且备注空白", color: "var(--accent-green)" },
+      { label: "待审核预分配", num: d.pending_passes, note: "12 小时内有效", color: "var(--accent-orange)" },
+      { label: "已确认使用", num: d.confirmed_passes, note: "confirmed", color: "var(--accent-blue)" },
+      { label: "审核通过", num: d.audit_passed, note: "凭证已签发", color: "var(--accent-green)" },
+      { label: "审核失败", num: d.audit_failed, note: "查看原因", color: "var(--accent-red)" },
+    ];
+    $("#cards").innerHTML = cards.map((c) => `
+      <div class="card" style="--accent:${c.color}">
+        <div class="label">${c.label}</div>
+        <div class="num">${c.num}</div>
+        <div class="note">${c.note}</div>
+      </div>`).join("");
+    if (last) {
+      const ok = last.status === "success";
+      $("#lastSyncText").innerHTML = `最后同步 ${fmtDT(last.finished_at || last.started_at)} · ${
+        ok ? '<span class="pill good" style="padding:0 6px">成功</span>' : '<span class="pill bad" style="padding:0 6px">失败</span>'
+      } · 拉取 ${last.fetched}`;
+    } else {
+      $("#lastSyncText").textContent = "最后同步：暂无";
+    }
+  } catch (e) {
+    $("#lastSyncText").textContent = "最后同步：暂无";
+  }
+}
+
+/* ─── 各列表加载 ─── */
+async function loadUpc() {
+  const s = state.upc;
+  const params = new URLSearchParams({
+    page: s.page, page_size: PAGE_SIZE, status: s.status, keyword: s.keyword,
+    remark_blank: s.blank ? "true" : "false",
+  });
+  if (s.codes) params.set("codes", s.codes);
+  const j = await api(`/api/ui/upcs?${params}`);
+  rows.upc = j.data.items;
+  $("#upcBody").innerHTML = rows.upc.map((r, i) => `
+    <tr>
+      <td class="mono">${esc(r.commodity_code)}</td>
+      <td>${statusPill(r.is_used_desc)}</td>
+      <td>${ellip(r.remark || "", true)}</td>
+      <td>${esc(r.use_user_name || "")}</td>
+      <td class="nowrap" style="white-space:nowrap">${fmtDT(r.use_time)}</td>
+      <td>${esc(r.created_user_name || "")}</td>
+      <td style="white-space:nowrap">${fmtDT(r.last_change_at)}</td>
+      <td style="white-space:nowrap">${fmtDT(r.last_synced_at)}</td>
+      <td><button class="link-btn" onclick="openRow('upc', ${i})">详情</button></td>
+    </tr>`).join("");
+  $("#upcEmpty").style.display = rows.upc.length ? "none" : "";
+  $("#upcPager").innerHTML = pagerHTML("upcPager", j.data.total, s.page, PAGE_SIZE);
+  bindPager("upcPager", "upc", loadUpc);
+}
+
+async function loadPasses() {
+  const s = state.passes;
+  const j = await api(`/api/ui/passes?page=${s.page}&page_size=${PAGE_SIZE}`);
+  rows.passes = j.data.items;
+  $("#passesBody").innerHTML = rows.passes.map((r, i) => `
+    <tr>
+      <td class="mono">${esc(r.asin)}</td>
+      <td class="mono">${esc(r.upc)}</td>
+      <td title="${esc(r.pass_token)}" class="mono">${esc(shortToken(r.pass_token))}</td>
+      <td>${statusPill(r.status)}</td>
+      <td style="white-space:nowrap">${fmtDT(r.allocated_at)}</td>
+      <td style="white-space:nowrap">${fmtDT(r.expires_at)}</td>
+      <td style="white-space:nowrap">${fmtDT(r.confirmed_at)}</td>
+      <td><button class="link-btn" onclick="openRow('passes', ${i})">详情</button></td>
+    </tr>`).join("");
+  $("#passesEmpty").style.display = rows.passes.length ? "none" : "";
+  $("#passesPager").innerHTML = pagerHTML("passesPager", j.data.total, s.page, PAGE_SIZE);
+  bindPager("passesPager", "passes", loadPasses);
+}
+
+async function loadUsage() {
+  const s = state.usage;
+  const j = await api(`/api/ui/usage?page=${s.page}&page_size=${PAGE_SIZE}`);
+  rows.usage = j.data.items;
+  $("#usageBody").innerHTML = rows.usage.map((r, i) => `
+    <tr>
+      <td style="white-space:nowrap">${fmtDT(r.created_at)}</td>
+      <td>${esc(eventLabel(r.event_type))}</td>
+      <td class="mono">${esc(r.asin || "")}</td>
+      <td class="mono">${esc(r.upc)}</td>
+      <td><span class="pill info">${esc(r.source)}</span></td>
+      <td>${esc(r.remark_prev ?? "")} <span style="color:var(--text-tertiary)">→</span> ${esc(r.remark_new ?? "")}</td>
+      <td>${esc(r.is_used_prev ?? "")} <span style="color:var(--text-tertiary)">→</span> ${esc(r.is_used_new ?? "")}</td>
+      <td><button class="link-btn" onclick="openRow('usage', ${i})">详情</button></td>
+    </tr>`).join("");
+  $("#usageEmpty").style.display = rows.usage.length ? "none" : "";
+  $("#usagePager").innerHTML = pagerHTML("usagePager", j.data.total, s.page, PAGE_SIZE);
+  bindPager("usagePager", "usage", loadUsage);
+}
+
+async function loadAudits() {
+  const s = state.audits;
+  const j = await api(`/api/ui/audits?page=${s.page}&page_size=${PAGE_SIZE}`);
+  rows.audits = j.data.items;
+  $("#auditsBody").innerHTML = rows.audits.map((r, i) => {
+    const reasons = Array.isArray(r.reasons) ? r.reasons : [];
+    return `
+    <tr>
+      <td style="white-space:nowrap">${fmtDT(r.created_at)}</td>
+      <td class="mono">${esc(r.asin)}</td>
+      <td class="mono">${esc(r.upc)}</td>
+      <td class="mono" title="${esc(r.pass_token)}">${esc(shortToken(r.pass_token))}</td>
+      <td>${r.result === "passed"
+        ? '<span class="pill good">通过</span>'
+        : `<span class="pill bad" title="${esc(reasons.join("、"))}">不通过 · ${reasons.length}</span>`}</td>
+      <td class="mono" title="${esc(r.audit_token)}">${esc(shortToken(r.audit_token))}</td>
+      <td><button class="link-btn" onclick="openRow('audits', ${i})">核验</button></td>
+    </tr>`;
+  }).join("");
+  $("#auditsEmpty").style.display = rows.audits.length ? "none" : "";
+  $("#auditsPager").innerHTML = pagerHTML("auditsPager", j.data.total, s.page, PAGE_SIZE);
+  bindPager("auditsPager", "audits", loadAudits);
+}
+
+async function loadSyncs() {
+  const s = state.syncs;
+  const j = await api(`/api/ui/syncs?page=${s.page}&page_size=${PAGE_SIZE}`);
+  rows.syncs = j.data.items;
+  $("#syncsBody").innerHTML = rows.syncs.map((r, i) => {
+    const dur = r.started_at && r.finished_at
+      ? Math.max(0, (new Date(r.finished_at) - new Date(r.started_at)) / 1000).toFixed(1) + "s"
+      : "-";
+    return `
+    <tr>
+      <td style="white-space:nowrap">${fmtDT(r.started_at)}</td>
+      <td style="white-space:nowrap">${fmtDT(r.finished_at)}</td>
+      <td>${esc(r.reason)}</td>
+      <td>${statusPill(r.status)}</td>
+      <td class="mono">${r.fetched}</td>
+      <td class="mono">${r.changed}</td>
+      <td class="mono">${dur}</td>
+      <td><button class="link-btn" onclick="openRow('syncs', ${i})">详情</button></td>
+    </tr>`;
+  }).join("");
+  $("#syncsEmpty").style.display = rows.syncs.length ? "none" : "";
+  $("#syncsPager").innerHTML = pagerHTML("syncsPager", j.data.total, s.page, PAGE_SIZE);
+  bindPager("syncsPager", "syncs", loadSyncs);
+}
+
+/* ─── 异常 UPC / 导入失败 ─── */
+async function loadAbnormalUpc() {
+  const s = state.abnormal;
+  const params = new URLSearchParams({
+    page: s.page, page_size: PAGE_SIZE, type: s.type, keyword: s.keyword,
+  });
+  const j = await api(`/api/ui/abnormal-upcs?${params}`);
+  rows.abnormal = j.data.items;
+  $("#abnBody").innerHTML = rows.abnormal.map((r, i) => `
+    <tr>
+      <td>${abnTypePill(r.abnormal_type)}</td>
+      <td class="mono">${esc(r.commodity_code)}</td>
+      <td class="mono">${esc(r.asin)}</td>
+      <td>${statusPill(r.is_used_desc)}</td>
+      <td class="mono">${r.asin_upc_count}</td>
+      <td>${esc(r.use_user_name || "")}</td>
+      <td style="white-space:nowrap">${fmtDT(r.use_time)}</td>
+      <td style="white-space:nowrap">${fmtDT(r.last_change_at)}</td>
+      <td style="white-space:nowrap">${fmtDT(r.last_synced_at)}</td>
+      <td><button class="link-btn" onclick="openRow('abnormal', ${i})">详情</button></td>
+    </tr>`).join("");
+  $("#abnEmpty").style.display = rows.abnormal.length ? "none" : "";
+  $("#abnPager").innerHTML = pagerHTML("abnPager", j.data.total, s.page, PAGE_SIZE);
+  bindPager("abnPager", "abnormal", loadAbnormalUpc);
+}
+
+async function loadImportErrors() {
+  const s = state.errors;
+  const params = new URLSearchParams({
+    page: s.page, page_size: PAGE_SIZE, asin: s.asin,
+    request_id: s.request_id, date_from: s.date_from, date_to: s.date_to,
+  });
+  const j = await api(`/api/ui/import-errors?${params}`);
+  rows.errors = j.data.items;
+  $("#errBody").innerHTML = rows.errors.map((r, i) => `
+    <tr>
+      <td style="white-space:nowrap">${fmtDT(r.created_at)}</td>
+      <td class="mono">${esc(r.asin || "")}</td>
+      <td class="mono">${esc(r.fnsku || "")}</td>
+      <td class="mono">${esc(r.gtin || "")}</td>
+      <td class="mono">${esc(r.msku || "")}</td>
+      <td>${ellip(r.err_msg || r.msg || "", true)}</td>
+      <td class="mono">${r.row_no ?? ""}</td>
+      <td class="mono">${r.fail_num ?? ""}</td>
+      <td><button class="link-btn" onclick="openRow('errors', ${i})">详情</button></td>
+    </tr>`).join("");
+  $("#errEmpty").style.display = rows.errors.length ? "none" : "";
+  $("#errPager").innerHTML = pagerHTML("errPager", j.data.total, s.page, PAGE_SIZE);
+  bindPager("errPager", "errors", loadImportErrors);
+}
+
+async function loadAbnormal() {
+  return state.abnormal.sub === "errors" ? loadImportErrors() : loadAbnormalUpc();
+}
+
+/* ─── CSV 导出 ─── */
+function csvCell(v) {
+  if (v === null || v === undefined) return "";
+  const s = String(v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function csvStamp() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+function downloadCSV(filename, header, dataRows) {
+  const lines = [header.map(csvCell).join(",")]
+    .concat(dataRows.map((r) => r.map(csvCell).join(",")));
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+async function fetchAllRows(baseUrl, params) {
+  const out = [];
+  let page = 1;
+  for (;;) {
+    const p = new URLSearchParams(params);
+    p.set("page", page);
+    p.set("page_size", 500);
+    const j = await api(`${baseUrl}?${p}`);
+    const items = j.data.items || [];
+    out.push(...items);
+    if (out.length >= (j.data.total || 0) || items.length === 0) break;
+    page += 1;
+  }
+  return out;
+}
+async function exportAbnormal() {
+  const s = state.abnormal;
+  const btn = $("#abnExportBtn");
+  btn.disabled = true;
+  try {
+    const items = await fetchAllRows("/api/ui/abnormal-upcs", { type: s.type, keyword: s.keyword });
+    downloadCSV(
+      `异常UPC_${csvStamp()}.csv`,
+      ["类型", "UPC", "绑定ASIN", "状态", "同ASIN绑定数", "同ASIN全部UPC", "使用人", "创建人", "使用时间", "创建时间", "最近变化", "最后同步"],
+      items.map((r) => [
+        r.abnormal_type === "duplicate_binding" ? "重复绑定" : "备注残留",
+        r.commodity_code, r.asin, r.is_used_desc, r.asin_upc_count,
+        (Array.isArray(r.related_upcs) ? r.related_upcs : []).join(" "),
+        r.use_user_name, r.created_user_name, r.use_time, r.gmt_create,
+        r.last_change_at, r.last_synced_at,
+      ])
+    );
+    toast(`已导出 ${items.length} 条`);
+  } catch (e) {
+    toast(`导出失败：${e.message}`, "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+async function exportImportErrors() {
+  const s = state.errors;
+  const btn = $("#errExportBtn");
+  btn.disabled = true;
+  try {
+    const items = await fetchAllRows("/api/ui/import-errors", {
+      asin: s.asin, request_id: s.request_id, date_from: s.date_from, date_to: s.date_to,
+    });
+    downloadCSV(
+      `导入失败异常_${csvStamp()}.csv`,
+      ["时间", "批次", "ASIN", "FNSKU", "GTIN/UPC", "MSKU", "错误信息", "行号", "成功数", "失败数", "code", "msg"],
+      items.map((r) => [
+        r.created_at, r.request_id, r.asin, r.fnsku, r.gtin, r.msku,
+        r.err_msg, r.row_no, r.succ_num, r.fail_num, r.code, r.msg,
+      ])
+    );
+    toast(`已导出 ${items.length} 条`);
+  } catch (e) {
+    toast(`导出失败：${e.message}`, "err");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ─── 页面切换 / 操作 ─── */
+const loaders = { upc: loadUpc, passes: loadPasses, usage: loadUsage, audits: loadAudits, syncs: loadSyncs, abnormal: loadAbnormal };
+function loadCurrentTab() {
+  const fn = loaders[state.tab] || loadUpc;
+  return fn().catch((e) => toast(`加载失败：${e.message}`, "err"));
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  Object.keys(loaders).forEach((k) => {
+    const el = $("#view-" + k);
+    if (el) el.style.display = k === tab ? "" : "none";
+  });
+  loadCurrentTab();
+}
+
+async function doSync() {
+  const btn = $("#syncBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="dot" style="background:var(--accent-green)"></span> 同步中…';
+  try {
+    const j = await api("/api/ui/sync", { method: "POST" });
+    toast(`同步成功：拉取 ${j.data.fetched} 条，变化 ${j.data.changed} 条`);
+  } catch (e) {
+    toast(`同步失败：${e.message}`, "err");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = "⟳ 立即同步";
+    await Promise.all([loadSummary(), loadCurrentTab()]);
+  }
+}
+
+/* ─── 主题 ─── */
+function applyTheme(theme) {
+  document.body.classList.toggle("dark", theme === "dark");
+  localStorage.setItem("upc_theme", theme);
+  $("#themeBtn").textContent = theme === "dark" ? "☀ 浅色" : "◐ 深色";
+}
+$("#themeBtn").onclick = () => applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
+applyTheme(localStorage.getItem("upc_theme") || "light");
+
+/* ─── 绑定 ─── */
+document.querySelectorAll(".tab").forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+$("#upcSearchBtn").onclick = () => {
+  state.upc.page = 1;
+  const raw = $("#upcKeyword").value.trim();
+  // 只含数字与分隔符 = 视为 UPC 批量精确搜索；否则维持原关键词模糊搜索
+  if (raw && /^[\d\s,，;；、\u3000]+$/.test(raw)) {
+    state.upc.codes = raw;
+    state.upc.keyword = "";
+  } else {
+    state.upc.codes = "";
+    state.upc.keyword = raw;
+  }
+  state.upc.status = $("#upcStatus").value;
+  state.upc.blank = $("#upcBlank").checked;
+  loadUpc().catch((e) => toast(`查询失败：${e.message}`, "err"));
+};
+["upcKeyword", "upcStatus", "upcBlank"].forEach((id) => {
+  $(`#${id}`).addEventListener("keydown", (e) => { if (e.key === "Enter") $("#upcSearchBtn").click(); });
+});
+$("#syncBtn").onclick = doSync;
+
+/* ─── 异常 UPC 子页签与查询 ─── */
+function switchAbnormalSub(sub) {
+  state.abnormal.sub = sub;
+  document.querySelectorAll(".subtab").forEach((b) => b.classList.toggle("active", b.dataset.sub === sub));
+  $("#sub-abnormal-upc").style.display = sub === "upc" ? "" : "none";
+  $("#sub-abnormal-errors").style.display = sub === "errors" ? "" : "none";
+  loadAbnormal().catch((e) => toast(`加载失败：${e.message}`, "err"));
+}
+document.querySelectorAll(".subtab").forEach((b) => { b.onclick = () => switchAbnormalSub(b.dataset.sub); });
+
+$("#abnSearchBtn").onclick = () => {
+  state.abnormal.page = 1;
+  state.abnormal.keyword = $("#abnKeyword").value.trim();
+  state.abnormal.type = $("#abnType").value;
+  loadAbnormalUpc().catch((e) => toast(`查询失败：${e.message}`, "err"));
+};
+["abnKeyword", "abnType"].forEach((id) => {
+  $("#" + id).addEventListener("keydown", (e) => { if (e.key === "Enter") $("#abnSearchBtn").click(); });
+});
+$("#abnExportBtn").onclick = exportAbnormal;
+
+$("#errSearchBtn").onclick = () => {
+  state.errors.page = 1;
+  state.errors.asin = $("#errAsin").value.trim();
+  state.errors.request_id = $("#errReq").value.trim();
+  state.errors.date_from = $("#errFrom").value;
+  state.errors.date_to = $("#errTo").value;
+  loadImportErrors().catch((e) => toast(`查询失败：${e.message}`, "err"));
+};
+["errAsin", "errReq", "errFrom", "errTo"].forEach((id) => {
+  $("#" + id).addEventListener("keydown", (e) => { if (e.key === "Enter") $("#errSearchBtn").click(); });
+});
+$("#errExportBtn").onclick = exportImportErrors;
+
+loadSummary().then(loadCurrentTab).catch(() => {});
+</script>
+</body>
+</html>

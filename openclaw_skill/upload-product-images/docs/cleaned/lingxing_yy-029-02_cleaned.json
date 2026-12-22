@@ -1,0 +1,918 @@
+[
+  {
+    "time": "2026-07-18T09:09:43.464Z",
+    "step_name": "yy-029-02",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "div",
+      "id": null,
+      "class": "el-cascader__tags",
+      "text": null,
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": null,
+      "css_selector": "#listing-wrapper > div.ak-search-wrapper:nth-child(1) > div:nth-child(2) > div:nth-child(2)",
+      "xpath_short": "///*[@id=\"listing-wrapper\"]/div[1]/div[2]/div[2]",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]",
+      "playwright_selector": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]",
+      "rect": {
+        "x": 183,
+        "y": 49,
+        "width": 38,
+        "height": 30,
+        "top": 49,
+        "right": 221,
+        "bottom": 79,
+        "left": 183
+      },
+      "inner_text": null
+    },
+    "ancestors": [
+      {
+        "tag": "div",
+        "id": "listing-wrapper",
+        "class": null,
+        "text": "子体父体国家店铺\n        \n      \n        \n      全选\n       ",
+        "role": null,
+        "aria_label": null,
+        "depth": 3,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": "root-app",
+        "class": "page-container el-row",
+        "text": "子体父体国家店铺\n        \n      \n        \n      全选\n       ",
+        "role": null,
+        "aria_label": null,
+        "depth": 6,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": "wrap",
+        "class": "wrap el-row",
+        "text": "子体父体国家店铺\n        \n      \n        \n      全选\n       ",
+        "role": null,
+        "aria_label": null,
+        "depth": 8,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "click",
+    "screenshot": null,
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "listing-wrapper"
+          },
+          "target": {
+            "type": "css",
+            "value": "div.el-cascader__tags"
+          },
+          "description": "id=listing-wrapper 内 css=div.el-cascader__tags"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "root-app"
+          },
+          "target": {
+            "type": "css",
+            "value": "div.el-cascader__tags"
+          },
+          "description": "id=root-app 内 css=div.el-cascader__tags"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "wrap"
+          },
+          "target": {
+            "type": "css",
+            "value": "div.el-cascader__tags"
+          },
+          "description": "id=wrap 内 css=div.el-cascader__tags"
+        },
+        {
+          "type": "css",
+          "value": "div.el-cascader__tags"
+        }
+      ],
+      "best_strategy": {
+        "type": "anchored",
+        "anchor": {
+          "type": "id",
+          "value": "listing-wrapper"
+        },
+        "target": {
+          "type": "css",
+          "value": "div.el-cascader__tags"
+        },
+        "description": "id=listing-wrapper 内 css=div.el-cascader__tags"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "listing-wrapper",
+        "root-app",
+        "wrap"
+      ]
+    }
+  },
+  {
+    "time": "2026-07-18T09:10:19.072Z",
+    "step_name": "yy-029-02",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "input",
+      "id": null,
+      "class": "el-cascader__search-input",
+      "text": null,
+      "placeholder": "搜索内容",
+      "type": "text",
+      "name": null,
+      "data-*": null,
+      "css_selector": "#listing-wrapper > div.ak-search-wrapper:nth-child(1) > div.is-focus:nth-child(2) > div:nth-child(2) > input",
+      "xpath_short": "///*[@id=\"listing-wrapper\"]/div[1]/div[2]/div[2]/input",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/div[2]/input[1]",
+      "playwright_selector": "page.getByPlaceholder(\"搜索内容\")",
+      "rect": {
+        "x": 195,
+        "y": 52,
+        "width": 55,
+        "height": 24,
+        "top": 52,
+        "right": 250,
+        "bottom": 76,
+        "left": 195
+      },
+      "inner_text": null
+    },
+    "ancestors": [
+      {
+        "tag": "div",
+        "id": "listing-wrapper",
+        "class": null,
+        "text": "子体父体搜索内容店铺\n        \n      \n        \n      全选\n     ",
+        "role": null,
+        "aria_label": null,
+        "depth": 4,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": "root-app",
+        "class": "page-container el-row",
+        "text": "子体父体搜索内容店铺\n        \n      \n        \n      全选\n     ",
+        "role": null,
+        "aria_label": null,
+        "depth": 7,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "fill",
+    "screenshot": null,
+    "action_value": "${SEARCH_KEYWORD_2}",
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "listing-wrapper"
+          },
+          "target": {
+            "type": "placeholder",
+            "value": "搜索内容"
+          },
+          "description": "id=listing-wrapper 内 placeholder=搜索内容"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "listing-wrapper"
+          },
+          "target": {
+            "type": "css",
+            "value": "input.el-cascader__search-input"
+          },
+          "description": "id=listing-wrapper 内 css=input.el-cascader__search-input"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "listing-wrapper"
+          },
+          "target": {
+            "type": "css",
+            "value": "input[type=\"text\"]"
+          },
+          "description": "id=listing-wrapper 内 css=input[type=\"text\"]"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "root-app"
+          },
+          "target": {
+            "type": "placeholder",
+            "value": "搜索内容"
+          },
+          "description": "id=root-app 内 placeholder=搜索内容"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "root-app"
+          },
+          "target": {
+            "type": "css",
+            "value": "input.el-cascader__search-input"
+          },
+          "description": "id=root-app 内 css=input.el-cascader__search-input"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "root-app"
+          },
+          "target": {
+            "type": "css",
+            "value": "input[type=\"text\"]"
+          },
+          "description": "id=root-app 内 css=input[type=\"text\"]"
+        },
+        {
+          "type": "placeholder",
+          "value": "搜索内容"
+        },
+        {
+          "type": "css",
+          "value": "input.el-cascader__search-input"
+        },
+        {
+          "type": "css",
+          "value": "input[type=\"text\"]"
+        }
+      ],
+      "best_strategy": {
+        "type": "anchored",
+        "anchor": {
+          "type": "id",
+          "value": "listing-wrapper"
+        },
+        "target": {
+          "type": "placeholder",
+          "value": "搜索内容"
+        },
+        "description": "id=listing-wrapper 内 placeholder=搜索内容"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "listing-wrapper",
+        "root-app"
+      ]
+    }
+  },
+  {
+    "time": "2026-07-18T09:10:36.001Z",
+    "step_name": "yy-029-02",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "div",
+      "id": null,
+      "class": "top-mark",
+      "text": null,
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": null,
+      "css_selector": "div:nth-child(6) > div:nth-child(3) > div:nth-child(1) > ul > li:nth-child(2) > div.mark-warp > div.top-mark:nth-child(2)",
+      "xpath_short": "/div[6]/div[3]/div[1]/ul/li[2]/div/div[2]",
+      "xpath_full": "/html[1]/body[1]/div[6]/div[3]/div[1]/ul[1]/li[2]/div[1]/div[2]",
+      "playwright_selector": "/html[1]/body[1]/div[6]/div[3]/div[1]/ul[1]/li[2]/div[1]/div[2]",
+      "rect": {
+        "x": 196,
+        "y": 97,
+        "width": 97.890625,
+        "height": 16,
+        "top": 97,
+        "right": 293.890625,
+        "bottom": 113,
+        "left": 196
+      },
+      "inner_text": null
+    },
+    "ancestors": [],
+    "action_type": "click",
+    "screenshot": null,
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "css",
+          "value": "div.top-mark"
+        }
+      ],
+      "best_strategy": {
+        "type": "css",
+        "value": "div.top-mark"
+      },
+      "reliability": "medium",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": []
+    }
+  },
+  {
+    "time": "2026-07-18T09:10:39.154Z",
+    "step_name": "yy-029-02",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "button",
+      "id": null,
+      "class": "el-button el-button--primary el-button--mini is-plain is-round",
+      "text": "确定",
+      "placeholder": null,
+      "type": "button",
+      "name": null,
+      "data-*": {
+        "data-auth": "auth-button"
+      },
+      "css_selector": "div:nth-child(6) > div.cascader-footer:nth-child(4) > div.right-container:nth-child(2) > button.is-plain.is-round:nth-child(2)",
+      "xpath_short": "/div[6]/div[4]/div[2]/button[2]",
+      "xpath_full": "/html[1]/body[1]/div[6]/div[4]/div[2]/button[2]",
+      "playwright_selector": "page.getByText(\"确定\", { exact: true })",
+      "rect": {
+        "x": 344,
+        "y": 133,
+        "width": 48,
+        "height": 28,
+        "top": 133,
+        "right": 392,
+        "bottom": 161,
+        "left": 344
+      },
+      "inner_text": "确定"
+    },
+    "ancestors": [],
+    "action_type": "click",
+    "screenshot": null,
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "text",
+          "value": "确定"
+        },
+        {
+          "type": "css",
+          "value": "button.el-button.el-button--primary.el-button--mini"
+        },
+        {
+          "type": "css",
+          "value": "button[type=\"button\"]"
+        }
+      ],
+      "best_strategy": {
+        "type": "text",
+        "value": "确定"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": []
+    }
+  },
+  {
+    "time": "2026-07-18T09:10:59.065Z",
+    "step_name": "yy-029-03",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "input",
+      "id": null,
+      "class": "el-input__inner full-width-input",
+      "text": null,
+      "placeholder": null,
+      "type": "text",
+      "name": null,
+      "data-*": null,
+      "css_selector": "#advanced-input > div.search-block.ak-align-center > div.ak-relative.ak-advanced-input__multi > div.search-input > div > span > div > div:nth-child(1) > input.full-width-input",
+      "xpath_short": "///*[@id=\"advanced-input\"]/div/div/div/div/span/div/div[1]/input",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[10]/div[2]/div[1]/div[1]/div[1]/div[1]/span[1]/div[1]/div[1]/input[1]",
+      "playwright_selector": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[10]/div[2]/div[1]/div[1]/div[1]/div[1]/span[1]/div[1]/div[1]/input[1]",
+      "rect": {
+        "x": 138,
+        "y": 88,
+        "width": 85,
+        "height": 32,
+        "top": 88,
+        "right": 223,
+        "bottom": 120,
+        "left": 138
+      },
+      "inner_text": null
+    },
+    "ancestors": [
+      {
+        "tag": "div",
+        "id": "advanced-input",
+        "class": "ak-advanced-input advanced-input",
+        "text": "MSKU\n      MSKU\n        \n      \n      MSKU\n      \n",
+        "role": null,
+        "aria_label": null,
+        "depth": 8,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "click",
+    "screenshot": null,
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "advanced-input"
+          },
+          "target": {
+            "type": "css",
+            "value": "input.el-input__inner.full-width-input"
+          },
+          "description": "id=advanced-input 内 css=input.el-input__inner.full-width-input"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "advanced-input"
+          },
+          "target": {
+            "type": "css",
+            "value": "input[type=\"text\"]"
+          },
+          "description": "id=advanced-input 内 css=input[type=\"text\"]"
+        },
+        {
+          "type": "css",
+          "value": "input.el-input__inner.full-width-input"
+        },
+        {
+          "type": "css",
+          "value": "input[type=\"text\"]"
+        }
+      ],
+      "best_strategy": {
+        "type": "anchored",
+        "anchor": {
+          "type": "id",
+          "value": "advanced-input"
+        },
+        "target": {
+          "type": "css",
+          "value": "input.el-input__inner.full-width-input"
+        },
+        "description": "id=advanced-input 内 css=input.el-input__inner.full-width-input"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "advanced-input"
+      ]
+    }
+  },
+  {
+    "time": "2026-07-18T09:11:03.602Z",
+    "step_name": "yy-029-03",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "li",
+      "id": null,
+      "class": "el-select-dropdown__item hover",
+      "text": "ASIN",
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": null,
+      "css_selector": "div:nth-child(8) > div > div:nth-child(1) > ul > li.hover:nth-child(3)",
+      "xpath_short": "/div[8]/div/div[1]/ul/li[3]",
+      "xpath_full": "/html[1]/body[1]/div[8]/div[1]/div[1]/ul[1]/li[3]",
+      "playwright_selector": "/html[1]/body[1]/div[8]/div[1]/div[1]/ul[1]/li[3]",
+      "rect": {
+        "x": 139,
+        "y": 193,
+        "width": 84,
+        "height": 32,
+        "top": 193,
+        "right": 223,
+        "bottom": 225,
+        "left": 139
+      },
+      "inner_text": "ASIN"
+    },
+    "ancestors": [],
+    "action_type": "click",
+    "screenshot": null,
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "text",
+          "value": "ASIN"
+        },
+        {
+          "type": "css",
+          "value": "li.el-select-dropdown__item.hover"
+        }
+      ],
+      "best_strategy": {
+        "type": "text",
+        "value": "ASIN"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": []
+    }
+  },
+  {
+    "time": "2026-07-18T09:11:10.556Z",
+    "step_name": "yy-029-03",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "input",
+      "id": null,
+      "class": "el-input__inner full-width-input",
+      "text": null,
+      "placeholder": null,
+      "type": "text",
+      "name": null,
+      "data-*": null,
+      "css_selector": "#advanced-input > div.search-block.ak-align-center > div.ak-relative.ak-advanced-input__multi > div.search-input > input.full-width-input",
+      "xpath_short": "///*[@id=\"advanced-input\"]/div/div/div/input",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[10]/div[2]/div[1]/div[1]/div[1]/input[1]",
+      "playwright_selector": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[10]/div[2]/div[1]/div[1]/div[1]/input[1]",
+      "rect": {
+        "x": 218,
+        "y": 88,
+        "width": 195,
+        "height": 32,
+        "top": 88,
+        "right": 413,
+        "bottom": 120,
+        "left": 218
+      },
+      "inner_text": null
+    },
+    "ancestors": [
+      {
+        "tag": "div",
+        "id": "advanced-input",
+        "class": "ak-advanced-input advanced-input",
+        "text": "ASIN\n      ASIN",
+        "role": null,
+        "aria_label": null,
+        "depth": 4,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": "listing-wrapper",
+        "class": null,
+        "text": "子体父体北美洲\\美国国家店铺\n        \n      \n        \n      全选\n ",
+        "role": null,
+        "aria_label": null,
+        "depth": 7,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "fill",
+    "screenshot": null,
+    "action_value": "${FILL_VALUE_6}",
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "advanced-input"
+          },
+          "target": {
+            "type": "css",
+            "value": "input.el-input__inner.full-width-input"
+          },
+          "description": "id=advanced-input 内 css=input.el-input__inner.full-width-input"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "advanced-input"
+          },
+          "target": {
+            "type": "css",
+            "value": "input[type=\"text\"]"
+          },
+          "description": "id=advanced-input 内 css=input[type=\"text\"]"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "listing-wrapper"
+          },
+          "target": {
+            "type": "css",
+            "value": "input.el-input__inner.full-width-input"
+          },
+          "description": "id=listing-wrapper 内 css=input.el-input__inner.full-width-input"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "listing-wrapper"
+          },
+          "target": {
+            "type": "css",
+            "value": "input[type=\"text\"]"
+          },
+          "description": "id=listing-wrapper 内 css=input[type=\"text\"]"
+        },
+        {
+          "type": "css",
+          "value": "input.el-input__inner.full-width-input"
+        },
+        {
+          "type": "css",
+          "value": "input[type=\"text\"]"
+        }
+      ],
+      "best_strategy": {
+        "type": "anchored",
+        "anchor": {
+          "type": "id",
+          "value": "advanced-input"
+        },
+        "target": {
+          "type": "css",
+          "value": "input.el-input__inner.full-width-input"
+        },
+        "description": "id=advanced-input 内 css=input.el-input__inner.full-width-input"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "advanced-input",
+        "listing-wrapper"
+      ]
+    }
+  },
+  {
+    "time": "2026-07-18T09:11:39.323Z",
+    "step_name": "yy-029-03",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "i",
+      "id": null,
+      "class": "iconfont lx_combo_search",
+      "text": null,
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": null,
+      "css_selector": "#advanced-input > div.search-block.ak-align-center > div.ak-relative.ak-advanced-input__multi > i.iconfont.lx_combo_search",
+      "xpath_short": "///*[@id=\"advanced-input\"]/div/div/i",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[10]/div[2]/div[1]/div[1]/i[1]",
+      "playwright_selector": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[10]/div[2]/div[1]/div[1]/i[1]",
+      "rect": {
+        "x": 361,
+        "y": 88,
+        "width": 16,
+        "height": 32,
+        "top": 88,
+        "right": 377,
+        "bottom": 120,
+        "left": 361
+      },
+      "inner_text": null
+    },
+    "ancestors": [
+      {
+        "tag": "div",
+        "id": "advanced-input",
+        "class": "ak-advanced-input advanced-input",
+        "text": "ASIN\n      ASIN",
+        "role": null,
+        "aria_label": null,
+        "depth": 3,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": "listing-wrapper",
+        "class": null,
+        "text": "子体父体北美洲\\美国国家店铺\n        \n      \n        \n      全选\n ",
+        "role": null,
+        "aria_label": null,
+        "depth": 6,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "click",
+    "screenshot": null,
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "advanced-input"
+          },
+          "target": {
+            "type": "css",
+            "value": "i.iconfont.lx_combo_search"
+          },
+          "description": "id=advanced-input 内 css=i.iconfont.lx_combo_search"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "listing-wrapper"
+          },
+          "target": {
+            "type": "css",
+            "value": "i.iconfont.lx_combo_search"
+          },
+          "description": "id=listing-wrapper 内 css=i.iconfont.lx_combo_search"
+        },
+        {
+          "type": "css",
+          "value": "i.iconfont.lx_combo_search"
+        }
+      ],
+      "best_strategy": {
+        "type": "anchored",
+        "anchor": {
+          "type": "id",
+          "value": "advanced-input"
+        },
+        "target": {
+          "type": "css",
+          "value": "i.iconfont.lx_combo_search"
+        },
+        "description": "id=advanced-input 内 css=i.iconfont.lx_combo_search"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "advanced-input",
+        "listing-wrapper"
+      ]
+    }
+  },
+  {
+    "time": "2026-07-18T09:11:59.139Z",
+    "step_name": "yy-029-04",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "span",
+      "id": null,
+      "class": null,
+      "text": "操作",
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": null,
+      "css_selector": "#ak-table-list > div.ak-table-section-container.ak-flex-1.with-pagination:nth-child(1) > div.table-pagination.two-line-height.complex-table.vxe-table.vxe-table--render-default.tid_1.border--default.row--highlight.is--header.is--fixed-left.is--fixed-right.is--animat.is--round.is--scroll-x.is--full-screen > div.vxe-table--render-wrapper:nth-child(2) > div.vxe-table--fixed-wrapper:nth-child(2) > div.vxe-table--fixed-right-wrapper.scrolling--middle:nth-child(2) > div.vxe-table--body-wrapper.fixed-right--wrapper:nth-child(2) > table.vxe-table--body > tbody > tr.vxe-body--row.row--hover > td.vxe-body--column.col_41.col--left.col--last.col--first.col--operate > div.vxe-cell > span.ak-dropdown > span > div.ak-dropdown-slot > button.single-btn.is-round.is-focus > span.text-wrap.focusing > span",
+      "xpath_short": "///*[@id=\"ak-table-list\"]/div[1]/div/div[2]/div[2]/div[2]/div[2]/table/tbody/tr/td/div/span/span/div/button/span/span",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/div[1]/div[1]/div[2]/div[2]/div[2]/div[2]/table[1]/tbody[1]/tr[1]/td[1]/div[1]/span[1]/span[1]/div[1]/button[1]/span[1]/span[1]",
+      "playwright_selector": "page.getByText(\"操作\", { exact: true })",
+      "rect": {
+        "x": 1849,
+        "y": 196,
+        "width": 24,
+        "height": 12,
+        "top": 196,
+        "right": 1873,
+        "bottom": 208,
+        "left": 1849
+      },
+      "inner_text": "操作"
+    },
+    "ancestors": [],
+    "action_type": "click",
+    "screenshot": null,
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "text",
+          "value": "操作"
+        }
+      ],
+      "best_strategy": {
+        "type": "text",
+        "value": "操作"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": []
+    }
+  },
+  {
+    "time": "2026-07-18T09:12:06.921Z",
+    "step_name": "yy-029-04",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "span",
+      "id": null,
+      "class": null,
+      "text": "编辑在线商品",
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": null,
+      "css_selector": "span.global-pop.ak-button-group-popover:nth-child(2) > ul.ak-table-action > li.ak-dropdown-item:nth-child(1) > div.focusing > span",
+      "xpath_short": "/span[2]/ul/li[1]/div/span",
+      "xpath_full": "/html[1]/body[1]/span[2]/ul[1]/li[1]/div[1]/span[1]",
+      "playwright_selector": "page.getByText(\"编辑在线商品\", { exact: true })",
+      "rect": {
+        "x": 1814,
+        "y": 233,
+        "width": 72,
+        "height": 15,
+        "top": 233,
+        "right": 1886,
+        "bottom": 248,
+        "left": 1814
+      },
+      "inner_text": "编辑在线商品"
+    },
+    "ancestors": [],
+    "action_type": "click",
+    "screenshot": null,
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "text",
+          "value": "编辑在线商品"
+        }
+      ],
+      "best_strategy": {
+        "type": "text",
+        "value": "编辑在线商品"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": []
+    }
+  }
+]

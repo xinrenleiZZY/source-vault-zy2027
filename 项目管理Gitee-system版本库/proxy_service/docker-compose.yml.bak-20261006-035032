@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:alpine
+    container_name: lingxing-proxy-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: lingxing-proxy-postgres
+    restart: always
+    environment:
+      - POSTGRES_USER=lx_proxy
+      - POSTGRES_PASSWORD=lx_proxy_pw
+      - POSTGRES_DB=lx_proxy
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lx_proxy -d lx_proxy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  proxy:
+    build: .
+    container_name: lingxing-proxy
+    restart: always
+    ports:
+      - "7788:5000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - PORT=5000
+      # 数据仓库（PostgreSQL）
+      - DATABASE_URL=postgresql://lx_proxy:lx_proxy_pw@postgres:5432/lx_proxy
+      - DATA_STORE_ENABLED=true
+      # 按领星账号独立浏览器（proxy 自管多浏览器实例 + CDP 端口池）
+      - BROWSER_HEADLESS=true
+      - CDP_PORT_BASE=19000
+      - MAX_ACCOUNT_BROWSERS=20
+      - BROWSER_PROFILE_DIR=/app/browser_profiles
+      # DeepSeek AI（接口解析）
+      - DEEPSEEK_API_KEY=***REDACTED***
+      # 登录态看门狗：每小时检测领星账号 cookie/auth-token 有效性
+      - LOGIN_CHECK_ENABLED=true
+      - LOGIN_CHECK_INTERVAL=3600
+      - LOGIN_CHECK_STARTUP_DELAY=60
+      - LOGIN_CHECK_RECOVERY=true
+    volumes:
+      - browser_profiles:/app/browser_profiles  # 各账号浏览器资料
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+volumes:
+  redis_data:
+  postgres_data:
+  browser_profiles:

@@ -1,0 +1,37 @@
+{
+  "source": {
+    "type": "bitable",
+    "app_id": "cli_aa67dafa34b85d03",
+    "app_token": "LuJpb3FOha8Nt2s7CGrc9yGHnbe",
+    "table_id": "tblf03wZCKUacVl2",
+    "table_name": "IT任务排期进度情况",
+    "secret_env": "IT_REMIND_APP_SECRET"
+  },
+  "notify": {
+    "type": "feishu",
+    "app_id": "cli_aa67dafa34b85d03",
+    "chat_id": "oc_c8bafd8e2eec847b6c448bc257fb2425",
+    "chat_name": "IT部",
+    "secret_env": "IT_REMIND_APP_SECRET"
+  },
+  "fields": {
+    "task_name": "任务名称",
+    "department": "部门",
+    "priority": "优先级",
+    "status": "状态",
+    "status_value": "未开始",
+    "it_owner": "IT对接人员",
+    "business_owner": "业务部门对接人员",
+    "due_date": "预计完成时间"
+  },
+  "noise_tokens": [
+    "桓荣",
+    "久昇",
+    "IT部",
+    "IT助理",
+    "A班",
+    "B班"
+  ],
+  "skip_weekend": false,
+  "state_path": "data/state.json"
+}

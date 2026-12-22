@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+.env
+.env.example
+logs/
+data/
+proxy.log
+proxy.log.err
+_selftest.py
+_e2e_test.py
+_concurrency_test.py
+_docker_e2e.py
+_browser_diag.py
+diag_login.py
+*.png
+.vscode/
+.git/
+vendor/
+# 浏览器持久化配置含真实登录 cookie，严禁打入镜像
+browser_profiles/
+browser_profiles_tmp/
+# 测试脚本含账号密码，不进镜像
+test_multi_user_multi_account.py
+probe_api_lib.py
+verify_new_features.py
+verify_session.txt

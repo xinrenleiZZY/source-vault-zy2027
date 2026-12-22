@@ -1,0 +1,58 @@
+# 参考实现：门禁流水线（CR-11 / TS-8 / RV-5）
+# 放置位置：.github/workflows/ci.yml
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15                 # TS-8：必须有超时，防止挂死
+    env:
+      # 测试用假配置：不连生产库、不依赖外网（TS-2）
+      DATABASE_URL: "sqlite+aiosqlite:///:memory:"
+      APP_ENV: "test"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: 安装（按 lock 文件，保证可复现）
+        run: |
+          python -m pip install -U pip
+          pip install -r requirements.lock      # 有 lock 文件是 CR-10 的硬要求
+          pip install -e .[dev]
+
+      - name: 可安装性验证（CR-1）
+        run: python -c "import example_project, importlib.metadata as m; print(m.version('example-project'))"
+
+      - name: Lint（CR-2/CR-4）
+        run: ruff check .
+
+      - name: 类型检查（CR-3）
+        run: mypy src
+
+      - name: 测试 + 覆盖率门禁（TS-3）
+        run: pytest --cov=src --cov-report=xml --cov-fail-under=70
+
+      - name: 密钥扫描（SR-1）
+        run: |
+          pip install detect-secrets
+          detect-secrets scan --baseline .secrets.baseline
+
+      - name: 依赖漏洞扫描（SR-2）
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.lock
+
+      - name: 构建（CR-11）
+        run: python -m pip install build && python -m build

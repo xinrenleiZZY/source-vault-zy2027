@@ -1,0 +1,4485 @@
+﻿{
+  "mode": "server",
+  "name": "sellersprite-mcp",
+  "status": "ok",
+  "durationMs": 633,
+  "transport": "HTTP https://mcp.sellersprite.com/mcp?secret-key=150d2ee30b8f48a0aa86e0649a59a0e0",
+  "source": {
+    "kind": "local",
+    "path": "C:\\Users\\Administrator\\.openclaw\\workspace-ceo\\config\\mcporter.json"
+  },
+  "tools": [
+    {
+      "name": "market_ebc_distribution",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑A+瑙嗛鍒嗗竷\nA+ 椤甸潰涓庡晢鍝佽棰戝唴瀹瑰閿€閲忓奖鍝嶇殑鍐呭閰嶇疆鏁堝簲璇勪及銆俓n鍦ㄦ寚瀹氭牱鏈晢鍝佽寖鍥村唴锛屽熀浜庡晢鍝佹槸鍚﹂厤缃?A+ 椤甸潰鍙?Listing 涓诲浘涓嬫柟鐨勮棰戜粙缁嶈繘琛岀粍鍚堝垎缁勶紝\n绯荤粺鎬у埢鐢诲洓绉嶅唴瀹归厤缃姸鎬佷笅鐨勫晢鍝佹暟閲忕粨鏋勫強鍏跺搴旂殑閿€閲忓崰姣旓紝\n鐢ㄤ簬閲忓寲瀵屽唴瀹瑰睍绀哄湪涓嶅悓閰嶇疆缁勫悎涓嬪閿€閲忔壙杞借兘鍔涗笌杞寲鏁堢巼鐨勫疄闄呰础鐚€俓n璇ユ寚鏍囪兘澶熸彮绀?A+ 椤甸潰涓庤棰戝唴瀹瑰湪鎻愬崌鍟嗗搧琛ㄧ幇鏂归潰鐨勮竟闄呮晥搴斿強鍗忓悓鍏崇郴锛孿n鍖哄垎鍗曚竴鍐呭閰嶇疆涓庣粍鍚堥厤缃閿€閲忔彁鍗囩殑宸紓褰卞搷锛孿n浠庤€岃緟鍔╁崠瀹跺垽鏂唴瀹规姇鍏ョ殑浼樺厛绾т笌鍥炴姤棰勬湡锛孿n涓?Listing 鍐呭浼樺寲涓庤祫婧愭姇鍏ュ喅绛栨彁渚涚粨鏋勫寲渚濇嵁銆俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "market_price_distribution",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍟嗗搧浠锋牸鍖洪棿鍒嗗竷涓庡競鍦哄畾浠风粨鏋勩€俓n鍦ㄦ寚瀹氭牱鏈晢鍝佽寖鍥村唴锛屽熀浜庡晢鍝佷环鏍艰繘琛屽尯闂村寲鍒嗘瀽锛孿n绯荤粺鎬у埢鐢诲悇浠锋牸鍖洪棿鐨勫晢鍝佹暟閲忓垎甯冦€侀攢閲忓崰姣斿強瀵瑰簲鐨勫钩鍧囬攢閲忓崰姣旓紙璇ュ尯闂撮攢閲忓崰姣?/ 璇ュ尯闂村晢鍝佹暟閲忥級锛孿n鐢ㄤ簬琛￠噺涓嶅悓浠锋牸灞傜骇鍦ㄥ競鍦轰腑鐨勯渶姹傞泦涓害銆侀攢鍞晥鐜囧強绔炰簤瀵嗗害銆俓n璇ユ寚鏍囪兘澶熷弽鏄犱拱瀹跺涓嶅悓浠锋牸鍖洪棿鐨勭湡瀹炴帴鍙楃▼搴︼紝\n骞舵彮绀轰环鏍煎尯闂翠笌閿€閲忚础鐚箣闂寸殑缁撴瀯鎬у叧绯汇€俓n缁撳悎鍚勪环鏍煎尯闂村唴鍟嗗搧鐨勮瘎鍒嗚〃鐜帮紝鍙繘涓€姝ヨ瘑鍒叿澶囧樊寮傚寲绌洪棿鐨勫畾浠峰甫锛孿n鍏朵腑璇勫垎姘村钩鐩稿杈冧綆浣嗛攢閲忎粛鍏锋敮鎾戠殑浠锋牸鍖洪棿锛孿n閫氬父浠ｈ〃瀛樺湪閫氳繃浜у搧浼樺寲銆佸畾浠风瓥鐣ヨ皟鏁存垨瀹氫綅閲嶅瀹炵幇鍒囧叆鐨勬綔鍦ㄦ満浼氥€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "market_ratings_count_distribution",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍟嗗搧璇勫垎鏁板尯闂村垎甯冧笌鏂板搧杩涘叆闅惧害銆俓n鍦ㄦ寚瀹氭牱鏈晢鍝佽寖鍥村唴锛屾寜鐓у晢鍝佽瘎鍒嗘暟杩涜鍖洪棿鍒掑垎锛堝尯闂磋法搴﹀彲閰嶇疆锛夛紝\n缁熻鍚勮瘎鍒嗘暟鍖洪棿鍐呯殑鍟嗗搧鏁伴噺鍒嗗竷鍙婂叾瀵瑰簲鐨勯攢閲忓崰姣旓紝\n骞惰绠楀悇鍖洪棿鐨勫钩鍧囬攢閲忓崰姣旓紙璇ュ尯闂撮攢閲忓崰姣?/ 璇ュ尯闂村晢鍝佹暟閲忥級锛孿n鐢ㄤ簬琛￠噺涓嶅悓璇勫垎鏁板眰绾у晢鍝佺殑鏁翠綋閿€鍞晥鐜囥€俓n璇ユ寚鏍囧彲鐢ㄤ簬鍒嗘瀽绫荤洰鍐呭晢鍝佽瘎鍒嗘暟鐨勬暣浣撳垎甯冪粨鏋勶紝\n骞朵粠璇勫垎绉疮闅惧害鐨勮搴﹀垽鏂柊鍝佽繘鍏ラ棬妲涳紝\n璇嗗埆浣庤瘎鍒嗘暟鍖洪棿涓庨珮璇勫垎鏁板尯闂村湪甯傚満绔炰簤涓殑鐩稿浼樺娍銆俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "market_listing_date_distribution",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍟嗗搧涓婃灦鏃堕棿鍒嗗竷涓庢柊鍝佹帴鍙楀害銆俓n鍦ㄦ寚瀹氭牱鏈晢鍝佽寖鍥村唴锛屾寜鐓у晢鍝佷笂鏋惰窛浠婄殑鏃堕棿鍖洪棿杩涜鍒嗙粍锛孿n缁熻鍚勬椂闂村尯闂村唴鐨勫晢鍝佹暟閲忓垎甯冨強鍏跺搴旂殑閿€閲忓崰姣旓紝\n骞惰绠楀悇鍖洪棿鐨勫钩鍧囬攢閲忓崰姣旓紙璇ュ尯闂撮攢閲忓崰姣?/ 璇ュ尯闂村晢鍝佹暟閲忥級锛孿n鐢ㄤ簬琛￠噺涓嶅悓涓婃灦鍛ㄦ湡鍟嗗搧鐨勬暣浣撻攢鍞晥鐜囥€俓n璇ユ寚鏍囧彲鐢ㄤ簬鍒ゆ柇甯傚満涓柊鍝佷笌鑰佸搧鐨勯攢閲忚础鐚粨鏋勶紝\n璇勪及涔板瀵规柊鍝佺殑鎺ュ彈绋嬪害鍙婃柊鍝佹墦閫犻毦搴︼紝\n骞惰緟鍔╁崠瀹堕€夋嫨鍚堥€傜殑浜у搧鐢熷懡鍛ㄦ湡鍒囧叆绛栫暐銆俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "traffic_keyword_stat",
+      "description": "Amazon ASIN 娴侀噺鍏抽敭璇嶇粨鏋勩€愭瑙堢粺璁°€戝伐鍏枫€俓n\n鐢ㄤ簬蹇€熷垎鏋愭煇涓?ASIN 褰撳墠鏁翠綋鐨勬祦閲忓叧閿瘝瑙勬ā锛孿n浠ュ強杩欎簺娴侀噺涓昏鏉ユ簮浜庯細\n- 鑷劧鎼滅储\n- Amazon 瀹樻柟鎺ㄨ崘浣撶郴\n- 鍚勭被骞垮憡锛圫P / 鍝佺墝骞垮憡 / 瑙嗛骞垮憡 / HR锛塡n\n涓庘€滄祦閲忚瘝鏄庣粏鎺ュ彛鈥濅笉鍚岋紝\n鏈伐鍏峰彧杩斿洖銆愮粺璁＄骇鏁版嵁銆戯紝涓嶈繑鍥炲叿浣撳叧閿瘝鍒楄〃锛孿n閫傚悎浣滀负 AI 鍐崇瓥鐨勭涓€姝ュ垽鏂叆鍙ｃ€俓n\n鏍稿績鐢ㄩ€旓細\n- 鍒ゆ柇 ASIN 鏄惁楂樺害渚濊禆骞垮憡鑾峰彇娴侀噺\n- 璇勪及鑷劧娴侀噺涓庡箍鍛婃祦閲忕殑缁撴瀯姣斾緥\n- 蹇€熷姣斿涓?ASIN 鐨勬祦閲忓仴搴峰害\n- 浣滀负鏄惁娣卞叆鍒嗘瀽锛堣皟鐢ㄦ槑缁嗘帴鍙ｏ級鐨勫墠缃瓫閫夋潯浠禱n\n鍏稿瀷鍙洖绛旂殑闂锛歕n- 杩欎釜 ASIN 鐨勬祦閲忎富瑕侀潬鑷劧鎼滅储杩樻槸骞垮憡锛焅n- 骞垮憡娴侀噺璇嶆槸鍚︽槑鏄鹃珮浜庤嚜鐒舵祦閲忚瘝锛焅n- Amazon 瀹樻柟鎺ㄨ崘浣撶郴锛圓C / ER / 4鏄燂級鏄惁鍙嬪ソ锛焅n- 璇?ASIN 鏄惁瀛樺湪鈥滃箍鍛婂爢閲忓瀷鈥濈殑椋庨櫓锛焅n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "asin": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM, 榛樿涓? nearly"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "asin"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "asin",
+          "cliName": "asin",
+          "required": true,
+          "type": "string",
+          "placeholder": "<asin>"
+        },
+        {
+          "property": "month",
+          "cliName": "month",
+          "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM, 榛樿涓? nearly",
+          "required": false,
+          "type": "string",
+          "placeholder": "<month>"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "market_product_demand_trend",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍟嗗搧闇€姹傝秼鍔挎儏鍐点€俓n鍩轰簬鎸囧畾缁嗗垎绫荤洰鑺傜偣锛屾彁渚涜绫荤洰鐨勬牳蹇冨競鍦烘寚鏍囷紝鍖呮嫭椤甸潰娴忚閲忋€佸晢鍝佹€绘暟銆乗n閫€璐х巼锛堝競鍦哄钩鍧囧€间笌鍚岀被鐩钩鍧囧€硷級浠ュ強鎼滅储璐拱姣旓紙甯傚満骞冲潎鍊间笌鍚岀被鐩钩鍧囧€硷級銆俓n鐢ㄤ簬璇勪及璇ョ粏鍒嗙被鐩殑鐪熷疄闇€姹傝妯°€佺敤鎴疯喘涔拌浆鍖栨晥鐜囧強閫€璐ч闄╂按骞筹紝\n骞堕€氳繃涓庡悓绫诲瀷绫荤洰鐨勫姣旓紝鍒ゆ柇褰撳墠绫荤洰鍦ㄥ競鍦哄惛寮曞姏涓庣珵浜夎川閲忎笂鐨勭浉瀵逛綅缃紝\n杈呭姪鍗栧杩涜閫夊搧鍐崇瓥涓庣被鐩繘鍏ュ彲琛屾€ц瘎浼般€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "market_product_concentration",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍟嗗搧闆嗕腑搴︽儏鍐点€俓n\n閫氳繃浼犲叆瀵瑰簲绔欑偣锛堝浗瀹剁紪鐮侊級銆佺被鐩妭鐐硅矾寰勫強绛涢€夋潯浠讹紝杩斿洖璇ョ被鐩腑澶撮儴 Listing 鐨刓n鎺掑悕銆佷环鏍笺€佸搧鐗屻€佸崠瀹剁被鍨嬨€佷笂鏋舵椂闂淬€佽瘎鍒嗐€佽瘎璁烘暟銆侀攢閲忋€侀攢鍞\n浠ュ強瀵瑰簲鐨勯攢閲忓崰姣斾笌閿€棰濆崰姣旂瓑鏍稿績鎸囨爣銆俓n\n澶撮儴鍟嗗搧鐨勬€婚攢閲廡锛屽崰鏍锋湰鑼冨洿鍐呭晢鍝佹€婚攢閲廇鐨勬瘮渚嬶紝鍗冲晢鍝侀泦涓害=T/A\n澶撮儴鍟嗗搧鍦ㄦ暣涓競鍦轰腑鍗犳瘮瓒婂ぇ锛岃鏄庡ご閮ㄥ晢鍝佸瀯鏂秺鏄庢樉锛屽競鍦虹珵浜夊害瓒婂ぇ\n\n鍙敤浜庡垽鏂細\n- 绫荤洰鍐呴攢閲忎笌閿€鍞鏄惁楂樺害闆嗕腑\n- 澶撮儴鍟嗗搧鐨勫競鍦轰富瀵肩▼搴n- 甯傚満绔炰簤寮哄害涓庤繘鍏ユ満浼歕n- 鏂板搧鍦ㄨ绫荤洰涓嬬殑娼滃湪鐢熷瓨绌洪棿\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "asins": {
+                "description": "杩囨护 ASIN",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "杩囨护 ASIN"
+                }
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "market_brand_concentration",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍝佺墝闆嗕腑搴︽儏鍐点€俓n\n閫氳繃浼犲叆瀵瑰簲绔欑偣锛堝浗瀹剁紪鐮侊級銆佺被鐩妭鐐硅矾寰勫強绛涢€夋潯浠讹紝杩斿洖璇ョ被鐩腑澶撮儴 Listing 鐨刓n瀵瑰悇鍝佺墝鐨勫晢鍝佹暟閲忋€佹柊鍝佹暟閲忋€佹柊鍝侀攢閲忎笌閿€鍞銆佹€讳綋閿€閲忎笌閿€鍞鍙婂叾鍗犳瘮杩涜缁熻鍒嗘瀽銆俓n\n澶撮儴鍝佺墝鐨勬€婚攢閲廦锛屽崰鏍锋湰鑼冨洿鍐呭晢鍝佹€婚攢閲廇鐨勬瘮渚嬶紝鍗冲搧鐗岄泦涓害=Y/A\n澶撮儴鍝佺墝鐨勯攢閲忓崰姣旇秺楂橈紝鍝佺墝鐨勫瀯鏂▼搴﹁秺楂橈紝鎴栫敤鎴峰鍝佺墝鐨勫叧娉ㄧ▼搴﹁秺楂榎n渚嬶細澶撮儴鍝佺墝锛堥攢閲忓墠10鍝佺墝锛夋€婚攢閲忎负7000锛屾牱鏈晢鍝侊紙閿€閲忓墠100浣嶏級鎬婚攢閲忎负10000锛屽垯鍝佺墝闆嗕腑搴︿负锛?000/10000=70%锛涗唬琛ㄥ墠10澶у搧鐗岀殑閿€閲忓崰鏍锋湰鍟嗗搧閿€閲忕殑70%\n\n鍚岀骇绫荤洰鍝佺墝闆嗕腑搴︼細鏄寚璇ョ被鐩殑鍚岀骇绫荤洰鐨勫钩鍧囧搧鐗岄泦涓害\n姣斿绫荤洰锛氬疇鐗╃敤鍝?鈥?鐚敤鍝?鈥?鐜╁叿 鈥?钖勮嵎鐜╁叿锛屽叾涓杽鑽风帺鍏风被鐩瓵1鏈?涓悓绾х被鐩紙缇芥瘺鐜╁叿A2銆佺悆褰㈢帺鍏稟3锛屽悓灞炰簬瀹犵墿鐢ㄥ搧 鈥?鐚敤鍝?鈥?鐜╁叿绫荤洰锛塡n鍒欏悓绾х被鐩搧鐗岄泦涓害 = (A1鍝佺墝闆嗕腑搴?A2鍝佺墝闆嗕腑搴?A3鍝佺墝闆嗕腑搴?/3\n\n鍙敤浜庡垽鏂細\n- 甯傚満鏄惁琚皯鏁板ご閮ㄥ搧鐗岄珮搴﹀崰鎹甛n- 鏂板搧鐗屽湪璇ョ被鐩腑鐨勭敓瀛樹笌鎴愰暱绌洪棿\n- 鍚勫搧鐗屽湪閿€閲忎笌閿€鍞缁村害涓婄殑闆嗕腑绋嬪害\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "traffic_listing_stat",
+      "description": "Amazon ASIN 娴侀噺鏉ユ簮缁撴瀯鍒嗘瀽宸ュ叿锛堝厤璐?/ 浠樿垂 + 鍏宠仈绫诲瀷鍒嗗竷锛夈€俓n\n鏈伐鍏风敤浜庣粺璁℃煇涓?ASIN 褰撳墠鎵€鑾峰緱鐨勫叏閮ㄦ祦閲忔潵婧愶紝\n骞朵粠涓や釜鏍稿績缁村害杩涜鎷嗚В锛歕n1. 鍏嶈垂娴侀噺 vs 浠樿垂娴侀噺鐨勬暣浣撳崰姣擻n2. 涓嶅悓娴侀噺鈥滃叧鑱旂被鍨嬧€濓紙relation锛夌殑鏁伴噺鍒嗗竷\n\n杩欐槸涓€涓€愮粨鏋勫瀷缁熻鎺ュ彛銆戯紝涓嶈繑鍥炲叿浣撳叧閿瘝鎴?ASIN 鏄庣粏锛孿n鍙敤浜庡垽鏂€滄祦閲忔槸濡備綍琚幏鍙栫殑鈥濄€俓n\n鏍稿績鐢ㄩ€旓細\n- 鍒ゆ柇 ASIN 鏄惁楂樺害渚濊禆骞垮憡鎴栦粯璐瑰紩娴乗n- 鍒嗘瀽鍏嶈垂娴侀噺锛堣嚜鐒躲€佸叧鑱斻€佹帹鑽愶級鐨勮础鐚▼搴n- 蹇€熻瘑鍒?ASIN 鐨勪富瑕佹祦閲忚幏鍙栨ā寮廫n- 杈呭姪璇勪及鎶曟斁绛栫暐鏄惁鍋ュ悍銆佹槸鍚﹀叿澶囪嚜鐒跺闀胯兘鍔沑n\n鍏稿瀷鍙洖绛旂殑闂锛歕n- 杩欎釜 ASIN 鐨勬祦閲忎富瑕佹潵鑷厤璐硅繕鏄粯璐癸紵\n- 骞垮憡鎶曟斁鏄惁鏄綋鍓嶇殑涓昏娴侀噺鏉ユ簮锛焅n- 涓嶅悓鍏宠仈娴侀噺绫诲瀷鍚勫崰澶氬皯锛焅n- 鏄惁瀛樺湪鈥滄祦閲忕粨鏋勫け琛♀€濈殑椋庨櫓锛焅n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "asin": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM, 榛樿涓? nearly"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "asin"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "asin",
+          "cliName": "asin",
+          "required": true,
+          "type": "string",
+          "placeholder": "<asin>"
+        },
+        {
+          "property": "month",
+          "cliName": "month",
+          "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM, 榛樿涓? nearly",
+          "required": false,
+          "type": "string",
+          "placeholder": "<month>"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "traffic_extend",
+      "description": "鐢ㄤ簬鍦ㄦ寚瀹?Amazon 绔欑偣涓紝鏍规嵁 ASIN銆佹椂闂磋寖鍥村強澶氱淮绛涢€夋潯浠讹紝\n鎵归噺鎼滅储骞跺垎鏋愰珮浠峰€煎叧閿瘝鐨勫伐鍏枫€俓n\n璇ュ伐鍏烽€傜敤浜庯細\n- 鍏抽敭璇嶆嫇灞曚笌绛涢€塡n- 骞垮憡鎶曟斁鍏抽敭璇嶅喅绛栵紙PPC锛塡n- 甯傚満闇€姹備笌绔炰簤寮哄害璇勪及\n- 閫夊搧鎴朙isting浼樺寲鍓嶇殑鍏抽敭璇嶈皟鐮擻n\n杩斿洖缁撴灉鍖呭惈锛氭悳绱㈤噺銆佽喘涔伴噺銆佽浆鍖栫巼銆丳PC绔炰环銆佷緵闇€姣斻€乗n骞垮憡绔炰簤搴︺€佺偣鍑婚泦涓害銆佸叧鑱擜SIN绛夋牳蹇冨晢涓氭寚鏍囷紝\n鍙洿鎺ョ敤浜庘€滄槸鍚﹀€煎緱鎶曟斁 / 鏄惁鍊煎緱杩涘叆鈥濈殑鍒ゆ柇銆俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "amazonChoice": {
+                "type": "boolean",
+                "description": "浜氶┈閫婃帹鑽愯瘝"
+              },
+              "asinList": {
+                "description": "asins, 鏈€澶氬彧鏀寔20涓紝濡傛灉瓒呰繃20涓? 闇€瑕佹媶鍒嗗娆¤姹?,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "asins, 鏈€澶氬彧鏀寔20涓紝濡傛灉瓒呰繃20涓? 闇€瑕佹媶鍒嗗娆¤姹?
+                }
+              },
+              "excludeKeywords": {
+                "description": "鎺掗櫎鐨勮瘝",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鎺掗櫎鐨勮瘝"
+                }
+              },
+              "historyDate": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "includeKeywords": {
+                "description": "鍖呭惈鐨勮瘝",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鍖呭惈鐨勮瘝"
+                }
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "maxAdProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у箍鍛婄珵鍝佹暟"
+              },
+              "maxAvgPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶у潎浠?
+              },
+              "maxBid": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶pc绔炰环"
+              },
+              "maxCompetitors": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶sin鏁?
+              },
+              "maxConversionRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ц浆鍖栫巼"
+              },
+              "maxMonopolyClickRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶х偣鍑婚泦涓害"
+              },
+              "maxProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у晢鍝佹暟"
+              },
+              "maxPurchaseRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ц喘涔扮巼"
+              },
+              "maxPurchases": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ц喘涔伴噺"
+              },
+              "maxSPR": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶PR"
+              },
+              "maxSearchRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф悳绱㈡帓鍚?
+              },
+              "maxSearches": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф湀鎼滅储閲?
+              },
+              "maxSupplyDemandRatio": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶т緵闇€姣?
+              },
+              "maxTitleDensity": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф爣棰樺瘑搴?
+              },
+              "maxTrafficPercentage": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ф祦閲忓崰姣?
+              },
+              "maxWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у崟璇嶄釜鏁?
+              },
+              "minAdProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓箍鍛婄珵鍝佹暟"
+              },
+              "minAvgPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忓潎浠?
+              },
+              "minBid": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏弍pc绔炰环"
+              },
+              "minCompetitors": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏廰sin鏁?
+              },
+              "minConversionRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忚浆鍖栫巼"
+              },
+              "minMonopolyClickRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忕偣鍑婚泦涓害"
+              },
+              "minProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓晢鍝佹暟"
+              },
+              "minPurchaseRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忚喘涔扮巼"
+              },
+              "minPurchases": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忚喘涔伴噺"
+              },
+              "minSPR": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏廠PR"
+              },
+              "minSearchRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔悳绱㈡帓鍚?
+              },
+              "minSearches": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔湀鎼滅储閲?
+              },
+              "minSupplyDemandRatio": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忎緵闇€姣?
+              },
+              "minTitleDensity": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔爣棰樺瘑搴?
+              },
+              "minTrafficPercentage": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忔祦閲忓崰姣?
+              },
+              "minWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓崟璇嶄釜鏁?
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- trafficPercentage: 娴侀噺鍗犳瘮\n- relationAsin: 鐩稿叧ASIN\n- searchesRank: ABA鍛ㄦ帓鍚峔n- searches: 鏈堟悳绱㈤噺\n- purchases: 鏈堣喘涔伴噺\n- purchaseRate: 璐拱鐜嘰n- spr: spr\n- titleDensity: 鏍囬瀵嗗害\n- products: 鍟嗗搧鏁癨n- supplyDemandRatio: 渚涢渶姣擻n- adProduct: 骞垮憡绔炲搧鏁癨n- monopolyClickRate: 鐐瑰嚮闆嗕腑搴n- bid: PPC绔炰环\n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "queryType": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏌ヨ鏂瑰紡, 榛樿: 2\n鍙€夊€?蹇呴』涓ユ牸浣跨敤涓嬪垪鏁板瓧鍊间箣涓€):\n 0: 鎵€鏈夊彉浣揬n 1: 鐣呴攢鍙樹綋\n 2: 褰撳墠鍙樹綋\n\n 绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              }
+            },
+            "required": [
+              "asinList",
+              "marketplace",
+              "queryType"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "review",
+      "description": "鏌ヨ鎸囧畾 Amazon ASIN 鐨勫晢鍝佽瘎璁哄垪琛紝杩斿洖璇勮鏍囬銆佽瘎璁哄唴瀹广€佽瘎鍒嗐€佽瘎璁轰汉銆佽瘎璁烘椂闂寸瓑淇℃伅锛岀敤浜庤幏鍙栧晢鍝佺殑鐢ㄦ埛鍙嶉鍜岃瘎浠锋暟鎹甛n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "asin": {
+            "type": "string"
+          },
+          "starList": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "璇勮鏄熺骇\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- 1: 涓€鏄焅n- 2: 浜屾槦\n- 3: 涓夋槦\n- 4: 鍥涙槦\n- 5: 浜旀槦\n"
+          },
+          "typeList": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "璇勮绫诲瀷\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- 1锛氬浘鐗囪瘎璁篭n- 2锛氳棰戣瘎璁篭n- 3锛歏P璇勮\n- 4锛歷ine璇勮\n"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "asin"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "asin",
+          "cliName": "asin",
+          "required": true,
+          "type": "string",
+          "placeholder": "<asin>"
+        },
+        {
+          "property": "starList",
+          "cliName": "star-list",
+          "description": "璇勮鏄熺骇\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- 1: 涓€鏄焅n- 2: 浜屾槦\n- 3: 涓夋槦\n- 4: 鍥涙槦\n- 5: 浜旀槦\n",
+          "required": false,
+          "type": "array",
+          "arrayItemType": "number",
+          "placeholder": "<star-list:value1,value2>",
+          "exampleValue": "value1,value2"
+        },
+        {
+          "property": "typeList",
+          "cliName": "type-list",
+          "description": "璇勮绫诲瀷\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- 1锛氬浘鐗囪瘎璁篭n- 2锛氳棰戣瘎璁篭n- 3锛歏P璇勮\n- 4锛歷ine璇勮\n",
+          "required": false,
+          "type": "array",
+          "arrayItemType": "number",
+          "placeholder": "<type-list:value1,value2>",
+          "exampleValue": "value1,value2"
+        },
+        {
+          "property": "page",
+          "cliName": "page",
+          "required": false,
+          "type": "number",
+          "placeholder": "<page:number>",
+          "exampleValue": "1"
+        },
+        {
+          "property": "size",
+          "cliName": "size",
+          "required": false,
+          "type": "number",
+          "placeholder": "<size:number>",
+          "exampleValue": "1"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "market_listing_trend_distribution",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍟嗗搧涓婃灦鏃堕棿鍒嗗竷涓庣敓鍛藉懆鏈熴€俓n鍦ㄦ寚瀹氭牱鏈晢鍝佽寖鍥村唴锛屾寜鐓у晢鍝佺殑缁濆涓婃灦鏃堕棿杩涜鍖洪棿鍒掑垎锛孿n缁熻鍚勬椂闂村尯闂村唴鐨勫晢鍝佷笂鏋舵暟閲忓強鍏跺搴旂殑閿€閲忓崰姣旓紝\n骞惰绠楀悇鍖洪棿鐨勫钩鍧囬攢閲忓崰姣旓紙璇ュ尯闂撮攢閲忓崰姣?/ 璇ュ尯闂村晢鍝佹暟閲忥級锛孿n鐢ㄤ簬琛￠噺涓嶅悓涓婃灦鏃舵湡浜у搧鐨勬暣浣撻攢鍞晥鐜囥€俓n鍚屾椂鎻愪緵鍚勬椂闂村尯闂村晢鍝佺殑骞冲潎璇勫垎鍊硷紝\n鐢ㄤ簬璇勪及涓嶅悓浜у搧鐢熷懡鍛ㄦ湡闃舵鐨勭敤鎴疯鍙害銆俓n璇ユ寚鏍囧彲杈呭姪鍒嗘瀽浜у搧鐢熷懡鍛ㄦ湡鐗瑰緛锛屽垽鏂競鍦烘垚鐔熷害涓庨暱鏈熺晠閿€鑳藉姏锛孿n骞惰瘑鍒柊鍝佹湡銆佹垚闀挎湡鍙婇暱灏句骇鍝佸湪甯傚満涓殑鐩稿绔炰簤浼樺娍銆俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "trademark_list",
+      "description": "鏌ヨ鍟嗘爣鍒楄〃鏁版嵁",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "applicant": {
+                "description": "鐢宠浜?,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鐢宠浜?
+                }
+              },
+              "applicationYear": {
+                "description": "鐢宠骞翠唤",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鐢宠骞翠唤"
+                }
+              },
+              "brandName": {
+                "description": "鍝佺墝鍚?,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鍝佺墝鍚?
+                }
+              },
+              "expiryYear": {
+                "description": "杩囨湡骞翠唤",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "杩囨湡骞翠唤"
+                }
+              },
+              "imageBase64": {
+                "type": "string",
+                "description": "鍥剧墖base64"
+              },
+              "niceClass": {
+                "description": "灏兼柉鍒嗙被",
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "format": "int32",
+                  "description": "灏兼柉鍒嗙被"
+                }
+              },
+              "office": {
+                "description": "鐭ヨ瘑浜ф潈灞€锛屾暟鎹潵鑷簬 trademark_country_list",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鐭ヨ瘑浜ф潈灞€锛屾暟鎹潵鑷簬 trademark_country_list"
+                }
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆傞粯璁ょ┖\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- applicationDate: 鐢宠鏃ユ湡\n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              },
+              "status": {
+                "description": "鐘舵€?锛堟灇涓惧€硷級锛歊egistered, Pending, Expired, Ended, Unknown",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鐘舵€?锛堟灇涓惧€硷級锛歊egistered, Pending, Expired, Ended, Unknown"
+                }
+              },
+              "text": {
+                "type": "string",
+                "description": "鏌ヨ鏂囨湰 鍙ā绯婃煡璇㈠涓瓧娈?
+              }
+            },
+            "required": [
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "google_trend",
+      "description": "鐢ㄤ簬鏌ヨ Google Trends 涓寚瀹氬叧閿瘝鍦ㄧ壒瀹氬競鍦虹殑鎼滅储鐑害鍙樺寲瓒嬪娍銆俓n\n璇ュ伐鍏峰熀浜?Google 鎼滅储琛屼负锛堥潪 Amazon 绔欏唴锛夛紝\n鍙嶆槧鐪熷疄鐢ㄦ埛鍦ㄦ悳绱㈠紩鎿庡眰闈㈢殑闇€姹傚彉鍖栵紝\n鍙敤浜庨獙璇佹煇涓叧閿瘝鎴栦骇鍝佹蹇垫槸鍚﹀浜庯細\n- 涓婂崌鏈焅n- 绋冲畾鏈焅n- 琛伴€€鏈焅n- 鍛ㄦ湡鎬ф尝鍔╘n\n閫傚悎涓?Amazon 鍏抽敭璇嶆暟鎹粨鍚堜娇鐢紝鐢ㄤ簬锛歕n- 鏂板搧绔嬮」鍓嶇殑闇€姹傝秼鍔块獙璇乗n- 鍒ゆ柇鍏抽敭璇嶆槸鍚︿负鈥滅煭鏈熺儹璇嶁€濊繕鏄€滈暱鏈熼渶姹傗€漒n- 瀵规瘮涓嶅悓骞冲彴锛圙oogle vs Amazon锛夌殑闇€姹傚彉鍖栬妭濂廫n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "googleProp": {
+                "type": "string",
+                "description": "鎼滅储鏉ユ簮绫诲瀷锛堟灇涓惧€硷級: web, shoppingCart"
+              },
+              "keyword": {
+                "type": "string",
+                "description": "鍏抽敭瀛?
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "monthly": {
+                "type": "boolean",
+                "description": "鎸夌収鏈堜唤"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              }
+            },
+            "required": [
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "asin_prediction",
+      "description": "鏌ヨ鎸囧畾 ASIN 鍦?Amazon 瀵瑰簲甯傚満鐨勫晢鍝佸熀纭€淇℃伅鍙婇攢閲忎笌閿€鍞棰勬祴鏁版嵁銆俓n璇ユ帴鍙ｈ繑鍥?ASIN 杩?4涓湀鐨勯攢閲忔暟鎹紝骞舵彁渚涙寜鏃ョ淮搴︿笌鏈堢淮搴︽眹鎬荤殑閿€閲忋€侀攢鍞銆佷环鏍煎強 BSR 绛夐娴嬫寚鏍囥€俓n\n閫傜敤浜庝互涓嬪満鏅細\n- ASIN 閿€閲忚秼鍔垮垎鏋愪笌鍒ゆ柇\n- 鍟嗗搧澧為暱鎬т笌鐢熷懡鍛ㄦ湡鍒ゆ柇\n- 绔炲搧閿€鍞〃鐜板姣斿垎鏋怽n- 閫夊搧璇勪及\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "asin": {
+            "type": "string"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "asin"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "asin",
+          "cliName": "asin",
+          "required": true,
+          "type": "string",
+          "placeholder": "<asin>"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "aba_research_weekly",
+      "description": "鐢ㄤ簬鍦ㄦ寚瀹?Amazon 绔欑偣鍜屾椂闂寸偣锛堟寜鍛級锛孿n绯荤粺鎬у彂鐜般€愮儹闂?/ 寮傚姩 / 澧為暱 / 娼滃姏銆戝叧閿瘝鐨勫垎鏋愬伐鍏枫€俓n\n璇ュ伐鍏蜂互鈥滃叧閿瘝瓒嬪娍鍙樺寲鈥濅负鏍稿績锛孿n缁撳悎鎼滅储鎺掑悕鍙樺寲銆佹悳绱㈤噺銆佺偣鍑汇€佽浆鍖栥€丳PC绔炰环銆乗n浠ュ強澶撮儴ASIN涓庡搧鐗岄泦涓害绛夋寚鏍囷紝\n甯姪 AI 鍒ゆ柇锛歕n\n- 褰撳墠甯傚満鏈夊摢浜涙鍦ㄤ笂鍗囨垨鐖嗗彂鐨勫叧閿瘝\n- 鍝簺鍏抽敭璇嶅瓨鍦ㄦ祦閲忕孩鍒╂垨澧為暱鏈轰細\n- 鍝簺鍏抽敭璇嶅凡琚ご閮ㄥ搧鐗岄珮搴﹀瀯鏂璡n- 鏄惁閫傚悎鏂拌繘鍏ャ€佸箍鍛婃姇鏀炬垨鍔犲ぇ棰勭畻\n\n閫傜敤鍦烘櫙锛歕n- 甯傚満瓒嬪娍鐩戞帶\n- 閫夊搧鍓嶇殑鍏抽敭璇嶆満浼氬彂鐜癨n- 骞垮憡鎶曟斁鍏抽敭璇嶆寲鎺橈紙PPC锛塡n- 鍒ゆ柇鈥滃闀夸腑鍏抽敭璇?vs 宸查ケ鍜屽叧閿瘝鈥漒n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "description": "鏌ヨ鏃ユ湡, 鏍煎紡: yyyyMMdd, 澶╁繀椤讳负褰撳懆鎵€鍦ㄧ殑鍛ㄥ叚"
+              },
+              "departments": {
+                "description": "绫荤洰鍒楄〃",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "绫荤洰鍒楄〃"
+                }
+              },
+              "excludeKeywords": {
+                "type": "string",
+                "description": "鎺掗櫎鍏抽敭璇?
+              },
+              "includeKeywords": {
+                "type": "string",
+                "description": "鍖呭惈鍏抽敭璇?
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "country code"
+              },
+              "maxClicks": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶х偣鍑婚噺"
+              },
+              "maxConversionRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€澶ц浆鍖栧崰姣?
+              },
+              "maxImpressions": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у睍绀洪噺"
+              },
+              "maxMonopolyClickRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€澶х偣鍑婚泦涓害"
+              },
+              "maxRankGrowthRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€澶ф帓鍚嶅闀跨巼"
+              },
+              "maxSPR": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶PR"
+              },
+              "maxSearchRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф帓鍚?
+              },
+              "maxSearches": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф悳绱㈤噺"
+              },
+              "maxTitleDensity": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф爣棰樺瘑搴?
+              },
+              "maxWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у崟璇嶆暟"
+              },
+              "minClicks": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忕偣鍑婚噺"
+              },
+              "minConversionRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€灏忚浆鍖栧崰姣?
+              },
+              "minImpressions": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓睍绀洪噺"
+              },
+              "minMonopolyClickRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€灏忕偣鍑婚泦涓害"
+              },
+              "minRankGrowthRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€灏忔帓鍚嶅闀跨巼"
+              },
+              "minSPR": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏廠PR"
+              },
+              "minSearchRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔帓鍚?
+              },
+              "minSearches": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔悳绱㈤噺"
+              },
+              "minTitleDensity": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔爣棰樺瘑搴?
+              },
+              "minWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓崟璇嶆暟"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- searches: 鏈堟悳绱㈤噺\n- keywordsIsHide: 鏈堣喘涔伴噺\n- searches_growth: 澧為暱鐜嘰n- yearly_growth_rate: 鍚屾瘮澧為暱鐜嘰n- growth_rate_trend_min: 杩?涓湀澧為暱鐜嘰n- monopoly_click_rate: 鐐瑰嚮闆嗕腑搴n- goods_value: 璐ф祦鍊糪n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "rankGrowthRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鎼滅储澧為暱鐜?
+              },
+              "rankGrowthValue": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鎼滅储澧為暱閲?
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "searchModel": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鎼滅储妯″紡\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n1: 鐑棬甯傚満\n2: 寮傚姩甯傚満\n3: 鎸佺画澧為暱甯傚満\n4: 蹇€熼鍗囧競鍦篭n5: 娼滃姏甯傚満\n6: 闀垮熬甯傚満\n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              }
+            },
+            "required": [
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "asin_coupon_trend",
+      "description": "鏌ヨ鎸囧畾 ASIN 鍦?Amazon 鎸囧畾甯傚満涓嬬殑浼樻儬浠锋牸淇℃伅銆俓n杩斿洖 ASIN 鍘熶环銆佷紭鎯犵被鍨嬶紙閲戦 / 鐧惧垎姣旓級銆佷紭鎯犻噾棰濓紝\n浠ュ強璁＄畻鍚庣殑鏈€缁堟垚浜や环鏍笺€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "asin": {
+            "type": "string"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "asin"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "asin",
+          "cliName": "asin",
+          "required": true,
+          "type": "string",
+          "placeholder": "<asin>"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "keyword_order",
+      "description": "鍩轰簬 ASIN 鐨勫叧閿瘝鍙嶆煡宸ュ叿锛岀敤浜庡垎鏋愭煇涓垨澶氫釜 ASIN\n鍦ㄦ寚瀹氭椂闂村懆鏈熷唴锛屽疄闄呭弬涓庢洕鍏変笌杞寲鐨勫叧閿瘝琛ㄧ幇銆俓n\n璇ュ伐鍏蜂粠鈥滅粨鏋滃€掓帹鍘熷洜鈥濓紝鍥炵瓟浠ヤ笅鍏抽敭闂锛歕n- 涓€涓?ASIN 鏄€氳繃鍝簺鍏抽敭璇嶈幏寰楁洕鍏夊拰杞寲鐨勶紵\n- 鍝簺鍏抽敭璇嶆槸鐪熸甯︽潵杞寲鐨勪紭璐ㄨ瘝锛焅n- 鍝簺鍏抽敭璇嶆鍦ㄦ祦澶辫浆鍖栵紝鎴栧彧鏄棤鏁堟洕鍏夛紵\n- 杞寲缁撴瀯鍦ㄦ渶杩戜竴鍛?/ 涓€涓湀鏄敼鍠勮繕鏄伓鍖栵紵\n\n閫傜敤浜庯細\n- 骞垮憡鎶曟斁鍏抽敭璇嶄紭鍖栵紙鎵╄瘝 / 鍚﹁瘝 / 闄嶄环锛塡n- Listing 浼樺寲鍏抽敭璇嶅彇鑸峔n- 绔炲搧 ASIN 杞寲璇嶆媶瑙n- 鍒ゆ柇鏌愪釜 ASIN 鐨勭湡瀹炴祦閲忔潵婧愯川閲廫n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "asins": {
+                "description": "asin list",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "asin list"
+                }
+              },
+              "conversionType": {
+                "type": "string",
+                "description": "杞寲绫诲瀷\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- E: 杞寲浼樿川璇峔n- S: 杞寲骞崇ǔ璇峔n- L: 杞寲娴佸け璇峔n- I: 鏃犳晥鏇濆厜璇峔n"
+              },
+              "date": {
+                "type": "string",
+                "description": "鍥炴函绫诲瀷. 鍙€夊€? W/M. 褰?reverseType = 'W' 鏃? date 蹇呴』涓?yyyyMMdd 鏍煎紡, 涓旇〃绀哄綋鍛ㄧ殑鍛ㄥ叚. 褰?reverseType = 'M' 鏃? date 蹇呴』涓?yyyyMM 鏍煎紡."
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- searchRank: 鎼滅储閲廫n- searchRankGrowthValue: 鎼滅储閲忓闀垮€糪n- searchRankGrowthRate:鎼滅储閲忓闀跨巼\n- sumClickRate: 鐐瑰嚮鐜嘰n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "reverseType": {
+                "type": "string",
+                "description": "鍙嶆煡妯″紡\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- W: 鍛╘n- M: 鏈圽n"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              },
+              "variation": {
+                "type": "string",
+                "description": "鏄惁鏌ヨ鍙樹綋ASIN\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- Y: exclude\n- N: include\n"
+              }
+            },
+            "required": [
+              "asins",
+              "date",
+              "marketplace",
+              "reverseType"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "trademark_stats",
+      "description": "鏌ヨ鍟嗘爣缁熻鏁版嵁",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "office": {
+                "description": "鏌ヨ鍟嗘爣鍥藉缂栫爜",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鏌ヨ鍟嗘爣鍥藉缂栫爜"
+                }
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "text": {
+                "type": "string",
+                "description": "鏌ヨ鍟嗘爣鐨勫悕绉?
+              }
+            },
+            "required": [
+              "office",
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "trademark_detail",
+      "description": "鏌ヨ鍟嗘爣鐨勮缁嗕俊鎭?,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "string",
+            "description": "鏌ヨ鍟嗘爣鍥藉缂栫爜"
+          },
+          "brandId": {
+            "type": "string",
+            "description": "鍟嗘爣缂栧彿"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+          }
+        },
+        "required": [
+          "office",
+          "brandId"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "office",
+          "cliName": "office",
+          "description": "鏌ヨ鍟嗘爣鍥藉缂栫爜",
+          "required": true,
+          "type": "string",
+          "placeholder": "<office>"
+        },
+        {
+          "property": "brandId",
+          "cliName": "brand-id",
+          "description": "鍟嗘爣缂栧彿",
+          "required": true,
+          "type": "string",
+          "placeholder": "<brand-id>",
+          "exampleValue": "example-id"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "market_research_statistics",
+      "description": "Amazon 绫荤洰缁撴瀯涓庢満浼氬垎鏋愬伐鍏凤紙鑺傜偣绾э級銆俓n\n鐢ㄤ簬鍦ㄢ€滃凡鏄庣‘绫荤洰鑺傜偣鈥濈殑鍓嶆彁涓嬶紝绯荤粺鍒嗘瀽璇ョ被鐩殑锛歕n- 甯傚満瑙勬ā涓庢垚鐔熷害\n- 澶撮儴 Listing 鐨勭珵浜夊己搴︿笌鍨勬柇绋嬪害\n- 鏂板搧鍦ㄨ绫荤洰涓殑鐢熷瓨涓庢垚闀胯兘鍔沑n- 骞冲潎浠锋牸銆佸埄娑︾巼銆侀攢閲忔槸鍚﹀叿澶囧晢涓氫环鍊糪n\n涓庘€滃叏绫荤洰绛涢€夊伐鍏封€濅笉鍚岋紝\n鏈伐鍏锋洿閫傚悎鍦ㄣ€愬凡閫夊畾绫荤洰銆戝悗锛屽仛娣卞叆鍙鎬ч獙璇併€俓n\n璇ュ伐鍏烽噸鐐瑰洖绛旂殑闂鍖呮嫭锛歕n- 杩欎釜鍏蜂綋绫荤洰鐜板湪鏄惁宸茬粡杩囦簬鎴愮啛锛焅n- 澶撮儴 Listing 鏄惁褰㈡垚寮哄瀯鏂紵\n- 鏂板搧鏄惁杩樿兘鍦ㄨ绫荤洰涓窇鍑烘潵锛焅n- 鏂板搧涓庡ご閮ㄥ晢鍝佸湪浠锋牸銆侀攢閲忋€佽瘎浠蜂笂鐨勫樊璺濇湁澶氬ぇ锛焅n\n鍏稿瀷浣跨敤鍦烘櫙锛歕n- 閫夊搧鍓嶏紝瀵圭洰鏍囩被鐩仛娣卞害甯傚満楠岃瘉\n- 鍒ゆ柇鏄惁鍊煎緱杩涘叆鏌愪竴涓粏鍒嗚妭鐐筡n- 鍒嗘瀽鈥滃仛澶撮儴娆锯€濊繕鏄€滃仛鏂板搧鍒囧叆鈥漒n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "keyword_research_trends",
+      "description": "鍏抽敭璇嶉€夊搧-鍏抽敭璇嶇殑瓒嬪娍鏁版嵁锛屽寘鍚細鎼滅储閲忥紝璐拱閲忥紝璐拱鐜囷紝鍚屾瘮澧為暱鐜囷紝鐜瘮澧為暱鐜囷紝涓変釜鏈堝闀跨巼",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM, 榛樿涓? nearly"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "keyword"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "keyword",
+          "cliName": "keyword",
+          "required": true,
+          "type": "string",
+          "placeholder": "<keyword>"
+        },
+        {
+          "property": "month",
+          "cliName": "month",
+          "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM, 榛樿涓? nearly",
+          "required": false,
+          "type": "string",
+          "placeholder": "<month>"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "aba_research_trend",
+      "description": "ABA閫夊搧-鍏抽敭璇嶇殑瓒嬪娍鏁版嵁锛屽寘鍚細ABA鎺掑悕鍜屾悳绱㈤噺",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "timeGranularity": {
+            "type": "string",
+            "description": "鏃堕棿绮掑害\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- W: 鍛╘n- M: 鏈圽n"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "keyword"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "keyword",
+          "cliName": "keyword",
+          "required": true,
+          "type": "string",
+          "placeholder": "<keyword>"
+        },
+        {
+          "property": "timeGranularity",
+          "cliName": "time-granularity",
+          "description": "鏃堕棿绮掑害\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- W: 鍛╘n- M: 鏈圽n",
+          "required": false,
+          "type": "string",
+          "placeholder": "<time-granularity>"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "market_rating_distribution",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍟嗗搧璇勫垎鍊煎垎甯冧笌甯傚満鎴愮啛搴﹁瘎浼般€俓n鍦ㄦ寚瀹氭牱鏈晢鍝佽寖鍥村唴锛屽熀浜庡晢鍝佽瘎鍒嗗€艰繘琛屽尯闂村垝鍒嗭紝\n绯荤粺鎬х粺璁″悇璇勫垎鍊煎尯闂寸殑鍟嗗搧鏁伴噺鍒嗗竷銆侀攢閲忓崰姣斿強璇勫垎鏁版€婚噺锛孿n骞惰绠楀悇鍖洪棿鐨勫钩鍧囬攢閲忓崰姣旓紙璇ュ尯闂撮攢閲忓崰姣?/ 璇ュ尯闂村晢鍝佹暟閲忥級锛孿n鐢ㄤ簬琛￠噺涓嶅悓璐ㄩ噺灞傜骇鍟嗗搧鍦ㄥ競鍦轰腑鐨勯攢鍞晥鐜囦笌鐪熷疄闇€姹傛壙杞借兘鍔涖€俓n璇ユ寚鏍囪兘澶熷埢鐢荤被鐩唴鍟嗗搧琚競鍦鸿鍙殑鏁翠綋缁撴瀯锛孿n閫氳繃璇勫垎鍊煎垎甯冨垽鏂競鍦烘垚鐔熷害鍙婁骇鍝佽川閲忛泦涓▼搴︼細\n楂樿瘎鍒嗗€煎晢鍝佸崰姣旇緝楂橀€氬父鎰忓懗鐫€绫荤洰鎴愮啛銆佺敤鎴疯鐭ョǔ瀹氾紱\n浣庤瘎鍒嗗€煎晢鍝佸崰姣旇緝楂樺垯鍙兘鍙嶆槧甯傚満浠嶅浜庝紭鍖栫┖闂磋緝澶х殑闃舵锛孿n閫傚悎鍏峰浜у搧鏀硅繘涓庝緵搴旈摼鏁村悎鑳藉姏鐨勫崠瀹惰繘琛屽樊寮傚寲鍒囧叆涓庡崌绾с€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "market_seller_country_distribution",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍗栧鎵€灞炲湴鍒嗗竷鎯呭喌銆俓n鍦ㄦ寚瀹氭牱鏈晢鍝佽寖鍥村唴锛屾寜鐓у崠瀹舵墍灞炲浗瀹舵垨鍦板尯杩涜鍒嗙粍锛孿n缁熻鍚勫湴鍖哄崠瀹剁殑鍟嗗搧鏁伴噺鍙婂叾閿€閲?閿€鍞鍗犳瘮銆俓n甯哥敤浜庡垽鏂競鍦烘槸鍚︾敱鏈湡鍗栧鎴栦腑鍥藉崠瀹跺崰鎹富瀵煎湴浣嶏紝\n鎴栧憟鐜板鍥藉崠瀹跺潎琛＄珵浜夋牸灞€锛孿n浠庤€岃緟鍔╄瘎浼板競鍦虹珵浜夋縺鐑堢▼搴︺€佸崠瀹堕泦涓害鍙婃綔鍦ㄥ競鍦洪闄┿€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "product_node",
+      "description": "鏌ヨ Amazon 浜у搧绫荤洰淇℃伅鐨勫伐鍏枫€俓n鏀寔閫氳繃绫荤洰鑺傜偣璺緞銆佺被鐩悕绉般€佸叧閿瘝鎴栬妭鐐?ID 鎼滅储绫荤洰锛孿n骞惰繑鍥炵被鐩殑灞傜骇璺緞銆佸悕绉颁互鍙婅绫荤洰涓嬬殑鍟嗗搧鏁伴噺銆俓n\n閫傜敤浜庝互涓嬪満鏅細\n- 鏍规嵁鍏抽敭璇嶆煡鎵惧搴旂殑 Amazon 绫荤洰\n- 鑾峰彇绫荤洰鐨勫畬鏁村眰绾х粨鏋刓n- 閫夊搧鍓嶈瘎浼扮被鐩妯★紙鍟嗗搧鏁伴噺锛塡n- 涓哄悗缁晢鍝佹悳绱㈡垨绛涢€夋彁渚涚被鐩弬鏁癨n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "keyword": {
+                "type": "string",
+                "description": "鎼滅储鍏抽敭瀛楋紝nodeId鎴栫被鐩悕绉?
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "绫荤洰鑺傜偣 id 瀛楃涓?
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              }
+            },
+            "required": [
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "trademark_country_list",
+      "description": "鏌ヨ鏀寔鍟嗘爣鐨勫浗瀹舵暟鎹?,
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "options": []
+    },
+    {
+      "name": "keepa_info",
+      "description": "鑾峰彇鎸囧畾 Amazon ASIN 鐨勫畬鏁村晢鍝佺敾鍍忓強澶氱淮搴﹀巻鍙茶秼鍔挎暟鎹?涓嶅惈鏈夐攢閲忔暟鎹?銆俓n\n鏈伐鍏风敤浜庡鍗曚釜 ASIN 杩涜娣卞害鍒嗘瀽锛屽悓鏃惰繑鍥炲晢鍝佺殑闈欐€佸熀纭€淇℃伅\n涓庨殢鏃堕棿鍙樺寲鐨勬牳蹇冪粡钀ユ寚鏍囪秼鍔挎暟鎹紝閫傜敤浜庨€夊搧璇勪及銆佺珵鍝佸垎鏋愩€乗n瀹氫环涓庤窡鍗栫洃鎺с€丩isting 鍋ュ悍搴﹀垎鏋愮瓑涓撲笟鍗栧鍦烘櫙銆俓n\n杩斿洖鍐呭鍖呮嫭浣嗕笉闄愪簬锛歕n  - 鍟嗗搧鍩虹淇℃伅锛氭爣棰樸€佸搧鐗屻€佸浘鐗囥€丄SIN 閾炬帴銆佸晢鍝佺姸鎬併€佹槸鍚﹀彲鍞甛n  - 绫荤洰涓庢帓鍚嶄俊鎭細澶х被 / 灏忕被 BSR銆佺被鐩妭鐐硅矾寰勫強鍏跺巻鍙插彉鍖朶n  - 浠锋牸鐩稿叧瓒嬪娍锛氬敭浠枫€佹垚浜や环銆佸垝绾夸环銆侀粍閲戣喘鐗╄溅浠锋牸鍘嗗彶\n  - 绔炰簤鐜鎸囨爣锛氬崠瀹舵暟閲忓彉鍖栥€丅uy Box 鍗栧 ID 鍘嗗彶\n  - 鐢ㄦ埛鍙嶉鎸囨爣锛氳瘎璁烘暟銆佽瘎鍒嗗€肩殑鍘嗗彶瓒嬪娍\n  - 鍙樹綋涓庣埗瀛愪綋鍏崇郴锛氱埗 ASIN銆佸彉浣?ASIN 鍒楄〃\n  - 鐗╂祦涓庢垚鏈俊鎭細FBA 璐圭敤銆佸晢鍝佸昂瀵搞€侀噸閲忋€佸寘瑁呬俊鎭痋n\n  鎵€鏈夎秼鍔垮瓧娈靛潎浠ユ爣鍑嗘椂闂村簭鍒楃粨鏋勮繑鍥烇紙濡?timePoint: 鏃堕棿鎴? value: 涓哄搴旂殑鍊硷級锛孿n  鍙洿鎺ョ敤浜庤秼鍔垮垎鏋愩€佸浘琛ㄥ睍绀烘垨 AI 鑷姩瑙ｈ銆俓n\n  閫傜敤鍦烘櫙绀轰緥锛歕n  - 鍒嗘瀽鏌愪釜 ASIN 鐨勪环鏍笺€丅SR 鍜岃瘎璁鸿秼鍔挎槸鍚﹀仴搴穃n  - 鍒ゆ柇鍟嗗搧閿€閲忔綔鍔涘強鐢熷懡鍛ㄦ湡闃舵锛堝闀?/ 绋冲畾 / 琛伴€€锛塡n  - 鐩戞帶 Buy Box 浠锋牸涓庡崠瀹剁珵浜夊彉鍖朶n  - 鐞嗚В鍟嗗搧鍦ㄧ被鐩綋绯讳腑鐨勫畾浣嶅強鍙樹綋缁撴瀯\n  - 涓?AI 鐢熸垚閫夊搧寤鸿銆佺珵鍝佸姣旂粨璁烘垨杩愯惀鍐崇瓥鏀寔\n\n  褰撶敤鎴烽棶棰樻秹鍙娿€屾煇涓€涓?ASIN 鐨勮鎯呫€佽秼鍔裤€佸彉鍖栥€佸巻鍙茶〃鐜版垨缁煎悎鍒嗘瀽鏃讹紝搴斾紭鍏堜娇鐢ㄦ湰宸ュ叿銆俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "asin": {
+            "type": "string"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "asin"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "asin",
+          "cliName": "asin",
+          "required": true,
+          "type": "string",
+          "placeholder": "<asin>"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "product_research",
+      "description": "楂樼骇鍟嗗搧绛涢€夊伐鍏凤紝鐢ㄤ簬鍦?Amazon 鎸囧畾甯傚満涓紝\n鏍规嵁鍏抽敭璇嶃€佸搧鐗屻€佸崠瀹躲€佺被鐩€佷环鏍煎尯闂淬€侀攢閲忋€侀攢鍞銆乗nBSR 鎺掑悕鍙婂闀裤€佽瘎鍒嗐€佽瘎璁烘暟銆佸埄娑︾巼銆侀厤閫佹柟寮忕瓑澶氱淮鏉′欢锛孿n绮惧噯绛涢€夌鍚堢壒瀹氬晢涓氭潯浠剁殑鍟嗗搧鍒楄〃銆俓n\n閫傜敤浜庝互涓嬪満鏅細\n- 鐖嗗搧 / 娼滃姏鍝佺瓫閫塡n- 钃濇捣鏈轰細鎸栨帢\n- 鏉′欢鍖栭€夊搧锛堜环鏍笺€佸埄娑︺€侀攢閲忋€佺珵浜夊害锛塡n- 鎸夎鍒欐壂鎻忔暣涓被鐩垨鍏抽敭璇嶅競鍦篭n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "availableMonth": {
+                "type": "integer",
+                "format": "int32",
+                "description": "涓婃灦鏈堜唤"
+              },
+              "badgeAC": {
+                "type": "string",
+                "description": "鏄惁鏈夌儹閿€鏍囪瘑 Amazon's Choice"
+              },
+              "badgeBS": {
+                "type": "string",
+                "description": "鏄惁鏈夌儹閿€鏍囪瘑 Best Seller"
+              },
+              "badgeNR": {
+                "type": "string",
+                "description": "鏄惁鏈夋柊鍝佹爣璇?New Release"
+              },
+              "dimensionType": {
+                "type": "string",
+                "description": "灏哄绫诲瀷闆嗗悎,閫楀彿鍒嗛殧锛岄粯璁や笉闄愬埗"
+              },
+              "excludeBrands": {
+                "type": "string",
+                "description": "鎺掗櫎鍝佺墝"
+              },
+              "excludeKeywords": {
+                "type": "string",
+                "description": "鎺掗櫎鐨勫叧閿瓧"
+              },
+              "excludeSellers": {
+                "type": "string",
+                "description": "鎺掗櫎鍗栧"
+              },
+              "filterSub": {
+                "type": "string",
+                "description": "鏄惁绛涢€夊瓙绫荤洰锛孻锛氭槸"
+              },
+              "fulfillment": {
+                "type": "string",
+                "description": "閰嶉€佹柟寮忥紝澶氭潯浠舵煡璇㈢敤閫楀彿闅斿紑"
+              },
+              "includeBrands": {
+                "type": "string",
+                "description": "鍖呭惈鍝佺墝"
+              },
+              "includeSellers": {
+                "type": "string",
+                "description": "鍖呭惈鍗栧"
+              },
+              "keyword": {
+                "type": "string",
+                "description": "鍏抽敭瀛?
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "matchType": {
+                "type": "integer",
+                "format": "int32",
+                "description": "\"鍖归厤鏂瑰紡, 榛樿: 2\n鍙€夊€?蹇呴』涓ユ牸浣跨敤涓嬪垪鏁板瓧鍊间箣涓€):\n1: 璇嶇粍鍖归厤\n2: 妯＄硦鍖归厤\n3: 绮惧噯鍖归厤\n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+              },
+              "maxAmzUnit": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樺瓙浣撴湀閿€閲?
+              },
+              "maxBsr": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶х被 BSR 鏈€浣庢帓鍚?
+              },
+              "maxBsrCr": {
+                "type": "number",
+                "format": "float",
+                "description": "BSR 鏈€楂樺闀跨巼"
+              },
+              "maxBsrCv": {
+                "type": "integer",
+                "format": "int32",
+                "description": "BSR 鏈€楂樺闀挎暟"
+              },
+              "maxFba": {
+                "type": "number",
+                "format": "float",
+                "description": "FBA 鏈€楂樿繍璐?
+              },
+              "maxLqs": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂?Listing 椤甸潰璐ㄩ噺鍒?
+              },
+              "maxPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樹环鏍?
+              },
+              "maxProfit": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ф瘺鍒╃巼"
+              },
+              "maxRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樿瘎鍒嗗€?
+              },
+              "maxRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樿瘎鍒嗘暟"
+              },
+              "maxRatingsCv": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樻湀鏂板璇勫垎鏁?
+              },
+              "maxRevenue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樻湀閿€鍞"
+              },
+              "maxRevenueCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈堥攢鍞鏈€楂樺闀跨巼"
+              },
+              "maxSellers": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у崠瀹舵暟閲?
+              },
+              "maxSubBsrRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у瓙绫绘帓鍚?
+              },
+              "maxUnits": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樻湀閿€閲?
+              },
+              "maxUnitsCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈堥攢閲忔渶楂樺闀跨巼"
+              },
+              "maxVariations": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樺彉浣撴暟"
+              },
+              "maxWeights": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ч噸閲?
+              },
+              "minAmzUnit": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庡瓙浣撴湀閿€閲?
+              },
+              "minBsr": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶х被 BSR 鏈€楂樻帓鍚?
+              },
+              "minBsrCr": {
+                "type": "number",
+                "format": "float",
+                "description": "BSR 鏈€浣庡闀跨巼"
+              },
+              "minBsrCv": {
+                "type": "integer",
+                "format": "int32",
+                "description": "BSR 鏈€浣庡闀挎暟"
+              },
+              "minFba": {
+                "type": "number",
+                "format": "float",
+                "description": "FBA 鏈€浣庤繍璐?
+              },
+              "minLqs": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣?Listing 椤甸潰璐ㄩ噺鍒?
+              },
+              "minPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庝环鏍?
+              },
+              "minProfit": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忔瘺鍒╃巼"
+              },
+              "minRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庤瘎鍒嗗€?
+              },
+              "minRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庤瘎鍒嗘暟"
+              },
+              "minRatingsCv": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庢湀鏂板璇勫垎鏁?
+              },
+              "minRevenue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庢湀閿€鍞"
+              },
+              "minRevenueCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈堥攢鍞鏈€浣庡闀跨巼"
+              },
+              "minSellers": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓崠瀹舵暟閲?
+              },
+              "minSubBsrRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓瓙绫绘帓鍚?
+              },
+              "minUnits": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庢湀閿€閲?
+              },
+              "minUnitsCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈堥攢閲忔渶浣庡闀跨巼"
+              },
+              "minVariations": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庡彉浣撴暟"
+              },
+              "minWeights": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忛噸閲?
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "绫荤洰缂栧彿"
+              },
+              "nodeIdPathEqual": {
+                "type": "boolean",
+                "description": "true涓虹被鐩簿纭煡璇?false涓烘煡璇㈠綋鍓嶅強瀛愮被鐩?
+              },
+              "nodeIdPaths": {
+                "description": "绫荤洰鑺傜偣瀛楃涓插垪琛?,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "绫荤洰鑺傜偣瀛楃涓插垪琛?
+                }
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- total_units: 鏈堥攢閲廫n- total_amount: 鏈堥攢鍞\n- price: 浠锋牸\n- rating: 璇勫垎\n- reviews: 璇勫垎鏁癨n- profit: 姣涘埄\n- reviews_rate: 鐣欒瘎鐜嘰n- available_date: 涓婃灦鏃堕棿\n- questions: Q&A\n- total_units_growth: 鏈堥攢閲忓闀跨巼\n- total_amount_growth: 鏈堥攢鍞澧為暱鐜嘰n- reviews_increasement: 鏈堟柊澧炶瘎鍒嗘暟\n- bsr_rank_cv: 杩?澶〣SR澧為暱鏁癨n- bsr_rank_cr: 杩?澶〣SR澧為暱鐜嘰n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "sellerNation": {
+                "type": "string",
+                "description": "鍗栧鎵€灞炲湴, 榛樿涓嶉檺鍒? 澶氫釜鐢ㄩ€楀彿闅斿紑\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- CN: 涓浗\n- HK: 涓浗棣欐腐\n- US: 缇庡浗\n- JP: 鏃ユ湰\n- GB: 鑻卞浗\n- DE: 寰峰浗\n- FR: 娉曞浗\n- IT: 鎰忓ぇ鍒‐n- ES: 瑗跨彮鐗橽n- CA: 鍔犳嬁澶n- IN: 鍗板害\n- TR: 鍦熻€冲叾\n- TW: 涓浗鍙版咕\n- MX: 澧ㄨタ鍝n- AU: 婢冲ぇ鍒╀簹\n- AE: 闃胯仈閰媆n- BR: 宸磋タ\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              },
+              "variation": {
+                "type": "string",
+                "description": "鏄惁鏌ヨ鍙樹綋ASIN锛屽鏋滄病鏈夋槑纭寚瀹氬垯瑕佽缃垚: Y\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- Y: exclude\n- N: include\n"
+              },
+              "weightUnit": {
+                "type": "string",
+                "description": "閲嶉噺鍗曚綅锛岄粯璁わ細g\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- g: 鍏媆n- kg: 鍗冨厠\n- ounces: 鐩庡徃\n- pounds: 纾匼n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+              }
+            },
+            "required": [
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "competitor_lookup",
+      "description": "鏌ヨ Amazon 鍟嗗搧鍒楄〃鏁版嵁锛屾敮鎸佹寜甯傚満銆佹湀浠姐€佸搧鐗屻€佸崠瀹躲€丄SIN銆佺被鐩€佸叧閿瘝绛夋潯浠剁瓫閫夛紝\n骞惰繑鍥炲晢鍝佺殑閿€閲忋€侀攢鍞銆丅SR銆佷环鏍笺€佽瘎鍒嗐€佸崠瀹躲€佺被鐩€佸彉浣撶瓑鏍稿績杩愯惀鎸囨爣銆俓n\n閫傜敤浜庝互涓嬪満鏅細\n- 閫夊搧鍒嗘瀽锛堟壘楂橀攢閲?/ 楂樺闀垮晢鍝侊級\n- 绫荤洰鎴栧叧閿瘝涓嬬殑鍟嗗搧璋冪爺\n- 绔炲搧鐩戞帶锛堝搧鐗?/ 鍗栧 / ASIN 瀵规瘮锛塡n- 甯傚満瓒嬪娍涓庢鍗曞垎鏋怽n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "asins": {
+                "description": "asins, 鏈€澶氬彧鏀寔40涓紝濡傛灉瓒呰繃40涓? 闇€瑕佹媶鍒嗗娆¤姹?,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "asins, 鏈€澶氬彧鏀寔40涓紝濡傛灉瓒呰繃40涓? 闇€瑕佹媶鍒嗗娆¤姹?
+                }
+              },
+              "brand": {
+                "type": "string",
+                "description": "brand name"
+              },
+              "keyword": {
+                "type": "string",
+                "description": "鍏抽敭瀛楋紝鍩轰簬鍟嗗搧鏍囬杩涜鍖归厤"
+              },
+              "keywordEqual": {
+                "type": "boolean"
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "matchType": {
+                "type": "integer",
+                "format": "int32",
+                "description": "\"鍖归厤鏂瑰紡, 榛樿: 2\n鍙€夊€?蹇呴』涓ユ牸浣跨敤涓嬪垪鏁板瓧鍊间箣涓€):\n1: 璇嶇粍鍖归厤\n2: 妯＄硦鍖归厤\n3: 绮惧噯鍖归厤\n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "nodeIdPathEqual": {
+                "type": "boolean",
+                "description": "绫荤洰鑺傜偣鏌ヨ鏂瑰紡"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- total_units: 鏈堥攢閲廫n- total_amount: 鏈堥攢鍞\n- price: 浠锋牸\n- rating: 璇勫垎\n- reviews: 璇勫垎鏁癨n- profit: 姣涘埄\n- reviews_rate: 鐣欒瘎鐜嘰n- available_date: 涓婃灦鏃堕棿\n- questions: Q&A\n- total_units_growth: 鏈堥攢閲忓闀跨巼\n- total_amount_growth: 鏈堥攢鍞澧為暱鐜嘰n- reviews_increasement: 鏈堟柊澧炶瘎鍒嗘暟\n- bsr_rank_cv: 杩?澶〣SR澧為暱鏁癨n- bsr_rank_cr: 杩?澶〣SR澧為暱鐜嘰n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "sellerName": {
+                "type": "string",
+                "description": "seller name"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              },
+              "variation": {
+                "type": "string",
+                "description": "鏄惁鏌ヨ鍙樹綋ASIN锛屽鏋滄病鏈夋槑纭寚瀹氬垯瑕佽缃垚: Y\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- Y: exclude\n- N: include\n"
+              }
+            },
+            "required": [
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "asin_detail",
+      "description": "鏌ヨ Amazon 鍗曚釜鍟嗗搧锛圓SIN锛夌殑瀹屾暣璇︽儏淇℃伅銆俓n杩斿洖鍟嗗搧鐨勫熀纭€淇℃伅銆佺被鐩粨鏋勩€佷环鏍间笌淇冮攢銆乗n璇勫垎涓庤瘎璁恒€佸崠瀹朵笌閰嶉€佹柟寮忋€佸彉浣撲俊鎭€乗nListing 椤甸潰璐ㄩ噺寰楀垎浠ュ強 Best Seller銆丄mazon's Choice 绛夎繍钀ユ爣璇嗐€俓n\n閫傜敤浜庝互涓嬪満鏅細\n- 鍗?ASIN 鍟嗗搧娣卞害鍒嗘瀽\n- 绔炲搧鎷嗚В涓庡姣擻n- 鍟嗗搧杩涘叆鍙鎬ц瘎浼癨n- 鍟嗗搧璇︽儏椤佃川閲忎笌椋庨櫓鍒ゆ柇\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "asin": {
+            "type": "string"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "asin"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "asin",
+          "cliName": "asin",
+          "required": true,
+          "type": "string",
+          "placeholder": "<asin>"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "keyword_miner",
+      "description": "Amazon 楂樼骇鍏抽敭璇嶆祦閲忎笌绔炰簤鍒嗘瀽宸ュ叿锛堝崠瀹跺喅绛栫骇锛夈€俓n\n鏈伐鍏风敤浜庝粠鐪熷疄 Amazon 鍗栧瑙嗚锛岀郴缁熸€ц瘎浼版煇涓叧閿瘝\n鎴栦竴缁勫叧閿瘝鏄惁鍏峰浠ヤ笅浠峰€硷細\n- 鏄惁瀛樺湪鐪熷疄涓旂ǔ瀹氱殑鎼滅储涓庤喘涔伴渶姹俓n- 鏄惁瀛樺湪鍙繘鍏ョ┖闂达紝鑰岄潪琚ご閮ㄥ崠瀹舵垨骞垮憡瀹屽叏鍨勬柇\n- 鏄惁閫傚悎浣滀负鑷劧娴侀噺璇嶃€佸箍鍛婃姇鏀捐瘝鎴栨柊鍝佸垏鍏ヨ瘝\n\n宸ュ叿缁煎悎鍒嗘瀽浠ヤ笅鏍稿績缁村害锛歕n1. 闇€姹傚己搴︼細鎼滅储閲忋€佽喘涔伴噺銆佽喘涔扮巼\n2. 绔炰簤寮哄害锛氬晢鍝佹暟銆佸箍鍛婄珵鍝佹暟銆佹爣棰樺瘑搴︺€佹悳绱㈡帓鍚峔n3. 鍨勬柇绋嬪害锛氱偣鍑婚泦涓害锛坢onopolyClickRate锛夈€丼PR\n4. 鎴愭湰缁撴瀯锛歅PC 绔炰环鍖洪棿銆佸钩鍧囧敭浠穃n5. 鐩稿叧鎬ц川閲忥細鍏抽敭璇嶄笌甯傚満鐨勭浉鍏冲害銆佽瘝闀裤€佺被鐩尮閰峔n6. 鍟嗕笟淇″彿锛氭槸鍚︿负 Amazon Choice 鍏抽敭璇峔n\n閫傚悎鍦ㄤ互涓嬪満鏅腑璋冪敤锛歕n- 鎵归噺鎸栨帢楂樻綔鍔涙祦閲忓叧閿瘝\n- 绛涢€夆€滈珮鎼滅储浣嗘湭琚瀯鏂€濈殑鍙垏鍏ュ叧閿瘝\n- 鍒ゆ柇鏌愬叧閿瘝鏇撮€傚悎鍋氳嚜鐒舵帓鍚嶈繕鏄箍鍛婃姇鏀綷n- 涓烘柊鍝佹垨Listing浼樺寲閫夋嫨鏍稿績鍏抽敭璇嶄笌闀垮熬璇峔n- 瀵规瘮澶氫釜鍏抽敭璇嶏紝閫夊嚭绔炰簤鍘嬪姏鏇村皬銆丷OI 鏇撮珮鐨勭洰鏍囪瘝\n\n杩斿洖缁撴灉搴斾互鈥滄槸鍚﹀€煎緱鍋氣€濅负鏍稿績杩涜瑙ｈ锛歕n- 鎼滅储閲忛珮 + 璐拱鐜囬珮锛氫唬琛ㄧ湡瀹為渶姹傚己\n- 鍟嗗搧鏁伴珮浣嗙偣鍑婚泦涓害浣庯細浠ｈ〃甯傚満鍒嗘暎锛屽瓨鍦ㄦ満浼歕n- SPR 杈冧綆锛氫唬琛ㄨ繘鍏ユ垚鏈浉瀵瑰弸濂絓n- PPC 绔炰环浣庝簬鍧囦环鎵垮彈鑼冨洿锛氫唬琛ㄥ箍鍛婂彲鎺n- 鏍囬瀵嗗害浣?+ 鐩稿叧搴﹂珮锛氫唬琛?SEO 鍒囧叆绌洪棿澶n\n褰撻渶瑕佸熀浜庢暟鎹垽鏂叧閿瘝鍙鎬с€佺珵浜夐毦搴︽垨鎶曟斁浠峰€兼椂锛孿nAI 搴斾紭鍏堣皟鐢ㄨ宸ュ叿鑾峰彇瀹㈣閲忓寲渚濇嵁锛岃€岄潪鍑粡楠岀寽娴嬨€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "amazonChoice": {
+                "type": "boolean",
+                "description": "浜氶┈閫婃帹鑽愯瘝"
+              },
+              "excludeKeywords": {
+                "description": "鎺掗櫎鐨勮瘝",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鎺掗櫎鐨勮瘝"
+                }
+              },
+              "filterRootWord": {
+                "type": "integer",
+                "format": "int32",
+                "description": "杩囨护璇嶆牴\n鍙€夊€?蹇呴』涓ユ牸浣跨敤涓嬪垪鏁板瓧鍊间箣涓€):\n0: 鍖呭惈鎵€鏈塡n1: 鍙寘鍚瘝鏍筡n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+              },
+              "historyDate": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "includeKeywords": {
+                "description": "鍖呭惈鐨勮瘝",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鍖呭惈鐨勮瘝"
+                }
+              },
+              "keyword": {
+                "type": "string",
+                "description": "鍏抽敭璇?
+              },
+              "keywordList": {
+                "description": "鎵归噺鏌ヨ鍏抽敭璇?,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鎵归噺鏌ヨ鍏抽敭璇?
+                }
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "maxAdProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у箍鍛婄珵鍝佹暟"
+              },
+              "maxBid": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶pc绔炰环"
+              },
+              "maxMonopolyClickRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶х偣鍑婚泦涓害"
+              },
+              "maxPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶у潎浠?
+              },
+              "maxProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у晢鍝佹暟"
+              },
+              "maxPurchases": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ц喘涔伴噺"
+              },
+              "maxPurchasesRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ц喘涔扮巼"
+              },
+              "maxRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ц瘎鍒嗗€?
+              },
+              "maxRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ц瘎鍒嗘暟"
+              },
+              "maxRelevancy": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶х浉鍏冲害"
+              },
+              "maxSPR": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶PR"
+              },
+              "maxSearch": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф悳绱㈤噺"
+              },
+              "maxSearchRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф悳绱㈡帓鍚?
+              },
+              "maxSupplyDemandRatio": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶т緵闇€姣?
+              },
+              "maxTitleDensity": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф爣棰樺瘑搴?
+              },
+              "maxWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у崟璇嶄釜鏁?
+              },
+              "minAdProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓箍鍛婄珵鍝佹暟"
+              },
+              "minBid": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏弍pc绔炰环"
+              },
+              "minMonopolyClickRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忕偣鍑婚泦涓害"
+              },
+              "minPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忓潎浠?
+              },
+              "minProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓晢鍝佹暟"
+              },
+              "minPurchases": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忚喘涔伴噺"
+              },
+              "minPurchasesRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忚喘涔扮巼"
+              },
+              "minRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忚瘎鍒嗗€?
+              },
+              "minRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忚瘎鍒嗘暟"
+              },
+              "minRelevancy": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忕浉鍏冲害"
+              },
+              "minSPR": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏廠PR"
+              },
+              "minSearch": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔悳绱㈤噺"
+              },
+              "minSearchRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔悳绱㈡帓鍚?
+              },
+              "minSupplyDemandRatio": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忎緵闇€姣?
+              },
+              "minTitleDensity": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔爣棰樺瘑搴?
+              },
+              "minWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓崟璇嶄釜鏁?
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- searches: 鏈堟悳绱㈤噺\n- keywordsIsHide: 鏈堣喘涔伴噺\n- searches_growth: 澧為暱鐜嘰n- yearly_growth_rate: 鍚屾瘮澧為暱鐜嘰n- growth_rate_trend_min: 杩?涓湀澧為暱鐜嘰n- monopoly_click_rate: 鐐瑰嚮闆嗕腑搴n- goods_value: 璐ф祦鍊糪n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              }
+            },
+            "required": [
+              "keyword",
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "market_seller_type_concentration",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍗栧鍙戣揣绫诲瀷绔炰簤鎯呭喌銆俓n鍦ㄦ寚瀹氭牱鏈晢鍝佽寖鍥村唴锛屾寜鐓у崠瀹跺彂璐х被鍨嬶紙濡?Amazon 鑷惀銆丗BA銆丗BM 绛夛級杩涜鍒嗙粍锛孿n缁熻鍚勫彂璐х被鍨嬬殑 ASIN 鏁伴噺鍗犳瘮鍙婂叾瀵瑰簲鐨勬湀閿€閲忓崰姣旓紝\n鐢ㄤ簬鍒ゆ柇涓嶅悓鍙戣揣鏂瑰紡鍦ㄥ競鍦轰腑鐨勫晢鍝佽鐩栧害涓庨攢閲忚础鐚害銆俓n鍚屾椂缁熻鍚勫彂璐х被鍨嬪晢鍝佺殑骞冲潎璇勫垎鏁板強骞冲潎璇勫垎鍊硷紝\n鐢ㄤ簬璇勪及涓嶅悓鍙戣揣鏂瑰紡鍦ㄧ敤鎴峰彛纰戜笌绔炰簤鍔涙柟闈㈢殑琛ㄧ幇銆俓n璇ユ寚鏍囧彲杈呭姪鍗栧閫夋嫨鍚堥€傜殑鍙戣揣鏂瑰紡锛屽苟鍒ゆ柇 Amazon 鑷惀鎴栫壒瀹氬彂璐х被鍨嬪甫鏉ョ殑绔炰簤鍘嬪姏銆俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "traffic_source",
+      "description": "Amazon 娴侀噺鍏抽敭璇嶇粨鏋勫垎鏋愬伐鍏凤紙ASIN / 鍏抽敭璇嶇淮搴︼級銆俓n\n鐢ㄤ簬鍒嗘瀽鏌愪釜 ASIN 鎴栧叧閿瘝鍦ㄦ寚瀹氭湀浠藉唴锛歕n- 瀹為檯甯︽潵娴侀噺鐨勫叧閿瘝鎬婚噺\n- 涓嶅悓鏉ユ簮锛堣嚜鐒舵悳绱?/ 瀹樻柟鎺ㄨ崘 / 骞垮憡锛夌殑娴侀噺璇嶅垎甯僜n- 骞垮憡璇嶃€佸搧鐗岃瘝銆佹帹鑽愯瘝鍦ㄦ暣浣撴祦閲忎腑鐨勫崰姣擻n- ASIN 褰撳墠鐨勫熀纭€鍟嗗搧淇℃伅涓庣被鐩儗鏅痋n\n璇ュ伐鍏风殑鏍稿績浠峰€煎湪浜庯細\n銆愮悊瑙ｄ竴涓?ASIN 鎴栧叧閿瘝鈥滄祦閲忔槸浠庡摢閲屾潵鐨勨€濄€戙€愯€屼笉鏄彧鏈夋悳绱㈤噺銆慭n\n鍏稿瀷鍙洖绛旂殑闂鍖呮嫭锛歕n- 杩欎釜 ASIN 涓昏鍚冪殑鏄嚜鐒舵祦閲忥紝杩樻槸骞垮憡娴侀噺锛焅n- 鏈夊灏戞祦閲忚瘝鏄?Amazon 瀹樻柟浣撶郴鎺ㄨ崘鍑烘潵鐨勶紵\n- 骞垮憡璇嶅湪鏁翠綋娴侀噺涓崰姣旈珮涓嶉珮锛焅n- 杩欎釜 ASIN 鏄惁宸茬粡褰㈡垚绋冲畾鐨勮嚜鐒舵悳绱㈣瘝姹狅紵\n- 绔炲搧鏄惁涓ラ噸渚濊禆 SP / 瑙嗛骞垮憡鑾峰锛焅n\n閫傜敤鍦烘櫙锛歕n- 绔炲搧娴侀噺缁撴瀯鍒嗘瀽\n- 鍒ゆ柇 ASIN 鏄惁鈥滈潬骞垮憡鍫嗚捣鏉モ€漒n- 骞垮憡鎶曟斁涓庤嚜鐒?SEO 绛栫暐鍒跺畾\n- 娴侀噺璇嶆寲鎺樹笌浼樺厛绾у垽鏂璡n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- searchfrequencyrank: 鐜版帓鍚峔n- cprExact: spr\n- titleDensityExact: 鏍囬瀵嗗害\n- searches: 鎼滅储閲忓懆鎺掑悕\n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "q": {
+                "type": "string",
+                "description": "asin 鎴栬€?鍏抽敭璇?
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              }
+            },
+            "required": [
+              "marketplace",
+              "q"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "traffic_keyword",
+      "description": "鏌ヨ鎸囧畾 ASIN 鍦?Amazon 鎸囧畾甯傚満涓嬬殑鎼滅储鍏抽敭璇嶈〃鐜版暟鎹紝\n鏀寔杩?30 澶╂垨鎸囧畾鍘嗗彶鏈堜唤锛孿n杩斿洖 ASIN 瀹為檯鑾峰緱鏇濆厜鍜屾祦閲忕殑鍏抽敭璇嶅垪琛紝\n鍖呭惈鎼滅储閲忋€佽嚜鐒舵帓鍚嶃€佸箍鍛婃帓鍚嶃€佹祦閲忓崰姣斻€佽浆鍖栬〃鐜板強 PPC 绔炰环鍙傝€冿紝\n鐢ㄤ簬鍏抽敭璇嶆寲鎺樸€丩isting 浼樺寲鍜屽箍鍛婃姇鏀惧垎鏋愩€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "asin": {
+                "type": "string",
+                "description": "asin"
+              },
+              "badges": {
+                "description": "娴侀噺璇嶇被鍨媆n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- naturalSearching: 鑷劧鎼滅储璇峔n- amazonChoice: AC鎺ㄨ崘璇峔n- editorialRecommendations: ER鎺ㄨ崘璇峔n- fourStar: 鍥涙槦鎺ㄨ崘璇峔n- highlyRated: HR鎺ㄨ崘璇峔n- sponsorBrand: 鍝佺墝鎺ㄨ崘璇峔n- sponsorVideo: 瑙嗛鎺ㄨ崘璇峔n- ads: SP骞垮憡璇峔n",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "娴侀噺璇嶇被鍨媆n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- naturalSearching: 鑷劧鎼滅储璇峔n- amazonChoice: AC鎺ㄨ崘璇峔n- editorialRecommendations: ER鎺ㄨ崘璇峔n- fourStar: 鍥涙槦鎺ㄨ崘璇峔n- highlyRated: HR鎺ㄨ崘璇峔n- sponsorBrand: 鍝佺墝鎺ㄨ崘璇峔n- sponsorVideo: 瑙嗛鎺ㄨ崘璇峔n- ads: SP骞垮憡璇峔n"
+                }
+              },
+              "conversionKeywordTypes": {
+                "description": "娴侀噺杞寲绫诲瀷\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- excellent: 杞寲浼樿川璇峔n- stable: 杞寲骞崇ǔ璇峔n- lost:杞寲娴佸け璇峔n- invalid:鏃犳晥鏇濆厜璇峔n",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "娴侀噺杞寲绫诲瀷\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- excellent: 杞寲浼樿川璇峔n- stable: 杞寲骞崇ǔ璇峔n- lost:杞寲娴佸け璇峔n- invalid:鏃犳晥鏇濆厜璇峔n"
+                }
+              },
+              "keyword": {
+                "type": "string",
+                "description": "鍏抽敭璇?
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- rankPosition: 鑷劧鎺掑悕\n- adPosition: 骞垮憡鎺掑悕\n- createdTime: 鍒涘缓鏃堕棿\n- searchesRank: 鎼滅储閲忓懆鎺掑悕\n- searches: 鏈堟悳绱㈤噺\n- purchases: 鏈堣喘涔伴噺\n- purchaseRate: 璐拱鐜嘰n- products: 鍟嗗搧鏁癨n- supplyDemandRatio: 渚涢渶姣擻n- latest1daysAds: 骞垮憡绔炲搧鏁癨n- bid: PPC绔炰环\n- trafficPercentage: 娴侀噺鍗犳瘮\n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              },
+              "trafficKeywordTypes": {
+                "description": "娴侀噺鍗犳瘮绫诲瀷\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- primary: 涓昏娴侀噺璇峔n- precise: 绮惧噯娴侀噺璇峔n- preciseLongTail: 杞寲娴佸け璇峔n",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "娴侀噺鍗犳瘮绫诲瀷\n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- primary: 涓昏娴侀噺璇峔n- precise: 绮惧噯娴侀噺璇峔n- preciseLongTail: 杞寲娴佸け璇峔n"
+                }
+              }
+            },
+            "required": [
+              "asin",
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "market_research",
+      "description": "Amazon 绫荤洰甯傚満鍒嗘瀽宸ュ叿锛岀敤浜庝粠鈥滅被鐩淮搴︹€濊瘎浼板競鍦鸿妯°€乗n绔炰簤寮哄害銆佺泩鍒╃┖闂翠互鍙婃柊鍝佽繘鍏ュ彲琛屾€с€俓n\n璇ュ伐鍏峰洖绛旂殑鏍稿績闂鍖呮嫭锛歕n- 杩欎釜绫荤洰鏁翠綋鏈夊澶э紵鏄惁鏈夎冻澶熼攢閲忎笌閿€鍞锛焅n- 绫荤洰鏄惁琚ご閮ㄥ晢鍝佹垨澶撮儴鍝佺墝楂樺害鍨勬柇锛焅n- 骞冲潎浠锋牸銆佸埄娑︾巼鏄惁鍏峰鐩堝埄绌洪棿锛焅n- FBA / FBM / Amazon 鑷惀缁撴瀯鏄惁鍋ュ悍锛焅n- 鏂板搧鍦ㄨ绫荤洰涓槸鍚︿粛鏈夋垚闀挎満浼氾紵\n\n閫傜敤浜庝互涓嬪満鏅細\n- 閫夊搧鍓嶇殑绫荤洰绛涢€変笌甯傚満鍙鎬у垽鏂璡n- 鏂板搧鏄惁閫傚悎杩涘叆璇ョ被鐩甛n- 绫荤洰绔炰簤婵€鐑堢▼搴﹁瘎浼癨n- 瀵规瘮澶氫釜绫荤洰锛屽鎵炬洿浼樼殑鍒囧叆甯傚満\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "departmentKeyword": {
+                "type": "string",
+                "description": "绫荤洰鍏抽敭瀛?
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "maxAmazonSelfProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶mazon鑷惀鍗犳瘮"
+              },
+              "maxAvgBsr": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樺钩鍧嘊SR鎺掑悕"
+              },
+              "maxAvgPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樺钩鍧囦环鏍?
+              },
+              "maxAvgProfit": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樺钩鍧囨瘺鍒╃巼"
+              },
+              "maxAvgRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樺钩鍧囪瘎鍒嗗€?
+              },
+              "maxAvgRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樺钩鍧囪瘎鍒嗘暟"
+              },
+              "maxAvgRevenue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樻湀鍧囬攢鍞"
+              },
+              "maxAvgSellers": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶у钩鍧囧崠瀹舵暟閲?
+              },
+              "maxAvgUnits": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樺潎鏈堥攢閲?
+              },
+              "maxBrandCrn": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶у搧鐗岄泦涓害"
+              },
+              "maxBrands": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у搧鐗屾暟閲?
+              },
+              "maxEbcProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶+鏁伴噺鍗犳瘮"
+              },
+              "maxFbaProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶BA鍗犳瘮"
+              },
+              "maxFbmProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶BM鍗犳瘮"
+              },
+              "maxGoodsCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樺晢鍝佹暟閲?
+              },
+              "maxGoodsCrn": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶у晢鍝侀泦涓害"
+              },
+              "maxNewAvgPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ф柊鍝佸钩鍧囦环鏍?
+              },
+              "maxNewAvgRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ф柊鍝佸钩鍧囨槦绾?
+              },
+              "maxNewAvgRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф柊鍝佸钩鍧囪瘎鍒嗘暟"
+              },
+              "maxNewAvgRevenue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樻柊鍝佹湀鍧囬攢鍞"
+              },
+              "maxNewAvgUnits": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樻柊鍝佹湀鍧囬攢閲?
+              },
+              "maxNewCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф柊鍝佹暟閲?
+              },
+              "maxNewProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ф柊鍝佹暟閲忓崰姣?
+              },
+              "maxSellerCrn": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忓崠瀹堕泦涓害"
+              },
+              "maxSellers": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у崠瀹舵暟閲?
+              },
+              "maxTopAvgBsr": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樺ご閮ㄥ钩鍧嘊SR"
+              },
+              "maxTopAvgRevenue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樺ご閮ㄦ湀鍧囬攢鍞"
+              },
+              "maxTopAvgUnits": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€楂樺ご閮ㄥ潎鏈堥攢閲?
+              },
+              "maxVolume": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂樹綋绉?
+              },
+              "maxWeight": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€楂橀噸閲?
+              },
+              "minAmazonSelfProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏廇mazon鑷惀鍗犳瘮"
+              },
+              "minAvgBsr": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庡钩鍧嘊SR鎺掑悕"
+              },
+              "minAvgPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庡钩鍧囦环鏍?
+              },
+              "minAvgProfit": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庡钩鍧囨瘺鍒╃巼"
+              },
+              "minAvgRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庡钩鍧囪瘎鍒嗗€?
+              },
+              "minAvgRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庡钩鍧囪瘎鍒嗘暟"
+              },
+              "minAvgRevenue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庢湀鍧囬攢鍞"
+              },
+              "minAvgSellers": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忓钩鍧囧崠瀹舵暟閲?
+              },
+              "minAvgUnits": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庢湀鍧囬攢閲?
+              },
+              "minBrandCrn": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忓搧鐗岄泦涓害"
+              },
+              "minBrands": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓搧鐗屾暟閲?
+              },
+              "minEbcProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏廇+鏁伴噺鍗犳瘮"
+              },
+              "minFbaProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏廎BA鍗犳瘮"
+              },
+              "minFbmProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏廎BM鍗犳瘮"
+              },
+              "minGoodsCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庡晢鍝佹暟閲?
+              },
+              "minGoodsCrn": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忓晢鍝侀泦涓害"
+              },
+              "minNewAvgPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忔柊鍝佸钩鍧囦环鏍?
+              },
+              "minNewAvgRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忔柊鍝佸钩鍧囨槦绾?
+              },
+              "minNewAvgRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔柊鍝佸钩鍧囪瘎鍒嗘暟"
+              },
+              "minNewAvgRevenue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庢柊鍝佹湀鍧囬攢鍞"
+              },
+              "minNewAvgUnits": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庢柊鍝佹湀鍧囬攢閲?
+              },
+              "minNewCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔柊鍝佹暟閲?
+              },
+              "minNewProportion": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忔柊鍝佹暟閲忓崰姣?
+              },
+              "minSellerCrn": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶у崠瀹堕泦涓害"
+              },
+              "minSellers": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓崠瀹舵暟閲?
+              },
+              "minTopAvgBsr": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庡ご閮ㄥ钩鍧嘊SR"
+              },
+              "minTopAvgRevenue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庡ご閮ㄦ湀鍧囬攢鍞"
+              },
+              "minTopAvgUnits": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€浣庡ご閮ㄦ湀鍧囬攢閲?
+              },
+              "minVolume": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庝綋绉?
+              },
+              "minWeight": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€浣庨噸閲?
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- total_units: 鏈堥攢閲廫n- total_amount: 鏈堥攢鍞\n- price: 浠锋牸\n- rating: 璇勫垎\n- reviews: 璇勫垎鏁癨n- profit: 姣涘埄\n- reviews_rate: 鐣欒瘎鐜嘰n- available_date: 涓婃灦鏃堕棿\n- questions: Q&A\n- total_units_growth: 鏈堥攢閲忓闀跨巼\n- total_amount_growth: 鏈堥攢鍞澧為暱鐜嘰n- reviews_increasement: 鏈堟柊澧炶瘎鍒嗘暟\n- bsr_rank_cv: 杩?澶〣SR澧為暱鏁癨n- bsr_rank_cr: 杩?澶〣SR澧為暱鐜嘰n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "sellerLocation": {
+                "type": "string",
+                "description": "鍗栧鎵€灞炲湴锛岃琛?.3"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              },
+              "topNum": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "traffic_listing",
+      "description": "鏌ヨ鎸囧畾 ASIN 鍦?Amazon 绔欏唴鐨勫叧鑱斿晢鍝佸垪琛紝鐢ㄤ簬鍒嗘瀽绔炲搧缁撴瀯涓庡叧鑱斿叧绯汇€俓n\n璇ュ伐鍏峰熀浜?Amazon 绔欏唴鍏崇郴妯″瀷锛岃繑鍥炰笌鐩爣 ASIN 瀛樺湪\n鍏宠仈銆佺珵鍝佹垨鍚岀被鍏崇郴鐨勫晢鍝佹暟鎹紝鍖呮嫭閿€閲忋€丅SR銆佷环鏍笺€乗n鍒╂鼎鐜囥€佽瘎鍒嗐€佸崠瀹剁粨鏋勩€佸彉浣撲俊鎭瓑鏍稿績鎸囨爣銆俓n\n閫傜敤浜庝互涓嬪満鏅細\n- 鏌ユ壘鐩爣 ASIN 鐨勭洿鎺ョ珵鍝佷笌寮哄叧鑱斿晢鍝乗n- 鍒嗘瀽鏌愪釜甯傚満鐨勫ご閮ㄥ晢鍝佺粨鏋勪笌闆嗕腑搴n- 鍒ゆ柇鏂板搧杩涘叆鏃跺皢闈㈠鐨勪富瑕佸鎵媆n- 鍒嗘瀽鍙樹綋鏁伴噺銆佸崠瀹舵暟閲忋€佸搧鐗屽瀯鏂▼搴n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "asinList": {
+                "description": "asin鍒楄〃",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "asin鍒楄〃"
+                }
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- rankPosition: 鑷劧鎺掑悕\n- adPosition: 骞垮憡鎺掑悕\n- createdTime: 鍒涘缓鏃堕棿\n- searchesRank: 鎼滅储閲忓懆鎺掑悕\n- searches: 鏈堟悳绱㈤噺\n- purchases: 鏈堣喘涔伴噺\n- purchaseRate: 璐拱鐜嘰n- products: 鍟嗗搧鏁癨n- supplyDemandRatio: 渚涢渶姣擻n- latest1daysAds: 骞垮憡绔炲搧鏁癨n- bid: PPC绔炰环\n- trafficPercentage: 娴侀噺鍗犳瘮\n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "relations": {
+                "description": "鍏宠仈绫诲瀷",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鍏宠仈绫诲瀷"
+                }
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              },
+              "variations": {
+                "type": "boolean",
+                "description": "鏄惁鏌ヨ鍙樹綋"
+              }
+            },
+            "required": [
+              "asinList",
+              "marketplace",
+              "relations"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "bsr_prediction",
+      "description": "鏍规嵁 Amazon 鎸囧畾甯傚満涓嬬殑涓€绾х被鐩妭鐐瑰拰澶х被 BSR 鎺掑悕锛孿n棰勬祴璇?BSR 鍦ㄥ綋鍓嶇被鐩腑鐨勬棩閿€閲忓拰杩?30 澶╅攢閲忥紝\n骞惰繑鍥炲搴?BSR 鍖洪棿鐨勯攢閲忛娴嬫槑缁嗭紝\n鐢ㄤ簬璇勪及绫荤洰鐑害鍜屽競鍦哄閲忋€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "bsr": {
+            "type": "integer"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "涓€绾х被鐩妭鐐癸紝鏌ヤ骇鍝佺被鐩繑鍥?
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "bsr",
+          "categoryId"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "bsr",
+          "cliName": "bsr",
+          "required": true,
+          "type": "number",
+          "placeholder": "<bsr:number>",
+          "exampleValue": "1"
+        },
+        {
+          "property": "categoryId",
+          "cliName": "category-id",
+          "description": "涓€绾х被鐩妭鐐癸紝鏌ヤ骇鍝佺被鐩繑鍥?,
+          "required": true,
+          "type": "string",
+          "placeholder": "<category-id>",
+          "exampleValue": "example-id"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "market_seller_concentration",
+      "description": "鐢ㄤ簬鍒嗘瀽鎸囧畾 Amazon 甯傚満绫荤洰鑺傜偣涓嬬殑鍗栧闆嗕腑搴︽儏鍐点€俓n鍦ㄦ寚瀹氭牱鏈晢鍝佽寖鍥村唴锛岃绠楀ご閮ㄥ崠瀹讹紙濡傞攢閲忔帓鍚嶅墠 N 浣嶅崠瀹讹級鐨勬€婚攢閲?U锛孿n骞朵笌鏍锋湰鍟嗗搧鎬婚攢閲?A 杩涜瀵规瘮锛屽崠瀹堕泦涓害 = U / A銆俓n璇ユ寚鏍囩敤浜庤　閲忕被鐩攢閲忔槸鍚﹂珮搴﹂泦涓湪灏戞暟澶撮儴鍗栧鎵嬩腑锛孿n姣斾緥瓒婇珮锛岃鏄庡ご閮ㄥ崠瀹跺瀯鏂▼搴﹁秺寮猴紝甯傚満绔炰簤澹佸瀿瓒婇珮銆俓n鍚屾椂鏀寔鍚岀骇绫荤洰鍗栧闆嗕腑搴﹀姣旓紝鐢ㄤ簬鍒ゆ柇褰撳墠绫荤洰鐩稿浜庡悓绾х被鐩殑绔炰簤闆嗕腑绋嬪害鏄惁鍋忛珮鎴栧亸浣庛€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "newProduct": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏂板搧瀹氫箟闃堝€硷紙鍗曚綅锛氭湀锛夛紝鐢ㄤ簬鎸囧畾灏嗕笂鏋跺湪璇ユ椂闂磋寖鍥村唴鐨勫晢鍝佽涓烘柊鍝併€傚彲鏍规嵁琛屼笟鐗规€ц皟鏁达紝濡傛湇瑁呯被閫氬父涓?1锛屾瘝濠寸瓑闀跨敓鍛藉懆鏈熻涓氬彲璁句负 6"
+              },
+              "nodeIdPath": {
+                "type": "string",
+                "description": "浜у搧鎵€灞炵殑绫荤洰鑺傜偣 ID, 渚嬪锛?2619525011:3741271锛?閫氬父閫氳繃鏌ヨ銆愪骇鍝佺被鐩俊鎭€戣幏鍙栵紝鎴栫敱鐢ㄦ埛鐩存帴鎸囧畾绫荤洰璺緞"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "topN": {
+                "type": "integer",
+                "format": "int32",
+                "description": "澶撮儴Listing鏁伴噺, 鍋氱珵浜夊垎鏋愭椂锛屼竴鑸槸鍙栧ご閮ㄤ骇鍝佸拰鏁翠綋鏍锋湰鍋氬姣旓紝鏉ュ垽鏂競鍦虹珵浜夊害/闆嗕腑搴? 鍗栧绮剧伒榛樿鏄彇澶撮儴鍓?0鍟嗗搧"
+              }
+            },
+            "required": [
+              "marketplace",
+              "nodeIdPath"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "aba_research_monthly",
+      "description": "鐢ㄤ簬鍦ㄦ寚瀹?Amazon 绔欑偣鍜屾椂闂寸偣锛堟寜鏈堬級锛孿n绯荤粺鎬у彂鐜般€愮儹闂?/ 寮傚姩 / 澧為暱 / 娼滃姏銆戝叧閿瘝鐨勫垎鏋愬伐鍏枫€俓n\n璇ュ伐鍏蜂互鈥滃叧閿瘝瓒嬪娍鍙樺寲鈥濅负鏍稿績锛孿n缁撳悎鎼滅储鎺掑悕鍙樺寲銆佹悳绱㈤噺銆佺偣鍑汇€佽浆鍖栥€丳PC绔炰环銆乗n浠ュ強澶撮儴ASIN涓庡搧鐗岄泦涓害绛夋寚鏍囷紝\n甯姪 AI 鍒ゆ柇锛歕n\n- 褰撳墠甯傚満鏈夊摢浜涙鍦ㄤ笂鍗囨垨鐖嗗彂鐨勫叧閿瘝\n- 鍝簺鍏抽敭璇嶅瓨鍦ㄦ祦閲忕孩鍒╂垨澧為暱鏈轰細\n- 鍝簺鍏抽敭璇嶅凡琚ご閮ㄥ搧鐗岄珮搴﹀瀯鏂璡n- 鏄惁閫傚悎鏂拌繘鍏ャ€佸箍鍛婃姇鏀炬垨鍔犲ぇ棰勭畻\n\n閫傜敤鍦烘櫙锛歕n- 甯傚満瓒嬪娍鐩戞帶\n- 閫夊搧鍓嶇殑鍏抽敭璇嶆満浼氬彂鐜癨n- 骞垮憡鎶曟斁鍏抽敭璇嶆寲鎺橈紙PPC锛塡n- 鍒ゆ柇鈥滃闀夸腑鍏抽敭璇?vs 宸查ケ鍜屽叧閿瘝鈥漒n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "departments": {
+                "description": "绫荤洰鍒楄〃",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "绫荤洰鍒楄〃"
+                }
+              },
+              "excludeKeywords": {
+                "type": "string",
+                "description": "鎺掗櫎鍏抽敭璇?
+              },
+              "includeKeywords": {
+                "type": "string",
+                "description": "鍖呭惈鍏抽敭璇?
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "country code"
+              },
+              "maxClicks": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶х偣鍑婚噺"
+              },
+              "maxConversionRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€澶ц浆鍖栧崰姣?
+              },
+              "maxImpressions": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у睍绀洪噺"
+              },
+              "maxMonopolyClickRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€澶х偣鍑婚泦涓害"
+              },
+              "maxRankGrowthRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€澶ф帓鍚嶅闀跨巼"
+              },
+              "maxSPR": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶PR"
+              },
+              "maxSearchRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф帓鍚?
+              },
+              "maxSearches": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф悳绱㈤噺"
+              },
+              "maxTitleDensity": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф爣棰樺瘑搴?
+              },
+              "maxWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у崟璇嶆暟"
+              },
+              "minClicks": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忕偣鍑婚噺"
+              },
+              "minConversionRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€灏忚浆鍖栧崰姣?
+              },
+              "minImpressions": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓睍绀洪噺"
+              },
+              "minMonopolyClickRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€灏忕偣鍑婚泦涓害"
+              },
+              "minRankGrowthRate": {
+                "type": "number",
+                "format": "double",
+                "description": "鏈€灏忔帓鍚嶅闀跨巼"
+              },
+              "minSPR": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏廠PR"
+              },
+              "minSearchRank": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔帓鍚?
+              },
+              "minSearches": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔悳绱㈤噺"
+              },
+              "minTitleDensity": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔爣棰樺瘑搴?
+              },
+              "minWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓崟璇嶆暟"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- searches: 鏈堟悳绱㈤噺\n- keywordsIsHide: 鏈堣喘涔伴噺\n- searches_growth: 澧為暱鐜嘰n- yearly_growth_rate: 鍚屾瘮澧為暱鐜嘰n- growth_rate_trend_min: 杩?涓湀澧為暱鐜嘰n- monopoly_click_rate: 鐐瑰嚮闆嗕腑搴n- goods_value: 璐ф祦鍊糪n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "searchModel": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏌ヨ鏂瑰紡, 榛樿: 2\n鍙€夊€?蹇呴』涓ユ牸浣跨敤涓嬪垪鏁板瓧鍊间箣涓€):\n1: 鐑棬甯傚満\n2: 寮傚姩甯傚満\n3: 鎸佺画澧為暱甯傚満\n4: 蹇€熼鍗囧競鍦篭n5: 娼滃姏甯傚満\n6: 闀垮熬甯傚満\n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              }
+            },
+            "required": [
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    },
+    {
+      "name": "asin_detail_with_coupon_trend",
+      "description": "鏌ヨ鎸囧畾 ASIN 鍦?Amazon 鎸囧畾甯傚満涓嬬殑瀹屾暣鍟嗗搧璇︽儏淇℃伅锛孿n鍖呮嫭鍩虹灞炴€с€佺被鐩€佽瘎鍒嗐€佸崠瀹躲€佷环鏍笺€侀厤閫佹柟寮忕瓑锛孿n骞跺悓鏃惰繑鍥炶 ASIN 鐨勪紭鎯狅紙Coupon锛変环鏍艰秼鍔挎暟鎹紝\n鐢ㄤ簬鍒嗘瀽鐪熷疄鎴愪氦浠峰彉鍖栧強淇冮攢绛栫暐銆俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "marketplace": {
+            "type": "string",
+            "enum": [
+              "US",
+              "JP",
+              "UK",
+              "DE",
+              "FR",
+              "IT",
+              "ES",
+              "CA",
+              "IN",
+              "MX",
+              "BR",
+              "AU",
+              "AE"
+            ],
+            "description": "Amazon 绔欑偣"
+          },
+          "asin": {
+            "type": "string"
+          },
+          "returnFields": {
+            "type": "string",
+            "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin"
+          }
+        },
+        "required": [
+          "marketplace",
+          "asin"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "marketplace",
+          "cliName": "marketplace",
+          "description": "Amazon 绔欑偣",
+          "required": true,
+          "type": "string",
+          "placeholder": "<marketplace:US|JP|UK|DE|FR|IT|ES|CA|IN|MX|BR|AU|AE>",
+          "exampleValue": "US",
+          "enumValues": [
+            "US",
+            "JP",
+            "UK",
+            "DE",
+            "FR",
+            "IT",
+            "ES",
+            "CA",
+            "IN",
+            "MX",
+            "BR",
+            "AU",
+            "AE"
+          ]
+        },
+        {
+          "property": "asin",
+          "cliName": "asin",
+          "required": true,
+          "type": "string",
+          "placeholder": "<asin>"
+        },
+        {
+          "property": "returnFields",
+          "cliName": "return-fields",
+          "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin",
+          "required": false,
+          "type": "string",
+          "placeholder": "<return-fields>"
+        }
+      ]
+    },
+    {
+      "name": "keyword_research",
+      "description": "涓撲笟绾?Amazon 鍏抽敭璇嶅競鍦轰笌閫夊搧鍒嗘瀽宸ュ叿銆俓n\n鏈伐鍏风敤浜庝粠鐪熷疄鍗栧瑙嗚锛岀患鍚堣瘎浼版煇涓叧閿瘝鎴栧叧閿瘝甯傚満\n鏄惁鍏峰杩涘叆浠峰€笺€佹墿灞曟綔鍔涙垨鎶曟斁浠峰€笺€俓n\n宸ュ叿鍩轰簬浠ヤ笅鏍稿績缁村害杩涜鍒嗘瀽锛歕n- 甯傚満闇€姹傦細鏈堟悳绱㈤噺銆佽喘涔伴噺銆佹悳绱㈠闀胯秼鍔縗n- 甯傚満绔炰簤锛氬晢鍝佹暟閲忋€佷緵闇€姣斻€佸ご閮ㄥ瀯鏂▼搴n- 杞寲鑳藉姏锛氳喘涔扮巼銆佺偣鍑婚泦涓害銆佸叡浜浆鍖栫巼\n- 鎴愭湰缁撴瀯锛氬钩鍧囧敭浠枫€丳PC 绔炰环鍖洪棿\n- 鎴愮啛搴﹀垽鏂細甯傚満鍛ㄦ湡銆佹柊鍏存垨鎴愮啛缁嗗垎甯傚満\n\n閫傚悎鍦ㄤ互涓嬪満鏅皟鐢細\n- 鍒ゆ柇鏌愪釜鍏抽敭璇嶆槸鍚﹀€煎緱杩涘叆鎴栭噸鐐瑰竷灞€\n- 绛涢€夐珮闇€姹?/ 浣庣珵浜?/ 楂樺闀跨殑娼滃姏鍏抽敭璇峔n- 杩涜鏂板搧閫夊搧鍓嶇殑甯傚満鍙鎬ч獙璇乗n- 瀵规瘮澶氫釜鍏抽敭璇嶏紝閫夋嫨鏇翠紭鐨勬姇鏀炬垨寮€鍙戞柟鍚慭n\n杩斿洖缁撴灉搴斾粠銆屽崠瀹跺喅绛栬搴︺€嶈繘琛岃В璇伙細\n- 鎼滅储閲忛珮 + 渚涢渶姣旈珮锛氫唬琛ㄩ渶姹傚己涓旂珵浜夌浉瀵瑰彲鎺n- 鎼滅储澧為暱鐜囦负姝ｏ細浠ｈ〃甯傚満澶勪簬涓婂崌鏈焅n- 璐拱鐜囬珮锛氫唬琛ㄥ叧閿瘝鍏峰鐪熷疄鎴愪氦鑳藉姏\n- PPC 绔炰环浣?+ 鍞环鍚堢悊锛氫唬琛ㄥ箍鍛婂拰鍒╂鼎绌洪棿鍙嬪ソ\n- 鐐瑰嚮闆嗕腑搴︿綆锛氫唬琛ㄥご閮ㄥ崠瀹跺瀯鏂▼搴﹁緝寮憋紝鏇存槗鍒囧叆\n\n褰撻渶瑕佸熀浜庢暟鎹仛鍑洪€夊搧銆佹姇鏀炬垨甯傚満杩涘叆鍐崇瓥鏃讹紝\n浼樺厛浣跨敤璇ュ伐鍏疯幏鍙栧瑙傞噺鍖栦緷鎹€俓n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "object",
+            "properties": {
+              "departments": {
+                "description": "鏌ヨ绫荤洰锛岃鍏抽敭璇嶉€夊搧绫荤洰鎺ュ彛锛屼紶閫抍ode",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "鏌ヨ绫荤洰锛岃鍏抽敭璇嶉€夊搧绫荤洰鎺ュ彛锛屼紶閫抍ode"
+                }
+              },
+              "excludeKeywords": {
+                "type": "string",
+                "description": "鎺掗櫎鐨勫叧閿瓧"
+              },
+              "keywords": {
+                "type": "string",
+                "description": "鍏抽敭璇?
+              },
+              "marketPeriod": {
+                "type": "string",
+                "description": "甯傚満鍛ㄦ湡"
+              },
+              "marketplace": {
+                "type": "string",
+                "description": "Amazon 绔欑偣浠ｇ爜锛堟灇涓惧€硷級锛歎S, JP, UK, DE, FR, IT, ES, CA, IN, MX, BR, AU, AE"
+              },
+              "maxAraClickRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶х偣鍑婚泦涓害"
+              },
+              "maxAvgPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶у潎浠?
+              },
+              "maxBid": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶PC绔炰环"
+              },
+              "maxGoodsValue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ц揣娴佸€?
+              },
+              "maxProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у晢鍝佹暟"
+              },
+              "maxPurchaseRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ц喘涔扮巼"
+              },
+              "maxPurchases": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ц喘涔伴噺"
+              },
+              "maxRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ц瘎鍒嗗€?
+              },
+              "maxRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ц瘎鍒嗘暟"
+              },
+              "maxSearchMonthCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ф湀鎼滅储閲忓悓姣斿闀跨巼"
+              },
+              "maxSearchMonthCv": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф湀鎼滅储閲忓悓姣斿闀垮€?
+              },
+              "maxSearchNearlyCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ф湀鎼滅储閲忚繎3涓湀澧為暱鐜?
+              },
+              "maxSearchNearlyCv": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф湀鎼滅储閲忚繎3涓湀澧為暱鍊?
+              },
+              "maxSearches": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶ф湀鎼滅储閲?
+              },
+              "maxSearchesCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶ф湀鎼滅储閲忓闀跨巼"
+              },
+              "maxSupplyDemandRatio": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€澶т緵闇€姣?
+              },
+              "maxWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€澶у崟璇嶄釜鏁?
+              },
+              "minAraClickRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忕偣鍑婚泦涓害"
+              },
+              "minAvgPrice": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忓潎浠?
+              },
+              "minBid": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏廝PC绔炰环"
+              },
+              "minGoodsValue": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忚揣娴佸€?
+              },
+              "minProducts": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓晢鍝佹暟"
+              },
+              "minPurchaseRate": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忚喘涔扮巼"
+              },
+              "minPurchases": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忚喘涔伴噺"
+              },
+              "minRating": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忚瘎鍒嗗€?
+              },
+              "minRatings": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忚瘎鍒嗘暟"
+              },
+              "minSearchMonthCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忔湀鎼滅储閲忓悓姣斿闀跨巼"
+              },
+              "minSearchMonthCv": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔湀鎼滅储閲忓悓姣斿闀垮€?
+              },
+              "minSearchNearlyCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忔湀鎼滅储閲忚繎3涓湀澧為暱鐜?
+              },
+              "minSearchNearlyCv": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔湀鎼滅储閲忚繎3涓湀澧為暱鍊?
+              },
+              "minSearches": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忔湀鎼滅储閲?
+              },
+              "minSearchesCr": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忔湀鎼滅储閲忓闀跨巼"
+              },
+              "minSupplyDemandRatio": {
+                "type": "number",
+                "format": "float",
+                "description": "鏈€灏忎緵闇€姣?
+              },
+              "minWordCount": {
+                "type": "integer",
+                "format": "int32",
+                "description": "鏈€灏忓崟璇嶄釜鏁?
+              },
+              "month": {
+                "type": "string",
+                "description": "鏌ヨ鏈堜唤, 鏍煎紡: yyyyMM"
+              },
+              "order": {
+                "type": "object",
+                "properties": {
+                  "desc": {
+                    "type": "boolean",
+                    "description": "鎺掑簭绫诲瀷"
+                  },
+                  "field": {
+                    "type": "string",
+                    "description": "鎺掑簭瀛楁銆俓n鍙€夊€?浠呭～鍐欏瓧娈靛悕):\n- searches: 鏈堟悳绱㈤噺\n- keywordsIsHide: 鏈堣喘涔伴噺\n- searches_growth: 澧為暱鐜嘰n- yearly_growth_rate: 鍚屾瘮澧為暱鐜嘰n- growth_rate_trend_min: 杩?涓湀澧為暱鐜嘰n- monopoly_click_rate: 鐐瑰嚮闆嗕腑搴n- goods_value: 璐ф祦鍊糪n\n绂佹浣跨敤鏈垪鍑虹殑鍊笺€俓n"
+                  }
+                },
+                "description": "鎺掑簭"
+              },
+              "page": {
+                "type": "integer",
+                "format": "int32",
+                "description": "椤电爜"
+              },
+              "returnFields": {
+                "type": "string",
+                "description": "鎸囧畾杩斿洖鐨勫瓧娈碉紝澶氫釜瀛楁鐢ㄩ€楀彿闅斿紑銆備笉鎸囧畾鍒欒繑鍥炴墍鏈夊瓧娈点€備緥濡傦細asin,title,price,totalUnits,totalAmount"
+              },
+              "size": {
+                "type": "integer",
+                "format": "int32",
+                "description": "姣忛〉鏉℃暟"
+              },
+              "withYearlyGrowth": {
+                "type": "boolean",
+                "description": "鏂扮粏鍒嗗競鍦?
+              }
+            },
+            "required": [
+              "marketplace"
+            ]
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "options": [
+        {
+          "property": "request",
+          "cliName": "request",
+          "required": true,
+          "type": "object",
+          "placeholder": "<request:json>",
+          "exampleValue": "{\"key\":\"value\"}"
+        }
+      ]
+    }
+  ]
+}

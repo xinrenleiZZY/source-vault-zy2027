@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "group": {
+    "legalName": "汇挚鑫集团",
+    "shortName": "汇挚鑫",
+    "abbreviation": "HZX",
+    "englishName": "HZX Group"
+  },
+  "portal": {
+    "displayName": "汇挚鑫企业应用门户",
+    "shellName": "汇挚鑫企业门户",
+    "productName": "企业应用门户",
+    "englishName": "UNIFIED APPLICATION PORTAL",
+    "editionLabel": "Zenyth · Portal V1.0",
+    "nodeLabel": "HZX-01",
+    "buildLabel": "BUILD 2026.11",
+    "browserTitle": "汇挚鑫企业应用门户 · Portal",
+    "description": "企业内部应用统一入口门户",
+    "apiTitle": "汇挚鑫企业应用门户 API",
+    "apiDocTitle": "企业应用门户 API 文档",
+    "copyright": "© IT · 汇挚鑫企业应用门户",
+    "developerCredit": "</> IT · HZX-钟元",
+    "developerWatermark": "HZX_DEVELOPER"
+  },
+  "messaging": {
+    "emailSenderName": "企业应用门户",
+    "emailSubjectPrefix": "企业应用门户",
+    "notificationPrefix": "企业应用门户"
+  },
+  "assets": {
+    "logoObject": "portal/branding/hzx-01-384.webp",
+    "logoFallback": "/hzx-01-384.webp",
+    "logoAlt": "汇挚鑫企业门户 Logo"
+  }
+}

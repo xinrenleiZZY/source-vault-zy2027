@@ -1,0 +1,34 @@
+{
+  "id": "product-design-reminder",
+  "legacy_ids": ["product-reminder"],
+  "name": "产品部设计跟进提醒",
+  "department": "产品部",
+  "version": "1.0.0",
+  "api_version": "v1",
+  "health": "/health",
+  "meta": "/meta",
+  "pages": [
+    { "id": "overview", "label": "提醒概览", "path": "/product", "icon": "📢" },
+    { "id": "logs", "label": "任务日志", "path": "/product/logs", "icon": "📜" },
+    { "id": "schedules", "label": "定时设置", "path": "/product/schedules", "icon": "⏰" },
+    { "id": "persons", "label": "人员管理", "path": "/product/persons", "icon": "👥" },
+    { "id": "group-chats", "label": "群聊管理", "path": "/product/group-chats", "icon": "💬" },
+    { "id": "design-checks", "label": "设计确认统计", "path": "/product/design-checks", "icon": "✅" },
+    { "id": "abnormal", "label": "异常任务清单", "path": "/product/abnormal", "icon": "📋" },
+    { "id": "data", "label": "数据中心", "path": "/product/data", "icon": "📈" },
+    { "id": "config", "label": "配置中心", "path": "/product/config", "icon": "⚙️" }
+  ],
+  "tasks": [
+    { "id": "design-check-send", "name": "每日设计确认发卡", "trigger_type": "cron", "cron": "0 9 * * 1-5", "page_path": "/product/design-checks" },
+    { "id": "design-check-summary", "name": "设计确认未回复汇总", "trigger_type": "cron", "cron": "30 9 * * 1-5", "page_path": "/product/design-checks" },
+    { "id": "abnormal-report", "name": "设计异常任务清单", "trigger_type": "cron", "cron": "0 8 * * 4", "page_path": "/product/abnormal" }
+  ],
+  "ui": { "mode": "platform" },
+  "capabilities": [
+    "persons.manage",
+    "schedules.manage",
+    "reminders.trigger",
+    "logs.read",
+    "abnormal.report"
+  ]
+}

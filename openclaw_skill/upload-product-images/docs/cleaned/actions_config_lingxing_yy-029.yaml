@@ -1,0 +1,39 @@
+page_url: "https://huizhixin.lingxing.com/login"
+close_browser: false
+actions:
+  - index: 0
+    step_name: "点击账号登录"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 2.0
+      wait_strategy: timeout
+  - index: 1
+    step_name: "输入账号"
+    action:
+      type: fill
+      on_not_found: skip
+      wait_before: 0.5
+      wait_after: 0.5
+      wait_strategy: timeout
+      value: "${PHONE}"
+      clear_first: true
+  - index: 2
+    step_name: "输入密码"
+    action:
+      type: fill
+      on_not_found: skip
+      wait_before: 0.5
+      wait_after: 0.5
+      wait_strategy: timeout
+      value: "${PASSWORD}"
+      clear_first: true
+  - index: 3
+    step_name: "点击登录按钮"
+    action:
+      type: click
+      on_not_found: fail
+      wait_before: 0.5
+      wait_after: 3.0
+      wait_strategy: timeout

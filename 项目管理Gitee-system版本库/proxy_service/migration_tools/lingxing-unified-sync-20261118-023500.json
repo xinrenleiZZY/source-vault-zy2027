@@ -1,0 +1,99 @@
+{
+  "schema": "lingxing-account-migration-v1",
+  "exported_at": "2026-11-17T23:35:00-03:00",
+  "account_count": 7,
+  "current_username": "xiazhanggui",
+  "accounts": [
+    {
+      "username": "xiazhanggui-1",
+      "company_id": "90136117059997696",
+      "uid": "11573526",
+      "zid": "1",
+      "token": "9a03IliCYNqN51qYLPlLKAFTubyESEppuqELRvQkrcIYOjGxPEXn88x9FPoCpfTXL8lb4f2rsLCH7fO3GebOPBdwtIFxIT/JPtK+6V2Mru8a4U2gJyUYLCZ9j3F8aOMieuZWHO0UoUvQMjPzt6RGxmZ1b20",
+      "bound_at": "2026-11-17T23:23:48-03:00",
+      "mfa": {
+        "secret": "TGPJ6SDXBMJCH3UPHXMYOBY5EAJMGGW3",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktMQ=="
+    },
+    {
+      "username": "xiazhanggui-2",
+      "company_id": "90136117059997696",
+      "uid": "11573530",
+      "zid": "1",
+      "token": "8ddbJt/YZGBFh1pbCo5wZYe+zIBsvDCJl79wquPuecDv7drzPe/bJQImJGQsuu9Aq/5EIM58OftavHAQFmWF1+17VSLsYOMS/LLTE9RM+7M4n7k5nF439cuwh/Dc2UZNjoqeCGwu8l8GBOfw4QqsMS2CouI",
+      "bound_at": "2026-11-17T23:25:25-03:00",
+      "mfa": {
+        "secret": "4YYZO56VLSCHCF54KX3FBSKDJ6QWXCGL",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktMg=="
+    },
+    {
+      "username": "xiazhanggui-3",
+      "company_id": "90136117059997696",
+      "uid": "11573532",
+      "zid": "1",
+      "token": "fcc6Kp8u8fEcS7dz/APFtFWN19yzWHI1rbvkb/oWcWB4F4l7xeVB+lYLTYCuEINui+Or+7lI/W4PBa+cRJPVvwXtTCQQ1Nz8AuC22esbjzcTSl67CnHVl18/UB/jxZykN/d4Gxtx1vfFCNQlwChs8R/ZK40",
+      "bound_at": "2026-11-17T23:27:01-03:00",
+      "mfa": {
+        "secret": "W62ANEWKDZU2OUQBWPPZ5TYXTQY2R6QO",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktMw=="
+    },
+    {
+      "username": "xiazhanggui-4",
+      "company_id": "90136117059997696",
+      "uid": "11573535",
+      "zid": "1",
+      "token": "6cc8n6Pucr8EJIYxNprBSKEdGRInV8QvlqWAp9mudwhZCkSduwrdVEHX0RASIdqyBipwVuKqzxV4yolZuUnz7sIv+99U1g47RNukX53kpU16Z//jozt65OQucxuzy6EPmP1AoO5Sj3YCB6lcNqi6S8m7+xw",
+      "bound_at": "2026-11-17T23:28:38-03:00",
+      "mfa": {
+        "secret": "GBN5S2FVCCFL22O663SXUEIARCTQRA4Z",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktNA=="
+    },
+    {
+      "username": "xiazhanggui-6",
+      "company_id": "90136117059997696",
+      "uid": "11573539",
+      "zid": "1",
+      "token": "b9cfNCoEQc9DJrPhrea1e7fStbzidnrt7xdn15461twssLfKT9LI1pF7gjxsLNOgz8fpZ763OPIJi2TQgAwS/tvvEvlz/4PT2aH1BS7NkRh21JHZcLmkUeK970pm2DQz7vaU820KZ2M01/M+lExcf5sbOWY",
+      "bound_at": "2026-11-17T23:31:53-03:00",
+      "mfa": {
+        "secret": "JLWJQNBST5CKCRMAZD4IUYYMIIODI3LC",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktNg=="
+    },
+    {
+      "username": "xiazhanggui",
+      "company_id": "90136117059997696",
+      "uid": "11054904",
+      "zid": "1",
+      "token": "9ed15V0likAdSPsFcT1YWyX+bzVog1Oz15+kz51Sv3FyrNxC1LZVdwbWUIHwBx0kvB3AqQnzpzIcIBe5OUFmmupjovtqki6QYAHk9dc2cqohrlD6x9w5hTz/4Ol8kEOkDwQXHeUnVTmeJSfLCxCc4r+Dq98",
+      "bound_at": "2026-11-17T23:22:11-03:00",
+      "mfa": {
+        "secret": "I7JTU33M5J45W3QFC7FTGTUISIN7OXYI",
+        "algorithm": "SHA1"
+      },
+      "_pw": "MTIzYW1hem9uYy4="
+    },
+    {
+      "username": "xiazhanggui5",
+      "company_id": "90136117059997696",
+      "uid": "11573537",
+      "zid": "1",
+      "token": "fdb8OgBK05mtgyxxcTE/F9tjQvTUCP32DcCVSvKjJOXzXUdsAgveqd88qDHBQf7nALlFPR8Y0R9lhIPittPME7yc/hP63H3pYcgV2nBiNUiD5NcLa6Jp/HMGJMiIIXWcUYoYMhtX2QUcTl9sHgyxrpXdbEE",
+      "bound_at": "2026-11-17T23:30:16-03:00",
+      "mfa": {
+        "secret": "E42ROF74XETEFNGMPCDFLR7LDSIJ3V6U",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktNQ=="
+    }
+  ]
+}

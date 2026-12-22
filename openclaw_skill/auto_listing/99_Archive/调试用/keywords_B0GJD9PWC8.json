@@ -1,0 +1,776 @@
+{
+  "query_context": {
+    "asin": "B0GJD9PWC8",
+    "time_type": "latelyDay",
+    "time_value": "30",
+    "listing_search": false
+  },
+  "summary": {
+    "total_keywords_in_period": 1122,
+    "top_keywords_analyzed": 30
+  },
+  "primary_signals": {
+    "declining": [
+      {
+        "keyword": "250th anniversary banner",
+        "traffic_share": 0.0159,
+        "contri_change": -0.0013,
+        "contri_severity": "stable",
+        "keyword_health": "at_risk",
+        "organic_rank": "p1,2/48",
+        "sp_rank": null,
+        "rank_evolution": "volatile",
+        "traffic_dependency": "natural_dominant"
+      }
+    ],
+    "gaining": [
+      {
+        "keyword": "250 anniversary usa flag",
+        "traffic_share": 0.1838,
+        "contri_change": 0.1719,
+        "contri_severity": "growing",
+        "organic_rank": "p1,5/48",
+        "sp_rank": "p1,11/12",
+        "rank_evolution": "gap_detected",
+        "gap_severity": "moderate"
+      },
+      {
+        "keyword": "250 anniversary usa merchandise",
+        "traffic_share": 0.1376,
+        "contri_change": 0.1577,
+        "contri_severity": "growing",
+        "organic_rank": "p1,5/48",
+        "sp_rank": "p1,9/12",
+        "rank_evolution": "gap_detected",
+        "gap_severity": "severe"
+      },
+      {
+        "keyword": "250th anniversary decorations",
+        "traffic_share": 0.0852,
+        "contri_change": 0.0865,
+        "contri_severity": "growing",
+        "organic_rank": "p1,2/48",
+        "sp_rank": null,
+        "rank_evolution": "volatile"
+      }
+    ],
+    "rank_gaps": [
+      {
+        "keyword": "250 anniversary usa flag",
+        "traffic_share": 0.1838,
+        "contri_change": 0.1719,
+        "contri_severity": "growing",
+        "organic_rank": "p1,5/48",
+        "sp_rank": "p1,11/12",
+        "gap_severity": "moderate",
+        "traffic_dependency": "natural_dominant",
+        "keyword_health": "volatile"
+      },
+      {
+        "keyword": "250 anniversary usa merchandise",
+        "traffic_share": 0.1376,
+        "contri_change": 0.1577,
+        "contri_severity": "growing",
+        "organic_rank": "p1,5/48",
+        "sp_rank": "p1,9/12",
+        "gap_severity": "severe",
+        "traffic_dependency": "natural_dominant",
+        "keyword_health": "volatile"
+      },
+      {
+        "keyword": "america 250 decorations",
+        "traffic_share": 0.0347,
+        "contri_change": 0.0396,
+        "contri_severity": "growing",
+        "organic_rank": "p1,4/48",
+        "sp_rank": null,
+        "gap_severity": "mild",
+        "traffic_dependency": "natural_dominant",
+        "keyword_health": "at_risk"
+      }
+    ]
+  },
+  "secondary_signals": {
+    "count": 38,
+    "hint": "还有 38 个次级信号词未展示（含 ↑250th anniversary flag、↑250 anniversary usa、↑america 250 decorations 等），需要查看吗？",
+    "keywords": [
+      "↑250th anniversary flag",
+      "↑250 anniversary usa",
+      "↑america 250 decorations",
+      "↑usa 250th anniversary merchandise",
+      "↑250 anniversary usa banner",
+      "↑usa 250th anniversary flag",
+      "↑250th anniversary usa",
+      "↑250 year american anniversary flag",
+      "↑250 anniversary usa decorations",
+      "↑250th anniversary",
+      "↑usa 250th anniversary",
+      "↑250 banner",
+      "↑america 250",
+      "↑250 anniversary banner",
+      "↑4th of july decorations outdoor",
+      "↑america 250 flag",
+      "↑250 flag",
+      "↑250th anniversary usa shirt",
+      "↑250 anniversary flag",
+      "↑250 anniversary banners for outside",
+      "↑250 anniversary bunting",
+      "↑250 anniversary usa garden flag",
+      "↑bunting flags outdoor",
+      "↑250th banner",
+      "↑american 250th anniversary flag",
+      "↑250 anniversary usa bunting",
+      "⚠usa 250th anniversary merchandise",
+      "⚠250 anniversary usa decorations",
+      "⚠250th anniversary usa",
+      "⚠250th anniversary",
+      "⚠america 250",
+      "⚠4th of july decorations outdoor",
+      "⚠america 250 flag",
+      "⚠250 flag",
+      "⚠250 anniversary flag",
+      "⚠250th anniversary usa shirt",
+      "⚠bunting flags outdoor",
+      "⚠250 anniversary usa garden flag"
+    ]
+  },
+  "top_keywords": [
+    {
+      "keyword": "250 anniversary usa flag",
+      "traffic_share": 0.1838,
+      "contri_change": 0.1719,
+      "contri_severity": "growing",
+      "natural_ratio": 0.96,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,5/48",
+      "sp_rank": "p1,11/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "recSp"
+      ],
+      "top3_click_share": 0.13,
+      "top3_conversion_share": 0.06,
+      "search_volume": 180066,
+      "aba_rank": 5771,
+      "cpc_median": 1.09,
+      "sp_campaign_id": "A0333001224LY59FDVME2",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "moderate",
+      "keyword_health": "volatile"
+    },
+    {
+      "keyword": "250 anniversary usa merchandise",
+      "traffic_share": 0.1376,
+      "contri_change": 0.1577,
+      "contri_severity": "growing",
+      "natural_ratio": 0.98,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,5/48",
+      "sp_rank": "p1,9/12",
+      "channel_coverage": [
+        "nf",
+        "sp"
+      ],
+      "top3_click_share": 0.25,
+      "top3_conversion_share": 0.01,
+      "search_volume": 241036,
+      "aba_rank": 3577,
+      "cpc_median": 0.38,
+      "sp_campaign_id": "A02907692V0IYDEOIJXH9",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "volatile"
+    },
+    {
+      "keyword": "250th anniversary decorations",
+      "traffic_share": 0.0852,
+      "contri_change": 0.0865,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,2/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.13,
+      "top3_conversion_share": 0.09,
+      "search_volume": 15535,
+      "aba_rank": 92406,
+      "cpc_median": 0.4,
+      "rank_evolution": "volatile",
+      "keyword_health": "at_risk"
+    },
+    {
+      "keyword": "250th anniversary flag",
+      "traffic_share": 0.0616,
+      "contri_change": 0.0605,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,2/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.17,
+      "top3_conversion_share": 0.09,
+      "search_volume": 28747,
+      "aba_rank": 47731,
+      "cpc_median": 0.92,
+      "rank_evolution": "volatile",
+      "keyword_health": "at_risk"
+    },
+    {
+      "keyword": "250 anniversary usa banner",
+      "traffic_share": 0.0421,
+      "contri_change": 0.0333,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,1/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.31,
+      "top3_conversion_share": 0.06,
+      "search_volume": 15272,
+      "aba_rank": 94062,
+      "cpc_median": 0.79,
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 anniversary usa",
+      "traffic_share": 0.0392,
+      "contri_change": 0.0445,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,2/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.3,
+      "top3_conversion_share": 0.02,
+      "search_volume": 8464,
+      "aba_rank": 174943,
+      "cpc_median": 0.54,
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "america 250 decorations",
+      "traffic_share": 0.0347,
+      "contri_change": 0.0396,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,4/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.12,
+      "top3_conversion_share": 0.06,
+      "search_volume": 16954,
+      "aba_rank": 84293,
+      "cpc_median": 0.6,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "mild",
+      "keyword_health": "at_risk"
+    },
+    {
+      "keyword": "usa 250th anniversary merchandise",
+      "traffic_share": 0.031,
+      "contri_change": 0.0356,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,8/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.21,
+      "top3_conversion_share": 0.01,
+      "search_volume": 62414,
+      "aba_rank": 19191,
+      "cpc_median": 0.96,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "usa 250th anniversary flag",
+      "traffic_share": 0.0177,
+      "contri_change": 0.0151,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,2/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.15,
+      "top3_conversion_share": 0.07,
+      "search_volume": 11202,
+      "aba_rank": 130670,
+      "cpc_median": 1.06,
+      "rank_evolution": "volatile",
+      "keyword_health": "at_risk"
+    },
+    {
+      "keyword": "250th anniversary banner",
+      "traffic_share": 0.0159,
+      "contri_change": -0.0013,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,2/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.19,
+      "top3_conversion_share": 0.08,
+      "search_volume": 9505,
+      "aba_rank": 155020,
+      "cpc_median": 0.79,
+      "rank_evolution": "volatile",
+      "keyword_health": "at_risk"
+    },
+    {
+      "keyword": "250 anniversary usa decorations",
+      "traffic_share": 0.0114,
+      "contri_change": 0.0109,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,4/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.17,
+      "top3_conversion_share": 0.03,
+      "search_volume": 13020,
+      "aba_rank": 111424,
+      "cpc_median": 0.83,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "mild",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250th anniversary usa",
+      "traffic_share": 0.0108,
+      "contri_change": 0.0117,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,3/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.32,
+      "top3_conversion_share": 0.02,
+      "search_volume": 8388,
+      "aba_rank": 176580,
+      "cpc_median": 0.75,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "mild",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 year american anniversary flag",
+      "traffic_share": 0.0105,
+      "contri_change": 0.0111,
+      "contri_severity": "growing",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,7/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.17,
+      "top3_conversion_share": 0.11,
+      "search_volume": 22429,
+      "aba_rank": 62504,
+      "cpc_median": 1.16,
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250th anniversary",
+      "traffic_share": 0.0096,
+      "contri_change": 0.0101,
+      "contri_severity": "growing",
+      "natural_ratio": 0.92,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,1/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.29,
+      "top3_conversion_share": 0.01,
+      "search_volume": 12914,
+      "aba_rank": 112411,
+      "cpc_median": 0.97,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "moderate",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 banner",
+      "traffic_share": 0.009,
+      "contri_change": 0.0094,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,13/48",
+      "sp_rank": "p2,11/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "recSp"
+      ],
+      "top3_click_share": 0.21,
+      "top3_conversion_share": 0.11,
+      "search_volume": 2277,
+      "aba_rank": 671928,
+      "sp_campaign_id": "A02907692V0IYDEOIJXH9",
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "usa 250th anniversary",
+      "traffic_share": 0.0087,
+      "contri_change": 0.0095,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,3/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.28,
+      "top3_conversion_share": 0.01,
+      "search_volume": 4146,
+      "aba_rank": 365652,
+      "cpc_median": 0.89,
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 anniversary banner",
+      "traffic_share": 0.0083,
+      "contri_change": 0.0082,
+      "contri_severity": "stable",
+      "natural_ratio": 0.99,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,1/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.18,
+      "top3_conversion_share": 0.03,
+      "search_volume": 2944,
+      "aba_rank": 518126,
+      "cpc_median": 0.83,
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "america 250",
+      "traffic_share": 0.0077,
+      "contri_change": 0.0088,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,34/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.17,
+      "top3_conversion_share": 0.01,
+      "search_volume": 35535,
+      "aba_rank": 37902,
+      "cpc_median": 0.84,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "4th of july decorations outdoor",
+      "traffic_share": 0.0073,
+      "contri_change": 0.0081,
+      "contri_severity": "stable",
+      "natural_ratio": 0.04,
+      "traffic_dependency": "ad_dependent",
+      "organic_rank": "p2,18/48",
+      "sp_rank": "p1,2/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "recSp"
+      ],
+      "top3_click_share": 0.12,
+      "top3_conversion_share": 0.03,
+      "search_volume": 56914,
+      "aba_rank": 21695,
+      "cpc_median": 0.4,
+      "sp_campaign_id": "A00077217847XXQXVDJZ",
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "america 250 flag",
+      "traffic_share": 0.0069,
+      "contri_change": 0.0071,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,22/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.13,
+      "top3_conversion_share": 0.07,
+      "search_volume": 35439,
+      "aba_rank": 38038,
+      "cpc_median": 1.14,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 flag",
+      "traffic_share": 0.0061,
+      "contri_change": 0.0065,
+      "contri_severity": "stable",
+      "natural_ratio": 0.97,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,11/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.15,
+      "top3_conversion_share": 0.06,
+      "search_volume": 6277,
+      "aba_rank": 238815,
+      "cpc_median": 0.73,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "mild",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 anniversary banners for outside",
+      "traffic_share": 0.0059,
+      "contri_change": 0.0049,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,4/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.23,
+      "top3_conversion_share": 0.13,
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 anniversary flag",
+      "traffic_share": 0.0059,
+      "contri_change": 0.0063,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,5/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.15,
+      "top3_conversion_share": 0.08,
+      "search_volume": 3707,
+      "aba_rank": 410062,
+      "cpc_median": 0.89,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "mild",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250th anniversary usa shirt",
+      "traffic_share": 0.0057,
+      "contri_change": 0.0064,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p3,13/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.28,
+      "top3_conversion_share": 0,
+      "search_volume": 73050,
+      "aba_rank": 15156,
+      "cpc_median": 0.44,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 anniversary bunting",
+      "traffic_share": 0.0056,
+      "contri_change": 0.0048,
+      "contri_severity": "stable",
+      "natural_ratio": 0.98,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,4/48",
+      "sp_rank": "p1,1/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "recSp"
+      ],
+      "top3_click_share": 0.21,
+      "top3_conversion_share": 0.13,
+      "search_volume": 1368,
+      "aba_rank": 1123693,
+      "sp_campaign_id": "A00454573OETJEEDGN72Z",
+      "rank_evolution": "volatile",
+      "keyword_health": "at_risk"
+    },
+    {
+      "keyword": "bunting flags outdoor",
+      "traffic_share": 0.0053,
+      "contri_change": 0.0045,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,27/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.23,
+      "top3_conversion_share": 0.15,
+      "search_volume": 19252,
+      "aba_rank": 73729,
+      "cpc_median": 1.2,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "severe",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "american 250th anniversary flag",
+      "traffic_share": 0.0044,
+      "contri_change": 0.004,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,12/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.21,
+      "top3_conversion_share": 0.12,
+      "search_volume": 5555,
+      "aba_rank": 270799,
+      "cpc_median": 0.92,
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 anniversary usa bunting",
+      "traffic_share": 0.0043,
+      "contri_change": 0.0036,
+      "contri_severity": "stable",
+      "natural_ratio": 1,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,3/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf"
+      ],
+      "top3_click_share": 0.18,
+      "top3_conversion_share": 0.12,
+      "search_volume": 2419,
+      "aba_rank": 632098,
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250 anniversary usa garden flag",
+      "traffic_share": 0.0042,
+      "contri_change": 0.0048,
+      "contri_severity": "stable",
+      "natural_ratio": 0.95,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,17/48",
+      "sp_rank": null,
+      "channel_coverage": [
+        "nf",
+        "recSp"
+      ],
+      "top3_click_share": 0.17,
+      "top3_conversion_share": 0.11,
+      "search_volume": 11292,
+      "aba_rank": 129534,
+      "cpc_median": 1.05,
+      "rank_evolution": "gap_detected",
+      "gap_severity": "moderate",
+      "keyword_health": "standard"
+    },
+    {
+      "keyword": "250th banner",
+      "traffic_share": 0.0042,
+      "contri_change": 0.0045,
+      "contri_severity": "stable",
+      "natural_ratio": 0.98,
+      "traffic_dependency": "natural_dominant",
+      "organic_rank": "p1,5/48",
+      "sp_rank": "p1,12/12",
+      "channel_coverage": [
+        "nf",
+        "sp",
+        "recSp"
+      ],
+      "top3_click_share": 0.25,
+      "top3_conversion_share": 0.14,
+      "search_volume": 1303,
+      "aba_rank": 1181435,
+      "sp_campaign_id": "A02907692V0IYDEOIJXH9",
+      "rank_evolution": "volatile",
+      "keyword_health": "standard"
+    }
+  ]
+}

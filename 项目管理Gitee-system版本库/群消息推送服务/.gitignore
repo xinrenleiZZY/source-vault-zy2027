@@ -1,0 +1,47 @@
+# ─────────────────────────────────────────────
+# 群消息推送服务 · 版本控制忽略清单
+# 规则：真实凭据、运行期数据、缓存与本地脚本一律不入库（CR-6.3 / SR-1）
+# ─────────────────────────────────────────────
+
+# 密钥与本地配置（只提交 .env.example）
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+.config.key
+.mcp.json
+
+# 运行期数据（SQLite 与日志）
+data/
+logs/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+*.log
+
+# 负责人 open_id 映射（含个人信息，按环境维护，不入库）
+app/feishu_name_open_id.json
+
+# Python 缓存与构建产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# 编辑器与系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,502 @@
+{
+  "schema_version": "1.0",
+  "app_code": "aiar",
+  "app_name": "自动补货决策系统",
+  "permissions": [
+    {
+      "code": "aiar:page_dashboard:read",
+      "name": "仪表盘",
+      "type": "menu",
+      "resource": "page_dashboard",
+      "action": "read",
+      "description": "/dashboard",
+      "sort_order": 10
+    },
+    {
+      "code": "aiar:page_board:read",
+      "name": "数据大屏",
+      "type": "menu",
+      "resource": "page_board",
+      "action": "read",
+      "description": "/board",
+      "sort_order": 11
+    },
+    {
+      "code": "aiar:page_products:read",
+      "name": "产品列表与详情",
+      "type": "menu",
+      "resource": "page_products",
+      "action": "read",
+      "description": "/products",
+      "sort_order": 12
+    },
+    {
+      "code": "aiar:page_product_costs:read",
+      "name": "产品成本管理",
+      "type": "menu",
+      "resource": "page_product_costs",
+      "action": "read",
+      "description": "/product-costs",
+      "sort_order": 13
+    },
+    {
+      "code": "aiar:page_advance_add:read",
+      "name": "老品提前加订",
+      "type": "menu",
+      "resource": "page_advance_add",
+      "action": "read",
+      "description": "/advance-add",
+      "sort_order": 14
+    },
+    {
+      "code": "aiar:page_advance_add_manage:read",
+      "name": "提前加订管理",
+      "type": "menu",
+      "resource": "page_advance_add_manage",
+      "action": "read",
+      "description": "/advance-add/manage",
+      "sort_order": 15
+    },
+    {
+      "code": "aiar:page_asin_list:read",
+      "name": "ASIN 列表与名单",
+      "type": "menu",
+      "resource": "page_asin_list",
+      "action": "read",
+      "description": "/asin-list",
+      "sort_order": 16
+    },
+    {
+      "code": "aiar:page_operators:read",
+      "name": "运营人员",
+      "type": "menu",
+      "resource": "page_operators",
+      "action": "read",
+      "description": "/operators",
+      "sort_order": 17
+    },
+    {
+      "code": "aiar:page_lifecycle:read",
+      "name": "生命周期",
+      "type": "menu",
+      "resource": "page_lifecycle",
+      "action": "read",
+      "description": "/lifecycle",
+      "sort_order": 18
+    },
+    {
+      "code": "aiar:page_category_leadtimes:read",
+      "name": "分类工期",
+      "type": "menu",
+      "resource": "page_category_leadtimes",
+      "action": "read",
+      "description": "/category-leadtimes",
+      "sort_order": 19
+    },
+    {
+      "code": "aiar:page_semantic_classifications:read",
+      "name": "缓存天数语义分类",
+      "type": "menu",
+      "resource": "page_semantic_classifications",
+      "action": "read",
+      "description": "/semantic-classifications",
+      "sort_order": 20
+    },
+    {
+      "code": "aiar:page_category_semantics:read",
+      "name": "二级分类语义分析",
+      "type": "menu",
+      "resource": "page_category_semantics",
+      "action": "read",
+      "description": "/category-semantics",
+      "sort_order": 21
+    },
+    {
+      "code": "aiar:page_calculation:read",
+      "name": "计算结果与详情",
+      "type": "menu",
+      "resource": "page_calculation",
+      "action": "read",
+      "description": "/calculation",
+      "sort_order": 22
+    },
+    {
+      "code": "aiar:page_inventory:read",
+      "name": "库存健康",
+      "type": "menu",
+      "resource": "page_inventory",
+      "action": "read",
+      "description": "/inventory",
+      "sort_order": 23
+    },
+    {
+      "code": "aiar:page_analysis:read",
+      "name": "分析报告",
+      "type": "menu",
+      "resource": "page_analysis",
+      "action": "read",
+      "description": "/analysis",
+      "sort_order": 24
+    },
+    {
+      "code": "aiar:page_daily_report:read",
+      "name": "采购日报",
+      "type": "menu",
+      "resource": "page_daily_report",
+      "action": "read",
+      "description": "/daily-report",
+      "sort_order": 25
+    },
+    {
+      "code": "aiar:page_festival_calendar:read",
+      "name": "节日日历",
+      "type": "menu",
+      "resource": "page_festival_calendar",
+      "action": "read",
+      "description": "/festival-calendar",
+      "sort_order": 26
+    },
+    {
+      "code": "aiar:page_time_axis:read",
+      "name": "销售时间轴",
+      "type": "menu",
+      "resource": "page_time_axis",
+      "action": "read",
+      "description": "/time-axis",
+      "sort_order": 27
+    },
+    {
+      "code": "aiar:page_task_hall:read",
+      "name": "任务大厅",
+      "type": "menu",
+      "resource": "page_task_hall",
+      "action": "read",
+      "description": "/task-hall",
+      "sort_order": 28
+    },
+    {
+      "code": "aiar:page_plan_hall:read",
+      "name": "方案大厅",
+      "type": "menu",
+      "resource": "page_plan_hall",
+      "action": "read",
+      "description": "/plans",
+      "sort_order": 29
+    },
+    {
+      "code": "aiar:page_export_center:read",
+      "name": "导出中心",
+      "type": "menu",
+      "resource": "page_export_center",
+      "action": "read",
+      "description": "/export-center",
+      "sort_order": 30
+    },
+    {
+      "code": "aiar:page_sync_data:read",
+      "name": "今日同步数据",
+      "type": "menu",
+      "resource": "page_sync_data",
+      "action": "read",
+      "description": "/sync-data",
+      "sort_order": 31
+    },
+    {
+      "code": "aiar:page_sync_logs:read",
+      "name": "同步日志",
+      "type": "menu",
+      "resource": "page_sync_logs",
+      "action": "read",
+      "description": "/sync-logs",
+      "sort_order": 32
+    },
+    {
+      "code": "aiar:page_data_source:read",
+      "name": "数据来源核验",
+      "type": "menu",
+      "resource": "page_data_source",
+      "action": "read",
+      "description": "/data-source",
+      "sort_order": 33
+    },
+    {
+      "code": "aiar:page_parameters:read",
+      "name": "参数设置",
+      "type": "menu",
+      "resource": "page_parameters",
+      "action": "read",
+      "description": "/parameters",
+      "sort_order": 34
+    },
+    {
+      "code": "aiar:page_permissions:read",
+      "name": "权限管理",
+      "type": "menu",
+      "resource": "page_permissions",
+      "action": "read",
+      "description": "/permissions",
+      "sort_order": 35
+    },
+    {
+      "code": "aiar:page_settings:read",
+      "name": "设置",
+      "type": "menu",
+      "resource": "page_settings",
+      "action": "read",
+      "description": "/settings",
+      "sort_order": 36
+    },
+    {
+      "code": "aiar:page_docs:read",
+      "name": "开发指南",
+      "type": "menu",
+      "resource": "page_docs",
+      "action": "read",
+      "description": "/docs",
+      "sort_order": 37
+    },
+    {
+      "code": "aiar:page_developer:read",
+      "name": "个人中心",
+      "type": "menu",
+      "resource": "page_developer",
+      "action": "read",
+      "description": "/developer",
+      "sort_order": 38
+    },
+    {
+      "code": "aiar:function_calc_single:execute",
+      "name": "单 ASIN 计算",
+      "type": "api",
+      "resource": "function_calc_single",
+      "action": "execute",
+      "description": "自动补货决策系统 · 计算与任务 · 单 ASIN 计算",
+      "sort_order": 39
+    },
+    {
+      "code": "aiar:function_calc_batch:execute",
+      "name": "批量/到期/全量计算",
+      "type": "api",
+      "resource": "function_calc_batch",
+      "action": "execute",
+      "description": "自动补货决策系统 · 计算与任务 · 批量/到期/全量计算",
+      "sort_order": 40
+    },
+    {
+      "code": "aiar:function_calc_task_hall:execute",
+      "name": "任务创建、取消与按方案执行",
+      "type": "api",
+      "resource": "function_calc_task_hall",
+      "action": "execute",
+      "description": "自动补货决策系统 · 计算与任务 · 任务创建、取消与按方案执行",
+      "sort_order": 41
+    },
+    {
+      "code": "aiar:function_plan_manage:execute",
+      "name": "方案创建、编辑与删除",
+      "type": "api",
+      "resource": "function_plan_manage",
+      "action": "execute",
+      "description": "自动补货决策系统 · 计算与任务 · 方案创建、编辑与删除",
+      "sort_order": 42
+    },
+    {
+      "code": "aiar:function_calc_timeline_reset:execute",
+      "name": "时间轴重置",
+      "type": "api",
+      "resource": "function_calc_timeline_reset",
+      "action": "execute",
+      "description": "自动补货决策系统 · 计算与任务 · 时间轴重置",
+      "sort_order": 43
+    },
+    {
+      "code": "aiar:function_result_feedback:execute",
+      "name": "计算结果反馈",
+      "type": "api",
+      "resource": "function_result_feedback",
+      "action": "execute",
+      "description": "自动补货决策系统 · 计算与任务 · 计算结果反馈",
+      "sort_order": 44
+    },
+    {
+      "code": "aiar:function_result_adopt:execute",
+      "name": "计算结果采纳",
+      "type": "api",
+      "resource": "function_result_adopt",
+      "action": "execute",
+      "description": "自动补货决策系统 · 计算与任务 · 计算结果采纳",
+      "sort_order": 45
+    },
+    {
+      "code": "aiar:function_result_notify:execute",
+      "name": "计算结果私发",
+      "type": "api",
+      "resource": "function_result_notify",
+      "action": "execute",
+      "description": "自动补货决策系统 · 计算与任务 · 计算结果私发",
+      "sort_order": 46
+    },
+    {
+      "code": "aiar:function_product_edit:execute",
+      "name": "产品基础信息编辑",
+      "type": "api",
+      "resource": "function_product_edit",
+      "action": "execute",
+      "description": "自动补货决策系统 · 产品与成本 · 产品基础信息编辑",
+      "sort_order": 47
+    },
+    {
+      "code": "aiar:function_asin_list_edit:execute",
+      "name": "ASIN 保留/排除名单维护",
+      "type": "api",
+      "resource": "function_asin_list_edit",
+      "action": "execute",
+      "description": "自动补货决策系统 · 产品与成本 · ASIN 保留/排除名单维护",
+      "sort_order": 48
+    },
+    {
+      "code": "aiar:function_product_cost_edit:execute",
+      "name": "产品成本编辑与导入",
+      "type": "api",
+      "resource": "function_product_cost_edit",
+      "action": "execute",
+      "description": "自动补货决策系统 · 产品与成本 · 产品成本编辑与导入",
+      "sort_order": 49
+    },
+    {
+      "code": "aiar:function_operator_manage:execute",
+      "name": "运营人员维护",
+      "type": "api",
+      "resource": "function_operator_manage",
+      "action": "execute",
+      "description": "自动补货决策系统 · 产品与成本 · 运营人员维护",
+      "sort_order": 50
+    },
+    {
+      "code": "aiar:function_parameters_edit:execute",
+      "name": "参数值修改",
+      "type": "api",
+      "resource": "function_parameters_edit",
+      "action": "execute",
+      "description": "自动补货决策系统 · 参数与业务配置 · 参数值修改",
+      "sort_order": 51
+    },
+    {
+      "code": "aiar:function_settings_toggle:execute",
+      "name": "系统开关设置",
+      "type": "api",
+      "resource": "function_settings_toggle",
+      "action": "execute",
+      "description": "自动补货决策系统 · 参数与业务配置 · 系统开关设置",
+      "sort_order": 52
+    },
+    {
+      "code": "aiar:function_festival_edit:execute",
+      "name": "节日与生命周期维护",
+      "type": "api",
+      "resource": "function_festival_edit",
+      "action": "execute",
+      "description": "自动补货决策系统 · 参数与业务配置 · 节日与生命周期维护",
+      "sort_order": 53
+    },
+    {
+      "code": "aiar:function_category_leadtime_edit:execute",
+      "name": "分类工期维护",
+      "type": "api",
+      "resource": "function_category_leadtime_edit",
+      "action": "execute",
+      "description": "自动补货决策系统 · 参数与业务配置 · 分类工期维护",
+      "sort_order": 54
+    },
+    {
+      "code": "aiar:function_data_source_edit:execute",
+      "name": "数据来源字典维护",
+      "type": "api",
+      "resource": "function_data_source_edit",
+      "action": "execute",
+      "description": "自动补货决策系统 · 参数与业务配置 · 数据来源字典维护",
+      "sort_order": 55
+    },
+    {
+      "code": "aiar:function_sync_run:execute",
+      "name": "手动同步与全量同步",
+      "type": "api",
+      "resource": "function_sync_run",
+      "action": "execute",
+      "description": "自动补货决策系统 · 数据与运维 · 手动同步与全量同步",
+      "sort_order": 56
+    },
+    {
+      "code": "aiar:function_ai_evaluate:execute",
+      "name": "AI 评估与 AI 日报",
+      "type": "api",
+      "resource": "function_ai_evaluate",
+      "action": "execute",
+      "description": "自动补货决策系统 · 数据与运维 · AI 评估与 AI 日报",
+      "sort_order": 57
+    },
+    {
+      "code": "aiar:function_daily_report_push:execute",
+      "name": "日报推送",
+      "type": "api",
+      "resource": "function_daily_report_push",
+      "action": "execute",
+      "description": "自动补货决策系统 · 数据与运维 · 日报推送",
+      "sort_order": 58
+    },
+    {
+      "code": "aiar:function_purchase_sync:execute",
+      "name": "采购数据同步",
+      "type": "api",
+      "resource": "function_purchase_sync",
+      "action": "execute",
+      "description": "自动补货决策系统 · 数据与运维 · 采购数据同步",
+      "sort_order": 59
+    },
+    {
+      "code": "aiar:function_logistics_sync:execute",
+      "name": "物流数据同步",
+      "type": "api",
+      "resource": "function_logistics_sync",
+      "action": "execute",
+      "description": "自动补货决策系统 · 数据与运维 · 物流数据同步",
+      "sort_order": 60
+    },
+    {
+      "code": "aiar:function_export_create:execute",
+      "name": "创建导出工单",
+      "type": "api",
+      "resource": "function_export_create",
+      "action": "execute",
+      "description": "自动补货决策系统 · 导出 · 创建导出工单",
+      "sort_order": 61
+    },
+    {
+      "code": "aiar:function_export_download:execute",
+      "name": "下载导出文件",
+      "type": "api",
+      "resource": "function_export_download",
+      "action": "execute",
+      "description": "自动补货决策系统 · 导出 · 下载导出文件",
+      "sort_order": 62
+    },
+    {
+      "code": "aiar:function_export_delete:execute",
+      "name": "删除导出工单",
+      "type": "api",
+      "resource": "function_export_delete",
+      "action": "execute",
+      "description": "自动补货决策系统 · 导出 · 删除导出工单",
+      "sort_order": 63
+    },
+    {
+      "code": "aiar:function_permissions_manage:execute",
+      "name": "权限管理",
+      "type": "api",
+      "resource": "function_permissions_manage",
+      "action": "execute",
+      "description": "自动补货决策系统 · 系统管理 · 权限管理",
+      "sort_order": 64
+    }
+  ]
+}

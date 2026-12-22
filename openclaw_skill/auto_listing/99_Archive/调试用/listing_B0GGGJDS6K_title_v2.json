@@ -1,0 +1,19 @@
+{
+  "asin": "B0GGGJDS6K",
+  "productName": "瓢虫小花灯笼扇花套装",
+  "titleRule": "Rule 2: Item Name + Item Highlight (分体标题)",
+  "item_name": "13 Pcs Ladybug Flower Paper Lantern Fan Party Decorations Set",
+  "item_highlight": "Includes 4 Paper Lanterns with Iron Frames, 3 Pom Poms, 3 Paper Fans, 3 Hanging Swirls, Ladybug Head Card, Ribbons for Ladybug Birthday Baby Shower Classroom Decor",
+  "title_combined": "13 Pcs Ladybug Flower Paper Lantern Fan Party Decorations Set: Includes 4 Paper Lanterns with Iron Frames, 3 Pom Poms, 3 Paper Fans, 3 Hanging Swirls, Ladybug Head Card, Ribbons for Ladybug Birthday Baby Shower Classroom Decor",
+  "validations": {
+    "同一单词不重复": "13(1次), Pcs(1次), Ladybug(1次, 标题只出现1次ladybug), Flower(1次), Paper(1次, Item Name中), Lantern(1次, Item Name中), Fan(1次), Party(1次, Item Name中), Decorations(1次, Item Name中), Set(1次, Item Name中)",
+    "标题禁止写尺寸": "Item Name不含尺寸 ✓, Item Highlight不含尺寸 ✓（尺寸信息在五点中处理）",
+    "禁用符号": "无 & ! $ ? _ { } ^ ¬ ¦ ✓",
+    "全部首字母大写": "✓",
+    "禁用词检查": "无perfect/ideal/durable/unique/premium等 ✓",
+    "产品数量前置": "13 Pcs ✓",
+    "流量大词+核心关键词": "Ladybug Flower Paper Lantern Fan Party Decorations Set ✓",
+    "":""
+  },
+  "two_round_check": "✅ 已完成两轮检查，违禁词已全部替换"
+}

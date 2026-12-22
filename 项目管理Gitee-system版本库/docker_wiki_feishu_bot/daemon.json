@@ -1,0 +1,18 @@
+{
+    "builder": {
+        "gc": {
+            "defaultKeepStorage": "20GB",
+            "enabled": true
+        }
+    },
+    "experimental": false,
+    "proxies": {
+        "http-proxy": "http://http.docker.internal:3128",
+        "https-proxy": "http://http.docker.internal:3128",
+        "no-proxy": "hubproxy.docker.internal"
+    },
+    "registry-mirrors": [
+        "https://hub-mirror.c.163.com",
+        "https://mirror.baidubce.com"
+    ]
+}

@@ -1,0 +1,12 @@
+name: "领星ERP登录并编辑在线商品"
+modules:
+  - name: "登录"
+    json: "lingxing_yy-029_cleaned.json"
+    yaml: "actions_config_lingxing_yy-029.yaml"
+    on_failure:
+      action: continue
+  - name: "listing操作"
+    json: "lingxing_yy-029-02_cleaned.json"
+    yaml: "actions_config_lingxing_yy-029-02.yaml"
+    on_failure:
+      action: continue

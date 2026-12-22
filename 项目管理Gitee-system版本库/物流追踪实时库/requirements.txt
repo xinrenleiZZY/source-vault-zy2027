@@ -1,0 +1,8 @@
+# 运行时依赖（精确版本；完整可复现清单见 requirements.lock）
+# 来源：https://pypi.org（HTTPS）
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+openpyxl==3.1.5
+pydantic==2.13.5
+pydantic-settings==2.15.0
+psycopg[binary]==3.3.9

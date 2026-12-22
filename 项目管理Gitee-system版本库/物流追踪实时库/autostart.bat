@@ -1,0 +1,7 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+set "PY=%~dp0.venv\Scripts\python.exe"
+if not exist "%PY%" set "PY=python"
+"%PY%" -m app.handlers.service_cli start --port 7650 --quiet
+endlocal

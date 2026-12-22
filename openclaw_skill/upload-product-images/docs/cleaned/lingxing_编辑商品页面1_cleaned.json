@@ -1,0 +1,216 @@
+[
+  {
+    "time": "2026-07-21T06:07:23.923Z",
+    "step_name": "编辑商品页面-图片",
+    "page_url": "https://huizhixin.lingxing.com/erp/editListing?msku=pencil%20notebooks-shaped%20keychains&store_id=115",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "span",
+      "id": null,
+      "class": "menu-item",
+      "text": "图片",
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": {
+        "data-v-64837e5b": ""
+      },
+      "css_selector": "#root-app > div.edit-listing-page > div.content:nth-child(1) > div.ak-new-form-page.new-draft-page:nth-child(2) > section.draft-content > div.menus > span.menu-item:nth-child(2)",
+      "xpath_short": "///*[@id=\"root-app\"]/div/div[1]/div[2]/section/div/span[2]",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/section[1]/div[1]/span[2]",
+      "playwright_selector": "page.getByText(\"图片\", { exact: true })",
+      "rect": {
+        "x": 56,
+        "y": 155,
+        "width": 160,
+        "height": 36,
+        "top": 155,
+        "right": 216,
+        "bottom": 191,
+        "left": 56
+      },
+      "inner_text": "图片"
+    },
+    "ancestors": [
+      {
+        "tag": "div",
+        "id": "root-app",
+        "class": "page-container el-row",
+        "text": "Renbuzhu 40CPS Back to School Keychains Gifts Bulk",
+        "role": null,
+        "aria_label": null,
+        "depth": 6,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": "wrap",
+        "class": "wrap el-row",
+        "text": "Renbuzhu 40CPS Back to School Keychains Gifts Bulk",
+        "role": null,
+        "aria_label": null,
+        "depth": 8,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "click",
+    "screenshot": "el_005_140723.png",
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "root-app"
+          },
+          "target": {
+            "type": "text",
+            "value": "图片"
+          },
+          "description": "id=root-app 内 text=图片"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "root-app"
+          },
+          "target": {
+            "type": "css",
+            "value": "span.menu-item"
+          },
+          "description": "id=root-app 内 css=span.menu-item"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "wrap"
+          },
+          "target": {
+            "type": "text",
+            "value": "图片"
+          },
+          "description": "id=wrap 内 text=图片"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "wrap"
+          },
+          "target": {
+            "type": "css",
+            "value": "span.menu-item"
+          },
+          "description": "id=wrap 内 css=span.menu-item"
+        },
+        {
+          "type": "text",
+          "value": "图片"
+        },
+        {
+          "type": "css",
+          "value": "span.menu-item"
+        }
+      ],
+      "best_strategy": {
+        "type": "anchored",
+        "anchor": {
+          "type": "id",
+          "value": "root-app"
+        },
+        "target": {
+          "type": "text",
+          "value": "图片"
+        },
+        "description": "id=root-app 内 text=图片"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "root-app",
+        "wrap"
+      ]
+    }
+  },
+  {
+    "time": "2026-07-21T06:07:30.417Z",
+    "step_name": "编辑商品页面-图片",
+    "page_url": "https://huizhixin.lingxing.com/erp/editListing?msku=pencil%20notebooks-shaped%20keychains&store_id=115",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "button",
+      "id": null,
+      "class": "el-button el-button--primary el-button--small is-round",
+      "text": "本地上传",
+      "placeholder": null,
+      "type": "button",
+      "name": null,
+      "data-*": {
+        "data-v-2c8e3de6": "",
+        "data-auth": "auth-button"
+      },
+      "css_selector": "#root-app > div.edit-listing-page > div.content:nth-child(1) > div.ak-new-form-page.new-draft-page:nth-child(2) > section.draft-content > form.draft-from-detail > div.draft-container > div.draft-quote-info:nth-child(3) > div.draft-card > div.draft-picture-wrapper:nth-child(2) > div.image-upload-box.draft-img-upload-container > div.upload-button-wrapper:nth-child(1) > button.is-round:nth-child(1)",
+      "xpath_short": "///*[@id=\"root-app\"]/div/div[1]/div[2]/section/form/div/div[3]/div/div[2]/div/div[1]/button[1]",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[2]/section[1]/form[1]/div[1]/div[3]/div[1]/div[2]/div[1]/div[1]/button[1]",
+      "playwright_selector": "page.getByText(\"本地上传\", { exact: true })",
+      "rect": {
+        "x": 248,
+        "y": 185,
+        "width": 74,
+        "height": 32,
+        "top": 185,
+        "right": 322,
+        "bottom": 217,
+        "left": 248
+      },
+      "inner_text": "本地上传"
+    },
+    "ancestors": [
+      {
+        "tag": "form",
+        "id": null,
+        "class": "el-form draft-from-detail",
+        "text": "1）只提交有变动的内容至平台修改，覆盖更新后台原有的数据，前台是否生效取决于多个因素（如平台审核的时",
+        "role": null,
+        "aria_label": null,
+        "depth": 7,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "click",
+    "screenshot": "el_006_140730.png",
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "text",
+          "value": "本地上传"
+        },
+        {
+          "type": "css",
+          "value": "button.el-button.el-button--primary.el-button--small"
+        },
+        {
+          "type": "css",
+          "value": "button[type=\"button\"]"
+        }
+      ],
+      "best_strategy": {
+        "type": "text",
+        "value": "本地上传"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "form"
+      ]
+    }
+  }
+]

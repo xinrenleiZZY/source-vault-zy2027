@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新人带教跟踪</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; color: #1f2329; background: #f6f7f9; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { color: #8f959e; font-size: 12px; margin-bottom: 16px; }
+    .cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .card { background: #fff; border: 1px solid #e5e6eb; border-radius: 8px; padding: 12px 16px; min-width: 120px; }
+    .card .k { color: #8f959e; font-size: 12px; }
+    .card .v { font-size: 22px; font-weight: 600; }
+    .box { background: #fff; border: 1px solid #e5e6eb; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+    .box h2 { font-size: 14px; margin: 0 0 8px; }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #f2f3f5; margin: 2px 4px 2px 0; }
+    .miss { background: #ffece8; color: #d83931; }
+    .ok { background: #e8ffea; color: #1f8b3a; }
+    .muted { color: #8f959e; }
+    button { border: 1px solid #d0d3d9; background: #fff; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+    #err { color: #d83931; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>新人带教跟踪</h1>
+  <div class="sub">数据来自飞书「日常填报」表，每 20 秒刷新一次</div>
+
+  <div class="cards">
+    <div class="card"><div class="k">应填</div><div class="v" id="total">-</div></div>
+    <div class="card"><div class="k">已填</div><div class="v" id="filled">-</div></div>
+    <div class="card"><div class="k">未填</div><div class="v" id="missing">-</div></div>
+    <div class="card"><div class="k">待复核</div><div class="v" id="asks">-</div></div>
+  </div>
+
+  <div class="box">
+    <h2>未填人员</h2>
+    <div id="missList" class="muted">暂无</div>
+  </div>
+
+  <div class="box">
+    <h2>已填人员</h2>
+    <div id="fillList" class="muted">暂无</div>
+  </div>
+
+  <div class="box">
+    <h2>异常</h2>
+    <div id="issues" class="muted">暂无</div>
+  </div>
+
+  <div class="box">
+    <h2>调度状态</h2>
+    <div id="sched" class="muted">未知</div>
+    <div style="margin-top:8px"><button onclick="load()">刷新</button></div>
+    <div id="err"></div>
+  </div>
+
+<script>
+const q = new URLSearchParams(location.search);
+const day = q.get("day") || "";
+
+function tags(el, list, cls) {
+  if (!list || !list.length) { el.className = "muted"; el.textContent = "暂无"; return; }
+  el.className = "";
+  el.innerHTML = list.map(n => `<span class="tag ${cls}">${n}</span>`).join("");
+}
+
+async function load() {
+  const err = document.getElementById("err");
+  err.textContent = "";
+  try {
+    const url = "/api/newbie-track/status" + (day ? "?day=" + day : "");
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("HTTP " + r.status + " " + (await r.text()).slice(0, 200));
+    const d = await r.json();
+    document.getElementById("total").textContent = d.total;
+    document.getElementById("filled").textContent = (d.filled || []).length;
+    document.getElementById("missing").textContent = (d.missing || []).length;
+    document.getElementById("asks").textContent = Object.keys(d.asks || {}).length;
+    tags(document.getElementById("missList"), d.missing, "miss");
+    tags(document.getElementById("fillList"), d.filled, "ok");
+    const issues = document.getElementById("issues");
+    if (d.issues && d.issues.length) { issues.className = ""; issues.textContent = d.issues.join("；"); }
+    else { issues.className = "muted"; issues.textContent = "暂无"; }
+    const s = d.scheduler;
+    document.getElementById("sched").textContent = s
+      ? `运行中 · 上次 ${s.last_tick || "-"} · 最近时间点 ${s.last_slot || "-"} · 已处理回执 ${s.reply_total}`
+      : "调度未启用（由平台触发）";
+  } catch (e) {
+    err.textContent = "读取失败：" + e.message;
+  }
+}
+
+load();
+setInterval(load, 20000);
+</script>
+</body>
+</html>

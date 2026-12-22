@@ -1,0 +1,69 @@
+{
+  "fields": {
+    "运营": {
+      "产品1": "柳娟",
+      "产品2": "心月",
+      "产品3": null
+    },
+    "核心参考ASIN 1": {
+      "产品1": "B0F6CZ74YQ",
+      "产品2": "B0F1CZDDHY",
+      "产品3": null
+    },
+    "核心参考ASIN 2": {
+      "产品1": null,
+      "产品2": "B0F1CQS4GF",
+      "产品3": null
+    },
+    "产品名称": {
+      "产品1": "草莓毛毡横幅",
+      "产品2": "国庆节灯笼",
+      "产品3": null
+    },
+    "核心关键词": {
+      "产品1": "strawberry 3D felt banner",
+      "产品2": "4th of july paper lanterns",
+      "产品3": null
+    },
+    "产品包含": {
+      "产品1": "2 3D felt banner and 1 flat felt banner",
+      "产品2": "1pcs banner,3pcs paper fans,9pcs paper lanterns,3pcs pom poms,9pcs iron frame,1 roll of string ",
+      "产品3": null
+    },
+    "产品数量": {
+      "产品1": "3PCS ",
+      "产品2": "16pcs",
+      "产品3": null
+    },
+    "产品尺寸": {
+      "产品1": "6.5ft per banner",
+      "产品2": "banner:6.5ft,paper fans:12\",paper lanterns:6\",8\",pom poms:8\"",
+      "产品3": null
+    },
+    "产品材质": {
+      "产品1": "felt",
+      "产品2": "paper",
+      "产品3": null
+    },
+    "核心卖点": {
+      "产品1": null,
+      "产品2": "4th of july hanging decorations",
+      "产品3": null
+    },
+    "禁止词/避免方向": {
+      "产品1": "Wooden Beads",
+      "产品2": "perfect,unique,durable",
+      "产品3": null
+    },
+    "其他事项": {
+      "产品1": null,
+      "产品2": null,
+      "产品3": null
+    }
+  },
+  "products": [
+    "产品1",
+    "产品2",
+    "产品3"
+  ]
+}

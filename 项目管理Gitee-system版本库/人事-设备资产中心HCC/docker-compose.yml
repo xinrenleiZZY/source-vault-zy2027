@@ -1,0 +1,38 @@
+name: hcc
+
+services:
+  hcc-api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: hcc-api
+    restart: unless-stopped
+    ports:
+      - "${HCC_PORT:-7700}:7700"
+    environment:
+      TZ: Asia/Shanghai
+      HCC_PORT: "7700"
+      HCC_DATA_DIR: /app/data
+      HCC_ARTIFACT_DIR: /app/artifacts
+      HCC_REGISTER_TOKEN: ${HCC_REGISTER_TOKEN:-}
+      HCC_PUBLIC_URL: ${HCC_PUBLIC_URL:-}
+      HCC_ONLINE_MINUTES: ${HCC_ONLINE_MINUTES:-15}
+      PORTAL_API_URL: ${PORTAL_API_URL:-http://host.docker.internal:6683}
+      PORTAL_WEB_URL: ${PORTAL_WEB_URL:-http://192.168.40.194:6680}
+      PORTAL_PUBLIC_API_URL: ${PORTAL_PUBLIC_API_URL:-http://192.168.40.194:6681}
+      PORTAL_IAM_API_URL: ${PORTAL_IAM_API_URL:-http://host.docker.internal:6683}
+      HCC_ALLOWED_ROLES: ${HCC_ALLOWED_ROLES:-admin,gm,IT,HCC,人事,position_hr,position_it_information}
+      HCC_REQUIRED_PERMISSIONS: ${HCC_REQUIRED_PERMISSIONS:-hcc:app:access}
+      HCC_COOKIE_SECURE: ${HCC_COOKIE_SECURE:-false}
+      # 可选：人员台账 xlsx（用于报表里的未采集/台账外清单）。
+      # 把台账放到 server/data/ 下后填容器内路径，例如 /app/data/人事台账.xlsx
+      HCC_LEDGER_PATH: ${HCC_LEDGER_PATH:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./server/data:/app/data
+      - ./server/artifacts:/app/artifacts:ro
+      - ./server/static:/app/server/static:ro
+      - ./server/deploy:/app/server/deploy:ro
+
+volumes: {}

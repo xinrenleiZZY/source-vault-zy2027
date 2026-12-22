@@ -1,0 +1,150 @@
+[
+  {
+    "id": "cb9983a119f6",
+    "name": "新定时任务",
+    "enabled": false,
+    "schedule_type": "interval",
+    "interval_seconds": 300,
+    "cron_expr": "0 9 * * *",
+    "webhook_url": "",
+    "secret": "",
+    "send_type": "api",
+    "bot_id": "28e44b4e",
+    "chat_id": "6d17e777",
+    "chat_type": "chat",
+    "message": "应用测试，定时任务提醒，运行XX定时任务",
+    "at_user_ids": [
+      "ou_76619b375ed061a3cc8ff3c39387c28f"
+    ],
+    "at_user_names": [],
+    "at_all": false,
+    "created_at": "2026-06-26 16:35:21",
+    "stats": {
+      "total_runs": 9,
+      "success_count": 9,
+      "fail_count": 0,
+      "last_run_time": "2026-06-26 17:02:07",
+      "last_duration": 1.28,
+      "last_status": "success",
+      "last_error": ""
+    }
+  },
+  {
+    "id": "39afa1e4af4f",
+    "name": "新定时任务",
+    "enabled": false,
+    "schedule_type": "interval",
+    "interval_seconds": 180,
+    "cron_expr": "0 9 * * *",
+    "webhook_url": "",
+    "secret": "",
+    "send_type": "api",
+    "bot_id": "28e44b4e",
+    "chat_id": "6d17e777",
+    "chat_type": "chat",
+    "message": "定时任务提醒",
+    "at_user_ids": [
+      "ou_76619b375ed061a3cc8ff3c39387c28f"
+    ],
+    "at_user_names": [],
+    "at_all": false,
+    "created_at": "2026-06-26 16:54:20",
+    "stats": {
+      "total_runs": 3,
+      "success_count": 3,
+      "fail_count": 0,
+      "last_run_time": "2026-06-26 17:00:07",
+      "last_duration": 1.52,
+      "last_status": "success",
+      "last_error": ""
+    }
+  },
+  {
+    "id": "b62893ac5507",
+    "name": "新定时任务",
+    "enabled": false,
+    "schedule_type": "interval",
+    "interval_seconds": 480,
+    "cron_expr": "0 9 * * *",
+    "webhook_url": "",
+    "secret": "",
+    "send_type": "api",
+    "bot_id": "28e44b4e",
+    "chat_id": "ce9b280c",
+    "chat_type": "user",
+    "message": "定时任务提醒",
+    "at_user_ids": [
+      "ou_330483c2e9a813a8deabcd1f4794b924"
+    ],
+    "at_user_names": [],
+    "at_all": false,
+    "created_at": "2026-06-26 16:59:31",
+    "stats": {
+      "total_runs": 1,
+      "success_count": 1,
+      "fail_count": 0,
+      "last_run_time": "2026-06-26 16:59:47",
+      "last_duration": 1.34,
+      "last_status": "success",
+      "last_error": ""
+    }
+  },
+  {
+    "id": "5fdf94729f41",
+    "name": "新定时任务",
+    "enabled": false,
+    "schedule_type": "interval",
+    "interval_seconds": 86400,
+    "cron_expr": "0 9 * * *",
+    "webhook_url": "",
+    "secret": "",
+    "send_type": "api",
+    "bot_id": "28e44b4e",
+    "chat_id": "824cdea5",
+    "chat_type": "user",
+    "message": "现在几点，发送给IT-钟正洋",
+    "at_user_ids": [
+      "ou_330483c2e9a813a8deabcd1f4794b924"
+    ],
+    "at_user_names": [],
+    "at_all": false,
+    "created_at": "2026-06-26 17:00:35",
+    "stats": {
+      "total_runs": 3,
+      "success_count": 0,
+      "fail_count": 3,
+      "last_run_time": "2026-06-26 17:01:32",
+      "last_duration": 0.87,
+      "last_status": "fail",
+      "last_error": "飞书返回错误: open_id cross app (code: 99992361)"
+    }
+  },
+  {
+    "id": "b60ac575c5fb",
+    "name": "新定时任务群王企鹅",
+    "enabled": true,
+    "schedule_type": "cron",
+    "interval_seconds": 86400,
+    "cron_expr": "0 9 * * *",
+    "webhook_url": "",
+    "secret": "",
+    "send_type": "api",
+    "bot_id": "28e44b4e",
+    "chat_id": "6d17e777",
+    "chat_type": "chat",
+    "message": "定时任务提醒",
+    "at_user_ids": [],
+    "at_user_names": [],
+    "at_all": false,
+    "created_at": "2026-07-04 17:44:15",
+    "stats": {
+      "total_runs": 0,
+      "success_count": 0,
+      "fail_count": 0,
+      "last_run_time": "",
+      "last_duration": 0.0,
+      "last_status": "",
+      "last_error": ""
+    }
+  }
+]

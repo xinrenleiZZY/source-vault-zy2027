@@ -1,0 +1,57 @@
+{
+  "overview": {
+    "ad": {
+      "name": "广告流量",
+      "wholeName": "-",
+      "score": 889.03176764,
+      "ratio": 0.01164385
+    },
+    "nf": {
+      "name": "自然流量",
+      "wholeName": "-",
+      "score": 75463.00618154,
+      "ratio": 0.98835615
+    }
+  },
+  "ad": {
+    "sp": {
+      "name": "SP(常规)",
+      "wholeName": "Sponsored Product",
+      "score": 272.67941601,
+      "ratio": 0.30671504
+    },
+    "recommend": {
+      "name": "SP(推荐)",
+      "wholeName": "Sponsored Recommend",
+      "score": 616.35235163,
+      "ratio": 0.69328496
+    }
+  },
+  "recommend": {
+    "Customers frequently viewed": {
+      "name": "Customers frequently viewed",
+      "wholeName": "Customers frequently viewed",
+      "score": 480.70506074,
+      "ratio": 0.77991925
+    },
+    "Picks from Amazon Influencers": {
+      "name": "Picks from Amazon Influencers",
+      "wholeName": "Picks from Amazon Influencers",
+      "score": 37.84771025,
+      "ratio": 0.06140596
+    },
+    "Seen on social media": {
+      "name": "Seen on social media",
+      "wholeName": "Seen on social media",
+      "score": 27.6557848,
+      "ratio": 0.04487009
+    },
+    "4 stars and above": {
+      "name": "4 stars and above",
+      "wholeName": "4 stars and above",
+      "score": 70.14379584,
+      "ratio": 0.1138047
+    }
+  },
+  "total": 76352.03794917808
+}

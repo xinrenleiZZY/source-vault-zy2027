@@ -1,0 +1,418 @@
+{
+  "environment": {
+    "baseUrl": "http://127.0.0.1:6690"
+  },
+  "results": [
+    {
+      "label": "仪表盘",
+      "route": "/dashboard",
+      "finalUrl": "http://127.0.0.1:6690/dashboard",
+      "elapsedToRenderedData": 300,
+      "title": "下午好，小汇助手（飞书服务账号） 👋",
+      "apiRequests": 0,
+      "apiDurationSum": 0,
+      "apiBytes": 0,
+      "apiPaths": [],
+      "apiSamples": [],
+      "chunks": 0,
+      "chunkBytes": 0,
+      "error": null
+    },
+    {
+      "label": "应用列表",
+      "route": "/app-center/apps",
+      "finalUrl": "http://127.0.0.1:6690/app-center/apps",
+      "elapsedToRenderedData": 591,
+      "title": "应用列表",
+      "apiRequests": 3,
+      "apiDurationSum": 348.5,
+      "apiBytes": 655,
+      "apiPaths": [
+        "/api/analytics/presence",
+        "/api/favorites",
+        "/api/branding/logo"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/analytics/presence",
+          "duration": 154.9,
+          "bytes": 329
+        },
+        {
+          "path": "/api/favorites",
+          "duration": 179.9,
+          "bytes": 326
+        },
+        {
+          "path": "/api/branding/logo",
+          "duration": 13.7,
+          "bytes": 0
+        }
+      ],
+      "chunks": 3,
+      "chunkBytes": 23703,
+      "error": null
+    },
+    {
+      "label": "虚拟机列表",
+      "route": "/app-center/vms",
+      "finalUrl": "http://127.0.0.1:6690/app-center/vms",
+      "elapsedToRenderedData": 665,
+      "title": "虚拟机列表",
+      "apiRequests": 3,
+      "apiDurationSum": 416.3,
+      "apiBytes": 15481,
+      "apiPaths": [
+        "/api/branding/logo",
+        "/api/analytics/presence",
+        "/api/vms"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/branding/logo",
+          "duration": 3.5,
+          "bytes": 0
+        },
+        {
+          "path": "/api/analytics/presence",
+          "duration": 133,
+          "bytes": 329
+        },
+        {
+          "path": "/api/vms",
+          "duration": 279.8,
+          "bytes": 15152
+        }
+      ],
+      "chunks": 0,
+      "chunkBytes": 0,
+      "error": null
+    },
+    {
+      "label": "小汇搜索",
+      "route": "/app-center/search",
+      "finalUrl": "http://127.0.0.1:6690/app-center/search",
+      "elapsedToRenderedData": 350,
+      "title": "小汇智能搜索",
+      "apiRequests": 2,
+      "apiDurationSum": 176.5,
+      "apiBytes": 329,
+      "apiPaths": [
+        "/api/branding/logo",
+        "/api/analytics/presence"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/branding/logo",
+          "duration": 3.6,
+          "bytes": 0
+        },
+        {
+          "path": "/api/analytics/presence",
+          "duration": 172.9,
+          "bytes": 329
+        }
+      ],
+      "chunks": 0,
+      "chunkBytes": 0,
+      "error": null
+    },
+    {
+      "label": "租户管理",
+      "route": "/organization/tenants",
+      "finalUrl": "http://127.0.0.1:6690/organization/tenants",
+      "elapsedToRenderedData": 705,
+      "title": "租户管理",
+      "apiRequests": 3,
+      "apiDurationSum": 399.8,
+      "apiBytes": 3123,
+      "apiPaths": [
+        "/api/branding/logo",
+        "/api/analytics/presence",
+        "/api/v1/iam/tenants"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/branding/logo",
+          "duration": 7.6,
+          "bytes": 0
+        },
+        {
+          "path": "/api/analytics/presence",
+          "duration": 163.9,
+          "bytes": 329
+        },
+        {
+          "path": "/api/v1/iam/tenants",
+          "duration": 228.3,
+          "bytes": 2794
+        }
+      ],
+      "chunks": 8,
+      "chunkBytes": 48213,
+      "error": null
+    },
+    {
+      "label": "组织架构",
+      "route": "/organization/structure",
+      "finalUrl": "http://127.0.0.1:6690/organization/structure",
+      "elapsedToRenderedData": 518,
+      "title": "组织架构",
+      "apiRequests": 3,
+      "apiDurationSum": 314.8,
+      "apiBytes": 3358,
+      "apiPaths": [
+        "/api/analytics/presence",
+        "/api/v1/iam/orgs",
+        "/api/branding/logo"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/analytics/presence",
+          "duration": 144.5,
+          "bytes": 329
+        },
+        {
+          "path": "/api/v1/iam/orgs",
+          "duration": 167.7,
+          "bytes": 3029
+        },
+        {
+          "path": "/api/branding/logo",
+          "duration": 2.6,
+          "bytes": 0
+        }
+      ],
+      "chunks": 0,
+      "chunkBytes": 0,
+      "error": null
+    },
+    {
+      "label": "待我审批",
+      "route": "/approval/pending",
+      "finalUrl": "http://127.0.0.1:6690/approval/pending",
+      "elapsedToRenderedData": 776,
+      "title": "审批中心",
+      "apiRequests": 4,
+      "apiDurationSum": 521.7,
+      "apiBytes": 1160,
+      "apiPaths": [
+        "/api/analytics/presence",
+        "/api/v1/iam/account-upgrade/options",
+        "/api/branding/logo",
+        "/api/v1/approval-center/items"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/analytics/presence",
+          "duration": 171.3,
+          "bytes": 329
+        },
+        {
+          "path": "/api/v1/iam/account-upgrade/options",
+          "duration": 170.4,
+          "bytes": 479
+        },
+        {
+          "path": "/api/branding/logo",
+          "duration": 1.8,
+          "bytes": 0
+        },
+        {
+          "path": "/api/v1/approval-center/items",
+          "duration": 178.2,
+          "bytes": 352
+        }
+      ],
+      "chunks": 3,
+      "chunkBytes": 8509,
+      "error": null
+    },
+    {
+      "label": "审计日志",
+      "route": "/system/audit",
+      "finalUrl": "http://127.0.0.1:6690/system/audit",
+      "elapsedToRenderedData": 712,
+      "title": "审计日志",
+      "apiRequests": 3,
+      "apiDurationSum": 275.9,
+      "apiBytes": 20048,
+      "apiPaths": [
+        "/api/branding/logo",
+        "/api/analytics/presence",
+        "/api/analytics/visitors"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/branding/logo",
+          "duration": 14.2,
+          "bytes": 0
+        },
+        {
+          "path": "/api/analytics/presence",
+          "duration": 101.8,
+          "bytes": 329
+        },
+        {
+          "path": "/api/analytics/visitors",
+          "duration": 159.9,
+          "bytes": 19719
+        }
+      ],
+      "chunks": 8,
+      "chunkBytes": 53750,
+      "error": null
+    },
+    {
+      "label": "用户管理",
+      "route": "/permissions/users",
+      "finalUrl": "http://127.0.0.1:6690/permissions/users",
+      "elapsedToRenderedData": 746,
+      "title": "用户管理",
+      "apiRequests": 4,
+      "apiDurationSum": 389.1,
+      "apiBytes": 16084,
+      "apiPaths": [
+        "/api/analytics/presence",
+        "/api/users",
+        "/api/branding/logo",
+        "/api/v1/iam/roles"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/analytics/presence",
+          "duration": 98.8,
+          "bytes": 329
+        },
+        {
+          "path": "/api/users",
+          "duration": 173.9,
+          "bytes": 9534
+        },
+        {
+          "path": "/api/branding/logo",
+          "duration": 4.3,
+          "bytes": 0
+        },
+        {
+          "path": "/api/v1/iam/roles",
+          "duration": 112.1,
+          "bytes": 6221
+        }
+      ],
+      "chunks": 3,
+      "chunkBytes": 16851,
+      "error": null
+    },
+    {
+      "label": "角色管理",
+      "route": "/permissions/roles",
+      "finalUrl": "http://127.0.0.1:6690/permissions/roles",
+      "elapsedToRenderedData": 483,
+      "title": "角色管理",
+      "apiRequests": 3,
+      "apiDurationSum": 246.3,
+      "apiBytes": 6550,
+      "apiPaths": [
+        "/api/analytics/presence",
+        "/api/v1/iam/roles",
+        "/api/branding/logo"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/analytics/presence",
+          "duration": 133.3,
+          "bytes": 329
+        },
+        {
+          "path": "/api/v1/iam/roles",
+          "duration": 111.2,
+          "bytes": 6221
+        },
+        {
+          "path": "/api/branding/logo",
+          "duration": 1.8,
+          "bytes": 0
+        }
+      ],
+      "chunks": 0,
+      "chunkBytes": 0,
+      "error": null
+    },
+    {
+      "label": "Skill 仪表盘",
+      "route": "/app-center/skill-center/dashboard",
+      "finalUrl": "http://127.0.0.1:6690/app-center/skill-center/dashboard",
+      "elapsedToRenderedData": 1019,
+      "title": "运行仪表盘",
+      "apiRequests": 3,
+      "apiDurationSum": 687.1,
+      "apiBytes": 29666,
+      "apiPaths": [
+        "/api/branding/logo",
+        "/api/analytics/presence",
+        "/api/v2/skill-center/dashboard"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/branding/logo",
+          "duration": 7.9,
+          "bytes": 0
+        },
+        {
+          "path": "/api/analytics/presence",
+          "duration": 150.6,
+          "bytes": 329
+        },
+        {
+          "path": "/api/v2/skill-center/dashboard",
+          "duration": 528.6,
+          "bytes": 29337
+        }
+      ],
+      "chunks": 4,
+      "chunkBytes": 19997,
+      "error": null
+    },
+    {
+      "label": "通知中心",
+      "route": "/notifications",
+      "finalUrl": "http://127.0.0.1:6690/notifications",
+      "elapsedToRenderedData": 812,
+      "title": "通知中心",
+      "apiRequests": 4,
+      "apiDurationSum": 440.9,
+      "apiBytes": 2181,
+      "apiPaths": [
+        "/api/notifications",
+        "/api/branding/logo",
+        "/api/analytics/presence"
+      ],
+      "apiSamples": [
+        {
+          "path": "/api/notifications",
+          "duration": 180.7,
+          "bytes": 926
+        },
+        {
+          "path": "/api/branding/logo",
+          "duration": 29.8,
+          "bytes": 0
+        },
+        {
+          "path": "/api/analytics/presence",
+          "duration": 119.6,
+          "bytes": 329
+        },
+        {
+          "path": "/api/notifications",
+          "duration": 110.8,
+          "bytes": 926
+        }
+      ],
+      "chunks": 0,
+      "chunkBytes": 0,
+      "error": null
+    }
+  ]
+}

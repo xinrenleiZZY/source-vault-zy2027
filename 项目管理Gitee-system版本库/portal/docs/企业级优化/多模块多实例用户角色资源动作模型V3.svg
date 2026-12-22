@@ -1,0 +1,271 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1240" viewBox="0 0 1900 1240" role="img" aria-labelledby="modelTitle modelDesc">
+  <title id="modelTitle">多模块多实例用户角色资源动作统一授权模型 V3</title>
+  <desc id="modelDesc">模型以用户或服务主体、全局角色模板、权限点、角色指派、资源范围和动作组成统一授权内核。模块实例作为资源运行位置，数据层通过共享表、多Schema、独立数据库或外部API适配器执行同一授权结论。</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="135%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1B2B40" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L10,6 L1,11 Z" fill="#61758D"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L10,6 L1,11 Z" fill="#2B8B7D"/>
+    </marker>
+    <style>
+      text {
+        font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+        fill: #17253A;
+      }
+      .title { font-size: 36px; font-weight: 700; letter-spacing: .3px; }
+      .subtitle { font-size: 15px; fill: #53657C; }
+      .band-title { font-size: 18px; font-weight: 700; }
+      .band-note { font-size: 12px; fill: #65768C; }
+      .card-title { font-size: 17px; font-weight: 700; }
+      .label { font-size: 12px; font-weight: 700; }
+      .body { font-size: 12.5px; fill: #586A80; }
+      .mono { font-size: 12px; fill: #465A72; font-family: Consolas, "SFMono-Regular", monospace; }
+      .tiny { font-size: 11px; fill: #68798D; }
+      .white { fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <rect width="1900" height="1240" fill="#F4F7FB"/>
+  <circle cx="1740" cy="60" r="92" fill="#DDEAF8" opacity=".7"/>
+  <circle cx="1600" cy="122" r="55" fill="#DEF2EA" opacity=".75"/>
+
+  <text x="68" y="70" class="title">多模块 · 多实例统一授权模型 V3</text>
+  <text x="68" y="102" class="subtitle">统一 User · Role · Resource · Action；兼容集团多租户与单企业多部门</text>
+  <g transform="translate(1490,48)">
+    <rect width="325" height="46" rx="23" fill="#17253A"/>
+    <circle cx="25" cy="23" r="6" fill="#53D3B7"/>
+    <text x="43" y="28" class="white" style="font-size:13px;font-weight:700">授权内核与存储解耦</text>
+  </g>
+
+  <!-- mode strip -->
+  <g>
+    <rect x="60" y="132" width="1780" height="66" rx="17" fill="#E9F2FB" stroke="#BCD2E7"/>
+    <rect x="80" y="150" width="158" height="30" rx="15" fill="#3E78B8"/>
+    <text x="159" y="170" text-anchor="middle" class="white" style="font-size:12px;font-weight:700">集团多公司</text>
+    <text x="255" y="170" class="body">多个 Tenant · 每租户独立组织树 · 可多租户成员</text>
+    <line x1="590" y1="150" x2="590" y2="181" stroke="#B8CADB"/>
+    <rect x="620" y="150" width="158" height="30" rx="15" fill="#227F71"/>
+    <text x="699" y="170" text-anchor="middle" class="white" style="font-size:12px;font-weight:700">单企业多部门</text>
+    <text x="795" y="170" class="body">一个 Tenant · 多级 Org Unit · 可跨部门灵活授权</text>
+    <line x1="1110" y1="150" x2="1110" y2="181" stroke="#B8CADB"/>
+    <rect x="1140" y="150" width="178" height="30" rx="15" fill="#7859B5"/>
+    <text x="1229" y="170" text-anchor="middle" class="white" style="font-size:12px;font-weight:700">模块实例模式</text>
+    <text x="1335" y="170" class="body">共享实例 / 专属实例 / 外部实例</text>
+  </g>
+
+  <!-- four model pillars -->
+  <g>
+    <rect x="70" y="228" width="420" height="270" rx="18" fill="#EBF3FB" stroke="#B9D1E7"/>
+    <rect x="70" y="228" width="420" height="62" rx="18" fill="#3F78B7"/>
+    <rect x="70" y="270" width="420" height="20" fill="#3F78B7"/>
+    <circle cx="103" cy="259" r="18" fill="#FFFFFF" opacity=".2"/>
+    <text x="103" y="264" text-anchor="middle" class="white" style="font-size:13px;font-weight:700">01</text>
+    <text x="133" y="265" class="white" style="font-size:19px;font-weight:700">主体与上下文</text>
+    <text x="133" y="283" class="white" style="font-size:11px;opacity:.85">谁在什么边界下发起请求</text>
+    <text x="94" y="322" class="label">用户 / 服务账号 / 飞书身份</text>
+    <text x="94" y="350" class="body">natural user · service · agent</text>
+    <text x="94" y="381" class="label">Active Tenant + Org Unit</text>
+    <text x="94" y="409" class="body">成员关系有效性必须在服务端校验</text>
+    <text x="94" y="440" class="label">Session + authz_version</text>
+    <text x="94" y="468" class="body">会话撤销、权限版本与请求追踪</text>
+
+    <rect x="515" y="228" width="420" height="270" rx="18" fill="#EAF6F1" stroke="#ADD4C7"/>
+    <rect x="515" y="228" width="420" height="62" rx="18" fill="#278374"/>
+    <rect x="515" y="270" width="420" height="20" fill="#278374"/>
+    <circle cx="548" cy="259" r="18" fill="#FFFFFF" opacity=".2"/>
+    <text x="548" y="264" text-anchor="middle" class="white" style="font-size:13px;font-weight:700">02</text>
+    <text x="578" y="265" class="white" style="font-size:19px;font-weight:700">角色与权限</text>
+    <text x="578" y="283" class="white" style="font-size:11px;opacity:.85">岗位模板定义能做什么</text>
+    <text x="539" y="322" class="label">全局角色模板</text>
+    <text x="539" y="350" class="body">finance_cashier · dept_manager · auditor</text>
+    <text x="539" y="381" class="label">Permission = ResourceType:Action</text>
+    <text x="539" y="409" class="mono">portal.task:execute</text>
+    <text x="539" y="440" class="label">max_scope · read_only</text>
+    <text x="539" y="468" class="body">角色约束上限，不携带固定数据行</text>
+
+    <rect x="960" y="228" width="420" height="270" rx="18" fill="#F4F0FA" stroke="#CCBDE5"/>
+    <rect x="960" y="228" width="420" height="62" rx="18" fill="#7558B1"/>
+    <rect x="960" y="270" width="420" height="20" fill="#7558B1"/>
+    <circle cx="993" cy="259" r="18" fill="#FFFFFF" opacity=".2"/>
+    <text x="993" y="264" text-anchor="middle" class="white" style="font-size:13px;font-weight:700">03</text>
+    <text x="1023" y="265" class="white" style="font-size:19px;font-weight:700">角色指派与范围</text>
+    <text x="1023" y="283" class="white" style="font-size:11px;opacity:.85">授权真正生效的实例</text>
+    <text x="984" y="322" class="label">Principal + Membership + Role</text>
+    <text x="984" y="350" class="body">同一角色可绑定不同租户/部门</text>
+    <text x="984" y="381" class="label">Resource Scope</text>
+    <text x="984" y="409" class="body">模块 · 实例 · 资源节点 · 自定义集合</text>
+    <text x="984" y="440" class="label">Data Scope</text>
+    <text x="984" y="468" class="body">SELF · ORG · ORG_SUBTREE · TENANT · CUSTOM</text>
+
+    <rect x="1405" y="228" width="420" height="270" rx="18" fill="#FFF4E3" stroke="#E2C58D"/>
+    <rect x="1405" y="228" width="420" height="62" rx="18" fill="#B67822"/>
+    <rect x="1405" y="270" width="420" height="20" fill="#B67822"/>
+    <circle cx="1438" cy="259" r="18" fill="#FFFFFF" opacity=".2"/>
+    <text x="1438" y="264" text-anchor="middle" class="white" style="font-size:13px;font-weight:700">04</text>
+    <text x="1468" y="265" class="white" style="font-size:19px;font-weight:700">资源与动作</text>
+    <text x="1468" y="283" class="white" style="font-size:11px;opacity:.85">被操作对象与允许的动词</text>
+    <text x="1429" y="322" class="label">Module → Instance → Node</text>
+    <text x="1429" y="350" class="body">应用、API、VM、数据集、任务、文件、账号</text>
+    <text x="1429" y="381" class="label">Action Catalog</text>
+    <text x="1429" y="409" class="mono">view · use · execute · manage · export · invoke</text>
+    <text x="1429" y="440" class="label">Resource State</text>
+    <text x="1429" y="468" class="body">启用 / 停用 / 归档 / 过期影响可操作性</text>
+  </g>
+
+  <path d="M491 363 H514" stroke="#61758D" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M936 363 H959" stroke="#61758D" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M1381 363 H1404" stroke="#61758D" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- decision formula -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="530" width="1755" height="76" rx="16" fill="#17253A"/>
+    <text x="98" y="562" class="white" style="font-size:16px;font-weight:700">统一策略判定</text>
+    <text x="98" y="587" class="white" style="font-size:12px;opacity:.72">所有入口调用同一授权内核</text>
+    <g transform="translate(392,545)">
+      <rect width="175" height="44" rx="10" fill="#273B55"/>
+      <text x="87.5" y="27" text-anchor="middle" class="white" style="font-size:12px;font-weight:700">已认证</text>
+    </g>
+    <text x="580" y="576" class="white" style="font-size:20px">∧</text>
+    <g transform="translate(610,545)">
+      <rect width="175" height="44" rx="10" fill="#273B55"/>
+      <text x="87.5" y="27" text-anchor="middle" class="white" style="font-size:12px;font-weight:700">有效成员关系</text>
+    </g>
+    <text x="798" y="576" class="white" style="font-size:20px">∧</text>
+    <g transform="translate(828,545)">
+      <rect width="175" height="44" rx="10" fill="#273B55"/>
+      <text x="87.5" y="27" text-anchor="middle" class="white" style="font-size:12px;font-weight:700">权限点命中</text>
+    </g>
+    <text x="1016" y="576" class="white" style="font-size:20px">∧</text>
+    <g transform="translate(1046,545)">
+      <rect width="178" height="44" rx="10" fill="#273B55"/>
+      <text x="89" y="27" text-anchor="middle" class="white" style="font-size:12px;font-weight:700">资源范围命中</text>
+    </g>
+    <text x="1237" y="576" class="white" style="font-size:20px">∧</text>
+    <g transform="translate(1267,545)">
+      <rect width="175" height="44" rx="10" fill="#273B55"/>
+      <text x="87.5" y="27" text-anchor="middle" class="white" style="font-size:12px;font-weight:700">数据范围命中</text>
+    </g>
+    <text x="1455" y="576" class="white" style="font-size:20px">∧</text>
+    <g transform="translate(1485,545)">
+      <rect width="175" height="44" rx="10" fill="#273B55"/>
+      <text x="87.5" y="27" text-anchor="middle" class="white" style="font-size:12px;font-weight:700">资源状态允许</text>
+    </g>
+    <text x="1680" y="576" class="white" style="font-size:20px">=</text>
+    <text x="1710" y="575" class="white" style="font-size:16px;font-weight:700">ALLOW</text>
+  </g>
+
+  <!-- resource-action plane -->
+  <g>
+    <rect x="60" y="635" width="1780" height="213" rx="19" fill="#EDF3F8" stroke="#C2D2E0"/>
+    <text x="86" y="669" class="band-title">资源—动作平面</text>
+    <text x="250" y="669" class="band-note">模块实例是运行位置；资源节点和动作构成可授权对象</text>
+
+    <g filter="url(#shadow)">
+      <rect x="86" y="690" width="400" height="132" rx="14" fill="#FFFFFF" stroke="#D5E0EA"/>
+      <text x="108" y="720" class="card-title">模块注册</text>
+      <text x="108" y="747" class="body">门户 · 领星 API · 运营工具</text>
+      <text x="108" y="771" class="body">HZX 管理 · 运维工具</text>
+      <text x="108" y="795" class="body">任务中心 · 文件中心 · AI 网关</text>
+    </g>
+    <path d="M489 756 H511" stroke="#61758D" stroke-width="2" marker-end="url(#arrow)"/>
+    <g filter="url(#shadow)">
+      <rect x="516" y="690" width="400" height="132" rx="14" fill="#FFFFFF" stroke="#D5E0EA"/>
+      <text x="538" y="720" class="card-title">模块实例</text>
+      <text x="538" y="747" class="mono">SHARED / DEDICATED / EXTERNAL</text>
+      <text x="538" y="771" class="body">归属租户 · 环境 · 端点 · 限流</text>
+      <text x="538" y="795" class="body">SecretRef · 健康状态 · 审计标签</text>
+    </g>
+    <path d="M919 756 H941" stroke="#61758D" stroke-width="2" marker-end="url(#arrow)"/>
+    <g filter="url(#shadow)">
+      <rect x="946" y="690" width="400" height="132" rx="14" fill="#FFFFFF" stroke="#D5E0EA"/>
+      <text x="968" y="720" class="card-title">资源树</text>
+      <text x="968" y="747" class="body">应用 / 菜单 / API / 虚拟机</text>
+      <text x="968" y="771" class="body">数据集 / 任务 / 文件 / 店铺账号</text>
+      <text x="968" y="795" class="body">父节点 · 所属组织 · 负责人 · 状态</text>
+    </g>
+    <path d="M1349 756 H1371" stroke="#61758D" stroke-width="2" marker-end="url(#arrow)"/>
+    <g filter="url(#shadow)">
+      <rect x="1376" y="690" width="438" height="132" rx="14" fill="#FFFFFF" stroke="#D5E0EA"/>
+      <text x="1398" y="720" class="card-title">动作目录</text>
+      <text x="1398" y="747" class="mono">view · open · use · create · update</text>
+      <text x="1398" y="771" class="mono">execute · approve · export · manage</text>
+      <text x="1398" y="795" class="mono">grant · invoke</text>
+    </g>
+  </g>
+
+  <line x1="950" y1="852" x2="950" y2="884" stroke="#2B8B7D" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="968" y="872" class="band-note">同一策略结论，由不同数据适配器执行</text>
+
+  <!-- data adapters -->
+  <g>
+    <rect x="60" y="890" width="1780" height="168" rx="19" fill="#EAF6F1" stroke="#B1D7CB"/>
+    <text x="86" y="924" class="band-title">数据隔离与执行适配器</text>
+    <text x="300" y="924" class="band-note">共享表、多 Schema、独立数据库、外部 API 都必须接入同一 AuthContext</text>
+
+    <g filter="url(#shadow)">
+      <rect x="86" y="946" width="400" height="88" rx="14" fill="#FFFFFF" stroke="#D3E8E1"/>
+      <text x="108" y="976" class="card-title">ROW</text>
+      <text x="108" y="1001" class="body">tenant_id + org_id + RLS</text>
+      <text x="108" y="1022" class="body">共享表强制行级过滤</text>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="516" y="946" width="400" height="88" rx="14" fill="#FFFFFF" stroke="#D3E8E1"/>
+      <text x="538" y="976" class="card-title">SCHEMA</text>
+      <text x="538" y="1001" class="body">模块 Schema + 租户映射</text>
+      <text x="538" y="1022" class="body">切换 Schema 前先验证上下文</text>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="946" y="946" width="400" height="88" rx="14" fill="#FFFFFF" stroke="#D3E8E1"/>
+      <text x="968" y="976" class="card-title">DATABASE</text>
+      <text x="968" y="1001" class="body">专属数据库 / DSN SecretRef</text>
+      <text x="968" y="1022" class="body">用于高隔离或大客户实例</text>
+    </g>
+    <g filter="url(#shadow)">
+      <rect x="1376" y="946" width="438" height="88" rx="14" fill="#FFFFFF" stroke="#D3E8E1"/>
+      <text x="1398" y="976" class="card-title">EXTERNAL</text>
+      <text x="1398" y="1001" class="body">API Gateway / Introspection / 短时票据</text>
+      <text x="1398" y="1022" class="body">第三方系统不得绕过门户授权</text>
+    </g>
+  </g>
+
+  <!-- cross-cutting -->
+  <g>
+    <rect x="60" y="1082" width="1780" height="76" rx="16" fill="#F8EDEF" stroke="#E2C4CA"/>
+    <text x="86" y="1114" class="band-title">横向控制</text>
+    <g transform="translate(240,1098)">
+      <rect width="245" height="42" rx="21" fill="#FFFFFF" stroke="#E6D2D6"/>
+      <circle cx="22" cy="21" r="6" fill="#BC5363"/>
+      <text x="40" y="26" class="body">全链路审计与拒绝记录</text>
+    </g>
+    <g transform="translate(505,1098)">
+      <rect width="245" height="42" rx="21" fill="#FFFFFF" stroke="#E6D2D6"/>
+      <circle cx="22" cy="21" r="6" fill="#BC5363"/>
+      <text x="40" y="26" class="body">AuthZ Cache + 版本失效</text>
+    </g>
+    <g transform="translate(770,1098)">
+      <rect width="245" height="42" rx="21" fill="#FFFFFF" stroke="#E6D2D6"/>
+      <circle cx="22" cy="21" r="6" fill="#BC5363"/>
+      <text x="40" y="26" class="body">Secret / KMS 凭据托管</text>
+    </g>
+    <g transform="translate(1035,1098)">
+      <rect width="245" height="42" rx="21" fill="#FFFFFF" stroke="#E6D2D6"/>
+      <circle cx="22" cy="21" r="6" fill="#BC5363"/>
+      <text x="40" y="26" class="body">指标 · 链路 · 告警 · SLO</text>
+    </g>
+    <g transform="translate(1300,1098)">
+      <rect width="504" height="42" rx="21" fill="#FFFFFF" stroke="#E6D2D6"/>
+      <text x="22" y="26" class="body" style="font-weight:700">默认拒绝：未注册资源 / 动作 / 权限 / 数据源不可访问</text>
+    </g>
+  </g>
+
+  <g>
+    <rect x="60" y="1178" width="1780" height="38" rx="11" fill="#17253A"/>
+    <text x="86" y="1202" class="white" style="font-size:13px;font-weight:700">关键分离</text>
+    <text x="178" y="1202" class="white" style="font-size:12px;opacity:.82">Tenant ≠ Department ≠ Module Instance ≠ Role ≠ Data Scope</text>
+    <text x="1420" y="1202" class="white" style="font-size:12px;opacity:.82">角色只回答“能做什么”，范围回答“作用于哪里”</text>
+  </g>
+</svg>

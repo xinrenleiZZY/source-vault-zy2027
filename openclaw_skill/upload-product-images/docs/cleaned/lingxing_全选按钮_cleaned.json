@@ -1,0 +1,54 @@
+[
+  {
+    "time": "2026-07-21T05:58:52.679Z",
+    "step_name": "全选按钮",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "span",
+      "id": null,
+      "class": "vxe-checkbox--icon vxe-checkbox--unchecked-icon",
+      "text": null,
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": null,
+      "css_selector": "#ak-table-list > div.ak-table-section-container.ak-flex-1.with-pagination:nth-child(1) > div.table-pagination.two-line-height.complex-table.vxe-table.vxe-table--render-default.tid_1.border--default.row--highlight.is--header.is--fixed-left.is--fixed-right.is--animat.is--round.is--scroll-x.is--full-screen > div.vxe-table--render-wrapper:nth-child(2) > div.vxe-table--fixed-wrapper:nth-child(2) > div.vxe-table--fixed-left-wrapper:nth-child(1) > div.vxe-table--header-wrapper.fixed-left--wrapper:nth-child(1) > table.vxe-table--header > thead > tr.vxe-header--row > th.vxe-header--column.col_2.col--center.col--checkbox.col--first.col--fixed.col--ellipsis:nth-child(1) > div.vxe-cell.c--tooltip > span.vxe-cell--title > span.vxe-cell--checkbox > span.vxe-checkbox--icon.vxe-checkbox--unchecked-icon:nth-child(2)",
+      "xpath_short": "///*[@id=\"ak-table-list\"]/div[1]/div/div[2]/div[2]/div[1]/div[1]/table/thead/tr/th[1]/div/span/span/span[2]",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/div[1]/div[1]/div[2]/div[2]/div[1]/div[1]/table[1]/thead[1]/tr[1]/th[1]/div[1]/span[1]/span[1]/span[2]",
+      "playwright_selector": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[3]/div[1]/div[1]/div[2]/div[2]/div[1]/div[1]/table[1]/thead[1]/tr[1]/th[1]/div[1]/span[1]/span[1]/span[2]",
+      "rect": {
+        "x": 76,
+        "y": 227,
+        "width": 14,
+        "height": 14,
+        "top": 227,
+        "right": 90,
+        "bottom": 241,
+        "left": 76
+      },
+      "inner_text": null
+    },
+    "ancestors": [],
+    "action_type": "click",
+    "screenshot": "el_001_135852.png",
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "css",
+          "value": "span.vxe-checkbox--icon.vxe-checkbox--unchecked-icon"
+        }
+      ],
+      "best_strategy": {
+        "type": "css",
+        "value": "span.vxe-checkbox--icon.vxe-checkbox--unchecked-icon"
+      },
+      "reliability": "medium",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": []
+    }
+  }
+]

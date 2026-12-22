@@ -1,0 +1,80 @@
+{
+  "feishu": {
+    "batch_data_source": "bitable",
+    "lark_app_id": "cli_aa632cf975b81d00",
+    "lark_app_secret": "***REDACTED***",
+    "bitable_url": "https://acn2rcrjqm27.feishu.cn/base/KavrbyT8WaIA8ise2nic7vsindf?table=tblkNvpA4ZihdVqU&view=vew6bCIJoF",
+    "group_chat_id": "oc_bae170e05b8eb75c5cee75faa7d9c781",
+    "enabled": true,
+    "write_back": false
+  },
+  "lark_retry_times": 3,
+  "lark_retry_interval": 2,
+  "log_records": false,
+  "schedule": {
+    "weekdays": [1, 3, 5],
+    "times": ["09:00", "17:00"],
+    "due_reminder_time": "09:30",
+    "nightly_time": "23:00",
+    "due_reminder_daily": true
+  },
+  "clean_ordered": {
+    "enabled": true,
+    "time": "23:00",
+    "weekday": 0,
+    "nth": 1,
+    "backup_dir": "backup",
+    "notice_text": "产品采购进度表：已清理本月之前的历史采购数据 {count} 条，保留 {month} 月的数据"
+  },
+  "sync_archive": {
+    "enabled": true,
+    "bitable_url": "https://acn2rcrjqm27.feishu.cn/base/WwoHbxcZ6aVCOOsKZppc78tqnOe?table=tblGG071CyLBLcuc&view=vew6bCIJoF",
+    "key_field": "采购序号",
+    "number_fields": ["采购序号"],
+    "skip_fields": ["父记录", "父记录 (1)"]
+  },
+  "fields": {
+    "check_fields_by_time": {
+      "09:00": [
+        "采购序号",
+        "给需求时间",
+        "产品名",
+        "找供应商完成时间",
+        "打样进度/寄样状态",
+        "预计样品完成时间 （即样品寄出时间）",
+        "预计下单时间"
+      ],
+      "17:00": [
+        "采购序号",
+        "产品名",
+        "找供应商完成时间",
+        "打样进度/寄样状态",
+        "预计样品完成时间 （即样品寄出时间）",
+        "预计下单时间"
+      ]
+    },
+    "owner_field": "采购负责人",
+    "seq_field": "采购序号",
+    "stamp_field": "给需求时间",
+    "product_field": "产品名",
+    "ordered_field": "已下单",
+    "sample_status_field": "打样进度/寄样状态",
+    "no_sample_options": ["不用打样"]
+  },
+  "due_fields": {
+    "sample_due_field": "预计样品完成时间 （即样品寄出时间）",
+    "order_due_field": "预计下单时间"
+  },
+  "owner_mapping": {},
+  "messages": {
+    "group_incomplete_title": "产品采购进度表 {time}定时任务提醒",
+    "group_incomplete_text": "提醒采购开始填写/更新表格",
+    "group_all_filled_text": "产品采购进度表，经系统检测表格信息全部已填",
+    "group_remind_fill_text": "请各位采购负责人开始填写/更新产品采购进度表",
+    "card_table_headers": ["采购负责人", "产品名"],
+    "card_note": "请尽快将表格填写完整（请核对表格以下列是否填写完整：采购序号、产品名、找供应商完成时间、打样进度/寄样状态、预计样品完成时间、预计下单时间）",
+    "card_detail_button": "查看详情",
+    "sample_due_text": "产品采购进度表：{link}、产品名：{product}的样品完成时间（即样品寄出时间）为{date}，请及时跟进供应商寄样情况；如有延期，需确认具体寄样时间并更新表格",
+    "order_due_text": "产品采购进度表：{link}、产品名：{product}的预计下单时间为：{date}，请及时跟进，如有延期，采购人员需确认下单时间并更新表格"
+  }
+}

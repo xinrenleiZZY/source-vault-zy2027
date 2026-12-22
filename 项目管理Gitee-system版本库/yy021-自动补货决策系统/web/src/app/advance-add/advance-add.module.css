@@ -1,0 +1,59 @@
+.scrollContainer {
+  max-height: 80vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.scrollContainer::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.scrollContainer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollContainer::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--border-color);
+  background-clip: padding-box;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.productName {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.operationHeader,
+.operationCell {
+  position: sticky;
+  right: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border-color);
+  box-shadow: -8px 0 10px -10px rgba(15, 23, 42, 0.5);
+}
+
+.operationHeader {
+  z-index: 8;
+  background: var(--bg-tertiary);
+}
+
+.dataRow:nth-child(even) .operationCell {
+  background: var(--bg-tertiary);
+}
+
+.dataRow:hover .operationCell {
+  background: var(--hover-bg);
+}

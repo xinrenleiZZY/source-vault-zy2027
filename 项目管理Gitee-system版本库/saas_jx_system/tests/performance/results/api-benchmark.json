@@ -1,0 +1,130 @@
+[
+  {
+    "endpoint": "/api/auth/me",
+    "concurrency": 1,
+    "rps": 8.56,
+    "p50_ms": 126.2,
+    "p95_ms": 138.7,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/auth/me",
+    "concurrency": 5,
+    "rps": 50.76,
+    "p50_ms": 94.0,
+    "p95_ms": 111.1,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/auth/me",
+    "concurrency": 10,
+    "rps": 91.78,
+    "p50_ms": 111.0,
+    "p95_ms": 126.2,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/auth/me",
+    "concurrency": 20,
+    "rps": 78.12,
+    "p50_ms": 152.4,
+    "p95_ms": 208.2,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/apps",
+    "concurrency": 1,
+    "rps": 6.66,
+    "p50_ms": 151.9,
+    "p95_ms": 186.6,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/apps",
+    "concurrency": 5,
+    "rps": 39.89,
+    "p50_ms": 122.1,
+    "p95_ms": 138.0,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/apps",
+    "concurrency": 10,
+    "rps": 62.99,
+    "p50_ms": 148.8,
+    "p95_ms": 170.3,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/apps",
+    "concurrency": 20,
+    "rps": 78.41,
+    "p50_ms": 225.6,
+    "p95_ms": 255.9,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/users?page=1&page_size=20",
+    "concurrency": 1,
+    "rps": 4.78,
+    "p50_ms": 209.7,
+    "p95_ms": 244.7,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/users?page=1&page_size=20",
+    "concurrency": 5,
+    "rps": 22.83,
+    "p50_ms": 195.4,
+    "p95_ms": 243.9,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/users?page=1&page_size=20",
+    "concurrency": 10,
+    "rps": 41.48,
+    "p50_ms": 217.1,
+    "p95_ms": 272.4,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/users?page=1&page_size=20",
+    "concurrency": 20,
+    "rps": 44.11,
+    "p50_ms": 331.1,
+    "p95_ms": 640.0,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/analytics/dashboard",
+    "concurrency": 1,
+    "rps": 8.86,
+    "p50_ms": 114.9,
+    "p95_ms": 128.6,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/analytics/dashboard",
+    "concurrency": 5,
+    "rps": 48.53,
+    "p50_ms": 96.1,
+    "p95_ms": 116.9,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/analytics/dashboard",
+    "concurrency": 10,
+    "rps": 73.76,
+    "p50_ms": 120.7,
+    "p95_ms": 167.7,
+    "errors": 0
+  },
+  {
+    "endpoint": "/api/analytics/dashboard",
+    "concurrency": 20,
+    "rps": 76.3,
+    "p50_ms": 195.5,
+    "p95_ms": 236.4,
+    "errors": 0
+  }
+]

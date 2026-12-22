@@ -1,0 +1,323 @@
+﻿{
+  "code": "OK",
+  "message": "鎴愬姛",
+  "data": {
+    "marketplace": "US",
+    "asin": "B01FS7W9MQ",
+    "total": 885,
+    "items": [
+      {
+        "keyword": "party decorations",
+        "keywordCn": "娲惧瑁呴グ鍝?,
+        "searches": 97609,
+        "products": 363570,
+        "purchases": 937,
+        "purchaseRate": 0.0096,
+        "bid": 0.72,
+        "bidMax": 0.92,
+        "bidMin": 0.62,
+        "badges": [
+          "naturalSearching",
+          "sponsorVideo",
+          "ads"
+        ],
+        "rankPosition": {
+          "page": 1,
+          "pageSize": 63,
+          "index": 59,
+          "position": 59,
+          "updatedTime": 1774967825000
+        },
+        "adPosition": {
+          "page": 1,
+          "pageSize": 82,
+          "index": 22,
+          "position": 22,
+          "updatedTime": 1774829992000
+        },
+        "updatedTime": 1774967825000,
+        "searchesRank": 9998,
+        "searchesRankTimeFrom": 1774108800000,
+        "searchesRankTimeTo": 1774627200000,
+        "latest1daysAds": 460,
+        "latest7daysAds": 1297,
+        "latest30daysAds": 2734,
+        "supplyDemandRatio": 0.27,
+        "trafficPercentage": 0.150296,
+        "trafficKeywordType": "primary",
+        "conversionKeywordType": null,
+        "calculatedWeeklySearches": 15682.57,
+        "titleDensity": 23,
+        "spr": 22,
+        "monopolyClickRate": 0.162,
+        "top3ClickingRate": 0.162,
+        "top3ConversionRate": 0.0437,
+        "clicks": 44157,
+        "impressions": 2719128,
+        "naturalRatio": 0.98833,
+        "adRatio": 0.01167,
+        "topAsins": null,
+        "searchesTrend": null,
+        "gkDatas": null
+      },
+      {
+        "keyword": "hispanic heritage month bulletin board set",
+        "keywordCn": null,
+        "searches": null,
+        "products": 0,
+        "purchases": null,
+        "purchaseRate": null,
+        "bid": null,
+        "bidMax": null,
+        "bidMin": null,
+        "badges": [
+          "ads"
+        ],
+        "rankPosition": null,
+        "adPosition": {
+          "page": 1,
+          "pageSize": 79,
+          "index": 15,
+          "position": 15,
+          "updatedTime": 1774965958000
+        },
+        "updatedTime": 1774965958000,
+        "searchesRank": null,
+        "searchesRankTimeFrom": null,
+        "searchesRankTimeTo": null,
+        "latest1daysAds": 29,
+        "latest7daysAds": 29,
+        "latest30daysAds": 29,
+        "supplyDemandRatio": null,
+        "trafficPercentage": 0,
+        "trafficKeywordType": null,
+        "conversionKeywordType": null,
+        "calculatedWeeklySearches": 0,
+        "titleDensity": null,
+        "spr": null,
+        "monopolyClickRate": null,
+        "top3ClickingRate": null,
+        "top3ConversionRate": null,
+        "clicks": null,
+        "impressions": null,
+        "naturalRatio": 0,
+        "adRatio": 1,
+        "topAsins": null,
+        "searchesTrend": null,
+        "gkDatas": null
+      },
+      {
+        "keyword": "cinco de mayo decorations",
+        "keywordCn": "cinco de mayo 瑁呴グ鍝?,
+        "searches": 44786,
+        "products": 1399,
+        "purchases": 1177,
+        "purchaseRate": 0.0263,
+        "bid": 1.05,
+        "bidMax": 1.31,
+        "bidMin": 0.8,
+        "badges": [
+          "naturalSearching",
+          "sponsorVideo",
+          "ads"
+        ],
+        "rankPosition": {
+          "page": 1,
+          "pageSize": 62,
+          "index": 9,
+          "position": 9,
+          "updatedTime": 1774965279000
+        },
+        "adPosition": {
+          "page": 1,
+          "pageSize": 65,
+          "index": 3,
+          "position": 3,
+          "updatedTime": 1774927553000
+        },
+        "updatedTime": 1774965279000,
+        "searchesRank": 25172,
+        "searchesRankTimeFrom": 1774108800000,
+        "searchesRankTimeTo": 1774627200000,
+        "latest1daysAds": 211,
+        "latest7daysAds": 380,
+        "latest30daysAds": 825,
+        "supplyDemandRatio": 32.01,
+        "trafficPercentage": 0.072755,
+        "trafficKeywordType": null,
+        "conversionKeywordType": "stable",
+        "calculatedWeeklySearches": 7591.6,
+        "titleDensity": 13,
+        "spr": 27,
+        "monopolyClickRate": 0.137,
+        "top3ClickingRate": 0.137,
+        "top3ConversionRate": 0.0628,
+        "clicks": 18495,
+        "impressions": 1174205,
+        "naturalRatio": 0.8403,
+        "adRatio": 0.1597,
+        "topAsins": null,
+        "searchesTrend": null,
+        "gkDatas": null
+      },
+      {
+        "keyword": "mexican party decorations",
+        "keywordCn": "澧ㄨタ鍝ユ淳瀵硅楗板搧",
+        "searches": 31705,
+        "products": 11200,
+        "purchases": 922,
+        "purchaseRate": 0.0291,
+        "bid": 1.54,
+        "bidMax": 1.72,
+        "bidMin": 1.16,
+        "badges": [
+          "naturalSearching",
+          "sponsorVideo",
+          "ads"
+        ],
+        "rankPosition": {
+          "page": 1,
+          "pageSize": 77,
+          "index": 22,
+          "position": 22,
+          "updatedTime": 1774964440000
+        },
+        "adPosition": {
+          "page": 1,
+          "pageSize": 76,
+          "index": 73,
+          "position": 73,
+          "updatedTime": 1773914242000
+        },
+        "updatedTime": 1774964440000,
+        "searchesRank": 52031,
+        "searchesRankTimeFrom": 1774108800000,
+        "searchesRankTimeTo": 1774627200000,
+        "latest1daysAds": 79,
+        "latest7daysAds": 192,
+        "latest30daysAds": 580,
+        "supplyDemandRatio": 2.83,
+        "trafficPercentage": 0.037713,
+        "trafficKeywordType": null,
+        "conversionKeywordType": null,
+        "calculatedWeeklySearches": 3935.1516,
+        "titleDensity": 4,
+        "spr": 21,
+        "monopolyClickRate": 0.1607,
+        "top3ClickingRate": 0.1607,
+        "top3ConversionRate": 0.0947,
+        "clicks": 13001,
+        "impressions": 811302,
+        "naturalRatio": 0.98009,
+        "adRatio": 0.01991,
+        "topAsins": null,
+        "searchesTrend": null,
+        "gkDatas": null
+      },
+      {
+        "keyword": "mexican decorations",
+        "keywordCn": "澧ㄨタ鍝ヨ楗板搧",
+        "searches": 3069,
+        "products": 1338,
+        "purchases": 106,
+        "purchaseRate": 0.0346,
+        "bid": 1.04,
+        "bidMax": 1.15,
+        "bidMin": 0.84,
+        "badges": [
+          "naturalSearching",
+          "sponsorVideo",
+          "ads"
+        ],
+        "rankPosition": {
+          "page": 1,
+          "pageSize": 66,
+          "index": 27,
+          "position": 27,
+          "updatedTime": 1774952659000
+        },
+        "adPosition": {
+          "page": 1,
+          "pageSize": 90,
+          "index": 83,
+          "position": 83,
+          "updatedTime": 1773378309000
+        },
+        "updatedTime": 1774952659000,
+        "searchesRank": 458089,
+        "searchesRankTimeFrom": 1774108800000,
+        "searchesRankTimeTo": 1774627200000,
+        "latest1daysAds": 22,
+        "latest7daysAds": 96,
+        "latest30daysAds": 258,
+        "supplyDemandRatio": 2.29,
+        "trafficPercentage": 0.004569,
+        "trafficKeywordType": null,
+        "conversionKeywordType": null,
+        "calculatedWeeklySearches": 476.7109,
+        "titleDensity": 0,
+        "spr": 3,
+        "monopolyClickRate": 0.1533,
+        "top3ClickingRate": 0.1533,
+        "top3ConversionRate": 0.08,
+        "clicks": 1359,
+        "impressions": 81816,
+        "naturalRatio": 1,
+        "adRatio": 0,
+        "topAsins": null,
+        "searchesTrend": null,
+        "gkDatas": null
+      }
+    ],
+    "stats": [
+      {
+        "keywords": "decorations",
+        "total": 4
+      },
+      {
+        "keywords": "mexican",
+        "total": 2
+      },
+      {
+        "keywords": "party",
+        "total": 2
+      },
+      {
+        "keywords": "cinco",
+        "total": 1
+      },
+      {
+        "keywords": "de",
+        "total": 1
+      },
+      {
+        "keywords": "set",
+        "total": 1
+      },
+      {
+        "keywords": "month",
+        "total": 1
+      },
+      {
+        "keywords": "hispanic",
+        "total": 1
+      },
+      {
+        "keywords": "mayo",
+        "total": 1
+      },
+      {
+        "keywords": "heritage",
+        "total": 1
+      },
+      {
+        "keywords": "bulletin",
+        "total": 1
+      },
+      {
+        "keywords": "board",
+        "total": 1
+      }
+    ]
+  }
+}

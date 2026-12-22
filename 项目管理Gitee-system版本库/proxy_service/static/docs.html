@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开发文档 - 领星API服务站</title>
+<style>
+  /* ─── 科技感主题变量（endspace inspired / 模型健康监控中心风格） ─── */
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f6f8fa;
+    --bg-tertiary: #f0f2f5;
+    --border-color: #d0d7de;
+    --text-primary: #1f2328;
+    --text-secondary: #656d76;
+    --text-tertiary: #8b949e;
+    --accent-green: #1a7f37;
+    --accent-red: #cf222e;
+    --accent-blue: #0969da;
+    --accent-orange: #9a6700;
+    --card-bg: #ffffff;
+    --card-shadow: 0 1px 3px rgba(31, 35, 40, 0.12);
+    --hover-bg: #f3f4f6;
+    --endspace-accent: #0969da;
+    --endspace-accent-dim: rgba(9, 105, 218, 0.15);
+    --endspace-grid-color: rgba(0, 0, 0, 0.03);
+    --endspace-border-active: #0969da;
+  }
+  .dark {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --border-color: #30363d;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-tertiary: #6e7681;
+    --accent-green: #3fb950;
+    --accent-red: #f85149;
+    --accent-blue: #58a6ff;
+    --accent-orange: #d29922;
+    --card-bg: #161b22;
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --hover-bg: #21262d;
+    --endspace-accent: #58a6ff;
+    --endspace-accent-dim: rgba(88, 166, 255, 0.15);
+    --endspace-grid-color: rgba(255, 255, 255, 0.02);
+    --endspace-border-active: #58a6ff;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:-apple-system,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;
+    background-color:var(--bg-primary); color:var(--text-primary);
+    min-height:100vh; transition:background-color 0.2s, color 0.2s;
+  }
+  a { color:var(--endspace-accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  /* ─── 科技网格背景 ─── */
+  body::before {
+    content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-image:
+      linear-gradient(var(--endspace-grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--endspace-grid-color) 1px, transparent 1px);
+    background-size:40px 40px;
+  }
+  /* ─── HUD 四角标记 ─── */
+  .hud-corner-tl, .hud-corner-tr, .hud-corner-bl, .hud-corner-br {
+    position:fixed; width:30px; height:30px; pointer-events:none; z-index:9999; opacity:0.4;
+  }
+  .hud-corner-tl { top:12px; left:12px; border-top:1px solid var(--endspace-accent); border-left:1px solid var(--endspace-accent); }
+  .hud-corner-tr { top:12px; right:12px; border-top:1px solid var(--endspace-accent); border-right:1px solid var(--endspace-accent); }
+  .hud-corner-bl { bottom:12px; left:12px; border-bottom:1px solid var(--endspace-accent); border-left:1px solid var(--endspace-accent); }
+  .hud-corner-br { bottom:12px; right:12px; border-bottom:1px solid var(--endspace-accent); border-right:1px solid var(--endspace-accent); }
+  /* ─── 扫描线 ─── */
+  .scan-vertical {
+    position:fixed; top:0; left:0; width:1px; height:100vh;
+    background:linear-gradient(180deg, transparent 0%, var(--endspace-accent) 50%, transparent 100%);
+    opacity:0.15; z-index:9998; pointer-events:none; animation:scanVertical 8s linear infinite;
+  }
+  @keyframes scanVertical { 0%{left:0} 100%{left:100vw} }
+  .scan-horizontal {
+    position:fixed; top:0; left:0; width:100vw; height:1px;
+    background:linear-gradient(90deg, transparent 0%, var(--endspace-accent) 50%, transparent 100%);
+    opacity:0.1; z-index:9998; pointer-events:none; animation:scanHorizontal 6s linear infinite;
+  }
+  @keyframes scanHorizontal { 0%{top:0} 100%{top:100vh} }
+  /* ─── 滚动条 ─── */
+  ::-webkit-scrollbar { width:8px; height:8px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border-color); border-radius:4px; }
+  ::-webkit-scrollbar-thumb:hover { background:var(--text-tertiary); }
+
+  /* ─── 艺术渐变标题 ─── */
+  .artistic-nav {
+    background:linear-gradient(120deg,#22d3ee,#34d399,#fbbf24);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    font-weight:700;
+  }
+
+  /* ─── 加载动画 ─── */
+  #loading-cover {
+    position:fixed; inset:0; z-index:99999;
+    display:flex; align-items:center; justify-content:center;
+    background:#0f1419; transition:opacity 0.35s ease;
+  }
+  #load-sweep {
+    position:absolute; inset:0; background:var(--endspace-accent); z-index:100; pointer-events:none;
+    transform:translateX(-100%);
+  }
+  #loading-cover .load-progress { position:absolute; left:0; top:0; height:100%; width:8px; background:rgba(255,255,255,0.1); }
+  #loading-cover .load-progress .bar { position:absolute; left:0; top:0; width:100%; background:var(--endspace-accent); transition:height 0.1s linear; }
+  #loading-cover .load-body { position:relative; z-index:10; text-align:center; font-family:'JetBrains Mono','Consolas',monospace; }
+  #loading-cover .load-body h1 { font-size:2.2rem; letter-spacing:0.15em; color:#fff; font-weight:700; margin-bottom:10px; }
+  #loading-cover .load-body .pct { font-size:1.4rem; font-weight:700; color:var(--endspace-accent); margin-bottom:10px; }
+  #loading-cover .load-body .status { display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; letter-spacing:0.2em; color:rgba(255,255,255,0.6); }
+  #loading-cover .load-body .dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--endspace-accent); animation:pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  /* ─── 顶部栏 ─── */
+  .topbar {
+    background:var(--bg-secondary); border-bottom:1px solid var(--border-color);
+    padding:12px 24px; display:flex; justify-content:space-between; align-items:center;
+    position:sticky; top:0; z-index:30; backdrop-filter:blur(8px);
+    gap:12px; flex-wrap:wrap;
+  }
+  .tb-brand { display:flex; align-items:center; gap:10px; font-size:15px; }
+  .brand-logo {
+    width:32px; height:32px; border-radius:50%; flex:0 0 32px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--accent-green); color:#fff; font-size:15px; font-weight:700;
+    box-shadow:0 0 12px var(--endspace-accent-dim);
+  }
+  .tb-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .tb-actions a.btn, .tb-actions button.btn {
+    display:inline-block; background:transparent;
+    border:1.5px solid var(--endspace-accent); color:var(--endspace-accent);
+    padding:7px 16px; border-radius:0.375rem; font-size:13px; font-weight:600;
+    cursor:pointer; transition:all 0.2s; font-family:inherit; text-decoration:none;
+  }
+  .tb-actions a.btn:hover, .tb-actions button.btn:hover {
+    background:var(--endspace-accent); color:#fff; text-decoration:none;
+    box-shadow:0 4px 12px var(--endspace-accent-dim);
+  }
+  .tb-actions a.btn.ghost, .tb-actions button.btn.ghost { border-color:var(--border-color); color:var(--text-secondary); }
+  .tb-actions a.btn.ghost:hover, .tb-actions button.btn.ghost:hover { background:var(--hover-bg); color:var(--text-primary); border-color:var(--text-tertiary); box-shadow:none; }
+
+  /* ─── 左侧导航 ─── */
+  .layout { display:flex; min-height:calc(100vh - 57px); }
+  .sidebar {
+    width:260px; background:var(--bg-secondary); border-right:1px solid var(--border-color);
+    padding:20px 0; position:sticky; top:57px; height:calc(100vh - 57px); overflow:auto;
+  }
+  .sidebar .brand { padding:0 24px 16px; font-weight:700; font-size:16px; }
+  .sidebar .group {
+    padding:12px 24px 4px; font-size:11px; text-transform:uppercase;
+    color:var(--text-tertiary); font-weight:600; letter-spacing:0.05em;
+  }
+  .sidebar a {
+    display:block; padding:8px 24px; font-size:14px; color:var(--text-secondary);
+    border-left:2px solid transparent; transition:all 0.2s;
+  }
+  .sidebar a:hover { background:var(--hover-bg); text-decoration:none; color:var(--text-primary); }
+  .sidebar a.active {
+    color:var(--endspace-accent); font-weight:600;
+    border-left-color:var(--endspace-accent); background:var(--endspace-accent-dim);
+  }
+
+  /* ─── 右侧内容 ─── */
+  .content { flex:1; padding:40px 48px; max-width:960px; }
+  .content h1 { font-size:28px; margin-bottom:8px; }
+  .content .lead { color:var(--text-secondary); margin-bottom:32px; font-size:15px; }
+  .content h2 {
+    font-size:22px; margin:40px 0 12px; padding-top:8px;
+    border-bottom:1px solid var(--border-color); padding-bottom:8px;
+  }
+  .content h3 { font-size:17px; margin:28px 0 8px; }
+  .content p { margin:10px 0; line-height:1.7; font-size:14.5px; }
+  .content ul, .content ol { margin:10px 0 10px 22px; font-size:14.5px; line-height:1.7; }
+  .content code {
+    background:var(--bg-tertiary); color:var(--text-primary);
+    padding:2px 6px; border-radius:4px; font-size:13px;
+    font-family:'JetBrains Mono','Consolas',monospace;
+    border:1px solid var(--border-color);
+  }
+  .content table { border-collapse:collapse; width:100%; margin:12px 0; font-size:13.5px; }
+  .content th { background:var(--bg-tertiary); text-align:left; padding:10px 12px; border:1px solid var(--border-color); color:var(--text-secondary); }
+  .content td { padding:9px 12px; border:1px solid var(--border-color); }
+  .content td code, .content th code { background:none; border:none; padding:0; }
+
+  .callout {
+    border-left:4px solid var(--endspace-accent);
+    background:var(--endspace-accent-dim);
+    padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0; font-size:14px;
+    line-height:1.7;
+  }
+  .callout.warn { border-left-color:var(--accent-orange); background:rgba(210,153,34,0.12); }
+
+  /* ─── 代码块 + 语言切换 ─── */
+  .codeblock { margin:14px 0; border-radius:10px; overflow:hidden; border:1px solid var(--border-color); }
+  .code-tabs { display:flex; background:var(--bg-tertiary); border-bottom:1px solid var(--border-color); }
+  .code-tabs button {
+    flex:0 0 auto; padding:9px 16px; background:transparent; border:none;
+    color:var(--text-secondary); font-size:13px; cursor:pointer;
+    font-family:'JetBrains Mono','Consolas',monospace;
+    border-bottom:2px solid transparent; transition:all 0.2s;
+  }
+  .code-tabs button:hover { color:var(--text-primary); background:var(--hover-bg); }
+  .code-tabs button.active { color:var(--endspace-accent); background:var(--endspace-accent-dim); border-bottom-color:var(--endspace-accent); font-weight:600; }
+  pre {
+    background:#0d1117; color:#e6edf3; padding:16px; overflow:auto; margin:0;
+    font-size:13px; line-height:1.6; font-family:'JetBrains Mono','Consolas',monospace;
+  }
+  .content pre code { background:none; color:inherit; border:none; padding:0; font-size:13px; }
+
+  .method { display:inline-block; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:700; }
+  .m-post { background:rgba(63,185,80,0.15); color:var(--accent-green); }
+  .m-get { background:var(--endspace-accent-dim); color:var(--endspace-accent); }
+
+  @media (max-width: 860px) {
+    .layout { flex-direction:column; }
+    .sidebar { position:static; width:100%; height:auto; border-right:none; border-bottom:1px solid var(--border-color); }
+    .content { padding:20px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ 加载动画 ══════════ -->
+<div id="loading-cover">
+  <div id="load-sweep"></div>
+  <div class="load-progress"><div class="bar" id="load-bar" style="height:0%"></div></div>
+  <div class="load-body">
+    <h1>LX · API</h1>
+    <div class="pct" id="load-pct">0%</div>
+    <div class="status"><span class="dot"></span><span id="load-label">INITIALIZING</span></div>
+  </div>
+</div>
+
+<!-- HUD 四角标记 + 扫描线 -->
+<div class="hud-corner-tl"></div>
+<div class="hud-corner-tr"></div>
+<div class="hud-corner-bl"></div>
+<div class="hud-corner-br"></div>
+<div class="scan-vertical"></div>
+<div class="scan-horizontal"></div>
+
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="brand-logo">L</div>
+    <span class="artistic-nav">领星API服务站 · 开发文档</span>
+  </div>
+  <div class="tb-actions">
+    <button class="btn ghost" id="theme-toggle" onclick="toggleTheme()">🌙 深色</button>
+    <a class="btn" href="/">← 返回管理台</a>
+    <a class="btn ghost" href="/health">健康检查</a>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+const DOCS = [
+  { id:"intro", group:"开始", title:"快速开始", content:`
+    <h1>快速开始</h1>
+    <p class="lead">领星API服务站是一个多用户、多账号的领星ERP数据代理服务。用户注册代理账号后，提供一次领星账号密码，服务端自动登录并维护登录态，之后所有领星接口调用由服务端代理完成。</p>
+
+    <div class="callout">服务地址：<code>http://&lt;主机IP&gt;:&lt;端口&gt;</code>，对外端口在 <code>.env</code> 的 <code>PORT</code> 配置（默认 7788；Docker 部署时宿主机 7788 映射到容器内 5000）。下方示例统一用 <code>http://192.168.40.194:7788</code>，请替换为你实际的地址端口。</div>
+
+    <h2>整体流程</h2>
+    <ol>
+      <li><b>注册代理账号</b> —— 自己定义 user_id / password</li>
+      <li><b>登录</b> —— 获得 user_token（后续请求头鉴权用）</li>
+      <li><b>绑定领星账号</b> —— 提供领星账号密码，服务端 headless 自动登录（约1-3分钟，只需一次）</li>
+      <li><b>调用领星接口</b> —— 请求头带用户鉴权，服务端自动注入领星登录态</li>
+    </ol>
+
+    <h2>第一次接入：完整跑通示例</h2>
+    <p>下面脚本把「注册 → 登录 → 绑定领星账号 → 调用第一个接口」一气呵成，复制后改两个密码即可运行：</p>
+    <div class="codeblock">
+      <div class="code-tabs">
+        <button class="active" data-code="py-quick">Python</button>
+        <button data-code="curl-quick">cURL（命令行）</button>
+      </div>
+      <pre><code id="py-quick">
+import requests
+
+SERVER = "http://192.168.40.194:7788"   # ← 改成你的服务地址:端口
+
+# ① 注册代理账号（已存在可忽略错误）
+requests.post(f"{SERVER}/api/user/register",
+              json={"user_id": "my_user", "password": "my_pass"})
+
+# ② 登录，拿 user_token
+r = requests.post(f"{SERVER}/api/user/login",
+                  json={"user_id": "my_user", "password": "my_pass"}).json()
+H = {"X-User-Id": "my_user", "X-User-Token": r["user_token"]}
+
+# ③ 绑定领星账号（服务端 headless 自动登录，1-3 分钟，只需一次；
+#    之后 token 过期服务端自动重登，无需你再处理）
+r = requests.post(f"{SERVER}/api/auth/login",
+                  json={"username": "你的领星账号", "password": "你的领星密码"},
+                  headers=H, timeout=600).json()
+print("绑定结果:", r.get("success"), r.get("company_id"), r.get("uid"))
+
+# ④ 代理调用领星接口（领星登录态由服务端注入，你只传 url+body）
+r = requests.post(f"{SERVER}/api/proxy", headers=H, json={
+    "url": "https://gw.lingxingerp.com/listing-api/api/product/showOnline",
+    "body": {"offset": 0, "length": 200},
+}).json()
+print("total:", r["total"], "本次返回:", len(r["data"]))
+      </code></pre>
+      <pre style="display:none"><code id="curl-quick">
+# ① 注册
+curl -X POST http://192.168.40.194:7788/api/user/register -H "Content-Type: application/json" \
+  -d '{"user_id":"my_user","password":"my_pass"}'
+
+# ② 登录（返回 user_token）
+curl -X POST http://192.168.40.194:7788/api/user/login -H "Content-Type: application/json" \
+  -d '{"user_id":"my_user","password":"my_pass"}'
+
+# ③ 绑定领星账号（1-3分钟）
+curl -X POST http://192.168.40.194:7788/api/auth/login \
+  -H "Content-Type: application/json" -H "X-User-Id: my_user" -H "X-User-Token: 上一步的token" \
+  -d '{"username":"你的领星账号","password":"你的领星密码"}'
+
+# ④ 代理调用领星接口
+curl -X POST http://192.168.40.194:7788/api/proxy \
+  -H "Content-Type: application/json" -H "X-User-Id: my_user" -H "X-User-Token: 你的token" \
+  -d '{"url":"https://gw.lingxingerp.com/listing-api/api/product/showOnline","body":{"offset":0,"length":200}}'
+      </code></pre>
+    </div>
+
+    <h2>鉴权方式</h2>
+    <p>业务接口需要在 HTTP 头携带两个字段：</p>
+    <table>
+      <tr><th>Header</th><th>说明</th></tr>
+      <tr><td><code>X-User-Id</code></td><td>代理账号 user_id（注册时自定义）</td></tr>
+      <tr><td><code>X-User-Token</code></td><td>登录返回的 user_token</td></tr>
+    </table>
+    <div class="callout warn">user_token 有效期 7 天。泄露 token 等于泄露你的领星数据权限，请妥善保管。</div>
+  `},
+  { id:"auth", group:"核心接口", title:"用户注册与登录", content:`
+    <h1>用户注册与登录</h1>
+    <p class="lead">创建代理账号并获取调用凭证。</p>
+
+    <h2>注册用户</h2>
+    <p><span class="method m-post">POST</span> <code>/api/user/register</code></p>
+    <table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+      <tr><td>user_id</td><td>string</td><td>是</td><td>代理账号ID</td></tr>
+      <tr><td>real_name</td><td>string</td><td>否</td><td>真实姓名，用于用户列表展示</td></tr>
+      <tr><td>password</td><td>string</td><td>是</td><td>账号密码</td></tr>
+    </table>
+
+    <h2>登录</h2>
+    <p><span class="method m-post">POST</span> <code>/api/user/login</code></p>
+    <p>返回 <code>user_token</code>，后续所有业务请求头携带 <code>X-User-Token</code>。</p>
+
+    <h2>系统预置账号</h2>
+    <p>服务启动时自动创建（幂等，已存在则跳过），可直接登录使用：</p>
+    <table>
+      <tr><th>user_id</th><th>用途</th><th>密码</th></tr>
+      <tr><td><code>auto_replenish</code></td><td>自动补货系统</td><td><code>replenish123</code></td></tr>
+      <tr><td><code>purchase_name_sync</code></td><td>采购品名同步系统</td><td><code>sync123456</code></td></tr>
+    </table>
+
+    <h3>Python 示例</h3>
+    <div class="codeblock">
+      <div class="code-tabs">
+        <button class="active" data-code="py-auth1">Python</button>
+        <button data-code="curl-auth1">cURL</button>
+        <button data-code="js-auth1">JavaScript</button>
+        <button data-code="go-auth1">Go</button>
+      </div>
+      <pre><code id="py-auth1">
+import requests
+
+SERVER = "http://192.168.40.194:7788"
+
+# 1. 注册（已存在会报错，可忽略）
+requests.post(f"{SERVER}/api/user/register",
+              json={"user_id": "my_user", "password": "my_pass"})
+
+# 2. 登录 → 获取 user_token
+r = requests.post(f"{SERVER}/api/user/login",
+                  json={"user_id": "my_user", "password": "my_pass"}).json()
+token = r["user_token"]
+print("user_token:", token[:12], "...")
+
+# 3. 之后业务请求都带这两个头
+HEADERS = {"X-User-Id": "my_user", "X-User-Token": token}
+      </code></pre>
+      <pre style="display:none"><code id="curl-auth1">
+# 注册
+curl -X POST http://192.168.40.194:7788/api/user/register \
+  -H "Content-Type: application/json" \
+  -d '{"user_id":"my_user","password":"my_pass"}'
+
+# 登录
+curl -X POST http://192.168.40.194:7788/api/user/login \
+  -H "Content-Type: application/json" \
+  -d '{"user_id":"my_user","password":"my_pass"}'
+      </code></pre>
+      <pre style="display:none"><code id="js-auth1">
+const SERVER = "http://192.168.40.194:7788";
+
+// 登录
+const r = await fetch(SERVER + "/api/user/login", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ user_id: "my_user", password: "my_pass" }),
+});
+const data = await r.json();
+const token = data.user_token;
+
+// 业务请求头
+const HEADERS = { "X-User-Id": "my_user", "X-User-Token": token };
+      </code></pre>
+      <pre style="display:none"><code id="go-auth1">
+package main
+
+import (
+    "bytes"
+    "encoding/json"
+    "fmt"
+    "io"
+    "net/http"
+)
+
+const Server = "http://192.168.40.194:7788"
+
+func login() string {
+    body, _ := json.Marshal(map[string]string{"user_id": "my_user", "password": "my_pass"})
+    resp, _ := http.Post(Server+"/api/user/login", "application/json", bytes.NewReader(body))
+    defer resp.Body.Close()
+    b, _ := io.ReadAll(resp.Body)
+    var out struct{ UserToken string `+"`json:\"user_token\"`"+` }
+    json.Unmarshal(b, &out)
+    return out.UserToken
+}
+      </code></pre>
+    </div>
+  `},
+  { id:"lxauth", group:"核心接口", title:"领星自动登录（绑定账号）", content:`
+    <h1>领星自动登录</h1>
+    <p class="lead">提供一次领星账号密码，服务端通过 headless 浏览器自动登录领星，捕获登录态（auth-token / company_id / uid）并持久化。</p>
+    <div class="callout warn">该操作较慢（1-3分钟），需要等待浏览器完成登录 + 弹窗处理 + 登录态捕获。<code>timeout</code> 建议 ≥ 600 秒。</div>
+
+    <h2>绑定 / 切换</h2>
+    <p><span class="method m-post">POST</span> <code>/api/auth/login</code></p>
+    <table><tr><th>参数</th><th>说明</th></tr>
+      <tr><td>username</td><td>领星账号</td></tr>
+      <tr><td>password</td><td>领星密码</td></tr>
+    </table>
+    <p>每次绑定后自动设为当前账号；再次绑定不同账号即切换。</p>
+
+    <h3>多账号管理</h3>
+    <table>
+      <tr><th>接口</th><th>说明</th></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/auth/accounts</code></td><td>已绑定账号列表 + 各账号独立 CDP 端口</td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/auth/switch</code></td><td>切换当前账号 <code>{company_id}</code></td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/token/check</code></td><td>检查当前账号登录态</td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/auth/status</code></td><td>所有领星账号登录态检测状态（看门狗每小时自动检测结果）</td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/auth/check</code></td><td>手动触发登录态检测：<code>{}</code> 全量后台 / <code>{"username":"..."}</code> 同步单账号</td></tr>
+    </table>
+
+    <h3>登录态自动检测（看门狗）</h3>
+    <p class="lead">服务每小时自动探测所有已登录领星账号的 <code>auth-token</code>/cookie 有效性；失效账号自动恢复
+      （先浏览器 cookie 重捕，再尝试用保存的账号密码自动重登），触发二次验证时标记 <code>needs_2fa</code> 等待人工提交。
+      间隔可通过 <code>LOGIN_CHECK_INTERVAL</code>（秒）调整，探测接口见 <code>LOGIN_CHECK_PROBE_URLS</code>。</p>
+
+    <h3>Python 示例</h3>
+    <div class="codeblock">
+      <div class="code-tabs">
+        <button class="active" data-code="py-lx">Python</button>
+        <button data-code="curl-lx">cURL</button>
+        <button data-code="js-lx">JavaScript</button>
+      </div>
+      <pre><code id="py-lx">
+HEADERS = {"X-User-Id": "my_user", "X-User-Token": token}
+
+# 绑定领星账号（自动登录，1-3分钟）
+r = requests.post(f"{SERVER}/api/auth/login",
+                  json={"username": "xiaozhang", "password": "领星密码"},
+                  headers=HEADERS, timeout=600).json()
+print(r["success"], r.get("company_id"), r.get("uid"))
+
+# 查看已绑定账号（含独立浏览器端口）
+accounts = requests.get(f"{SERVER}/api/auth/accounts", headers=HEADERS).json()
+for a in accounts["accounts"]:
+    print(a["username"], a["company_id"], "端口", a.get("cdp_port"))
+      </code></pre>
+      <pre style="display:none"><code id="curl-lx">
+# 绑定领星账号（需先登录拿 token）
+curl -X POST http://192.168.40.194:7788/api/auth/login \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: my_user" -H "X-User-Token: 你的token" \
+  -d '{"username":"xiaozhang","password":"领星密码"}'
+      </code></pre>
+      <pre style="display:none"><code id="js-lx">
+const r = await fetch(SERVER + "/api/auth/login", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", ...HEADERS },
+  body: JSON.stringify({ username: "xiaozhang", password: "领星密码" }),
+});
+console.log(await r.json());
+      </code></pre>
+    </div>
+  `},
+  { id:"proxy", group:"核心接口", title:"调用领星接口（代理）", content:`
+    <h1>调用领星接口</h1>
+    <p class="lead">核心能力：用户只传 <code>url + body</code>（或从接口库按 <code>api_name</code>/<code>api_id</code> 选择），服务端自动注入当前领星账号的登录态，token 过期自动刷新，支持自动翻页。</p>
+
+    <h2>请求</h2>
+    <p><span class="method m-post">POST</span> <code>/api/proxy</code></p>
+    <table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+      <tr><td>url</td><td>string</td><td>是*</td><td>领星接口完整 URL（与 api_id 二选一）</td></tr>
+      <tr><td>api_id / api_name</td><td>string</td><td>否</td><td>从接口库选择（二选一，url 优先）</td></tr>
+      <tr><td>body</td><td>object</td><td>否</td><td>请求体参数</td></tr>
+      <tr><td>method</td><td>string</td><td>否</td><td>POST / GET，默认 POST</td></tr>
+      <tr><td>auto_pagination</td><td>bool</td><td>否</td><td>自动翻页拉全量（默认 false）</td></tr>
+    </table>
+    <div class="callout"><b>MCP 接口：</b>接口库中 <code>kind=mcp</code> 的条目（领星 MCP / SIF MCP）走
+    JSON-RPC / streamable-http 通道，从接口库按 <code>api_name</code>/<code>api_id</code> 选择调用，
+    <code>body</code> 即工具参数；使用需求文档配置的 <code>X-Mcp-Key</code>（领星）/ <code>secret-key</code>（SIF）
+    鉴权，无需绑定领星浏览器登录态。</div>
+
+    <h2>响应</h2>
+    <pre><code>{
+  "success": true,
+  "data": [ ... ],       // 接口数据
+  "total": 6532,          // 总数
+  "pages": 33,            // 自动翻页页数（未翻页为 1）
+  "message": ""
+}</code></pre>
+
+    <h3>Python 示例（含自动翻页）</h3>
+    <div class="codeblock">
+      <div class="code-tabs">
+        <button class="active" data-code="py-proxy">Python</button>
+        <button data-code="curl-proxy">cURL</button>
+        <button data-code="js-proxy">JavaScript</button>
+        <button data-code="go-proxy">Go</button>
+      </div>
+      <pre><code id="py-proxy">
+HEADERS = {"X-User-Id": "my_user", "X-User-Token": token}
+
+# 单页查询（分页接口）
+r = requests.post(f"{SERVER}/api/proxy", headers=HEADERS, json={
+    "url": "https://gw.lingxingerp.com/listing-api/api/product/showOnline",
+    "body": {"offset": 0, "length": 200},
+}).json()
+print("total:", r["total"], "返回:", len(r["data"]))
+
+# 自动翻页拉全量
+r = requests.post(f"{SERVER}/api/proxy", headers=HEADERS, json={
+    "url": "https://gw.lingxingerp.com/listing-api/api/product/showOnline",
+    "body": {"offset": 0, "length": 200},
+    "auto_pagination": True,
+}, timeout=600).json()
+print("共拉取:", len(r["data"]), "条")
+
+# 从接口库选择（AI 解析或手动添加的接口）
+r = requests.post(f"{SERVER}/api/proxy", headers=HEADERS, json={
+    "api_name": "在线商品列表",
+    "body": {"offset": 0, "length": 200},
+}).json()
+      </code></pre>
+      <pre style="display:none"><code id="curl-proxy">
+curl -X POST http://192.168.40.194:7788/api/proxy \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: my_user" -H "X-User-Token: 你的token" \
+  -d '{"url":"https://gw.lingxingerp.com/listing-api/api/product/showOnline","body":{"offset":0,"length":200}}'
+      </code></pre>
+      <pre style="display:none"><code id="js-proxy">
+const r = await fetch(SERVER + "/api/proxy", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", ...HEADERS },
+  body: JSON.stringify({
+    url: "https://gw.lingxingerp.com/listing-api/api/product/showOnline",
+    body: { offset: 0, length: 200 },
+    auto_pagination: true,
+  }),
+});
+const data = await r.json();
+console.log("total:", data.total, "返回:", data.data.length);
+      </code></pre>
+      <pre style="display:none"><code id="go-proxy">
+type ProxyReq struct {
+    URL            string                 `+"`json:\"url\"`"+`
+    Body           map[string]interface{} `+"`json:\"body\"`"+`
+    AutoPagination bool                   `+"`json:\"auto_pagination\"`"+`
+}
+
+func callProxy(token string) {
+    reqBody, _ := json.Marshal(ProxyReq{
+        URL: "https://gw.lingxingerp.com/listing-api/api/product/showOnline",
+        Body: map[string]interface{}{"offset": 0, "length": 200},
+        AutoPagination: true,
+    })
+    req, _ := http.NewRequest("POST", Server+"/api/proxy", bytes.NewReader(reqBody))
+    req.Header.Set("Content-Type", "application/json")
+    req.Header.Set("X-User-Id", "my_user")
+    req.Header.Set("X-User-Token", token)
+    resp, _ := http.DefaultClient.Do(req)
+    defer resp.Body.Close()
+    b, _ := io.ReadAll(resp.Body)
+    fmt.Println(string(b))
+}
+      </code></pre>
+    </div>
+  `},
+  { id:"upc", group:"核心接口", title:"UPC 透明计划（列表 / 写备注）", content:`
+    <h1>UPC 透明计划</h1>
+    <p class="lead">UPC 池管理：<b>UPC列表</b> 分页读取可用的 UPC（GET），<b>UPC写备注</b> 把 UPC 备注写入 ASIN（POST，用于透明计划配对）。两条均已加入接口库，直接按 <code>api_name</code> 调用即可，登录态/请求头自动注入。</p>
+
+    <h2>① UPC列表（读取 UPC 池）</h2>
+    <p><span class="method m-get">GET</span> <code>https://huizhixin.lingxing.com/api/module/listingPublish/upc.manager/getList</code></p>
+    <table><tr><th>参数</th><th>必填</th><th>说明</th></tr>
+      <tr><td>offset / length</td><td>是</td><td>分页；<b>length 最小 20</b></td></tr>
+      <tr><td>search_date_type</td><td>是</td><td><code>1</code></td></tr>
+      <tr><td>sort_field / sort_type</td><td>是</td><td><code>gmt_create</code> / <code>desc</code></td></tr>
+      <tr><td>req_time_sequence</td><td>是</td><td><code>/api/module/listingPublish/upc.manager/getList$$7</code>（防重放标识，勿改）</td></tr>
+      <tr><td>search_code</td><td>否</td><td>按 UPC 码精确查单条</td></tr>
+    </table>
+    <p><b>响应</b>：<code>data.list[]</code> → <code>id</code>、<code>commodity_code</code>(UPC)、<code>remark</code>(备注=ASIN/品名)、<code>is_used_desc</code>(未使用/已使用)；<code>data.total</code>。remark 为空且未使用 = 可分配。</p>
+
+    <h2>② UPC写备注（⚠️ 写操作）</h2>
+    <p><span class="method m-post">POST</span> <code>https://huizhixin.lingxing.com/api/module/listingPublish/upc.manager/editRemarkInfo</code></p>
+    <pre><code>{
+  "id": 188590,              // UPC 条目 id（来自 UPC列表，优先）
+  "remark": "B0FR99SCSP",    // 要写入的 ASIN
+  "req_time_sequence": "/api/module/listingPublish/upc.manager/editRemarkInfo$$1"
+}
+// 拿不到 id 时：{"commodity_code": "UPC码", "remark": "ASIN", "req_time_sequence": "..."}
+</code></pre>
+
+    <h3>Python 示例</h3>
+    <div class="codeblock">
+      <div class="code-tabs">
+        <button class="active" data-code="py-upc">Python</button>
+        <button data-code="curl-upc">cURL</button>
+      </div>
+      <pre><code id="py-upc">
+HEADERS = {"X-User-Id": "my_user", "X-User-Token": token}
+
+# ① UPC列表：分页读池（length 最小 20）
+r = requests.post(f"{SERVER}/api/proxy", headers=HEADERS, json={
+    "api_name": "UPC列表", "method": "GET", "body": {
+        "offset": 0, "length": 100, "search_date_type": 1,
+        "sort_field": "gmt_create", "sort_type": "desc",
+        "req_time_sequence": "/api/module/listingPublish/upc.manager/getList$$7",
+    }, "auto_pagination": False,   # 需要全量时置 True
+}).json()
+print("total:", r["total"], "首条:", r["data"][0])   # id/commodity_code/remark/is_used_desc
+
+# 按 UPC 精确查：body 加 "search_code": "730198720076"
+
+# ② UPC写备注（⚠️ 真实写入，谨慎）
+r = requests.post(f"{SERVER}/api/proxy", headers=HEADERS, json={
+    "api_name": "UPC写备注", "method": "POST", "body": {
+        "id": 188590, "remark": "B0FR99SCSP",
+        "req_time_sequence": "/api/module/listingPublish/upc.manager/editRemarkInfo$$1",
+    },
+}).json()
+print("写入结果:", r["success"], r["message"])
+      </code></pre>
+      <pre style="display:none"><code id="curl-upc">
+# ① UPC列表
+curl -X POST http://192.168.40.194:7788/api/proxy \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: my_user" -H "X-User-Token: 你的token" \
+  -d '{"api_name":"UPC列表","method":"GET","body":{"offset":0,"length":100,"search_date_type":1,"sort_field":"gmt_create","sort_type":"desc","req_time_sequence":"/api/module/listingPublish/upc.manager/getList$$7"}}'
+
+# ② UPC写备注（写操作，谨慎）
+curl -X POST http://192.168.40.194:7788/api/proxy \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: my_user" -H "X-User-Token: 你的token" \
+  -d '{"api_name":"UPC写备注","method":"POST","body":{"id":188590,"remark":"B0FR99SCSP","req_time_sequence":"/api/module/listingPublish/upc.manager/editRemarkInfo$$1"}}'
+      </code></pre>
+    </div>
+  `},
+  { id:"lx-queue", group:"核心接口", title:"Amazon 刊登队列（刊登任务查询）", content:`
+    <h1>Amazon 刊登队列列表</h1>
+    <p class="lead">按刊登时间区间查询 Amazon 刊登队列任务。每条返回 MSKU/ASIN 及父体、站点、店铺、
+    <b>刊登状态</b>（成功 / 失败 / 处理中）、<b>队列类型</b>（新增 / 改价 / 改库存等）、失败原因、调整内容等。
+    已加入接口库，<code>api_name</code> 为 <b>Amazon刊登队列列表（AmazonPublishQueue/list）</b>，
+    按名称即可调用；领星登录态与请求头（<code>auth-token</code> / <code>x-ak-company-id</code> / <code>x-ak-uid</code> 等）
+    由服务端自动注入，<b>无需手动携带</b>。</p>
+
+    <p><span class="method m-post">POST</span> <code>https://gw.lingxingerp.com/listing-publish-api/api/AmazonPublishQueue/list</code></p>
+
+    <h2>请求参数（接口库默认已填好，只需按需覆盖）</h2>
+    <table><tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+      <tr><td>offset</td><td>int</td><td>是</td><td>起始偏移，从 <code>0</code> 开始</td></tr>
+      <tr><td>length</td><td>int</td><td>是</td><td>每页条数（实测返回 20 条/页）</td></tr>
+      <tr><td>start_time / end_time</td><td>string</td><td>是</td><td>刊登时间区间，格式 <code>YYYY-MM-DD HH:MM:SS</code>，<b>需随调用日期更新</b></td></tr>
+      <tr><td>country_id</td><td>int[]</td><td>否</td><td>站点 ID 列表，<code>[1]</code> = 美国；空数组 = 不限</td></tr>
+      <tr><td>store_id</td><td>int[]</td><td>否</td><td>店铺 ID 列表（多选），空数组 = 不限</td></tr>
+      <tr><td>queue_type</td><td>int[]</td><td>否</td><td>队列类型（多选），空数组 = 不限</td></tr>
+      <tr><td>status</td><td>int[]</td><td>否</td><td>刊登状态（多选），空数组 = 不限</td></tr>
+      <tr><td>user_id</td><td>int[]</td><td>否</td><td>操作人 ID（多选），空数组 = 不限</td></tr>
+      <tr><td>is_archive</td><td>int</td><td>否</td><td><code>0</code> = 查询未归档</td></tr>
+      <tr><td>req_time_sequence</td><td>string</td><td>是</td><td>防重放标识，固定值 <code>/listing-publish-api/api/AmazonPublishQueue/list$$2</code>；若报错可改末尾序号为 <code>$$3</code>、<code>$$4</code>…</td></tr>
+    </table>
+    <div class="callout">经 <code>/api/proxy</code> 按 <code>api_name</code> 调用时，接口库默认参数作为 base，你传入的 <code>body</code> 会<b>覆盖</b>同名参数（其余保持默认），因此通常只需传 <code>start_time</code> / <code>end_time</code>。</div>
+
+    <h2>响应说明</h2>
+    <p>领星原始返回为 <code>{code, msg, data:{total, data:[...]}}</code>；代理服务已归一化为
+    <code>{success, total, data:[...]}</code>，其中 <code>total</code> 为命中总条数，<code>data</code> 为当前页列表。
+    <code>data[i]</code> 常用字段：</p>
+    <table><tr><th>字段</th><th>说明</th></tr>
+      <tr><td>msku / asin</td><td>卖家 SKU / ASIN</td></tr>
+      <tr><td>parent_sku / parent_asin</td><td>父体 SKU / 父 ASIN</td></tr>
+      <tr><td>fnsku / product_unique_id</td><td>FNSKU / 商品唯一标识</td></tr>
+      <tr><td>item_name</td><td>商品名称</td></tr>
+      <tr><td>asin_url / main_image_url</td><td>Listing 链接 / 主图地址</td></tr>
+      <tr><td>marketplace_id / country_name</td><td>站点 ID / 站点名称</td></tr>
+      <tr><td>store_name</td><td>店铺名称</td></tr>
+      <tr><td>status / status_name</td><td>刊登状态码 / 状态中文名（成功、失败、处理中等）</td></tr>
+      <tr><td>queue_type / queue_type_name</td><td>队列类型码 / 类型中文名（新增、改价、改库存等）</td></tr>
+      <tr><td>sub_type / sale_type</td><td>子类型 / 销售类型</td></tr>
+      <tr><td>queue_unique_id</td><td>队列记录唯一 ID</td></tr>
+      <tr><td>user_name</td><td>操作人</td></tr>
+      <tr><td>operate_time / finish_time</td><td>操作时间 / 完成时间</td></tr>
+      <tr><td>failure_reason</td><td>失败原因（成功时为空）</td></tr>
+      <tr><td>adjust_content</td><td>调整内容（改价 / 改库存等的具体改动）</td></tr>
+    </table>
+
+    <h3>使用要点</h3>
+    <ul>
+      <li>先登录代理账号拿 <code>user_token</code>，再带 <code>X-User-Id</code> + <code>X-User-Token</code> 调 <code>/api/proxy</code>。</li>
+      <li>可用 <code>account</code> 参数直接指定领星账号（如 <code>xiazhanggui</code>），使用该账号的登录态，无需事先绑定/切换。</li>
+      <li>需要全量时给请求体加 <code>"auto_pagination": true</code>，服务端按 <code>total</code> 自动翻页并合并结果。</li>
+      <li><code>start_time</code> / <code>end_time</code> 必须随日期更新，否则查不到新任务。</li>
+    </ul>
+
+    <h3>Python 示例</h3>
+    <div class="codeblock">
+      <div class="code-tabs">
+        <button class="active" data-code="py-lxqueue">Python</button>
+        <button data-code="curl-lxqueue">cURL</button>
+      </div>
+      <pre><code id="py-lxqueue">
+import requests
+
+SERVER = "http://192.168.40.194:7788"   # ← 改成你的服务地址:端口
+HEADERS = {"X-User-Id": "my_user", "X-User-Token": "登录返回的 user_token"}
+
+# 调用 Amazon 刊登队列列表（按接口库 api_name 调用，默认参数自动补齐）
+r = requests.post(f"{SERVER}/api/proxy", headers=HEADERS, json={
+    "api_name": "Amazon刊登队列列表（AmazonPublishQueue/list）",
+    "account": "xiazhanggui",              # 可选：直接指定领星账号，用其登录态
+    "body": {
+        "start_time": "2026-08-03 00:00:00",
+        "end_time":   "2026-09-16 23:59:59",
+        "offset": 0, "length": 20,
+        # country_id / status / queue_type / store_id / user_id / is_archive
+        # / req_time_sequence 由接口库默认值补齐，按需覆盖
+    },
+}).json()
+
+print("success:", r["success"], "total:", r["total"])
+for it in r["data"]:
+    print(it["msku"], it["asin"], it["country_name"], it["store_name"],
+          it["status_name"], it["queue_type_name"], it["failure_reason"])
+
+# ── 拉全量：加 "auto_pagination": True 自动翻页 ──
+# "auto_pagination": True 与 "body" 同级，放在 /api/proxy 的请求体里
+      </code></pre>
+      <pre style="display:none"><code id="curl-lxqueue">
+curl -X POST http://192.168.40.194:7788/api/proxy \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: my_user" -H "X-User-Token: 你的token" \
+  -d '{"api_name":"Amazon刊登队列列表（AmazonPublishQueue/list）","account":"xiazhanggui","body":{"offset":0,"length":20,"start_time":"2026-08-03 00:00:00","end_time":"2026-09-16 23:59:59"}}'
+      </code></pre>
+    </div>
+  `},
+  { id:"errors", group:"核心接口", title:"错误码与排查", content:`
+    <h1>错误码与排查</h1>
+    <p class="lead">调用代理 / 领星接口时可能遇到的各种返回，这里给出含义和解决办法。</p>
+
+    <h2>领星网关业务码（code）</h2>
+    <table>
+      <tr><th>code</th><th>含义</th><th>解决办法</th></tr>
+      <tr><td><code>1</code></td><td>成功</td><td>—</td></tr>
+      <tr><td><code>8002</code></td><td>暂无操作权限（msg 会指明缺什么权限，如「亚马逊-销售-Listing-查看」）</td><td>该领星账号未开通对应菜单权限：到领星ERP「设置 → 权限」给账号开通，或改用有权限的领星账号</td></tr>
+      <tr><td><code>8003</code> 或 msg 含「鉴权/token/登录过期」</td><td>领星登录态过期</td><td>服务端会自动刷新并重试一次；仍失败则重新调用 <code>/api/auth/login</code></td></tr>
+      <tr><td><code>-100</code></td><td>未匹配路由（URL 路径不对）</td><td>域名/前缀写错。用 F12 抓包复制真实的 Request URL，不要凭记忆拼接</td></tr>
+      <tr><td><code>-999</code></td><td>登录已过期</td><td>同 8003</td></tr>
+    </table>
+
+    <h2>代理层错误（error 字段）</h2>
+    <table>
+      <tr><th>error</th><th>含义</th><th>解决办法</th></tr>
+      <tr><td><code>no_lingxing_token</code></td><td>当前用户未绑定领星账号</td><td>先调用 <code>/api/auth/login</code> 绑定领星账号</td></tr>
+      <tr><td><code>token_expired</code></td><td>token 过期且自动刷新失败</td><td>重新 <code>/api/auth/login</code></td></tr>
+      <tr><td><code>quota_exceeded</code></td><td>今日/每分钟配额用完</td><td>等待配额重置，或在 <code>.env</code> 调大 <code>DAILY_CALL_LIMIT</code> 后重启</td></tr>
+      <tr><td><code>request_failed</code></td><td>网络/HTTP 错误</td><td>检查服务所在主机能否访问 <code>gw.lingxingerp.com</code></td></tr>
+      <tr><td><code>mcp_error</code></td><td>MCP 工具调用失败（JSON-RPC 错误 / 工具执行报错 / 鉴权或网络问题）</td><td>检查 MCP 服务器可达性、接口库 meta 中的 tool/密钥；SIF 触发限流时稍后重试</td></tr>
+    </table>
+
+    <h2>成功但数据为空</h2>
+    <ul>
+      <li><code>success=true</code> 但 <code>data=null</code> 或 <code>[]</code>：接口可达、鉴权正常，是<code>参数</code>或<code>业务数据</code>问题——参数缺业务字段（如 <code>getAdjustPricing</code> 需 <code>product_id</code> 或 <code>asin</code>），或该账号确实没有这类数据。</li>
+      <li>排查顺序：① F12 抓包复制完整 Payload 重新 AI 解析 → ② 用管理台「接口调用」面板测试 → ③ 仍空再查账号权限（8002）。</li>
+    </ul>
+  `},
+  { id:"ailib", group:"AI 与接口库", title:"接口解析（DeepSeek AI）与接口库", content:`
+    <h1>接口解析（AI）与接口库</h1>
+    <p class="lead">用 DeepSeek AI 从一段接口信息自动生成可调用的领星接口定义，存入接口库，之后调用直接按名称/ID选择。</p>
+    <div class="callout"><b>关键：</b>AI 能还原多少参数，取决于你给多少信息。只给文字描述 AI 会用默认值<code>猜测</code>（容易缺参数）；<b>从浏览器 F12 → Network 复制完整 Payload</b>，AI 会 1:1 还原全部参数，解析结果可直接调用。</div>
+
+    <h2>抓包步骤（怎么拿 Payload）</h2>
+    <ol>
+      <li>浏览器 F12 → Network → 筛选 <b>Fetch/XHR</b></li>
+      <li>在页面操作触发目标功能（打开对应页面 / 搜索 / 翻页）</li>
+      <li>点开目标请求：<b>Headers → Request URL</b> 是接口地址；<b>Payload</b> 标签是请求体 JSON（或右键 Copy as cURL 整段复制）</li>
+      <li>把 <code>URL + 用途 + Payload</code> 一起贴给 AI 解析</li>
+    </ol>
+
+    <h2>AI 解析</h2>
+    <p><span class="method m-post">POST</span> <code>/api/ai/parse</code>，参数 <code>{text}</code>，返回 <code>{name, url, method, params, description}</code></p>
+
+    <h3>推荐输入格式</h3>
+    <pre><code>URL: https://gw.lingxingerp.com/listing-publish-api/api/publishDocument/list
+Method: POST
+用途: 查询发布文档列表（按 SPU 名称搜索、分页）
+Payload: {"offset":0,"length":20,"time_type":1,"search_field":"spu_name","is_new":1}</code></pre>
+    <div class="callout warn">无需粘贴 auth-token / x-ak-company-id / x-ak-uid 等请求头——代理服务会自动注入；<code>x-ak-request-id</code> 是每次随机的，不能写死。</div>
+
+    <h2>接口库管理</h2>
+    <table>
+      <tr><th>接口</th><th>说明</th></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/api-lib/list</code></td><td>接口列表</td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/api-lib/add</code></td><td>添加 <code>{name, url, method, params, description, kind, meta}</code>（同名同 URL 视为更新；<code>kind</code>=web/mcp，MCP 的 <code>meta</code> 存 tool/鉴权信息）</td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/api-lib/update</code></td><td>更新 <code>{api_id, name?, url?, method?, params?, description?, kind?, meta?}</code></td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/api-lib/delete</code></td><td>删除 <code>{api_id}</code></td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/api-lib/export</code></td><td>导出接口库（JSON 数组，可备份/迁移）</td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/api-lib/import</code></td><td>批量导入 <code>{apis: [...]}</code>（同名同 URL 视为更新）</td></tr>
+    </table>
+    <div class="callout">服务启动时会预置《自动补货系统》《采购品名同步系统》需求文档中的全部接口
+（网页 API 7 个 + 领星 MCP 9 个 + SIF MCP 5 个）。MCP 接口在接口库中标记为 <b>MCP</b>，
+选择后 <code>body</code> 即工具参数，服务端自动完成 JSON-RPC/streamable-http 调用。</div>
+
+    <h3>Python 示例</h3>
+    <div class="codeblock">
+      <div class="code-tabs">
+        <button class="active" data-code="py-ai">Python</button>
+        <button data-code="curl-ai">cURL</button>
+      </div>
+      <pre><code id="py-ai">
+HEADERS = {"X-User-Id": "my_user", "X-User-Token": token}
+
+# 1. AI 解析（输入抓包得到的 URL + 用途 + 完整 Payload，参数 1:1 还原）
+text = """URL: https://gw.lingxingerp.com/listing-publish-api/api/publishDocument/list
+Method: POST
+用途: 查询发布文档列表（按 SPU 名称搜索、分页）
+Payload: {"offset":0,"length":20,"time_type":1,"search_field":"spu_name","is_new":1}"""
+r = requests.post(f"{SERVER}/api/ai/parse", headers=HEADERS, json={"text": text}, timeout=120).json()
+print("解析结果:", r["name"], r["url"], r["params"])
+
+# 2. 保存到接口库
+r = requests.post(f"{SERVER}/api/api-lib/add", headers=HEADERS, json={
+    "name": r["name"], "url": r["url"], "method": r["method"],
+    "params": r["params"], "description": r["description"], "source": "deepseek",
+}).json()
+
+# 3. 之后直接按名称调用（不再需要写 url）
+r = requests.post(f"{SERVER}/api/proxy", headers=HEADERS, json={
+    "api_name": "发布文档列表",
+    "body": {"offset": 0, "length": 20, "time_type": 1, "search_field": "spu_name", "is_new": 1},
+}).json()
+print("total:", r.get("total"), "返回:", len(r.get("data") or []))
+      </code></pre>
+      <pre style="display:none"><code id="curl-ai">
+# AI 解析（Payload 需 URL 编码，建议用 Python/前端面板操作）
+curl -X POST http://192.168.40.194:7788/api/ai/parse \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: my_user" -H "X-User-Token: 你的token" \
+  -d '{"text":"URL: https://gw.lingxingerp.com/listing-publish-api/api/publishDocument/list\nMethod: POST\n用途: 查询发布文档列表\nPayload: {\"offset\":0,\"length\":20,\"time_type\":1,\"search_field\":\"spu_name\",\"is_new\":1}"}'
+      </code></pre>
+    </div>
+  `},
+  { id:"browser", group:"高级", title:"账号独立浏览器管理", content:`
+    <h1>账号独立浏览器管理</h1>
+    <p class="lead">每个领星账号拥有独立 Chromium 实例和独立 CDP 端口，彻底隔离互不干扰，支持单独释放端口、异常重建。</p>
+
+    <h2>架构说明</h2>
+    <ul>
+      <li>每个账号独立浏览器进程 + 独立 CDP 端口（端口池从 19000 起）</li>
+      <li>同一账号多用户共享该账号的浏览器与登录态</li>
+      <li>释放端口 = 关闭该账号浏览器、回收端口，可被其他账号复用</li>
+      <li>端口异常 → 重启该账号浏览器并重新登录</li>
+    </ul>
+
+    <h2>接口</h2>
+    <table>
+      <tr><th>接口</th><th>说明</th></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/browser/status</code></td><td>所有账号浏览器状态（端口/在线/启动时间）</td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/browser/release</code></td><td>释放 <code>{username}</code> 或 <code>{account_key}</code></td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/browser/restart</code></td><td>重建 <code>{username}</code>（端口异常时用）</td></tr>
+    </table>
+
+    <div class="callout">管理页面「领星账号」面板可直接查看每账号端口并一键释放/重启。</div>
+  `},
+  { id:"data", group:"高级", title:"数据入库与查询", content:`
+    <h1>数据入库与查询</h1>
+    <p class="lead">每次 <code>/api/proxy</code> 调用成功返回的数据会自动入库（默认 SQLite：<code>data/lx_data.db</code>，按领星账号建表 <code>lx_data_{账号}</code>，5 分钟去重窗口）。可以直接查询已取到的数据，避免重复调用。</p>
+
+    <table>
+      <tr><th>接口</th><th>说明</th></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/data/tables</code></td><td>已入库的数据表列表（按账号）</td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/data/query?account=90136117059997696&amp;limit=100</code></td><td>查询某账号入库数据（limit 默认 100，可加 offset）</td></tr>
+    </table>
+
+    <h3>Python 示例</h3>
+    <div class="codeblock">
+      <div class="code-tabs">
+        <button class="active" data-code="py-data">Python</button>
+        <button data-code="curl-data">cURL</button>
+      </div>
+      <pre><code id="py-data">
+HEADERS = {"X-User-Id": "my_user", "X-User-Token": token}
+
+# 1. 查有哪些数据表（company_id 可在绑定领星账号的返回里拿到）
+tables = requests.get(f"{SERVER}/api/data/tables", headers=HEADERS).json()
+print(tables)
+
+# 2. 查询某账号入库数据（最多 100 条）
+rows = requests.get(f"{SERVER}/api/data/query",
+                    params={"account": "90136117059997696", "limit": 100},
+                    headers=HEADERS).json()
+print("条数:", len(rows.get("data") or []))
+      </code></pre>
+      <pre style="display:none"><code id="curl-data">
+# 数据表列表
+curl "http://192.168.40.194:7788/api/data/tables" -H "X-User-Id: my_user" -H "X-User-Token: 你的token"
+
+# 查询入库数据
+curl "http://192.168.40.194:7788/api/data/query?account=90136117059997696&limit=100" \
+  -H "X-User-Id: my_user" -H "X-User-Token: 你的token"
+      </code></pre>
+    </div>
+
+    <div class="callout warn">入库不等于实时：同一 URL+Body 在 5 分钟去重窗口内只入库一次，若需要最新数据请关闭 <code>DATA_STORE_ENABLED</code> 或等待窗口过期。</div>
+  `},
+  { id:"users", group:"高级", title:"用户与配额管理", content:`
+    <h1>用户与配额管理</h1>
+    <p class="lead">用户增删改查、调用配额查看。</p>
+
+    <table>
+      <tr><th>接口</th><th>说明</th></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/user/info</code></td><td>当前用户信息</td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/user/list</code></td><td>所有用户（管理）</td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/user/update</code></td><td>更新 <code>{real_name, company_id, uid, status}</code></td></tr>
+      <tr><td><span class="method m-post">POST</span> <code>/api/user/delete</code></td><td>删除 <code>{user_id}</code></td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/quota</code></td><td>今日/每分钟配额使用</td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/logs?scope=all&amp;page=1&amp;page_size=20</code></td><td>调用日志（时间倒序，支持 <code>user</code>/<code>status</code>/<code>start</code>/<code>end</code>/<code>keyword</code>/<code>tz</code> 筛选，<code>page_size</code> 支持 20/30/50/100/200）</td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/logs/users</code></td><td>有调用日志的用户列表（日志筛选下拉）</td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/data/tables</code></td><td>数据表（按账号）</td></tr>
+      <tr><td><span class="method m-get">GET</span> <code>/api/data/query?account=xxx&amp;limit=100</code></td><td>查询入库数据</td></tr>
+    </table>
+  `},
+  { id:"lx-examples", group:"领星API接口示例", title:"全部API接口示例", content:`
+    <h1>领星API接口示例</h1>
+    <p class="lead">覆盖《自动补货系统》《采购品名同步系统》需求文档中的全部 21 个接口
+    （领星网页 API 7 个、领星 MCP 工具 9 个、SIF MCP 工具 5 个），加上 Amazon 刊登队列列表、
+    UPC 池等其他已接入接口，共 <b>27</b> 个接口示例，全部都在接口库中、按名称（api_name）直接调用；
+    文末另附接口库中的历史条目清单。</p>
+
+    <h2>系统账号（服务启动时自动创建，幂等）</h2>
+    <table>
+      <tr><th>user_id</th><th>用途</th><th>密码</th></tr>
+      <tr><td><code>auto_replenish</code></td><td>自动补货系统</td><td><code>replenish123</code></td></tr>
+      <tr><td><code>purchase_name_sync</code></td><td>采购品名同步系统</td><td><code>sync123456</code></td></tr>
+    </table>
+
+    <h2>调用方式</h2>
+    <ol>
+      <li>用系统账号调用 <code>POST /api/user/login</code> 获取 <code>user_token</code>；请求头携带 <code>X-User-Id</code> + <code>X-User-Token</code></li>
+      <li>网页 API：先调用 <code>POST /api/auth/login</code> 绑定领星账号（登录态由服务端维护，过期自动刷新）</li>
+      <li>调用 <code>POST /api/proxy</code>，传 <code>{"api_name": "接口名称", "body": {...}}</code></li>
+    </ol>
+    <div class="callout">MCP 接口使用需求文档 .mcp.json 中的 <code>X-Mcp-Key</code>（领星）/ <code>secret-key</code>（SIF）
+    鉴权，无需绑定领星浏览器登录态；服务端自动完成 JSON-RPC 握手并兼容 JSON/SSE 响应。</div>
+
+    <div id="lx-examples-body"></div>
+
+    <h2>五、接口库中的历史条目（重复 / 早期 AI 解析）</h2>
+    <p>以下条目仍在接口库中，但与上方接口重复或属早期测试残留，仅列出备查；如需清理可在管理台删除（不影响上方示例）。</p>
+    <table>
+      <tr><th>名称</th><th>接口路径</th><th>说明</th></tr>
+      <tr><td>在线商品列表</td><td><code>/listing-api/api/product/showOnline</code></td><td>与「在线商品列表-产品全量（showOnline）」重复</td></tr>
+      <tr><td>在线商品列表2</td><td><code>/listing-api/api/product/showOnline</code></td><td>重复（参数内含固定 req_time_sequence）</td></tr>
+      <tr><td>商品标签</td><td><code>/global-tag/global/tag/relation/getRelationTagList</code></td><td>与「产品标签关系（getRelationTagList）」重复</td></tr>
+      <tr><td>获取关联标签列表</td><td><code>/global-tag/global/tag/relation/getRelationTagList</code></td><td>重复（早期 AI 解析条目）</td></tr>
+      <tr><td>刊登文档列表2</td><td><code>/listing-publish-api/api/publishDocument/list</code></td><td>与「刊登文档列表」重复</td></tr>
+    </table>
+  `},
+  { id:"onboard", group:"接入新接口", title:"需要提供的信息（规范格式）", content:`
+    <h1>接入新接口需要提供的信息</h1>
+    <p class="lead">两种给法：<b>方式 A——只给一段「接口信息」，系统自动解析成标准定义、自动试调、一键入库（推荐）</b>；
+    方式 B——直接给字段定义（自己入库／批量导入／写进需求文档时用）。服务端按 <b>名称 + URL</b> 幂等去重，
+    同名同 URL 视为更新（保留原 id），其余新增；名称必须唯一，否则调用方会串。完整规范见仓库
+    <code>docs/新接口接入规范.md</code>。</p>
+
+    <h2>一、方式 A：只给接口信息，系统自动解析入库（推荐）</h2>
+    <p>把下面这段粘到管理台 <b>接口解析</b> 面板（或 <code>POST /api/ai/parse</code>），点「🔍 AI 解析」即可：
+    系统会 1:1 还原 <code>name</code> / <code>url</code> / <code>method</code> / <code>params</code> / <code>description</code>，
+    <b>并自动试调一次</b>，试调通过后点「💾 保存到接口库」完成接入。最准的给法：F12 → Network → 目标请求 → 右键
+    <b>Copy as cURL</b> 整段粘贴。</p>
+    <pre><code>URL:     https://gw.lingxingerp.com/xxx/api/yyy/list
+Method:  POST
+用途:    一句话说明接口做什么、数据用在哪（如：自动补货-待到货量）
+账号:    xiazhanggui（可选，指定用哪个领星账号的登录态）
+Payload: {"offset":0,"length":20,"status":2}
+         （或：F12 里 Copy as cURL 整段粘贴）
+期望返回: total &gt; 0，data[].msku 等（可选，用于确认真的跑通）</code></pre>
+    <table>
+      <tr><th>信息</th><th>是否必需</th><th>作用</th></tr>
+      <tr><td>Request URL</td><td>必需</td><td>定位接口；只给路径时 AI 按特征补域名（网关类补 <code>gw.lingxingerp.com</code>，Web ERP 类补 <code>huizhixin.lingxing.com</code>）</td></tr>
+      <tr><td>Payload / cURL</td><td>强烈建议</td><td>AI 会 1:1 还原字段、值与类型（数组/对象/数字）；只给文字说明时只能猜</td></tr>
+      <tr><td>Method</td><td>建议</td><td><code>POST</code> / <code>GET</code>，缺省 POST</td></tr>
+      <tr><td>用途说明</td><td>建议</td><td>生成 <code>name</code> 与 <code>description</code>，并决定落库字段</td></tr>
+      <tr><td>账号</td><td>建议</td><td>权限不同会 8002 或返回空数据，如 <code>xiazhanggui</code></td></tr>
+      <tr><td>期望返回</td><td>可选</td><td>验收依据，如 <code>total &gt; 0</code></td></tr>
+    </table>
+    <p>流程：<b>接口解析 → AI 解析（自动试调一次）→ 试调通过 → 保存到接口库</b>。</p>
+    <ul>
+      <li>试调（面板「🚀 试调接口」或 <code>POST /api/ai/trial</code>）不占配额、不记日志、不入库，确认 <code>success=true</code> 且 <code>total&gt;0</code> 才允许保存。</li>
+      <li>另一条自动入库捷径：在 <b>调用接口</b> 面板用自定义 URL 试调成功、并勾选「自动保存到接口库」，系统按 URL 自动命名入库（同 URL 已存在则跳过）。</li>
+      <li>试调需要领星登录态：先 <code>POST /api/auth/login</code> 绑定账号，或在请求里带 <code>"account": "xiazhanggui"</code>；<b>解析本身不需要登录态</b>。</li>
+      <li>只给文字说明（没有 URL/Payload）时 AI 用行业默认值补全，容易不准，需要人工核对。</li>
+    </ul>
+
+    <h2>二、方式 B 的必填项（直接定义／批量导入，缺一不可）</h2>
+    <table>
+      <tr><th>字段</th><th>类型</th><th>说明</th><th>示例</th></tr>
+      <tr><td><code>name</code></td><td>string</td><td><b>全局唯一</b>；调用方按 <code>api_name</code> 精确匹配调用，入库后改名会打断调用方</td>
+        <td><code>UPC列表</code>、<code>在线商品列表-产品全量（showOnline）</code></td></tr>
+      <tr><td><code>kind</code></td><td>string</td><td><code>web</code>＝领星网页 API（HTTP 直连，登录态服务端注入）；<code>mcp</code>＝MCP 工具</td><td><code>web</code></td></tr>
+      <tr><td><code>url</code></td><td>string</td><td>完整可请求地址（含域名），不接受相对路径</td>
+        <td><code>https://gw.lingxingerp.com/listing-api/api/product/showOnline</code></td></tr>
+      <tr><td><code>method</code></td><td>string</td><td><code>POST</code> / <code>GET</code>，不填默认 POST</td><td><code>POST</code></td></tr>
+      <tr><td><code>params</code></td><td>object</td><td>默认参数模板；调用时与业务 <code>body</code> 合并，<b>业务 body 优先</b></td>
+        <td><code>{"offset":0,"length":200}</code></td></tr>
+      <tr><td><code>description</code></td><td>string</td><td>一句话用途 + 注意事项（返回值落到哪个字段、已知坑）</td>
+        <td><code>自动补货-产品全量：分页 offset/length。</code></td></tr>
+    </table>
+    <div class="callout"><code>api_id</code>、<code>source</code>、<code>created_at</code> 由系统生成，无需提供。
+    请求头（<code>auth-token</code> / <code>X-AK-Company-Id</code> / <code>X-AK-Uid</code> / <code>X-AK-Platform</code> 等）
+    由服务端自动注入，<b>不要</b>放进 <code>params</code>。</div>
+
+    <h2>三、MCP 接口额外必填（写在 <code>meta</code> 里）</h2>
+    <table>
+      <tr><th>字段</th><th>说明</th><th>示例</th></tr>
+      <tr><td><code>meta.tool</code></td><td>MCP 工具名（JSON-RPC tool name）</td><td><code>query_order_profit_list</code></td></tr>
+      <tr><td><code>meta.auth_header</code></td><td>鉴权请求头名</td><td>领星 <code>X-Mcp-Key</code> / SIF <code>secret-key</code></td></tr>
+      <tr><td><code>meta.auth_value</code></td><td>鉴权值</td><td>见需求文档 .mcp.json</td></tr>
+      <tr><td><code>meta.server_kind</code></td><td>服务器归属</td><td><code>lingxing</code> / <code>sif</code></td></tr>
+    </table>
+    <p>MCP 接口自带鉴权，<b>无需</b>调用 <code>/api/auth/login</code> 绑定领星登录态。</p>
+
+    <h2>四、强烈建议提供（不给也能入库，但基本会返工）</h2>
+    <table>
+      <tr><th>项</th><th>为什么需要</th><th>示例</th></tr>
+      <tr><td>调用账号</td><td>账号权限不同，缺权限直接 8002 或返回空数据</td><td>用 <code>xiazhanggui</code> 的登录态</td></tr>
+      <tr><td>分页方式</td><td>决定能否自动翻页取全量</td><td><code>offset/length</code>（<code>page/page_size</code> 对该接口无效）</td></tr>
+      <tr><td>需动态生成的字段</td><td>写死会过期报错</td><td><code>req_time_sequence</code>、<code>startDate/endDate</code>、<code>start_time/end_time</code></td></tr>
+      <tr><td>需替换的占位符</td><td>调用前必须替换</td><td><code>&lt;品名&gt;</code>、<code>&lt;msku&gt;</code>、<code>&lt;日期&gt;</code></td></tr>
+      <tr><td>所需权限点</td><td>账号没开的菜单必然失败</td><td>刊登管理-刊登队列-查看</td></tr>
+      <tr><td>返回字段与落库位置</td><td>避免「跑通但没数据」</td><td><code>data[].msku</code> → <code>products.msku</code></td></tr>
+      <tr><td>成功判定规则</td><td>有的接口要 <code>code==0</code> 才算成功</td><td><code>code == 0</code></td></tr>
+      <tr><td>一条真实样例请求 + 期望返回</td><td>验证跑通的唯一依据</td><td>同参数下 <code>total &gt; 0</code>（如 showOnline 6704）</td></tr>
+      <tr><td>调用频率 / 时间点</td><td>用于安排定时链路与限频</td><td>每天 03:00</td></tr>
+    </table>
+
+    <h2>五、提交格式（任选一种，推荐方式 A 或格式 2）</h2>
+
+    <h3>格式 1：填报表（业务方填写）</h3>
+    <pre><code>接口名称 name      ：
+所属系统           ：
+类型 kind          ：web / mcp
+请求地址 url       ：
+请求方法 method    ：POST / GET
+默认参数 params    ：（原样粘贴抓包 Payload，字段类型必须与真实请求一致）
+调用账号 account   ：
+分页方式           ：
+需替换的占位符     ：
+需动态生成的字段   ：
+返回关键字段       ：
+落库位置           ：
+权限点             ：
+样例请求 + 期望返回：
+接口说明 description：
+</code></pre>
+
+    <h3>格式 2：JSON（可直接导入接口库）</h3>
+    <p>网页 API：</p>
+    <pre><code>{
+  "name": "在线商品列表-产品全量（showOnline）",
+  "kind": "web",
+  "url": "https://gw.lingxingerp.com/listing-api/api/product/showOnline",
+  "method": "POST",
+  "params": {"offset": 0, "length": 200, "search_field": "msku", "exact_search": 1},
+  "description": "自动补货-产品全量：产品档案 + 昨日/7/14/30 天销量、销售额、广告花费、FBA 库存、排名；分页 offset/length。"
+}</code></pre>
+    <p>MCP 工具：</p>
+    <pre><code>{
+  "name": "订单利润报表（query_order_profit_list）",
+  "kind": "mcp",
+  "url": "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+  "method": "POST",
+  "params": {"search_field": "asin", "search_value": ["&lt;msku&gt;"], "start_date": "", "end_date": "", "length": 20, "offset": 0},
+  "description": "领星 MCP-订单利润报表；search_value 为 [msku] 列表，start_date/end_date 必填。",
+  "meta": {"tool": "query_order_profit_list", "auth_header": "X-Mcp-Key", "auth_value": "见 .mcp.json", "server_kind": "lingxing"}
+}</code></pre>
+    <p>批量导入（单条失败不影响其他条目）：</p>
+    <pre><code>curl -X POST http://192.168.40.194:7788/api/api-lib/import \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: auto_replenish" -H "X-User-Token: 你的token" \
+  -d '{"apis": [ 上面任意一条 JSON ]}'</code></pre>
+
+    <h3>格式 3：抓包 / 文档原文交给 AI 解析</h3>
+    <pre><code>curl -X POST http://192.168.40.194:7788/api/ai/parse \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: auto_replenish" -H "X-User-Token: 你的token" \
+  -d '{"text": "粘贴接口文档 / cURL / 抓包 Payload", "trial": true}'</code></pre>
+    <p><code>trial: true</code> 会用解析结果试调一次（不占配额、不记日志），返回 <code>total/returned</code>，确认无误再保存入库。</p>
+
+    <h2>六、入库后的验收流程</h2>
+    <ol>
+      <li>试调：<code>POST /api/ai/trial</code>（<code>{url, method, body, account?}</code>）或 <code>POST /api/proxy</code>（带 <code>api_name</code>），确认 <code>success=true</code> 且 <code>total&gt;0</code></li>
+      <li>入库：<code>POST /api/api-lib/add</code> 单条，或 <code>POST /api/api-lib/import</code> 批量</li>
+      <li>复查：<code>GET /api/api-lib/list</code> 确认条目；<code>GET /api/api-lib/export</code> 导出备份</li>
+      <li>调用：<code>POST /api/proxy</code> 传 <code>{"api_name": "接口名称", "body": {...}}</code>，与默认模板自动合并</li>
+    </ol>
+
+    <h2>七、常见坑（提接口时先自查）</h2>
+    <ul>
+      <li><b>参数类型必须一致</b>：数组就是数组（<code>status: []</code>、<code>product_type: [1,2]</code>），对象就是对象
+        （<code>cg_price: {"left":"","right":"","symbol":"gt"}</code>）。用空字符串代替是返回空数据的最常见原因。</li>
+      <li><b>不要带多余空字段</b>：部分接口（如 <code>product/lists</code>）payload 多带空字段会直接返回 <code>total=0</code>。</li>
+      <li><b>防重放字段</b>：<code>req_time_sequence</code> 形如 <code>/路径$$序号</code>，需按调用动态生成，写死会失败。</li>
+      <li><b>时间区间字段</b>：<code>startDate/endDate</code>、<code>start_time/end_time</code> 需随调用日期更新，写死会查不到数据。</li>
+      <li><b>账号权限</b>：8002 多为账号缺对应菜单权限；-999 多为同一账号被他处登录顶号，避免多系统各自登录同一账号。</li>
+      <li><b>同名重复条目</b>：AI 解析与手动添加可能留下同名或同 URL 的历史条目，定期用 <code>GET /api/api-lib/export</code> 复查清理。</li>
+    </ul>
+
+    <h2>八、最小示例</h2>
+    <p>方式 A（推荐，直接粘这段）：</p>
+    <pre><code>URL:     https://huizhixin.lingxing.com/api/purchase/arrivalLists
+Method:  POST
+用途:    查到货通知列表，分页 offset/length
+Payload: {"offset":0,"length":50,"status":2}
+账号:    xiazhanggui</code></pre>
+    <p>方式 B（直接给字段定义）：</p>
+    <pre><code>name:        到货通知查询
+kind:        web
+url:         https://huizhixin.lingxing.com/api/purchase/arrivalLists
+method:      POST
+params:      {"offset":0,"length":50,"status":2}
+account:     xiazhanggui
+description: 查到货通知列表，分页 offset/length</code></pre>
+  `},
+];
+
+// 渲染
+const sidebar = document.getElementById("sidebar");
+const content = document.getElementById("content");
+let groups = [];
+DOCS.forEach(d => { if (!groups.includes(d.group)) groups.push(d.group); });
+
+function render(docId){
+  const doc = DOCS.find(d => d.id === docId) || DOCS[0];
+  sidebar.innerHTML = `<div class="brand">📘 开发文档</div>` +
+    groups.map(g => `
+      <div class="group">${g}</div>
+      ${DOCS.filter(d=>d.group===g).map(d =>
+        `<a href="#${d.id}" class="${d.id===doc.id?'active':''}" onclick="render('${d.id}');return false;">${d.title}</a>`
+      ).join("")}
+    `).join("");
+  content.innerHTML = doc.content;
+  if (doc.id === "lx-examples") renderLxExamples();
+  // 绑定代码 tab 切换
+  document.querySelectorAll(".code-tabs button").forEach(btn => {
+    btn.onclick = () => {
+      const parent = btn.closest(".codeblock");
+      parent.querySelectorAll(".code-tabs button").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      parent.querySelectorAll("pre").forEach(pre => pre.style.display = "none");
+      const target = document.getElementById(btn.dataset.code);
+      if (target && target.closest("pre")) target.closest("pre").style.display = "";
+    };
+  });
+}
+
+// ══════════ 领星API接口示例：全部接口数据 ══════════
+const LX_EXAMPLES = [
+  {
+    cat: "一、领星网页 API（HTTP 直连）",
+    note: "请求头（auth-token / x-ak-company-id / x-ak-uid 等）由代理服务自动注入，只需传 url + body。",
+    server: null,
+    items: [
+      { name: "在线商品列表-产品全量（showOnline）", method: "POST",
+        url: "https://gw.lingxingerp.com/listing-api/api/product/showOnline",
+        desc: "产品基础档案 + 昨日/7/14/30 天销量、销售额、广告花费、FBA 库存、排名、状态等全量字段；可选 begin_date/end_date 按创建时间过滤。",
+        params: {"offset": 0, "length": 200, "search_field": "msku", "pvi_ids": "", "exact_search": 1,
+                 "sids": "", "status": "", "is_pair": "", "fulfillment_channel_type": "", "global_tag_ids": ""} },
+      { name: "产品列表-箱规同步（product/lists）", method: "POST",
+        url: "https://huizhixin.lingxing.com/api/product/lists",
+        desc: "产品管理（箱规）：用于同步 products.box_quantity；payload 不能带多余空字段，否则 total=0。",
+        params: {"offset": 0, "length": 500} },
+      { name: "销售统计报表（sales-statistics/report/list）", method: "POST",
+        url: "https://gw.lingxingerp.com/sales-statistics/report/list",
+        desc: "按 ASIN 年度销售统计（queryType=volume/amount）；startDate/endDate 需随调用日期更新。",
+        params: {"queryType": "volume", "groupType": "asin", "filterDateType": "year",
+                 "startDate": "2026-01-01", "endDate": "2026-08-23",
+                 "sortField": "total", "sortOrder": "desc", "page": 1, "pageSize": 1000} },
+      { name: "待到货采购订单（orderListsV2）", method: "POST",
+        url: "https://huizhixin.lingxing.com/api/purchase/orderListsV2",
+        desc: "待到货量 → inventory_snapshots.purchase_on_order / products.purchase_on_order。",
+        params: {"offset": 0, "length": 50, "status": 2, "sort_field": "create_time", "sort_type": "desc",
+                 "expect_arrive_time_status": "", "status_shipped": [], "pay_status": [],
+                 "search_field_time": "create_time", "search_field": "order_sn", "search_value": "",
+                 "wid": "", "sid": "", "gtag_ids": "", "permission_uid_list": [], "senior_search_list": "",
+                 "is_urgent": "", "change_order_status": "", "is_bad": 0, "is_tax": 0, "is_logistics": 0,
+                 "is_associate_return": 0, "is_associate_exchange": 0,
+                 "supplier_ids": "", "bids": "", "cids": "", "is_transparency": "",
+                 "record_tag_ids": "", "record_tag_condition": "equal",
+                 "search_options": "", "max_item_number": 10} },
+      { name: "产品标签关系（getRelationTagList）", method: "POST",
+        url: "https://gw.lingxingerp.com/global-tag/global/tag/relation/getRelationTagList",
+        desc: "产品标签关系（长期/节日等）；bindDetail 为产品绑定明细，批量 50/次。",
+        params: {"bindDetail": []} },
+      { name: "刊登结果查询（listing/publish）", method: "POST",
+        url: "https://huizhixin.lingxing.com/listing/publish/openapi/amazon/product/list",
+        desc: "按 SKU 查询刊登结果状态（手动工具，非定时）。",
+        params: {"sku": ""} },
+      { name: "Amazon刊登队列列表（AmazonPublishQueue/list）", method: "POST",
+        url: "https://gw.lingxingerp.com/listing-publish-api/api/AmazonPublishQueue/list",
+        desc: "Amazon 刊登队列任务：按刊登时间区间查询，返回 msku/asin 及父体、站点、店铺、刊登状态(status_name)、队列类型(queue_type_name)、失败原因(failure_reason)、调整内容(adjust_content)等；offset/length 分页，start_time/end_time 需随调用日期更新。详见「核心接口 → Amazon 刊登队列」。",
+        params: {"offset": 0, "length": 20, "queue_type": [], "status": [], "country_id": [1],
+                 "store_id": [], "user_id": [],
+                 "start_time": "2026-08-03 00:00:00", "end_time": "2026-09-16 23:59:59",
+                 "is_archive": 0,
+                 "req_time_sequence": "/listing-publish-api/api/AmazonPublishQueue/list$$2"} },
+      { name: "产品列表-品名高级搜索（product/lists）", method: "POST",
+        url: "https://huizhixin.lingxing.com/api/product/lists",
+        desc: "采购品名同步：按品名高级搜索返回 SKU/品名/is_combo；senior_search_list 中 &lt;品名&gt; 需替换为实际品名。",
+        params: {"offset": 0, "length": 50, "search_field": "product_name", "search_field_time": "create_time",
+                 "sort_field": "create_time", "sort_type": "desc", "product_type": [1, 2],
+                 "is_combo": "", "status": [], "open_status": "", "is_aux": 0,
+                 "is_have_pic": "", "is_matched_alibaba": "", "is_matched_listing": "",
+                 "cg_opt_uid": [], "product_creator_uid": [], "product_developer_uid": [],
+                 "permission_uid": [], "supplier_id": [], "attribute": [], "cg_package": "",
+                 "cg_price": {"left": "", "right": "", "symbol": "gt"},
+                 "cg_product_gross_weight": {"left": "", "right": "", "symbol": "gt"},
+                 "cg_transport_costs": {"left": "", "right": "", "symbol": "gt", "country_code": "US"},
+                 "gtag_ids": "", "selected_product_ids": "", "single_product_id": [], "relation_aux": "",
+                 "senior_search_list": "[{\"name\":\"品名\",\"search_field\":\"product_name\",\"search_value\":[\"<品名>\"]}]",
+                 "req_time_sequence": "/api/product/lists$$4"} },
+    ],
+  },
+  {
+    cat: "二、领星 MCP 工具（JSON-RPC / streamable-http）",
+    note: "从接口库按 api_name 选择，body 即工具参数；无需绑定领星浏览器登录态。",
+    server: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+    auth: "X-Mcp-Key",
+    items: [
+      { name: "订单利润报表（query_order_profit_list）", method: "POST", url: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+        desc: "订单利润报表（销量/销售额/广告花费/ACOS=spend÷ad_sales_amount）。",
+        params: {"search_field": "asin", "search_value": ["<msku>"], "start_date": "", "end_date": "",
+                 "summary_field": "msku", "turn_on_summary": 1, "sort_type": "desc",
+                 "length": 20, "offset": 0, "source_service": "mcp", "external_service_mark": 1} },
+      { name: "毛利报表（query_order_profit_list_gross_profit）", method: "POST", url: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+        desc: "毛利报表（毛利率/ROI/退款，优先 total_sum.gross_margin）。",
+        params: {"search_field": "asin", "search_value": ["<asin>"], "start_date": "", "end_date": "",
+                 "summary_field": "msku", "turn_on_summary": 1, "length": 20, "offset": 0} },
+      { name: "FBA库存列表（get_fba_stock_list）", method: "POST", url: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+        desc: "FBA 库存列表（可售/预留/在途/库存天数）。",
+        params: {"search_field": "seller_sku", "search_value": "<msku>", "offset": 0, "length": 20,
+                 "sort_field": "asc", "sort_type": "asc", "is_cost_page": 0} },
+      { name: "FBA补货建议全量（query_fba_valid_list）", method: "POST", url: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+        desc: "FBA 补货建议全量（海外仓可用/可售天数/断货日/预估日销/建议补货量）。",
+        params: {"length": 200, "offset": 0} },
+      { name: "产品表现（query_product_performance_asin_lists）", method: "POST", url: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+        desc: "产品表现（广告投入/转化/评论增长），参数透传。",
+        params: {} },
+      { name: "广告活动报告（ad_campaign_report）", method: "POST", url: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+        desc: "广告活动报告，参数透传。",
+        params: {} },
+      { name: "广告商品报告（ad_campaign_product_report）", method: "POST", url: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+        desc: "广告商品报告，参数透传。",
+        params: {} },
+      { name: "关键词排名（query_erp_keyword_ranking_asin）", method: "POST", url: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+        desc: "关键词排名，参数透传。",
+        params: {} },
+      { name: "店铺列表（get_my_sids）", method: "POST", url: "https://openmcp.lingxing.com/mcp-servers/lingxing-mcp",
+        desc: "店铺列表，无参数。",
+        params: {} },
+    ],
+  },
+  {
+    cat: "三、SIF MCP 工具（市场/广告数据）",
+    note: "从接口库按 api_name 选择，body 即工具参数；无需绑定领星浏览器登录态。",
+    server: "https://mcp.sif.com/mcp",
+    auth: "secret-key",
+    items: [
+      { name: "SIF-月度销量趋势（ops_get_asin_sales_trend）", method: "POST", url: "https://mcp.sif.com/mcp",
+        desc: "月度销量趋势（核心销售月/生命周期）。",
+        params: {"asin": ""} },
+      { name: "SIF-销量列表（ops_get_asin_sales_list）", method: "POST", url: "https://mcp.sif.com/mcp",
+        desc: "销量列表。",
+        params: {"asin": ""} },
+      { name: "SIF-市场画像（market_get_asin_profile）", method: "POST", url: "https://mcp.sif.com/mcp",
+        desc: "市场画像（评分/评论/BSR/近30天购买量）。",
+        params: {"asins": ["<asin>"]} },
+      { name: "SIF-广告结构（ads_get_asin_ad_structure）", method: "POST", url: "https://mcp.sif.com/mcp",
+        desc: "广告结构（ACOS）。",
+        params: {"asin": ""} },
+      { name: "SIF-关键词信号（market_get_asin_keyword_signals）", method: "POST", url: "https://mcp.sif.com/mcp",
+        desc: "关键词信号（排名变化）。",
+        params: {"asin": ""} },
+    ],
+  },
+  {
+    cat: "四、接口库中的其他已接入接口",
+    note: "以下接口由接口面板 / AI 解析接入并保留在接口库中，同样按 api_name 调用（登录态由服务端注入）。",
+    server: null,
+    items: [
+      { name: "UPC列表", method: "GET", url: "https://huizhixin.lingxing.com/api/module/listingPublish/upc.manager/getList",
+        desc: "分页读 UPC 池；search_code 可按 UPC 精确查；is_used_desc=未使用且 remark 为空表示可分配。",
+        params: {"length": 100, "offset": 0, "search_date_type": 1,
+                 "sort_field": "gmt_create", "sort_type": "desc",
+                 "req_time_sequence": "/api/module/listingPublish/upc.manager/getList$$7"} },
+      { name: "UPC写备注", method: "POST", url: "https://huizhixin.lingxing.com/api/module/listingPublish/upc.manager/editRemarkInfo",
+        desc: "给 UPC 写备注（ASIN 配对）；id 来自 UPC列表，无 id 时可用 commodity_code。",
+        params: {"id": 0, "remark": "ASIN",
+                 "req_time_sequence": "/api/module/listingPublish/upc.manager/editRemarkInfo$$1"} },
+      { name: "批量在线商品列表", method: "POST", url: "https://gw.lingxingerp.com/listing-api/api/product/ehartOnlineForBatch",
+        desc: "批量获取在线商品信息（早期 AI 解析条目，参数按需补充 product_type / shop_id）。",
+        params: {"offset": 0, "length": 5} },
+      { name: "获取调整定价", method: "POST", url: "https://gw.lingxingerp.com/listing-api/api/product/getAdjustPricing",
+        desc: "获取调整定价；需带商品标识（product_id 或 asin + product_type），无参数会返回空数据。",
+        params: {} },
+      { name: "刊登文档列表", method: "POST", url: "https://gw.lingxingerp.com/listing-publish-api/api/publishDocument/list",
+        desc: "刊登文档列表：按 SPU 名称搜索、分页、时间类型与新品筛选。",
+        params: {"offset": 0, "length": 20, "time_type": 1, "search_field": "spu_name", "is_new": 1} },
+    ],
+  },
+];
+
+function escHtml(s){
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderLxExamples(){
+  const root = document.getElementById("lx-examples-body");
+  if (!root) return;
+  let html = "";
+  LX_EXAMPLES.forEach(cat => {
+    html += `<h2>${escHtml(cat.cat)}</h2>`;
+    if (cat.note) html += `<p>${escHtml(cat.note)}</p>`;
+    if (cat.server) {
+      html += `<p>服务器：<code>${escHtml(cat.server)}</code> · 鉴权 Header：<code>${escHtml(cat.auth)}</code>`
+            + `（密钥见需求文档 .mcp.json，已内置到接口库 meta）</p>`;
+    }
+    cat.items.forEach(it => {
+      const paramsJson = escHtml(JSON.stringify(it.params || {}, null, 2));
+      const bodyJson = escHtml(JSON.stringify(it.params || {}));
+      const methodLine = it.method === "POST" ? "" : `    "method": ${JSON.stringify(it.method)},\n`;
+      const reqId = "lxreq-" + it.name;
+      const callId = "lxcall-" + it.name;
+      html += `<h3>${escHtml(it.name)}</h3>`;
+      html += `<p><span class="method ${it.method === "GET" ? "m-get" : "m-post"}">${escHtml(it.method)}</span> <code>${escHtml(it.url)}</code></p>`;
+      if (it.desc) html += `<p>${escHtml(it.desc)}</p>`;
+      html += `<div class="codeblock"><div class="code-tabs">`
+            + `<button class="active" data-lxcode="${reqId}">请求参数</button>`
+            + `<button data-lxcode="${callId}">调用示例</button></div>`;
+      html += `<pre><code id="${reqId}">${escHtml(it.method)} ${escHtml(it.url)}\nContent-Type: application/json;charset=UTF-8\n\n${paramsJson}</code></pre>`;
+      html += `<pre style="display:none"><code id="${callId}">import requests\n\n`
+            + `HEADERS = {"X-User-Id": "auto_replenish", "X-User-Token": "登录返回的user_token"}\n\n`
+            + `# 经领星API服务站按接口库名称调用（MCP 接口同样方式）\n`
+            + `r = requests.post("http://&lt;主机IP&gt;:7788/api/proxy", headers=HEADERS, json={\n`
+            + `    "api_name": ${JSON.stringify(it.name)},\n`
+            + `${methodLine}    "body": ${JSON.stringify(it.params || {})},\n`
+            + `}).json()\n`
+            + `print(r.get("total"), r.get("data"))</code></pre></div>`;
+    });
+  });
+  root.innerHTML = html;
+  document.querySelectorAll("#lx-examples-body .code-tabs button").forEach(btn => {
+    btn.onclick = () => {
+      const parent = btn.closest(".codeblock");
+      parent.querySelectorAll(".code-tabs button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      parent.querySelectorAll("pre").forEach(pre => pre.style.display = "none");
+      const target = document.getElementById(btn.dataset.lxcode);
+      if (target && target.closest("pre")) target.closest("pre").style.display = "";
+    };
+  });
+}
+render("intro");
+</script>
+<script>
+// ══════════ 主题（亮色/暗色） ══════════
+function applyTheme(dark){
+  document.documentElement.classList.toggle("dark", dark);
+  localStorage.setItem("lx_theme", dark ? "dark" : "light");
+  const b = document.getElementById("theme-toggle");
+  if (b) b.textContent = dark ? "☀️ 亮色" : "🌙 深色";
+}
+function toggleTheme(){ applyTheme(!document.documentElement.classList.contains("dark")); }
+(function(){
+  const saved = localStorage.getItem("lx_theme");
+  applyTheme(saved ? saved === "dark" : true);
+})();
+
+// ══════════ 加载动画 ══════════
+(function(){
+  const cover = document.getElementById("loading-cover");
+  const pct = document.getElementById("load-pct");
+  const label = document.getElementById("load-label");
+  const bar = document.getElementById("load-bar");
+  const sweep = document.getElementById("load-sweep");
+  const started = Date.now();
+  const MIN = 1000;
+  let done = false;
+  const timer = setInterval(() => {
+    let p = Math.min(100, Math.round((Date.now() - started) / MIN * 100));
+    if (bar) bar.style.height = p + "%";
+    if (pct) pct.textContent = p + "%";
+    if (label) label.textContent = p >= 100 ? "READY" : (p < 30 ? "INITIALIZING" : "LOADING");
+    if (p >= 100 && !done){
+      done = true;
+      clearInterval(timer);
+      setTimeout(() => {
+        if (sweep) { sweep.style.transition = "transform 0.8s ease-in-out"; sweep.style.transform = "translateX(0)"; }
+        setTimeout(() => {
+          cover.style.opacity = "0";
+          cover.style.pointerEvents = "none";
+          setTimeout(() => { cover.style.display = "none"; }, 350);
+        }, 500);
+      }, 400);
+    }
+  }, 50);
+})();
+</script>
+</body>
+</html>

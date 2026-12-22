@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: upc-realtime-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-upc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-upc}
+      POSTGRES_DB: ${POSTGRES_DB:-upc}
+      TZ: Asia/Shanghai
+    ports:
+      - "7654:5432"
+    volumes:
+      - upc_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-upc} -d ${POSTGRES_DB:-upc}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    container_name: upc-realtime-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://upc:upc@192.168.40.140:5432/upc}
+      PROXY_API_BASE: ${PROXY_API_BASE:-}
+      PROXY_API_USER_ID: ${PROXY_API_USER_ID:-}
+      PROXY_API_PASSWORD: ${PROXY_API_PASSWORD:-}
+      LINGXING_COOKIE: ${LINGXING_COOKIE:-}
+      LINGXING_UPC_LIST_URL: ${LINGXING_UPC_LIST_URL:-https://huizhixin.lingxing.com/api/module/listingPublish/upc.manager/getList}
+      LINGXING_COMPANY_ID: ${LINGXING_COMPANY_ID:-}
+      LINGXING_UID: ${LINGXING_UID:-}
+      LINGXING_PROXY: ${LINGXING_PROXY:-}
+      SYNC_INTERVAL_SECONDS: ${SYNC_INTERVAL_SECONDS:-3600}
+      SYNC_ON_REQUEST: ${SYNC_ON_REQUEST:-true}
+      AUDIT_REQUIRE_USED: ${AUDIT_REQUIRE_USED:-false}
+      PASS_TTL_SECONDS: ${PASS_TTL_SECONDS:-43200}
+      API_TOKEN: ${API_TOKEN:-}
+      TZ: Asia/Shanghai
+    ports:
+      - "${APP_PORT:-7640}:8000"
+
+volumes:
+  upc_pgdata:

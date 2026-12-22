@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "name": "Portal Blueprint · 人事考勤",
+  "default_theme": "light",
+  "theme_source": "inherit-hzx",
+  "font_family": "Inter, PingFang SC, Microsoft YaHei, system-ui, -apple-system, sans-serif",
+  "mono_font_family": "Cascadia Code, SFMono-Regular, Consolas, monospace",
+  "themes": {
+    "light": {
+      "bg_page": "#F4F7FF",
+      "bg_surface": "#FFFFFF",
+      "bg_surface_2": "#F1F5FB",
+      "bg_sidebar": "linear-gradient(180deg, #0F1B3A 0%, #142455 60%, #0D1A3E 100%)",
+      "bg_input": "#FFFFFF",
+      "border": "#E3E8F2",
+      "border_strong": "#C7D0E4",
+      "text_primary": "#111A33",
+      "text_secondary": "#3A4A70",
+      "text_muted": "#7B8AA6",
+      "accent_primary": "#3B82F6",
+      "accent_secondary": "#8B5CF6",
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "danger": "#EF4444",
+      "shadow_panel": "0 8px 28px -22px rgba(23, 32, 51, 0.32)"
+    },
+    "dark": {
+      "bg_page": "#070C1E",
+      "bg_surface": "#0F1731",
+      "bg_surface_2": "#151F40",
+      "bg_sidebar": "linear-gradient(180deg, #060A1B 0%, #0B1433 60%, #060A1B 100%)",
+      "bg_input": "#131C3C",
+      "border": "rgba(110, 135, 200, 0.18)",
+      "border_strong": "rgba(139, 92, 246, 0.40)",
+      "text_primary": "#E6ECFF",
+      "text_secondary": "#B9C4E0",
+      "text_muted": "#7E8BAD",
+      "accent_primary": "#60A5FA",
+      "accent_secondary": "#A78BFA",
+      "success": "#34D399",
+      "warning": "#FBBF24",
+      "danger": "#F87171",
+      "shadow_panel": "0 18px 50px -32px rgba(0, 0, 0, 0.72)"
+    }
+  },
+  "layout": {
+    "sidebar_expanded_px": 248,
+    "sidebar_collapsed_px": 72,
+    "topbar_height_px": 72,
+    "content_max_px": 1920,
+    "radius_panel_px": 12,
+    "radius_control_px": 8,
+    "spacing_unit_px": 4
+  },
+  "boot_animation": {
+    "enabled": true,
+    "reference_theme": "HCC 3.7.1 warm archive paper",
+    "default_mode": "session",
+    "default_style": "full",
+    "full_duration_ms": 8400,
+    "light_duration_ms": 2800,
+    "max_duration_ms": 10000,
+    "allow_skip": true,
+    "force_query_key": "boot",
+    "respects_reduced_motion": true,
+    "palette": {
+      "background_top": "#ECEAE6",
+      "background": "#E5E3DF",
+      "text": "#0A0A0A",
+      "text_soft": "#3A3936",
+      "muted": "#7A7873",
+      "muted_dim": "#8A8883",
+      "accent": "#0F8F5F",
+      "line": "rgba(10, 10, 10, 0.16)",
+      "line_soft": "rgba(10, 10, 10, 0.07)",
+      "line_strong": "rgba(10, 10, 10, 0.22)",
+      "flash": "#EAF6FF"
+    },
+    "status_steps": [
+      "核验门户身份",
+      "加载权限范围",
+      "载入考勤数据",
+      "准备排班工作台"
+    ]
+  },
+  "shift_colors": {
+    "A": {
+      "light_bg": "#EAF2FF",
+      "light_text": "#1D5BBF",
+      "dark_bg": "rgba(96,165,250,0.15)",
+      "dark_text": "#93C5FD"
+    },
+    "B": {
+      "light_bg": "#E6F8F8",
+      "light_text": "#087D86",
+      "dark_bg": "rgba(45,212,191,0.14)",
+      "dark_text": "#5EEAD4"
+    },
+    "IT_A": {
+      "light_bg": "#F1ECFF",
+      "light_text": "#6842C2",
+      "dark_bg": "rgba(167,139,250,0.15)",
+      "dark_text": "#C4B5FD"
+    },
+    "WAREHOUSE": {
+      "light_bg": "#FFF5DF",
+      "light_text": "#9A6208",
+      "dark_bg": "rgba(251,191,36,0.14)",
+      "dark_text": "#FCD34D"
+    },
+    "SPECIAL": {
+      "light_bg": "#FCEBFF",
+      "light_text": "#A33AA8",
+      "dark_bg": "rgba(232,121,249,0.14)",
+      "dark_text": "#F0ABFC"
+    },
+    "REST": {
+      "light_bg": "#F4F6FA",
+      "light_text": "#66758D",
+      "dark_bg": "rgba(126,139,173,0.12)",
+      "dark_text": "#AAB6CE"
+    }
+  }
+}

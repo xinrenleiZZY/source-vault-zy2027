@@ -1,0 +1,129 @@
+{
+  "total": 3,
+  "isParentAsin": true,
+  "features": [
+    "Color"
+  ],
+  "vaiantsNum": 3,
+  "nbVaiantsNum": 3,
+  "boughtMonth": null,
+  "asins": [
+    {
+      "asin": "B0GJD9PWC8",
+      "title": "2PCS USA Anniversary 250th Flag, 1.5X3 FT Anniversary Fan Flags, Yard Signs Hanging Decor for Outdoor, Front Door, Porch, Welcome Backdrop with Brass Grommets (Style 1)",
+      "img": "https://m.media-amazon.com/images/I/81+WdPXLuNL._AC_UL320_.jpg",
+      "ratingNum": 99,
+      "ratingNumBest": true,
+      "price": 16.89,
+      "priceBest": null,
+      "score": 4.4,
+      "scoreBest": true,
+      "star": 4.5,
+      "features": [
+        {
+          "code": "Color",
+          "feature": "Color",
+          "value": "Style 1",
+          "boughtInPastMonthBest": true
+        }
+      ],
+      "boughtInPastMonth": "3,000+",
+      "boughtInPastMonthBest": true,
+      "boughtHistoryDates": [
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05"
+      ],
+      "boughtHistory": [
+        0,
+        50,
+        100,
+        900,
+        1000
+      ],
+      "pasinBoughtHistory": [],
+      "isFocus": false,
+      "isVaiant": true
+    },
+    {
+      "asin": "B0GZNBCXBC",
+      "title": "2PCS USA Anniversary 250th Flag, 1.5X3 FT Anniversary Fan Flags, Yard Signs Hanging Decor for Outdoor, Front Door, Porch, Welcome Backdrop with Brass Grommets (Style 1 (2x4FT))",
+      "img": "https://m.media-amazon.com/images/I/81+WdPXLuNL._AC_UL320_.jpg",
+      "ratingNum": 99,
+      "ratingNumBest": true,
+      "price": 25.99,
+      "priceBest": true,
+      "score": 4.4,
+      "scoreBest": true,
+      "star": 4.5,
+      "features": [
+        {
+          "code": "Color",
+          "feature": "Color",
+          "value": "Style 1 (2x4FT)",
+          "boughtInPastMonthBest": null
+        }
+      ],
+      "boughtInPastMonth": "500+",
+      "boughtInPastMonthBest": null,
+      "boughtHistoryDates": [
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05"
+      ],
+      "boughtHistory": [
+        null,
+        null,
+        null,
+        null,
+        0
+      ],
+      "pasinBoughtHistory": [],
+      "isFocus": false,
+      "isVaiant": true
+    },
+    {
+      "asin": "B0GJDBCN6B",
+      "title": "2PCS USA Anniversary 250th Flag, 1.5X3 FT Anniversary Fan Flags, Yard Signs Hanging Decor for Outdoor, Front Door, Porch, Welcome Backdrop with Brass Grommets (Style 5)",
+      "img": "https://m.media-amazon.com/images/I/71AMLiVt9EL._AC_UL320_.jpg",
+      "ratingNum": 99,
+      "ratingNumBest": true,
+      "price": 14.89,
+      "priceBest": null,
+      "score": 4.4,
+      "scoreBest": true,
+      "star": 4.5,
+      "features": [
+        {
+          "code": "Color",
+          "feature": "Color",
+          "value": "Style 5",
+          "boughtInPastMonthBest": null
+        }
+      ],
+      "boughtInPastMonth": "<50",
+      "boughtInPastMonthBest": null,
+      "boughtHistoryDates": [
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05"
+      ],
+      "boughtHistory": [
+        0,
+        0,
+        0,
+        null,
+        50
+      ],
+      "pasinBoughtHistory": [],
+      "isFocus": false,
+      "isVaiant": true
+    }
+  ]
+}

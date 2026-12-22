@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HZX 定时任务系统</title>
+    <style id="hxzBootCritical">
+      html.boot-lock { overflow: hidden !important; }
+      html.boot-lock body { background: #e8e7e3 !important; }
+      #bootLayer {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: #e8e7e3;
+        color: #111318;
+        overflow: hidden;
+      }
+      #bootLayer.boot-hidden { visibility: hidden; }
+      #bootLayer.out { pointer-events: none; }
+      #bootLayer.gone { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="bootLayer" class="boot-layer boot-hidden" aria-hidden="true">
+      <div class="boot-grid"></div>
+      <div class="boot-grain"></div>
+      <div class="boot-glow"></div>
+      <i class="boot-corner boot-tl"></i><i class="boot-corner boot-tr"></i>
+      <i class="boot-corner boot-bl"></i><i class="boot-corner boot-br"></i>
+      <div class="boot-brand"><b>HZX</b><span>SCHEDULER CONTROL CENTER</span></div>
+      <div class="boot-center">
+        <svg class="boot-wave" viewBox="0 0 340 86" aria-hidden="true">
+          <path id="bootWavePath" d="M2 48 L44 48 L58 27 L72 68 L88 18 L104 58 L121 42 L158 42 L174 22 L190 65 L207 35 L224 48 L338 48"></path>
+        </svg>
+        <p class="boot-zh" id="bootZh" aria-live="polite"></p>
+        <p class="boot-en" id="bootEn"></p>
+        <div class="boot-meta" id="bootMeta"></div>
+      </div>
+      <div class="boot-lines" id="bootLines">
+        <div data-boot-line="session"><i></i><span>安全会话</span><b>SECURE SESSION</b></div>
+        <div data-boot-line="identity"><i></i><span>门户身份</span><b>PORTAL IDENTITY</b></div>
+        <div data-boot-line="tasks"><i></i><span>任务索引</span><b>TASK INDEX</b></div>
+      </div>
+      <button class="boot-skip" id="bootSkip" type="button" hidden>跳过 ESC</button>
+      <div class="boot-scan"></div>
+      <div class="boot-flash"></div>
+      <div class="boot-progress"><i id="bootProgress"></i></div>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "elapsedMs": 863,
+  "api": [
+    {
+      "path": "/api/branding/logo",
+      "duration": 13.4
+    },
+    {
+      "path": "/api/analytics/presence",
+      "duration": 188
+    },
+    {
+      "path": "/api/users",
+      "duration": 253.9
+    },
+    {
+      "path": "/api/v1/iam/roles",
+      "duration": 119
+    }
+  ]
+}

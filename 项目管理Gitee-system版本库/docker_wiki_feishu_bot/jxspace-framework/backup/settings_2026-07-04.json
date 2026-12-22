@@ -1,0 +1,86 @@
+{
+  "theme": "light",
+  "auto_update": true,
+  "update_source": "auto",
+  "err_report": true,
+  "err_email": "2787326121@qq.com",
+  "pinned_tasks": [
+    "cb9983a119f6",
+    "39afa1e4af4f",
+    "b62893ac5507",
+    "5fdf94729f41"
+  ],
+  "bot_accounts": [
+    {
+      "name": "定时任务触发",
+      "app_id": "cli_aab7b0e63078dbe8",
+      "app_secret": "***REDACTED***",
+      "open_id": "ou_e74a526ec3d8eca74236a24b1b5ef396",
+      "id": "28e44b4e"
+    },
+    {
+      "name": "虾掌柜",
+      "app_id": "cli_a9241b2e53b89cc5",
+      "app_secret": "***REDACTED***",
+      "open_id": "ou_8dc83f7b26d67387804f1fd33dec0360",
+      "id": "70ffb994"
+    },
+    {
+      "name": "1",
+      "app_id": "1",
+      "app_secret": "1",
+      "open_id": "1",
+      "id": "e50a73af"
+    }
+  ],
+  "chats": [
+    {
+      "name": "测试",
+      "chat_id": "oc_f57489fe7119d84bcb45567432bb8ae7",
+      "id": "6d17e777"
+    },
+    {
+      "name": "运营群",
+      "chat_id": "oc_d615b2c5c21953bafda816af386d2d81",
+      "id": "54e33727"
+    }
+  ],
+  "users": [
+    {
+      "name": "ou_330483c2e9a813a8deabcd1f4794b924",
+      "type": "user",
+      "open_id": "ou_330483c2e9a813a8deabcd1f4794b924",
+      "id": "c708e3d3"
+    },
+    {
+      "name": "IT-z",
+      "type": "user",
+      "open_id": "ou_330483c2e9a813a8deabcd1f4794b924",
+      "id": "ce9b280c"
+    },
+    {
+      "name": "二号虾掌柜",
+      "type": "bot",
+      "open_id": "ou_76619b375ed061a3cc8ff3c39387c28f",
+      "id": "824cdea5"
+    },
+    {
+      "name": "1",
+      "type": "user",
+      "open_id": "2",
+      "id": "6c8f0f9a"
+    },
+    {
+      "name": "11",
+      "type": "user",
+      "open_id": "22",
+      "id": "c92b41bc"
+    },
+    {
+      "name": "33",
+      "type": "user",
+      "open_id": "22",
+      "id": "db1a484c"
+    }
+  ]
+}

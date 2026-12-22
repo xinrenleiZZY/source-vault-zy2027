@@ -1,0 +1,36 @@
+# 目录名是中文，必须显式指定项目名（否则 compose 报 project name must not be empty）
+name: image-upload-monitor
+
+services:
+  image-upload-monitor:
+    build: .
+    image: image-upload-monitor:1.1.0-postgres
+    container_name: image-upload-monitor
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Shanghai
+      # PostgreSQL 目标由 .env 配置；临时回滚时可设 DB_ENGINE=sqlite。
+      DB_ENGINE: ${DB_ENGINE:-postgresql}
+      POSTGRES_HOST: ${POSTGRES_HOST:-192.168.40.140}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-image_monitor}
+      POSTGRES_USER: ${POSTGRES_USER:-image_monitor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_SCHEMA: ${POSTGRES_SCHEMA:-public}
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-prefer}
+      # SQLite 回滚库仍保留在宿主机 ./data，容器重建不丢数据
+      MONITOR_DB_PATH: /app/data/monitor.db
+    ports:
+      - "7701:7701"
+    volumes:
+      - ./data:/app/data
+    extra_hosts:
+      # 容器内访问宿主机（代理 7897 / 本机服务）用 host.docker.internal
+      - "host.docker.internal:host-gateway"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

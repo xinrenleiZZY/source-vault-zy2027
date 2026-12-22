@@ -1,0 +1,407 @@
+{
+  "asin": "B0DPHSFYXC",
+  "peak_month": "202605",
+  "total_keywords": 40,
+  "keywords": [
+    {
+      "keyword": "happy birthday banner",
+      "search_volume": 307334,
+      "click_concentration": 0.1125,
+      "purchase_rate": 0.034,
+      "traffic_pct": 0,
+      "bid": 0.78,
+      "source": "种子扩展",
+      "competition": "low"
+    },
+    {
+      "keyword": "birthday decorations",
+      "search_volume": 274954,
+      "click_concentration": 0.1478,
+      "purchase_rate": 0.0318,
+      "traffic_pct": 0,
+      "bid": 0.72,
+      "source": "种子扩展",
+      "competition": "low"
+    },
+    {
+      "keyword": "lemons",
+      "search_volume": 256498,
+      "click_concentration": 0.4329,
+      "purchase_rate": 0.3066,
+      "traffic_pct": 0,
+      "bid": 0.69,
+      "source": "种子扩展",
+      "competition": "high"
+    },
+    {
+      "keyword": "mothers day decorations",
+      "search_volume": 191133,
+      "click_concentration": 0.2695,
+      "purchase_rate": 0.0093,
+      "traffic_pct": 0,
+      "bid": 0.97,
+      "source": "种子扩展",
+      "competition": "medium"
+    },
+    {
+      "keyword": "happy birthday decorations",
+      "search_volume": 128675,
+      "click_concentration": 0.1608,
+      "purchase_rate": 0.0295,
+      "traffic_pct": 0,
+      "bid": 0.49,
+      "source": "种子扩展",
+      "competition": "medium"
+    },
+    {
+      "keyword": "birthday decorations for women",
+      "search_volume": 113846,
+      "click_concentration": 0.3804,
+      "purchase_rate": 0.0357,
+      "traffic_pct": 0,
+      "bid": 0.56,
+      "source": "种子扩展",
+      "competition": "high"
+    },
+    {
+      "keyword": "party decorations",
+      "search_volume": 112101,
+      "click_concentration": 0.0748,
+      "purchase_rate": 0.0096,
+      "traffic_pct": 0,
+      "bid": 0.93,
+      "source": "种子扩展",
+      "competition": "low"
+    },
+    {
+      "keyword": "luau party decorations",
+      "search_volume": 82719,
+      "click_concentration": 0.4059,
+      "purchase_rate": 0.0351,
+      "traffic_pct": 0,
+      "bid": 1.35,
+      "source": "种子扩展",
+      "competition": "high"
+    },
+    {
+      "keyword": "tea party decorations",
+      "search_volume": 81449,
+      "click_concentration": 0.1803,
+      "purchase_rate": 0.0219,
+      "traffic_pct": 0,
+      "bid": 0.37,
+      "source": "种子扩展",
+      "competition": "medium"
+    },
+    {
+      "keyword": "strawberry decor",
+      "search_volume": 70049,
+      "click_concentration": 0.1052,
+      "purchase_rate": 0.0098,
+      "traffic_pct": 0,
+      "bid": 0.41,
+      "source": "种子扩展",
+      "competition": "low"
+    },
+    {
+      "keyword": "strawberry balloons",
+      "search_volume": 29261,
+      "click_concentration": 0.2595,
+      "purchase_rate": 0.0423,
+      "traffic_pct": 0,
+      "bid": 0.54,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry birthday decorations",
+      "search_volume": 17886,
+      "click_concentration": 0.1643,
+      "purchase_rate": 0.0296,
+      "traffic_pct": 0.28128,
+      "bid": 0.59,
+      "source": "ASIN反查/种子扩展",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry decor",
+      "search_volume": 16245,
+      "click_concentration": 0.1112,
+      "purchase_rate": 0.0087,
+      "traffic_pct": 0.219879,
+      "bid": 0.62,
+      "source": "ASIN反查/种子扩展",
+      "competition": "low"
+    },
+    {
+      "keyword": "cherry balloons",
+      "search_volume": 14193,
+      "click_concentration": 0.3254,
+      "purchase_rate": 0.0331,
+      "traffic_pct": 0,
+      "bid": 0.62,
+      "source": "ASIN反查",
+      "competition": "high"
+    },
+    {
+      "keyword": "cherry party decorations",
+      "search_volume": 8670,
+      "click_concentration": 0.1745,
+      "purchase_rate": 0.0236,
+      "traffic_pct": 0.178273,
+      "bid": 0.62,
+      "source": "ASIN反查/种子扩展",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry on top baby shower decorations",
+      "search_volume": 7570,
+      "click_concentration": 0.3309,
+      "purchase_rate": 0.0114,
+      "traffic_pct": 0,
+      "bid": null,
+      "source": "种子扩展",
+      "competition": "high"
+    },
+    {
+      "keyword": "shes the cherry on top decorations",
+      "search_volume": 6085,
+      "click_concentration": 0.2413,
+      "purchase_rate": 0.0031,
+      "traffic_pct": 0.0015,
+      "bid": null,
+      "source": "ASIN反查/种子扩展",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry decorations",
+      "search_volume": 5456,
+      "click_concentration": 0.1653,
+      "purchase_rate": 0.0126,
+      "traffic_pct": 0.116799,
+      "bid": 0.43,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry themed party decorations",
+      "search_volume": 4100,
+      "click_concentration": 0.1764,
+      "purchase_rate": 0.0186,
+      "traffic_pct": 0.078999,
+      "bid": null,
+      "source": "ASIN反查/种子扩展",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry decorations party",
+      "search_volume": 3214,
+      "click_concentration": 0.1896,
+      "purchase_rate": 0.0229,
+      "traffic_pct": 0.059931,
+      "bid": 0.52,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry on top party decorations",
+      "search_volume": 2895,
+      "click_concentration": 0.2044,
+      "purchase_rate": 0.006,
+      "traffic_pct": 0.045632,
+      "bid": null,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry garland",
+      "search_volume": 2260,
+      "click_concentration": 0.5481,
+      "purchase_rate": 0.0052,
+      "traffic_pct": 0.016491,
+      "bid": 0.6,
+      "source": "ASIN反查",
+      "competition": "high"
+    },
+    {
+      "keyword": "cinnamon roll birthday decorations",
+      "search_volume": 2033,
+      "click_concentration": 0.3571,
+      "purchase_rate": 0.0274,
+      "traffic_pct": 0.001215,
+      "bid": null,
+      "source": "ASIN反查",
+      "competition": "high"
+    },
+    {
+      "keyword": "cherry balloon",
+      "search_volume": 1572,
+      "click_concentration": 0.3721,
+      "purchase_rate": 0.0297,
+      "traffic_pct": 0,
+      "bid": 0.77,
+      "source": "ASIN反查",
+      "competition": "high"
+    },
+    {
+      "keyword": "cherry birthday decor",
+      "search_volume": 1514,
+      "click_concentration": 0.2777,
+      "purchase_rate": 0.0076,
+      "traffic_pct": 0,
+      "bid": 0.56,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry wall decor",
+      "search_volume": 1411,
+      "click_concentration": 0.2223,
+      "purchase_rate": 0.0076,
+      "traffic_pct": 0,
+      "bid": 0.55,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherries decor",
+      "search_volume": 1387,
+      "click_concentration": 0.1836,
+      "purchase_rate": 0.0197,
+      "traffic_pct": 0,
+      "bid": 0.54,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry party decor",
+      "search_volume": 1249,
+      "click_concentration": 0.1999,
+      "purchase_rate": 0.0208,
+      "traffic_pct": 0,
+      "bid": 0.32,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry centerpieces for tables",
+      "search_volume": 1162,
+      "click_concentration": 0.2821,
+      "purchase_rate": 0.0043,
+      "traffic_pct": 0,
+      "bid": 0.23,
+      "source": "ASIN反查/种子扩展",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry party supplies",
+      "search_volume": 909,
+      "click_concentration": 0.2368,
+      "purchase_rate": 0.014,
+      "traffic_pct": 0,
+      "bid": 0.84,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "twotii-fruitti decorations",
+      "search_volume": 890,
+      "click_concentration": 0.3695,
+      "purchase_rate": 0.0051,
+      "traffic_pct": 0,
+      "bid": 0.29,
+      "source": "ASIN反查",
+      "competition": "high"
+    },
+    {
+      "keyword": "cherry blossom centerpieces for tables",
+      "search_volume": 881,
+      "click_concentration": 0.3103,
+      "purchase_rate": 0.0052,
+      "traffic_pct": 0,
+      "bid": null,
+      "source": "种子扩展",
+      "competition": "high"
+    },
+    {
+      "keyword": "decoracion de cherry para cumpleaños",
+      "search_volume": 660,
+      "click_concentration": 0.2813,
+      "purchase_rate": 0.0052,
+      "traffic_pct": 0,
+      "bid": null,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry table decor",
+      "search_volume": 625,
+      "click_concentration": 0.3076,
+      "purchase_rate": 0.0034,
+      "traffic_pct": 0,
+      "bid": 0.48,
+      "source": "ASIN反查",
+      "competition": "high"
+    },
+    {
+      "keyword": "cherry party",
+      "search_volume": 583,
+      "click_concentration": 0.204,
+      "purchase_rate": 0.0131,
+      "traffic_pct": 0,
+      "bid": 0.98,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry decorations for home",
+      "search_volume": 560,
+      "click_concentration": 0.1795,
+      "purchase_rate": 0.007,
+      "traffic_pct": 0,
+      "bid": 0.2,
+      "source": "ASIN反查",
+      "competition": "medium"
+    },
+    {
+      "keyword": "cherry birthday candles",
+      "search_volume": 480,
+      "click_concentration": 0.3489,
+      "purchase_rate": 0.0035,
+      "traffic_pct": 0,
+      "bid": 0.65,
+      "source": "ASIN反查",
+      "competition": "high"
+    },
+    {
+      "keyword": "cherry theme birthday decorations",
+      "search_volume": 409,
+      "click_concentration": 0.36,
+      "purchase_rate": 0.0054,
+      "traffic_pct": 0,
+      "bid": null,
+      "source": "ASIN反查/种子扩展",
+      "competition": "high"
+    },
+    {
+      "keyword": "cherries birthday decorations",
+      "search_volume": 349,
+      "click_concentration": 0.3999,
+      "purchase_rate": 0.0068,
+      "traffic_pct": 0,
+      "bid": 0.7,
+      "source": "ASIN反查",
+      "competition": "high"
+    },
+    {
+      "keyword": "cherry on top decorations",
+      "search_volume": 140,
+      "click_concentration": 0.28,
+      "purchase_rate": 0.0098,
+      "traffic_pct": 0,
+      "bid": 0.36,
+      "source": "ASIN反查",
+      "competition": "medium"
+    }
+  ]
+}

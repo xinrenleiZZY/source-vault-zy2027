@@ -1,0 +1,48 @@
+{
+  "id": "example-alert",
+  "name": "示例任务模块",
+  "department": "产品部",
+  "description": "供第三方复制的最小可运行功能模块模板。",
+  "icon": "🧪",
+  "category": "示例应用",
+  "tags": ["示例", "模板", "任务"],
+  "author": "JXSpace 平台团队",
+  "homepage": "",
+  "version": "1.0.0",
+  "api_version": "v1",
+  "plugin_type": "service",
+  "permission": "jxspace:plugin:example-alert",
+  "container_port": 8000,
+  "token_env": "EXAMPLE_SERVICE_TOKEN",
+  "keywords": ["示例", "模板", "任务"],
+  "pages": [
+    {
+      "id": "overview",
+      "label": "示例模块",
+      "path": "/example-alert",
+      "icon": "🧪",
+      "description": "示例模块页面",
+      "keywords": ["示例"]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "example-job",
+      "name": "示例手动任务",
+      "trigger_type": "manual",
+      "cron": "",
+      "description": "仅用于目录展示；模板不自动创建调度器。",
+      "page_path": "/example-alert"
+    }
+  ],
+  "ui": {
+    "mode": "platform"
+  },
+  "database": {
+    "enabled": false,
+    "name": "jxspace_example_alert",
+    "fallback_local": false,
+    "local_volume": "jxspace-module-example-alert-data",
+    "local_mount": "/app/data"
+  }
+}

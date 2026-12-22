@@ -1,0 +1,66 @@
+# 项目名显式声明：避免目录名含中文/特殊字符时 Compose 推导项目名失败
+name: group-message-push-service
+
+services:
+  group-message-push-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: group-message-push-service:2.0.0
+    container_name: group-message-push-service
+    restart: unless-stopped
+    # 使用 Docker 内置 init 进程，负责回收僵尸进程与转发信号
+    init: true
+    ports:
+      - "7609:7609"
+    environment:
+      TZ: Asia/Shanghai
+      APP_HOST: 0.0.0.0
+      APP_PORT: "7609"
+      # ── 飞书自建应用（可发到任意已拉机器人的群） ──
+      FEISHU_APP_ID: ${FEISHU_APP_ID:-}
+      FEISHU_APP_SECRET: ${FEISHU_APP_SECRET:-}
+      # ── 群自定义机器人 Webhook（只发它所在的群） ──
+      FEISHU_WEBHOOK_URL: ${FEISHU_WEBHOOK_URL:-}
+      # 通道：auto / app / webhook
+      SEND_CHANNEL: ${SEND_CHANNEL:-auto}
+      # 默认群与群列表：名称:chat_id,名称:chat_id
+      FEISHU_DEFAULT_CHAT_ID: ${FEISHU_DEFAULT_CHAT_ID:-}
+      FEISHU_GROUPS: ${FEISHU_GROUPS:-}
+      # 运营 @ 映射：JSON 或 运营名:open_id,运营名:open_id
+      FEISHU_AT_MAP: ${FEISHU_AT_MAP:-}
+      FEISHU_AT_MAP_FILE: ${FEISHU_AT_MAP_FILE:-}
+      # 消息与阈值
+      DEFAULT_TITLE: ${DEFAULT_TITLE:-店铺绩效缺陷预警}
+      DEFAULT_MODE: ${DEFAULT_MODE:-post_md}
+      MAX_ROWS: ${MAX_ROWS:-1000}
+      SEVERITY_WARN_PCT: ${SEVERITY_WARN_PCT:-0.5}
+      SEVERITY_HIGH_PCT: ${SEVERITY_HIGH_PCT:-1.0}
+      # 可选令牌（留空则不校验）
+      API_TOKEN: ${API_TOKEN:-}
+      SEND_TOKEN: ${SEND_TOKEN:-}
+      LOG_PAYLOAD: ${LOG_PAYLOAD:-false}
+      # 日志轮转
+      LOG_MAX_BYTES: ${LOG_MAX_BYTES:-10485760}
+      LOG_BACKUP_COUNT: ${LOG_BACKUP_COUNT:-7}
+      # CORS 白名单（逗号分隔，留空=不开放跨域）
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-}
+      ALERT_DB_PATH: /app/data/alerts.db
+      ALERT_LOG_PATH: /app/logs/app.log
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      # 负责人 -> open_id 映射，改完重启容器即可生效（无需重新构建镜像）
+      - ./app/feishu_name_open_id.json:/app/app/feishu_name_open_id.json:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:7609/healthz',timeout=4).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - group-message-push-net
+
+networks:
+  group-message-push-net:
+    driver: bridge

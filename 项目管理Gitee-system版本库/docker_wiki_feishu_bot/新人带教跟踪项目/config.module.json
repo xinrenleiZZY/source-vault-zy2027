@@ -1,0 +1,51 @@
+{
+  "group": "开发部群",
+  "supervisor": "孙玥",
+  "workdays": [0, 1, 2, 3, 4, 5],
+  "holidays": [],
+  "extra_workdays": [],
+  "source": {
+    "type": "feishu",
+    "app_id": "cli_aa63224f03381d0f",
+    "wiki_token": "SkrDwSsl7iLdmnklRxwcvAIRnnf",
+    "secret_env": "NEWBIE_TRACK_APP_SECRET"
+  },
+  "notify": {
+    "type": "feishu",
+    "app_id": "cli_aa63224f03381d0f",
+    "chat_id": "oc_573f1235277381b02df28ba6c2f01609",
+    "secret_env": "NEWBIE_TRACK_APP_SECRET"
+  },
+  "open_ids": {
+    "何敏": "ou_547c99c6e3018a600c21b41266ee713d",
+    "张莺弋": "ou_a05142fca698079ffe482bb5b6155a67",
+    "孙玥": "ou_1c950f7c90ec19e8f8758c00cf76ff51",
+    "郑坤升": "ou_5cceb08bd98b6962091b92f8a8751ab0",
+    "张佳雯": "ou_273d678ab39ceebf334040f650e8e38b",
+    "徐鑫玲": "ou_90e170881307447cca944739625f8a9d",
+    "吴香珠": "ou_119da88fcf62d1b36b8198d3e8ee7064",
+    "刘欢": "ou_4f857ad36742260d8871951149e932f9",
+    "陈丹虹": "ou_f2d75882cb16a76dca58d17e4b3a2f4e",
+    "肖楚君": "ou_af789873806fb9b5a2b90b73dee25f71",
+    "黎如诗": "ou_02446369e3e7d02e71c764d92ffbfeab",
+    "吕铭辉": "ou_d0d8c53bd0bfd5d988e56e812f41aa58",
+    "许雪玲": "ou_3819dcbd7d4c378a80d50264aab9661a",
+    "张丹婷": "ou_44d23cc15bfe1ac4bbfcdf1d215bd889",
+    "吴子杰": "ou_3eba32dfe7e7f7ca27549ef0d7d8a4ff",
+    "陈鑫悦": "ou_ac392ff88d7cc7349eadc5d32764db73",
+    "卢治锨": "ou_c9a19322602d0e5f44847db8197fabbb",
+    "林日华": "ou_7f788e0737a6481700428a1e2625d2f1",
+    "翁淇特": "ou_ee3be7b4dcfa8a415e875a460a5d66ff",
+    "扶艳": "ou_0aba8eb71251713ebe3a50125a90eaba",
+    "郑康敏": "ou_fe57928e8ba85786d305530e3df1b7ce",
+    "陈道林": "ou_72bb745e2dea498c387291cad1161faa",
+    "乔天智": "ou_29d3c917c6e7d59c88d482a1a00e0329",
+    "余文俊": "ou_8b6b8fb34b6da213d3b637c2f3b5e3e5",
+    "陈东峻": "ou_3c69e5ab637f311c1c12c0f8ff5867c5",
+    "钟正洋": "ou_a55aa490b174af000b5406e46c725864",
+    "刘莹": "ou_b2415960caae113503b865e562d7b203"
+  },
+  "state_path": "data/state.json",
+  "bare_one_confirms_all": true,
+  "ack_on_confirm": true
+}

@@ -1,0 +1,33 @@
+# .cursorrules — Cursor 项目规则（适配层）
+# 用法：拷到项目根目录。完整规范见团队规范库 .ai/（v1.0.0）
+
+## 红线（违反即拒绝合并）
+- 禁止 print → 使用 logging；仅 CLI 的机器可读结果可写 stdout。
+- 禁止裸 except / except Exception: pass → 只在边界捕获并转领域异常。
+- 禁止“失败报成功”：空结果、字段缺失、解析失败必须与“本来没数据”区分并可告警。
+- 禁止硬编码密钥/内网地址/账号 → 用 SecretStr + .env.example。
+- 禁止测试连生产库或真实外部系统 → 用测试库 + tmp_path + 假服务。
+- 禁止非原子写共享文件、无锁并发 → temp + os.replace + 跨进程锁。
+- 禁止相对导入与 sys.path 注入 → 一律绝对导入，包必须可 pip install -e .。
+- 禁止产出数据缺少 run_id / 时间 / 规则版本。
+- 禁止无 CI 合并、禁无回滚上生产。
+
+## 代码约定
+- 结构：src/<pkg>/{models,services,clients,handlers,utils} + bootstrap.py + config.py + exceptions.py。
+- 依赖方向：handlers → services → (models, ports) ← clients → models；services 不得 import clients。
+- 类型：所有函数 100% 标注，mypy --strict 通过。
+- 规模：圈复杂度 ≤10、参数 ≤5、嵌套 ≤4；函数 ≤50 行、文件 ≤300 行为参考值，禁止为凑指标机械拆分。
+- 外部调用：超时 + tenacity 重试（仅可重试异常、指数退避、上限、reraise=True）。
+- 配置：pydantic-settings 唯一来源；业务代码不读 os.environ；校验失败不得回显输入值。
+- 日志：分级正确、失败带 exc_info、敏感信息脱敏、必须轮转与保留。
+- 数据：产出含 run_id/时间/logic_version；业务口径只允许一处定义；结构变更走迁移工具。
+
+## 生成代码时
+- 先读现有模块与测试，保持既有风格与分层；不要引入第二套写法。
+- 不要生成“看起来对”的性能/正确性结论；需要时给出可复现验证命令。
+- 不要顺手大重构；改动范围与 PR 描述一致。
+- 新增配置项必须同步 .env.example；行为变更必须同步 README 与 CHANGELOG。
+
+## 提交前
+运行：ruff check . && mypy src && pytest -q
+并在 PR 中给出验证证据（命令 + 输出）与回滚方案。

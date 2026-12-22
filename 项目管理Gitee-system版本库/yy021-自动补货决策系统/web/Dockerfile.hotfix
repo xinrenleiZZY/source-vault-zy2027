@@ -1,0 +1,14 @@
+ARG BASE_IMAGE=yy021--web:latest
+FROM ${BASE_IMAGE}
+
+ENV APP_BUILD_SHA=V2.12.09
+
+USER root
+WORKDIR /app
+
+COPY .next/standalone/ ./
+COPY .next/static ./.next/static
+COPY public ./public
+
+RUN chown -R nextjs:nodejs /app
+USER nextjs

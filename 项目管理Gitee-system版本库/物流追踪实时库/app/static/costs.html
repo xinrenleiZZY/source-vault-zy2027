@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成本表 · 飞书实时同步</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --surface: #ffffff;
+    --surface-2: #f7f9fb;
+    --border: #d8dee4;
+    --text: #1f2328;
+    --muted: #667085;
+    --accent: #0969da;
+    --accent-soft: rgba(9,105,218,.10);
+    --green: #1a7f37;
+    --green-soft: rgba(26,127,55,.10);
+    --red: #cf222e;
+    --orange: #9a6700;
+    --shadow: 0 8px 26px rgba(31,35,40,.07);
+    --radius: 14px;
+  }
+  body.dark {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface-2: #1b222c;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #9da7b3;
+    --accent: #58a6ff;
+    --accent-soft: rgba(88,166,255,.13);
+    --green: #3fb950;
+    --green-soft: rgba(63,185,80,.12);
+    --red: #f85149;
+    --orange: #d29922;
+    --shadow: 0 10px 34px rgba(0,0,0,.25);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(circle at 8% -10%, var(--accent-soft), transparent 28rem),
+      var(--bg);
+    color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  button, input, select { font: inherit; }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    padding: 13px 28px; border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+  .brand-mark {
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
+    color: #fff; font-weight: 800; background: linear-gradient(135deg, #0969da, #1a7f37);
+    box-shadow: 0 6px 18px rgba(9,105,218,.22);
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: .01em; }
+  .brand p { margin: 1px 0 0; color: var(--muted); font-size: 12px; }
+  .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 36px; padding: 7px 14px; border-radius: 9px;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+    font-weight: 600; cursor: pointer; text-decoration: none; transition: .16s ease;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 16px var(--accent-soft); }
+  .btn.soft { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn.soft:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { cursor: wait; opacity: .55; }
+  .token {
+    width: 180px; min-height: 36px; padding: 7px 11px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    outline: none;
+  }
+  .token:focus, input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  main { max-width: 1800px; margin: 0 auto; padding: 22px 28px 58px; }
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(130px, .45fr));
+    gap: 13px; margin-bottom: 16px;
+  }
+  .intro, .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .intro { padding: 20px 22px; }
+  .intro h2 { margin: 0 0 6px; font-size: 21px; }
+  .intro p { margin: 0; color: var(--muted); max-width: 760px; }
+  .intro .source { margin-top: 13px; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--green); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .stat { padding: 16px 17px; min-width: 0; }
+  .stat .label { color: var(--muted); font-size: 12px; }
+  .stat .value { margin-top: 5px; font-size: 23px; line-height: 1.2; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .stat .sub { margin-top: 4px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    flex-wrap: wrap; padding: 17px 20px; border-bottom: 1px solid var(--border);
+  }
+  .panel-head h3 { margin: 0; font-size: 15px; }
+  .panel-head span { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 7px; }
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-wrap { padding: 15px 20px 13px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+  .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .filter label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; }
+  .filter input, .filter select {
+    width: 100%; height: 35px; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); outline: none;
+  }
+  .filter-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .table-shell { overflow: auto; max-height: 64vh; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+  th {
+    position: sticky; top: 0; z-index: 2; text-align: left; white-space: nowrap;
+    padding: 11px 13px; background: var(--surface-2); color: var(--muted);
+    border-bottom: 1px solid var(--border); font-weight: 650;
+  }
+  td {
+    padding: 10px 13px; border-bottom: 1px solid var(--border);
+    vertical-align: top; max-width: 280px;
+  }
+  tbody tr:hover td { background: var(--accent-soft); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .cell {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden; overflow-wrap: anywhere;
+  }
+  .muted { color: var(--muted); }
+  .empty { padding: 46px 20px !important; text-align: center; color: var(--muted); }
+  .footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--border);
+  }
+  .pager { display: flex; gap: 8px; }
+  .auth-bar {
+    display: none; margin-bottom: 14px; padding: 11px 14px; border-radius: 10px;
+    border: 1px solid rgba(207,34,46,.45); background: rgba(207,34,46,.08);
+  }
+  .auth-bar.show { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .toast {
+    position: fixed; right: 24px; bottom: 24px; z-index: 50; max-width: min(420px, 90vw);
+    padding: 11px 15px; border-radius: 10px; color: #fff; background: #1f6feb;
+    box-shadow: 0 10px 30px rgba(0,0,0,.22); opacity: 0; transform: translateY(12px);
+    pointer-events: none; transition: .2s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.err { background: var(--red); }
+  @media (max-width: 900px) {
+    .topbar { padding: 12px 16px; align-items: flex-start; }
+    main { padding: 16px; }
+    .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .intro { grid-column: 1 / -1; }
+    .token { width: 145px; }
+  }
+  @media (max-width: 520px) {
+    .topbar { flex-direction: column; }
+    .hero { grid-template-columns: 1fr; }
+    .top-actions { width: 100%; }
+    .token { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">¥</div>
+    <div>
+      <h1>成本表</h1>
+      <p>飞书多维表格 · 每小时同步 · 原字段完整落库</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <input id="tokenBox" class="token" type="password" autocomplete="off" placeholder="访问令牌">
+    <button class="btn soft" id="themeBtn" type="button">深色</button>
+    <a class="btn soft" href="/">物流追踪</a>
+    <button class="btn" id="syncBtn" type="button">立即同步</button>
+  </div>
+</header>
+
+<main>
+  <div class="auth-bar" id="authBar">
+    <span id="authText">需要访问令牌</span>
+    <button class="btn soft" id="retryBtn" type="button">重试</button>
+  </div>
+
+  <section class="hero">
+    <div class="intro">
+      <h2>飞书成本数据实时查询</h2>
+      <p>所有字段按源表原名存储和返回；下方筛选项由飞书字段自动生成，可组合查询并分页浏览。</p>
+      <div class="source"><span class="dot"></span><span id="sourceText">正在读取同步状态…</span></div>
+    </div>
+    <div class="stat">
+      <div class="label">当前记录</div>
+      <div class="value" id="recordCount">—</div>
+      <div class="sub">飞书当前视图快照</div>
+    </div>
+    <div class="stat">
+      <div class="label">字段数</div>
+      <div class="value" id="fieldCount">—</div>
+      <div class="sub">含品名、SKU、包装规格、单箱重量与数量</div>
+    </div>
+    <div class="stat">
+      <div class="label">最近同步</div>
+      <div class="value" id="lastSync" style="font-size:15px">—</div>
+      <div class="sub" id="nextSync">—</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h3>成本数据<span id="resultHint">组合筛选全部字段</span></h3>
+      </div>
+      <div class="toolbar">
+        <span class="muted" id="resultCount">共 0 条</span>
+        <button class="btn soft" id="csvBtn" type="button">下载当前页 CSV</button>
+      </div>
+    </div>
+    <div class="filter-wrap">
+      <div class="filter-grid" id="filterGrid"></div>
+      <div class="filter-actions">
+        <button class="btn" id="queryBtn" type="button">查询</button>
+        <button class="btn soft" id="resetBtn" type="button">清空条件</button>
+        <span class="muted" style="font-size:12px;align-self:center">文本条件默认包含匹配；下拉选项为精确筛选。</span>
+      </div>
+    </div>
+    <div class="table-shell">
+      <table>
+        <thead id="tableHead"><tr><th>加载中…</th></tr></thead>
+        <tbody id="tableBody"><tr><td class="empty">正在加载成本数据…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="footer">
+      <span class="muted" id="pageInfo">第 1 页</span>
+      <div class="pager">
+        <button class="btn soft" id="prevBtn" type="button" disabled>上一页</button>
+        <button class="btn soft" id="nextBtn" type="button" disabled>下一页</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+const $ = (selector) => document.querySelector(selector);
+const PAGE_SIZE = 50;
+const state = { meta: null, fields: [], rows: [], page: 1, total: 0, loading: false };
+
+function esc(value) {
+  if (value === null || value === undefined) return "";
+  return String(value).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function displayValue(value, field) {
+  if (value === null || value === undefined || value === "") return "—";
+  const uiType = field && field.ui_type;
+  const isTimestamp = (uiType === "DateTime" || uiType === "CreatedTime" || uiType === "ModifiedTime")
+    && (typeof value === "number" || /^\d{12,13}$/.test(String(value)));
+  if (isTimestamp) {
+    return new Date(Number(value)).toLocaleString("zh-CN", { hour12: false });
+  }
+  if (Array.isArray(value)) {
+    const labels = value.map((item) => {
+      if (item && typeof item === "object") {
+        return item.name || item.text || item.file_name || JSON.stringify(item);
+      }
+      return String(item);
+    });
+    return labels.join("、");
+  }
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function rawValue(value) {
+  if (value === null || value === undefined) return "";
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
+function toast(message, isError) {
+  const element = $("#toast");
+  element.textContent = message;
+  element.className = "toast show" + (isError ? " err" : "");
+  clearTimeout(element.timer);
+  element.timer = setTimeout(() => element.classList.remove("show"), isError ? 6000 : 3200);
+}
+
+function token() { return $("#tokenBox").value.trim(); }
+
+async function api(path, options) {
+  const headers = Object.assign({}, (options && options.headers) || {});
+  if (token()) headers["X-API-Token"] = token();
+  if (options && options.body) headers["Content-Type"] = "application/json";
+  const response = await fetch(path, Object.assign({}, options || {}, { headers }));
+  let body = null;
+  try { body = await response.json(); } catch (_) { body = null; }
+  if (response.status === 401) {
+    $("#authBar").classList.add("show");
+    $("#authText").textContent = token() ? "访问令牌不正确，请修改后重试" : "请输入访问令牌后重试";
+    $("#tokenBox").focus();
+    throw new Error("需要有效的访问令牌");
+  }
+  $("#authBar").classList.remove("show");
+  if (!response.ok || !body || body.code !== 0) {
+    throw new Error((body && body.message) || ("HTTP " + response.status));
+  }
+  return body;
+}
+
+function formatTime(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+}
+
+function renderStats() {
+  const meta = state.meta;
+  if (!meta) return;
+  $("#recordCount").textContent = Number(meta.total_records || 0).toLocaleString("zh-CN");
+  $("#fieldCount").textContent = Number((meta.fields || []).length).toLocaleString("zh-CN");
+  const last = meta.last_sync;
+  $("#lastSync").textContent = last ? formatTime(last.finished_at || last.started_at) : "尚未同步";
+  if (last && last.status === "failed") {
+    $("#lastSync").style.color = "var(--red)";
+    $("#sourceText").textContent = "最近同步失败：" + (last.error || "未知错误");
+  } else {
+    $("#lastSync").style.color = "";
+    $("#sourceText").textContent = meta.sync_configured
+      ? (meta.sync_enabled ? "自动同步已启用，每 " + meta.interval_minutes + " 分钟执行" : "自动同步未启用，可手动同步")
+      : "飞书同步配置不完整";
+  }
+  $("#nextSync").textContent = meta.next_sync_at ? "下次约 " + formatTime(meta.next_sync_at) : "按服务启动时间调度";
+}
+
+function renderFilters() {
+  const grid = $("#filterGrid");
+  if (!state.fields.length) {
+    grid.innerHTML = '<div class="muted">暂无可筛选字段，请先执行同步。</div>';
+    return;
+  }
+  grid.innerHTML = state.fields.map((field) => {
+    const options = (field.property && Array.isArray(field.property.options)) ? field.property.options : [];
+    if (field.ui_type === "SingleSelect" && options.length) {
+      return '<div class="filter"><label>' + esc(field.field_name) + '</label>' +
+        '<select data-field="' + esc(field.field_name) + '">' +
+        '<option value="">全部</option>' +
+        options.map((option) => '<option value="' + esc(option.name || "") + '">' + esc(option.name || "") + '</option>').join("") +
+        '</select></div>';
+    }
+    return '<div class="filter"><label>' + esc(field.field_name) +
+      (field.ui_type ? ' · ' + esc(field.ui_type) : "") + '</label>' +
+      '<input data-field="' + esc(field.field_name) + '" placeholder="包含匹配">' +
+      '</div>';
+  }).join("");
+}
+
+function currentFilters() {
+  const filters = {};
+  document.querySelectorAll("[data-field]").forEach((input) => {
+    const value = input.value.trim();
+    if (value) filters[input.dataset.field] = value;
+  });
+  return filters;
+}
+
+async function loadMeta() {
+  const response = await api("/api/ui/costs/meta");
+  state.meta = response.data;
+  state.fields = response.data.fields || [];
+  renderStats();
+  renderFilters();
+}
+
+async function loadRows(page) {
+  if (state.loading) return;
+  state.loading = true;
+  const params = new URLSearchParams();
+  const filters = currentFilters();
+  if (Object.keys(filters).length) params.set("fields", JSON.stringify(filters));
+  params.set("page", String(Math.max(1, page || 1)));
+  params.set("page_size", String(PAGE_SIZE));
+  $("#queryBtn").disabled = true;
+  try {
+    const response = await api("/api/ui/costs?" + params.toString());
+    state.rows = response.data.items || [];
+    state.page = response.data.page || 1;
+    state.total = response.data.total || 0;
+    renderTable();
+  } finally {
+    state.loading = false;
+    $("#queryBtn").disabled = false;
+  }
+}
+
+function renderTable() {
+  if (!state.fields.length) {
+    $("#tableHead").innerHTML = "<tr><th>字段</th></tr>";
+    $("#tableBody").innerHTML = '<tr><td class="empty">暂无可展示字段，请配置飞书同步并点击“立即同步”</td></tr>';
+    return;
+  }
+  const heads = state.fields.map((field) => '<th>' + esc(field.field_name) + '</th>').join("");
+  $("#tableHead").innerHTML = "<tr>" + heads + "<th>record_id</th></tr>";
+  if (!state.rows.length) {
+    $("#tableBody").innerHTML = '<tr><td class="empty" colspan="' + (state.fields.length + 1) + '">没有匹配的成本记录</td></tr>';
+  } else {
+    $("#tableBody").innerHTML = state.rows.map((row) => {
+      const cells = state.fields.map((field) => {
+        const raw = row.fields ? row.fields[field.field_name] : null;
+        const shown = displayValue(raw, field);
+        return '<td title="' + esc(rawValue(raw)) + '"><span class="cell">' + esc(shown) + '</span></td>';
+      }).join("");
+      return "<tr>" + cells + '<td title="' + esc(row.record_id) + '"><span class="cell muted">' + esc(row.record_id) + "</span></td></tr>";
+    }).join("");
+  }
+  const pages = Math.max(1, Math.ceil(state.total / PAGE_SIZE));
+  $("#resultCount").textContent = "共 " + state.total.toLocaleString("zh-CN") + " 条";
+  $("#pageInfo").textContent = "第 " + state.page + " / " + pages + " 页 · 每页 " + PAGE_SIZE + " 条";
+  $("#prevBtn").disabled = state.page <= 1;
+  $("#nextBtn").disabled = state.page >= pages;
+}
+
+function downloadCsv() {
+  if (!state.rows.length) {
+    toast("当前没有可下载的数据", true);
+    return;
+  }
+  const headers = state.fields.map((field) => field.field_name).concat(["record_id"]);
+  const quote = (value) => {
+    const text = rawValue(value);
+    return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  };
+  const lines = [headers].concat(state.rows.map((row) =>
+    state.fields.map((field) => row.fields[field.field_name]).concat([row.record_id])
+  )).map((row) => row.map(quote).join(","));
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  link.download = "飞书成本表_第" + state.page + "页.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+async function runSync() {
+  const button = $("#syncBtn");
+  button.disabled = true;
+  button.textContent = "同步中…";
+  try {
+    const response = await api("/api/ui/costs/sync", { method: "POST" });
+    const result = response.data;
+    toast("同步完成：新增 " + result.inserted + "，更新 " + result.updated + "，未变 " + result.unchanged + "，删除 " + result.removed);
+    await loadMeta();
+    await loadRows(1);
+  } catch (error) {
+    toast("同步失败：" + error.message, true);
+    await loadMeta().catch(() => {});
+  } finally {
+    button.disabled = false;
+    button.textContent = "立即同步";
+  }
+}
+
+async function retryLoad() {
+  localStorage.setItem("logistics_token", token());
+  try {
+    await loadMeta();
+    await loadRows(state.page || 1);
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+
+$("#tokenBox").value = localStorage.getItem("logistics_token") || "";
+$("#tokenBox").addEventListener("input", () => localStorage.setItem("logistics_token", $("#tokenBox").value));
+if (localStorage.getItem("logistics_dark") === "1") document.body.classList.add("dark");
+$("#themeBtn").onclick = () => {
+  const dark = document.body.classList.toggle("dark");
+  localStorage.setItem("logistics_dark", dark ? "1" : "0");
+};
+$("#syncBtn").onclick = runSync;
+$("#queryBtn").onclick = () => loadRows(1).catch((error) => toast(error.message, true));
+$("#resetBtn").onclick = () => {
+  document.querySelectorAll("[data-field]").forEach((input) => { input.value = ""; });
+  loadRows(1).catch((error) => toast(error.message, true));
+};
+$("#prevBtn").onclick = () => loadRows(state.page - 1).catch((error) => toast(error.message, true));
+$("#nextBtn").onclick = () => loadRows(state.page + 1).catch((error) => toast(error.message, true));
+$("#csvBtn").onclick = downloadCsv;
+$("#retryBtn").onclick = retryLoad;
+$("#filterGrid").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") loadRows(1).catch((error) => toast(error.message, true));
+});
+
+fetch("/readyz").then((response) => response.json()).then((payload) => {
+  if (payload && payload.auth_mode === "open") $("#tokenBox").hidden = true;
+}).catch(() => {});
+
+(async () => {
+  try {
+    await loadMeta();
+    await loadRows(1);
+  } catch (error) {
+    toast("加载成本表失败：" + error.message, true);
+  }
+})();
+</script>
+</body>
+</html>

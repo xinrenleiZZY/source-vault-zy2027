@@ -1,0 +1,545 @@
+﻿{
+    "type":  "result",
+    "tag":  "self-test-3",
+    "hostname":  "AISERVICE",
+    "started_at":  "2026-10-30 03:35:22",
+    "finished_at":  "2026-10-30 03:35:35",
+    "duration_sec":  13.4,
+    "os":  "Microsoft Windows 11 专业版",
+    "ips":  [
+                "172.27.128.1",
+                "192.168.40.194"
+            ],
+    "timezone":  "Pacific SA Standard Time",
+    "collector":  "http://192.168.40.194:6199/collect",
+    "hit_count":  7,
+    "collector_sent":  true,
+    "findings":  [
+                     {
+                         "severity":  "high",
+                         "kind":  "docker_container",
+                         "detail":  {
+                                        "name":  "hzx-scheduler-app",
+                                        "image":  "hzx-scheduler-app",
+                                        "state":  "running",
+                                        "status":  "Up 4 days (healthy)",
+                                        "ports":  "0.0.0.0:6100-\u003e6100/tcp, [::]:6100-\u003e6100/tcp",
+                                        "inspect":  "created=2026-10-06T04:15:01.856960535Z|started=2026-10-25T16:58:02.508543Z|restart=unless-stopped",
+                                        "requests":  "2.32.3",
+                                        "env":  "APP_NAME=HZX-定时唤醒|TIMEZONE=Asia/Shanghai|FEISHU_APP_ID=",
+                                        "log_tail":  [
+                                                         "INFO:     172.20.0.1:48016 - \"GET /api/app-info HTTP/1.1\" 200 OK",
+                                                         "INFO:     172.20.0.1:48010 - \"GET /api/settings HTTP/1.1\" 200 OK",
+                                                         "INFO:     127.0.0.1:42288 - \"GET /api/health HTTP/1.1\" 200 OK"
+                                                     ]
+                                    },
+                         "hit_count":  0,
+                         "time":  "2026-10-30 03:35:27"
+                     },
+                     {
+                         "severity":  "high",
+                         "kind":  "docker_container",
+                         "detail":  {
+                                        "name":  "hzx-scheduler-db",
+                                        "image":  "postgres:16-alpine",
+                                        "state":  "running",
+                                        "status":  "Up 4 days (healthy)",
+                                        "ports":  "5432/tcp",
+                                        "inspect":  "created=2026-09-17T09:37:22.53277069Z|started=2026-10-25T16:58:02.5644031Z|restart=unless-stopped",
+                                        "requests":  "OCI runtime exec failed: exec failed: unable to start container process: exec: \"python\": executable file not found in $PATH",
+                                        "env":  "OCI runtime exec failed: exec failed: unable to start container process: exec: \"python\": executable file not found in $PATH",
+                                        "log_tail":  [
+
+                                                     ]
+                                    },
+                         "hit_count":  1,
+                         "time":  "2026-10-30 03:35:28"
+                     },
+                     {
+                         "severity":  "high",
+                         "kind":  "listening_port",
+                         "detail":  {
+                                        "address":  "::1",
+                                        "port":  6100,
+                                        "pid":  15244,
+                                        "process":  "wslrelay"
+                                    },
+                         "hit_count":  2,
+                         "time":  "2026-10-30 03:35:28"
+                     },
+                     {
+                         "severity":  "high",
+                         "kind":  "listening_port",
+                         "detail":  {
+                                        "address":  "0.0.0.0",
+                                        "port":  6111,
+                                        "pid":  4144,
+                                        "process":  "svchost"
+                                    },
+                         "hit_count":  3,
+                         "time":  "2026-10-30 03:35:28"
+                     },
+                     {
+                         "severity":  "critical",
+                         "kind":  "hzx_app_info",
+                         "detail":  {
+                                        "port":  6100,
+                                        "app_name":  "HZX-å®æ¶å¤é",
+                                        "version":  "V5.3.0",
+                                        "developer":  "IT-é",
+                                        "timezone":  "Asia/Shanghai",
+                                        "interval":  10
+                                    },
+                         "hit_count":  4,
+                         "time":  "2026-10-30 03:35:28"
+                     },
+                     {
+                         "severity":  "critical",
+                         "kind":  "hzx_app_info",
+                         "detail":  {
+                                        "port":  6111,
+                                        "app_name":  "HZX-å®æ¶å¤é",
+                                        "version":  "V5.3.0",
+                                        "developer":  "IT-é",
+                                        "timezone":  "Asia/Shanghai",
+                                        "interval":  10
+                                    },
+                         "hit_count":  5,
+                         "time":  "2026-10-30 03:35:28"
+                     },
+                     {
+                         "severity":  "critical",
+                         "kind":  "scheduler_database",
+                         "detail":  {
+                                        "container":  "hzx-scheduler-db",
+                                        "tasks":  [
+                                                      "JIT运营虾苗模型用量统计|false|38 10 * * *|2026-08-04 10:38:08",
+                                                      "isting-pipeline-runner skill2|false|1 18 * * 1-6|2026-10-27 18:01:08.885364",
+                                                      "listing-pipeline-runner skill|false|0 12 * * 1-6|2026-10-28 12:00:08.56958",
+                                                      "人事虾仁模型用量统计|false|37 10 * * *|2026-08-04 10:37:08",
+                                                      "仓库虾王模型用量统计|false|35 10 * * *|2026-08-04 10:35:09",
+                                                      "开发大虾模型用量统计|false|36 10 * * *|2026-08-04 10:36:08",
+                                                      "开发找竞品模型用量统计|false|35 10 * * *|2026-08-04 10:35:09",
+                                                      "执行新品自动分配1|false|45 9 * * 1-6|2026-10-28 09:45:08.578294",
+                                                      "执行新品自动分配2|false|0 12 * * 1-6|2026-10-28 12:00:08.541438",
+                                                      "执行新品自动分配3|false|0 15 * * 1-6|2026-10-28 15:00:08.624313",
+                                                      "执行新品自动分配4|false|30 17 * * 1-6|2026-10-28 17:30:08.770693",
+                                                      "新任务|true|0 21 * * *|2026-10-29 21:00:08.626077",
+                                                      "新任务2|false|0 14 * * *|2026-10-26 14:00:08.671609",
+                                                      "新定时任务|false|0 9 * * *|2026-06-26 17:01:32",
+                                                      "新定时任务|false|0 9 * * *|2026-06-26 17:02:07",
+                                                      "新定时任务|false|0 9 * * *|2026-06-26 16:59:47",
+                                                      "新定时任务|false|0 9 * * *|2026-06-26 17:00:07",
+                                                      "检查尚未送达邮件，自动执行补下缺失店铺广告报表|false|0 10 * * *|2026-09-06 10:00:10",
+                                                      "测试|false|0 9 * * *|2026-08-14 11:49:44",
+                                                      "自动执行下载广告报表SKILL|false|0 8 * * *|2026-09-07 08:00:08",
+                                                      "财务虾米模型用量统计|false|34 10 * * *|2026-08-04 10:34:08",
+                                                      "跑一遍本周物流单跟踪，把没开船的货件单号挑出来重查一遍。|false|0 6 * * 0|2026-10-28 18:24:37.946656"
+                                                  ]
+                                    },
+                         "hit_count":  6,
+                         "time":  "2026-10-30 03:35:34"
+                     }
+                 ],
+    "checks":  {
+                   "docker":  {
+                                  "available":  true,
+                                  "containers":  [
+                                                     {
+                                                         "name":  "hzx-collector",
+                                                         "image":  "hzx-scheduler-app",
+                                                         "state":  "running",
+                                                         "status":  "Up 9 seconds (healthy)",
+                                                         "ports":  "0.0.0.0:6199-\u003e6100/tcp, [::]:6199-\u003e6100/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "portal-api",
+                                                         "image":  "portal-portal-api",
+                                                         "state":  "running",
+                                                         "status":  "Up 9 minutes (healthy)",
+                                                         "ports":  "0.0.0.0:6681-\u003e8000/tcp, [::]:6681-\u003e8000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "xiaohui-bot",
+                                                         "image":  "portal-xiaohui-bot",
+                                                         "state":  "running",
+                                                         "status":  "Up 46 minutes",
+                                                         "ports":  ""
+                                                     },
+                                                     {
+                                                         "name":  "lingxing-proxy",
+                                                         "image":  "proxy_service-proxy",
+                                                         "state":  "running",
+                                                         "status":  "Up 3 hours",
+                                                         "ports":  "0.0.0.0:7788-\u003e5000/tcp, [::]:7788-\u003e5000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "portal-web",
+                                                         "image":  "portal-portal-web",
+                                                         "state":  "running",
+                                                         "status":  "Up 3 hours (healthy)",
+                                                         "ports":  "0.0.0.0:6680-\u003e3000/tcp, [::]:6680-\u003e3000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "monitor-service",
+                                                         "image":  "docker_wiki_feishu_bot-monitor-service",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "8000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "kfw-service",
+                                                         "image":  "docker_wiki_feishu_bot-kfw-service",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "6200/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "hzx-web",
+                                                         "image":  "docker_wiki_feishu_bot-hzx-web",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days",
+                                                         "ports":  "0.0.0.0:7500-\u003e3000/tcp, [::]:7500-\u003e3000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "hzx-api",
+                                                         "image":  "docker_wiki_feishu_bot-hzx-api",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "0.0.0.0:7501-\u003e8000/tcp, [::]:7501-\u003e8000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "product-service",
+                                                         "image":  "docker_wiki_feishu_bot-product-service",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "8000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "purchase-service",
+                                                         "image":  "docker_wiki_feishu_bot-purchase-service",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "8000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "hzx-db",
+                                                         "image":  "postgres:16-alpine",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "0.0.0.0:7502-\u003e5432/tcp, [::]:7502-\u003e5432/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "hzx_asin_image_frontend",
+                                                         "image":  "nginx:alpine",
+                                                         "state":  "exited",
+                                                         "status":  "Exited (255) 2 weeks ago",
+                                                         "ports":  "0.0.0.0:9001-\u003e80/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "hzx_asin_image_backend",
+                                                         "image":  "amazon_hzx_asin_image-backend",
+                                                         "state":  "exited",
+                                                         "status":  "Exited (255) 2 weeks ago",
+                                                         "ports":  "0.0.0.0:9000-\u003e8000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "amazon_image_frontend",
+                                                         "image":  "nginx:alpine",
+                                                         "state":  "exited",
+                                                         "status":  "Exited (255) 2 weeks ago",
+                                                         "ports":  "0.0.0.0:8901-\u003e80/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "amazon_image_backend",
+                                                         "image":  "amazon_image-backend",
+                                                         "state":  "exited",
+                                                         "status":  "Exited (255) 2 weeks ago",
+                                                         "ports":  "0.0.0.0:8900-\u003e8000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "amazon_image_postgres",
+                                                         "image":  "postgres:16-alpine",
+                                                         "state":  "exited",
+                                                         "status":  "Exited (255) 2 weeks ago",
+                                                         "ports":  "0.0.0.0:5400-\u003e5432/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "lingxing-proxy-postgres",
+                                                         "image":  "postgres:16-alpine",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "0.0.0.0:5432-\u003e5432/tcp, [::]:5432-\u003e5432/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "lingxing-proxy-redis",
+                                                         "image":  "redis:alpine",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "0.0.0.0:6379-\u003e6379/tcp, [::]:6379-\u003e6379/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "hzx-scheduler-app",
+                                                         "image":  "hzx-scheduler-app",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "0.0.0.0:6100-\u003e6100/tcp, [::]:6100-\u003e6100/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "hzx-features-server",
+                                                         "image":  "nginx:alpine",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days",
+                                                         "ports":  "127.0.0.1:6671-\u003e80/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "hzx-features-api",
+                                                         "image":  "update-server-api",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days",
+                                                         "ports":  "8000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "hzx-scheduler-db",
+                                                         "image":  "postgres:16-alpine",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "5432/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "amazon_backend",
+                                                         "image":  "amazon-backend:latest",
+                                                         "state":  "exited",
+                                                         "status":  "Exited (255) 2 weeks ago",
+                                                         "ports":  "0.0.0.0:8888-\u003e8000/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "amazon_postgres",
+                                                         "image":  "postgres:15",
+                                                         "state":  "exited",
+                                                         "status":  "Exited (255) 2 weeks ago",
+                                                         "ports":  "0.0.0.0:5200-\u003e5200/tcp, 5432/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "portal-db",
+                                                         "image":  "postgres:16-alpine",
+                                                         "state":  "running",
+                                                         "status":  "Up 4 days (healthy)",
+                                                         "ports":  "0.0.0.0:6682-\u003e5432/tcp, [::]:6682-\u003e5432/tcp"
+                                                     },
+                                                     {
+                                                         "name":  "amazon_frontend",
+                                                         "image":  "nginx:alpine",
+                                                         "state":  "exited",
+                                                         "status":  "Exited (0) 4 days ago",
+                                                         "ports":  ""
+                                                     }
+                                                 ],
+                                  "compose_projects":  [
+                                                           {
+                                                               "value":  [
+                                                                             {
+                                                                                 "Name":  "amazon_hzx_asin_image",
+                                                                                 "Status":  "exited(2)",
+                                                                                 "ConfigFiles":  "E:\\2026ZZY\\amazon_hzx_asin_image_system\\docker-compose.yml"
+                                                                             },
+                                                                             {
+                                                                                 "Name":  "amazon_image",
+                                                                                 "Status":  "exited(3)",
+                                                                                 "ConfigFiles":  "E:\\2026ZZY\\amazon_image_scraper_system\\docker-compose.yml"
+                                                                             },
+                                                                             {
+                                                                                 "Name":  "amazon_scraper_system",
+                                                                                 "Status":  "exited(3)",
+                                                                                 "ConfigFiles":  "E:\\2026ZZY\\amazon_scraper_system\\docker-compose.yml"
+                                                                             },
+                                                                             {
+                                                                                 "Name":  "docker_wiki_feishu_bot",
+                                                                                 "Status":  "running(7)",
+                                                                                 "ConfigFiles":  "E:\\2026ZZY\\docker_wiki_feishu_bot\\docker-compose.yml"
+                                                                             },
+                                                                             {
+                                                                                 "Name":  "hzx-scheduler",
+                                                                                 "Status":  "running(2)",
+                                                                                 "ConfigFiles":  "E:\\2026ZZY\\定时触发任务系统\\docker-compose.yml"
+                                                                             },
+                                                                             {
+                                                                                 "Name":  "portal",
+                                                                                 "Status":  "running(4)",
+                                                                                 "ConfigFiles":  "E:\\2026ZZY\\应用门户系统\\saas_jx_system\\docker-compose.yml,E:\\2026ZZY\\saas_jx_system\\docker-compose.yml"
+                                                                             },
+                                                                             {
+                                                                                 "Name":  "proxy_service",
+                                                                                 "Status":  "running(3)",
+                                                                                 "ConfigFiles":  "E:\\2026ZZY\\领星API服务站\\proxy_service\\docker-compose.yml"
+                                                                             },
+                                                                             {
+                                                                                 "Name":  "update-server",
+                                                                                 "Status":  "running(2)",
+                                                                                 "ConfigFiles":  "E:\\2026ZZY\\应用门户系统\\update-server\\docker-compose.yml"
+                                                                             }
+                                                                         ],
+                                                               "Count":  8
+                                                           }
+                                                       ],
+                                  "server_version":  "29.8.0"
+                              },
+                   "processes":  [
+
+                                 ],
+                   "listening":  [
+                                     {
+                                         "address":  "::1",
+                                         "port":  7500,
+                                         "pid":  15244,
+                                         "process":  "wslrelay"
+                                     },
+                                     {
+                                         "address":  "::1",
+                                         "port":  6100,
+                                         "pid":  15244,
+                                         "process":  "wslrelay"
+                                     },
+                                     {
+                                         "address":  "0.0.0.0",
+                                         "port":  6111,
+                                         "pid":  4144,
+                                         "process":  "svchost"
+                                     }
+                                 ],
+                   "http_probes":  [
+                                       {
+                                           "port":  6100,
+                                           "app_name":  "HZX-å®æ¶å¤é",
+                                           "version":  "V5.3.0",
+                                           "developer":  "IT-é",
+                                           "timezone":  "Asia/Shanghai",
+                                           "interval":  10
+                                       },
+                                       {
+                                           "port":  6111,
+                                           "app_name":  "HZX-å®æ¶å¤é",
+                                           "version":  "V5.3.0",
+                                           "developer":  "IT-é",
+                                           "timezone":  "Asia/Shanghai",
+                                           "interval":  10
+                                       }
+                                   ],
+                   "scheduled":  [
+                                     {
+                                         "name":  "Dnscache-Memory-Guard",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-29 05:00:00",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                                         "args":  "-NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\Administrator\\Documents\\Codex\\2026-10-15\\fen\\outputs\\dnscache-guard.ps1\" -Source task"
+                                     },
+                                     {
+                                         "name":  "DockerBootOrchestrator",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-25 13:59:59",
+                                         "last_result":  64,
+                                         "exec":  "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe",
+                                         "args":  "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"C:\\Users\\Administrator\\AppData\\Local\\HZX\\docker-port-watchdog\\DockerBootOrchestrator.ps1\" -Mode up -ConfigPath \"C:\\Users\\Administrator\\AppData\\Local\\HZX\\docker-port-watchdog\\watchdog.config.json\""
+                                     },
+                                     {
+                                         "name":  "DockerPortWatchdogPeriodic",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-30 01:54:54",
+                                         "last_result":  64,
+                                         "exec":  "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe",
+                                         "args":  "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"C:\\Users\\Administrator\\AppData\\Local\\HZX\\docker-port-watchdog\\DockerPortWatchdog.ps1\" -Mode repair -ConfigPath \"C:\\Users\\Administrator\\AppData\\Local\\HZX\\docker-port-watchdog\\watchdog.config.json\""
+                                     },
+                                     {
+                                         "name":  "MicrosoftEdgeUpdateTaskMachineCore",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-29 20:24:24",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+                                         "args":  "/c"
+                                     },
+                                     {
+                                         "name":  "MicrosoftEdgeUpdateTaskMachineUA",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-30 02:54:54",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+                                         "args":  "/ua /installsource scheduler"
+                                     },
+                                     {
+                                         "name":  "nginx自启动",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-29 07:00:00",
+                                         "last_result":  1,
+                                         "exec":  "C:\\nginx-1.31.3\\nginx.exe",
+                                         "args":  ""
+                                     },
+                                     {
+                                         "name":  "WpsUpdateLogonTask_Administrator",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-25 14:13:13",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Users\\Administrator\\AppData\\Local\\Kingsoft\\WPS Office\\ksolaunch.exe",
+                                         "args":  "/wpsupdate -from=task -source=task"
+                                     },
+                                     {
+                                         "name":  "WpsUpdateTask_Administrator",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-30 03:16:16",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Users\\Administrator\\AppData\\Local\\Kingsoft\\WPS Office\\ksolaunch.exe",
+                                         "args":  "/wpsupdate -from=task -source=task"
+                                     },
+                                     {
+                                         "name":  "WpsWakeWnsLogonTask",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-25 13:58:58",
+                                         "last_result":  0,
+                                         "exec":  "\"C:\\Users\\Administrator\\AppData\\Local\\Kingsoft\\WPS Office\\\\ksolaunch.exe\"",
+                                         "args":  "Run addons/kpluginwrapper/kpluginwrapper.dll run_plugin -plugin_name=kmessagepushcenter -dll_name=kmessagepushcenter wake_wns"
+                                     }
+                                 ],
+                   "files":  [
+
+                             ],
+                   "databases":  [
+                                     {
+                                         "container":  "hzx-scheduler-db",
+                                         "tasks":  [
+                                                       "JIT运营虾苗模型用量统计|false|38 10 * * *|2026-08-04 10:38:08",
+                                                       "isting-pipeline-runner skill2|false|1 18 * * 1-6|2026-10-27 18:01:08.885364",
+                                                       "listing-pipeline-runner skill|false|0 12 * * 1-6|2026-10-28 12:00:08.56958",
+                                                       "人事虾仁模型用量统计|false|37 10 * * *|2026-08-04 10:37:08",
+                                                       "仓库虾王模型用量统计|false|35 10 * * *|2026-08-04 10:35:09",
+                                                       "开发大虾模型用量统计|false|36 10 * * *|2026-08-04 10:36:08",
+                                                       "开发找竞品模型用量统计|false|35 10 * * *|2026-08-04 10:35:09",
+                                                       "执行新品自动分配1|false|45 9 * * 1-6|2026-10-28 09:45:08.578294",
+                                                       "执行新品自动分配2|false|0 12 * * 1-6|2026-10-28 12:00:08.541438",
+                                                       "执行新品自动分配3|false|0 15 * * 1-6|2026-10-28 15:00:08.624313",
+                                                       "执行新品自动分配4|false|30 17 * * 1-6|2026-10-28 17:30:08.770693",
+                                                       "新任务|true|0 21 * * *|2026-10-29 21:00:08.626077",
+                                                       "新任务2|false|0 14 * * *|2026-10-26 14:00:08.671609",
+                                                       "新定时任务|false|0 9 * * *|2026-06-26 17:01:32",
+                                                       "新定时任务|false|0 9 * * *|2026-06-26 17:02:07",
+                                                       "新定时任务|false|0 9 * * *|2026-06-26 16:59:47",
+                                                       "新定时任务|false|0 9 * * *|2026-06-26 17:00:07",
+                                                       "检查尚未送达邮件，自动执行补下缺失店铺广告报表|false|0 10 * * *|2026-09-06 10:00:10",
+                                                       "测试|false|0 9 * * *|2026-08-14 11:49:44",
+                                                       "自动执行下载广告报表SKILL|false|0 8 * * *|2026-09-07 08:00:08",
+                                                       "财务虾米模型用量统计|false|34 10 * * *|2026-08-04 10:34:08",
+                                                       "跑一遍本周物流单跟踪，把没开船的货件单号挑出来重查一遍。|false|0 6 * * 0|2026-10-28 18:24:37.946656"
+                                                   ]
+                                     },
+                                     {
+                                         "container":  "hzx-scheduler-db",
+                                         "recent_logs":  [
+                                                             "新任务|2026-10-29 21:00:08.645979",
+                                                             "新任务|2026-10-28 21:00:08.662881",
+                                                             "跑一遍本周物流单跟踪，把没开船的货件单号挑出来重查一遍。|2026-10-28 18:24:37.953879",
+                                                             "执行新品自动分配4|2026-10-28 17:30:08.787418",
+                                                             "执行新品自动分配3|2026-10-28 15:00:08.643039"
+                                                         ]
+                                     }
+                                 ]
+               }
+}

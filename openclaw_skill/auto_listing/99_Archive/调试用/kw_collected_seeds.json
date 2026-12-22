@@ -1,0 +1,973 @@
+[
+  {
+    "marketplace": "US",
+    "keyword": "cherry birthday decorations",
+    "keywordCn": "樱桃生日装饰品",
+    "keywordJp": "桜の誕生日の飾り",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "grocery",
+        "label": "Grocery & Gourmet Food"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 17886,
+    "purchases": 529,
+    "purchaseRate": 0.0296,
+    "monopolyClickRate": 0.1907,
+    "products": 83408,
+    "adProducts": 88,
+    "supplyDemandRatio": 0.21,
+    "avgPrice": 22.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.53,
+    "bidMax": 0.78,
+    "bid": 0.59,
+    "cvsShareRate": 0.1324,
+    "wordCount": 3,
+    "titleDensity": 21,
+    "spr": 13,
+    "relevancy": 44.4,
+    "amazonChoice": true,
+    "searchRank": 96378,
+    "trends": null,
+    "clicks": 7441,
+    "impressions": 433977
+  },
+  {
+    "marketplace": "US",
+    "keyword": "cherry decor",
+    "keywordCn": "樱桃装饰",
+    "keywordJp": "桜の装飾",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "fashion",
+        "label": "Clothing, Shoes & Jewelry"
+      },
+      {
+        "code": "beauty",
+        "label": "Beauty & Personal Care"
+      },
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "baby-products",
+        "label": "Baby"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 16245,
+    "purchases": 141,
+    "purchaseRate": 0.0087,
+    "monopolyClickRate": 0.1487,
+    "products": 24405,
+    "adProducts": 116,
+    "supplyDemandRatio": 0.67,
+    "avgPrice": 9.49,
+    "avgRatings": null,
+    "avgRating": 4.4,
+    "bidMin": 0.38,
+    "bidMax": 0.64,
+    "bid": 0.48,
+    "cvsShareRate": 0.1034,
+    "wordCount": 2,
+    "titleDensity": 4,
+    "spr": 4,
+    "relevancy": 25.9,
+    "amazonChoice": true,
+    "searchRank": 105595,
+    "trends": null,
+    "clicks": 6309,
+    "impressions": 459804
+  },
+  {
+    "marketplace": "US",
+    "keyword": "cherry party decorations",
+    "keywordCn": "樱桃派对装饰品",
+    "keywordJp": "桜のパーティーの装飾",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "grocery",
+        "label": "Grocery & Gourmet Food"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 8670,
+    "purchases": 205,
+    "purchaseRate": 0.0236,
+    "monopolyClickRate": 0.1586,
+    "products": 8620,
+    "adProducts": 99,
+    "supplyDemandRatio": 1.01,
+    "avgPrice": 12.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.47,
+    "bidMax": 0.79,
+    "bid": 0.63,
+    "cvsShareRate": 0.1087,
+    "wordCount": 3,
+    "titleDensity": 8,
+    "spr": 5,
+    "relevancy": 25.9,
+    "amazonChoice": true,
+    "searchRank": 186304,
+    "trends": null,
+    "clicks": 3745,
+    "impressions": 241724
+  },
+  {
+    "marketplace": "US",
+    "keyword": "cherry on top baby shower decorations",
+    "keywordCn": "锦上添花婴儿派对装饰",
+    "keywordJp": "トップにチェリーのベビーシャワーデコレーション",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "baby-products",
+        "label": "Baby"
+      },
+      {
+        "code": "grocery",
+        "label": "Grocery & Gourmet Food"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 7570,
+    "purchases": 86,
+    "purchaseRate": 0.0114,
+    "monopolyClickRate": 0.3309,
+    "products": 1091,
+    "adProducts": 108,
+    "supplyDemandRatio": 6.94,
+    "avgPrice": 29.99,
+    "avgRatings": null,
+    "avgRating": 4.8,
+    "bidMin": null,
+    "bidMax": null,
+    "bid": null,
+    "cvsShareRate": 0,
+    "wordCount": 6,
+    "titleDensity": 12,
+    "spr": 2,
+    "relevancy": 14.8,
+    "amazonChoice": true,
+    "searchRank": 212648,
+    "trends": null,
+    "clicks": 2946,
+    "impressions": 183614
+  },
+  {
+    "marketplace": "US",
+    "keyword": "shes the cherry on top decorations",
+    "keywordCn": "她是顶上的樱桃装饰",
+    "keywordJp": "彼女はトップのチェリー装飾",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "grocery",
+        "label": "Grocery & Gourmet Food"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 6085,
+    "purchases": 19,
+    "purchaseRate": 0.0031,
+    "monopolyClickRate": 0.2593,
+    "products": 628,
+    "adProducts": 79,
+    "supplyDemandRatio": 9.69,
+    "avgPrice": 9.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": null,
+    "bidMax": null,
+    "bid": null,
+    "cvsShareRate": 0.1,
+    "wordCount": 6,
+    "titleDensity": 1,
+    "spr": 1,
+    "relevancy": 18.5,
+    "amazonChoice": true,
+    "searchRank": 256445,
+    "trends": null,
+    "clicks": 2879,
+    "impressions": 155172
+  },
+  {
+    "marketplace": "US",
+    "keyword": "happy birthday banner",
+    "keywordCn": "生日快乐的横幅",
+    "keywordJp": "ハッピーバースデーバナー",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 307334,
+    "purchases": 10449,
+    "purchaseRate": 0.034,
+    "monopolyClickRate": 0.1125,
+    "products": 54285,
+    "adProducts": 571,
+    "supplyDemandRatio": 5.66,
+    "avgPrice": 5.88,
+    "avgRatings": null,
+    "avgRating": 4.8,
+    "bidMin": 0.56,
+    "bidMax": 1.08,
+    "bid": 0.78,
+    "cvsShareRate": 0.0928,
+    "wordCount": 3,
+    "titleDensity": 28,
+    "spr": 237,
+    "relevancy": 6.8,
+    "amazonChoice": true,
+    "searchRank": 1659,
+    "trends": null,
+    "clicks": 117080,
+    "impressions": 7669962
+  },
+  {
+    "marketplace": "US",
+    "keyword": "birthday decorations",
+    "keywordCn": "生日装饰品",
+    "keywordJp": "バースデーデコレーション",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "arts-crafts",
+        "label": "Arts, Crafts & Sewing"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "beauty",
+        "label": "Beauty & Personal Care"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 274954,
+    "purchases": 8744,
+    "purchaseRate": 0.0318,
+    "monopolyClickRate": 0.1478,
+    "products": 134794,
+    "adProducts": 782,
+    "supplyDemandRatio": 2.04,
+    "avgPrice": 9.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.5,
+    "bidMax": 0.81,
+    "bid": 0.72,
+    "cvsShareRate": 0.1261,
+    "wordCount": 2,
+    "titleDensity": 16,
+    "spr": 199,
+    "relevancy": 11.4,
+    "amazonChoice": true,
+    "searchRank": 1878,
+    "trends": null,
+    "clicks": 126779,
+    "impressions": 6407762
+  },
+  {
+    "marketplace": "US",
+    "keyword": "mothers day decorations",
+    "keywordCn": "母亲节装饰品",
+    "keywordJp": "母の日の装飾",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "arts-crafts",
+        "label": "Arts, Crafts & Sewing"
+      },
+      {
+        "code": "baby-products",
+        "label": "Baby"
+      },
+      {
+        "code": "grocery",
+        "label": "Grocery & Gourmet Food"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 191133,
+    "purchases": 1778,
+    "purchaseRate": 0.0093,
+    "monopolyClickRate": 0.2695,
+    "products": 107976,
+    "adProducts": 208,
+    "supplyDemandRatio": 1.77,
+    "avgPrice": 20.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.73,
+    "bidMax": 1.21,
+    "bid": 0.97,
+    "cvsShareRate": 0.1026,
+    "wordCount": 3,
+    "titleDensity": 9,
+    "spr": 41,
+    "relevancy": 4.5,
+    "amazonChoice": true,
+    "searchRank": 3389,
+    "trends": null,
+    "clicks": 91805,
+    "impressions": 4697913
+  },
+  {
+    "marketplace": "US",
+    "keyword": "happy birthday decorations",
+    "keywordCn": "生日快乐的装饰品",
+    "keywordJp": "ハッピーバースデーデコレーション",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "fashion",
+        "label": "Clothing, Shoes & Jewelry"
+      },
+      {
+        "code": "arts-crafts",
+        "label": "Arts, Crafts & Sewing"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 128675,
+    "purchases": 3796,
+    "purchaseRate": 0.0295,
+    "monopolyClickRate": 0.1608,
+    "products": 116587,
+    "adProducts": 473,
+    "supplyDemandRatio": 1.1,
+    "avgPrice": 9.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.36,
+    "bidMax": 0.56,
+    "bid": 0.49,
+    "cvsShareRate": 0.1177,
+    "wordCount": 3,
+    "titleDensity": 3,
+    "spr": 87,
+    "relevancy": 6.8,
+    "amazonChoice": true,
+    "searchRank": 5742,
+    "trends": null,
+    "clicks": 50580,
+    "impressions": 3290057
+  },
+  {
+    "marketplace": "US",
+    "keyword": "birthday decorations for women",
+    "keywordCn": "女性的生日装饰品",
+    "keywordJp": "女性のためのバースデーデコレーション",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "arts-crafts",
+        "label": "Arts, Crafts & Sewing"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 113846,
+    "purchases": 4064,
+    "purchaseRate": 0.0357,
+    "monopolyClickRate": 0.3804,
+    "products": 115332,
+    "adProducts": 297,
+    "supplyDemandRatio": 0.99,
+    "avgPrice": 9.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.42,
+    "bidMax": 0.7,
+    "bid": 0.56,
+    "cvsShareRate": 0.0795,
+    "wordCount": 4,
+    "titleDensity": 15,
+    "spr": 93,
+    "relevancy": 6.8,
+    "amazonChoice": true,
+    "searchRank": 8169,
+    "trends": null,
+    "clicks": 49320,
+    "impressions": 3165605
+  },
+  {
+    "marketplace": "US",
+    "keyword": "cherry centerpieces for tables",
+    "keywordCn": "樱桃桌中央装饰",
+    "keywordJp": "テーブル用チェリーセンターピース",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 1162,
+    "purchases": 5,
+    "purchaseRate": 0.0043,
+    "monopolyClickRate": 0.4181,
+    "products": 1728,
+    "adProducts": 8,
+    "supplyDemandRatio": 0.67,
+    "avgPrice": 11.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.18,
+    "bidMax": 0.29,
+    "bid": 0.23,
+    "cvsShareRate": 0.25,
+    "wordCount": 4,
+    "titleDensity": 1,
+    "spr": 1,
+    "relevancy": null,
+    "amazonChoice": true,
+    "searchRank": 1248624,
+    "trends": null,
+    "clicks": 557,
+    "impressions": 32422
+  },
+  {
+    "marketplace": "US",
+    "keyword": "cherry blossom centerpieces for tables",
+    "keywordCn": "桌子上的樱花中心装饰",
+    "keywordJp": "桜のテーブルセンターピース",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 881,
+    "purchases": 5,
+    "purchaseRate": 0.0052,
+    "monopolyClickRate": 0.3103,
+    "products": 442,
+    "adProducts": 3,
+    "supplyDemandRatio": 1.99,
+    "avgPrice": 56.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": null,
+    "bidMax": null,
+    "bid": null,
+    "cvsShareRate": 0,
+    "wordCount": 5,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": null,
+    "amazonChoice": true,
+    "searchRank": 1403307,
+    "trends": null,
+    "clicks": 428,
+    "impressions": 26273
+  },
+  {
+    "marketplace": "US",
+    "keyword": "lemons",
+    "keywordCn": "柠檬",
+    "keywordJp": "レモン",
+    "departments": [
+      {
+        "code": "grocery",
+        "label": "Grocery & Gourmet Food"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 256498,
+    "purchases": 78642,
+    "purchaseRate": 0.3066,
+    "monopolyClickRate": 0.4329,
+    "products": 276,
+    "adProducts": 27,
+    "supplyDemandRatio": 929.34,
+    "avgPrice": 2.98,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.55,
+    "bidMax": 0.81,
+    "bid": 0.69,
+    "cvsShareRate": 0.4004,
+    "wordCount": 1,
+    "titleDensity": 11,
+    "spr": 1784,
+    "relevancy": 2.7,
+    "amazonChoice": false,
+    "searchRank": 2207,
+    "trends": null,
+    "clicks": 113433,
+    "impressions": 7585234
+  },
+  {
+    "marketplace": "US",
+    "keyword": "party decorations",
+    "keywordCn": "派对装饰品",
+    "keywordJp": "パーティーデコレーション",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "arts-crafts",
+        "label": "Arts, Crafts & Sewing"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "electronics",
+        "label": "Electronics"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      },
+      {
+        "code": "baby-products",
+        "label": "Baby"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 112101,
+    "purchases": 1076,
+    "purchaseRate": 0.0096,
+    "monopolyClickRate": 0.0748,
+    "products": 132366,
+    "adProducts": 930,
+    "supplyDemandRatio": 0.85,
+    "avgPrice": 11.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.66,
+    "bidMax": 1.13,
+    "bid": 0.93,
+    "cvsShareRate": 0.0534,
+    "wordCount": 2,
+    "titleDensity": 27,
+    "spr": 25,
+    "relevancy": 4.1,
+    "amazonChoice": true,
+    "searchRank": 8919,
+    "trends": null,
+    "clicks": 54718,
+    "impressions": 2876204
+  },
+  {
+    "marketplace": "US",
+    "keyword": "luau party decorations",
+    "keywordCn": "卢奥派对装饰",
+    "keywordJp": "ルアウ・パーティー・デコレーション",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "fashion",
+        "label": "Clothing, Shoes & Jewelry"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "beauty",
+        "label": "Beauty & Personal Care"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 82719,
+    "purchases": 2903,
+    "purchaseRate": 0.0351,
+    "monopolyClickRate": 0.4059,
+    "products": 9797,
+    "adProducts": 441,
+    "supplyDemandRatio": 8.44,
+    "avgPrice": 9.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.93,
+    "bidMax": 1.59,
+    "bid": 1.35,
+    "cvsShareRate": 0.0641,
+    "wordCount": 3,
+    "titleDensity": 14,
+    "spr": 66,
+    "relevancy": 2.7,
+    "amazonChoice": true,
+    "searchRank": 12918,
+    "trends": null,
+    "clicks": 37428,
+    "impressions": 2316229
+  },
+  {
+    "marketplace": "US",
+    "keyword": "tea party decorations",
+    "keywordCn": "茶话会装饰品",
+    "keywordJp": "ティーパーティーデコレーション",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      },
+      {
+        "code": "fashion",
+        "label": "Clothing, Shoes & Jewelry"
+      },
+      {
+        "code": "beauty",
+        "label": "Beauty & Personal Care"
+      },
+      {
+        "code": "grocery",
+        "label": "Grocery & Gourmet Food"
+      },
+      {
+        "code": "industrial",
+        "label": "Industrial & Scientific"
+      },
+      {
+        "code": "baby-products",
+        "label": "Baby"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 81449,
+    "purchases": 1784,
+    "purchaseRate": 0.0219,
+    "monopolyClickRate": 0.1803,
+    "products": 30458,
+    "adProducts": 402,
+    "supplyDemandRatio": 2.67,
+    "avgPrice": 18.98,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": 0.31,
+    "bidMax": 0.52,
+    "bid": 0.37,
+    "cvsShareRate": 0.0676,
+    "wordCount": 3,
+    "titleDensity": 12,
+    "spr": 41,
+    "relevancy": 2.7,
+    "amazonChoice": true,
+    "searchRank": 13361,
+    "trends": null,
+    "clicks": 38747,
+    "impressions": 2069255
+  },
+  {
+    "marketplace": "US",
+    "keyword": "strawberry decor",
+    "keywordCn": "草莓装饰",
+    "keywordJp": "イチゴの装飾",
+    "departments": [
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "baby-products",
+        "label": "Baby"
+      },
+      {
+        "code": "fashion",
+        "label": "Clothing, Shoes & Jewelry"
+      },
+      {
+        "code": "office-products",
+        "label": "Office Products"
+      },
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "grocery",
+        "label": "Grocery & Gourmet Food"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 70049,
+    "purchases": 686,
+    "purchaseRate": 0.0098,
+    "monopolyClickRate": 0.1052,
+    "products": 166050,
+    "adProducts": 208,
+    "supplyDemandRatio": 0.42,
+    "avgPrice": 12.96,
+    "avgRatings": null,
+    "avgRating": 4.8,
+    "bidMin": 0.33,
+    "bidMax": 0.5,
+    "bid": 0.41,
+    "cvsShareRate": 0.081,
+    "wordCount": 2,
+    "titleDensity": 9,
+    "spr": 16,
+    "relevancy": 11,
+    "amazonChoice": true,
+    "searchRank": 17200,
+    "trends": null,
+    "clicks": 32858,
+    "impressions": 1959452
+  },
+  {
+    "marketplace": "US",
+    "keyword": "cherry themed party decorations",
+    "keywordCn": "樱桃主题派对装饰",
+    "keywordJp": "チェリーをテーマにしたパーティー装飾",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      },
+      {
+        "code": "grocery",
+        "label": "Grocery & Gourmet Food"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 4100,
+    "purchases": 76,
+    "purchaseRate": 0.0186,
+    "monopolyClickRate": 0.133,
+    "products": 25277,
+    "adProducts": 81,
+    "supplyDemandRatio": 0.16,
+    "avgPrice": 12.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": null,
+    "bidMax": null,
+    "bid": null,
+    "cvsShareRate": 0.04,
+    "wordCount": 4,
+    "titleDensity": 1,
+    "spr": 2,
+    "relevancy": null,
+    "amazonChoice": true,
+    "searchRank": 359928,
+    "trends": null,
+    "clicks": 1897,
+    "impressions": 118622
+  },
+  {
+    "marketplace": "US",
+    "keyword": "cherry theme birthday decorations",
+    "keywordCn": "樱桃主题生日装饰",
+    "keywordJp": "チェリーテーマの誕生日飾り",
+    "departments": [
+      {
+        "code": "toys-and-games",
+        "label": "Toys & Games"
+      },
+      {
+        "code": "beauty",
+        "label": "Beauty & Personal Care"
+      },
+      {
+        "code": "hpc",
+        "label": "Health, Household & Baby Care"
+      },
+      {
+        "code": "kitchen",
+        "label": "Home & Kitchen"
+      }
+    ],
+    "month": "2026.04",
+    "supplement": "N",
+    "searches": 409,
+    "purchases": 2,
+    "purchaseRate": 0.0054,
+    "monopolyClickRate": 0.3,
+    "products": 4484,
+    "adProducts": 6,
+    "supplyDemandRatio": 0.09,
+    "avgPrice": 9.99,
+    "avgRatings": null,
+    "avgRating": 4.5,
+    "bidMin": null,
+    "bidMax": null,
+    "bid": null,
+    "cvsShareRate": 0.1667,
+    "wordCount": 4,
+    "titleDensity": 0,
+    "spr": 1,
+    "relevancy": null,
+    "amazonChoice": true,
+    "searchRank": 2199113,
+    "trends": null,
+    "clicks": 191,
+    "impressions": 12094
+  }
+]

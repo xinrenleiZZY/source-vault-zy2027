@@ -1,0 +1,2072 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>群消息推送服务</title>
+<style>
+  /* ─── 主题变量（与物流追踪实时库保持一致） ─── */
+  :root {
+    --bg-primary: #f7f8fa;
+    --bg-secondary: #f6f8fa;
+    --bg-tertiary: #eef1f4;
+    --border-color: #d0d7de;
+    --text-primary: #1f2328;
+    --text-secondary: #57606a;
+    --text-tertiary: #8b949e;
+    --accent-blue: #0969da;
+    --accent-green: #1a7f37;
+    --accent-red: #cf222e;
+    --accent-orange: #9a6700;
+    --card-bg: #ffffff;
+    --card-shadow: 0 1px 3px rgba(31,35,40,.08), 0 1px 2px rgba(31,35,40,.04);
+    --hover-bg: #f3f4f6;
+    --code-bg: #0d1117;
+    --code-text: #e6edf3;
+    --endspace-accent: #0969da;
+    --endspace-accent-dim: rgba(9,105,218,.12);
+    --grid-color: rgba(9,105,218,.035);
+    --shadow-md: 0 10px 30px rgba(31,35,40,.16);
+    --radius: 12px;
+  }
+  body.dark {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --border-color: #30363d;
+    --text-primary: #e6edf3;
+    --text-secondary: #9da7b3;
+    --text-tertiary: #7d8590;
+    --accent-blue: #58a6ff;
+    --accent-green: #3fb950;
+    --accent-red: #f85149;
+    --accent-orange: #d29922;
+    --card-bg: #161b22;
+    --card-shadow: 0 1px 3px rgba(0,0,0,.35);
+    --hover-bg: #21262d;
+    --code-bg: #010409;
+    --code-text: #e6edf3;
+    --endspace-accent: #58a6ff;
+    --endspace-accent-dim: rgba(88,166,255,.14);
+    --grid-color: rgba(88,166,255,.03);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans",
+      "Microsoft YaHei", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    transition: background-color .25s, color .25s;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 5px; }
+
+  /* ─── 顶栏 ─── */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    padding: 12px 26px;
+    background: color-mix(in srgb, var(--card-bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .logo {
+    width: 44px; height: 44px; flex: 0 0 44px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px; color: #fff; font-weight: 800; font-size: 16px;
+    background: linear-gradient(135deg, #0969da, #1f883d);
+    box-shadow: 0 5px 16px var(--endspace-accent-dim);
+  }
+  .brand h1 {
+    margin: 0; font-size: 18px; font-weight: 700;
+    background: linear-gradient(90deg, var(--text-primary), var(--endspace-accent));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand .sub { margin-top: 2px; font-size: 12px; color: var(--text-tertiary); }
+  .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #tokenBox {
+    width: 190px; padding: 7px 12px; border: 1px solid var(--border-color);
+    border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary);
+    font-size: 13px; outline: none;
+  }
+  #tokenBox:focus { border-color: var(--endspace-accent); box-shadow: 0 0 0 3px var(--endspace-accent-dim); }
+
+  /* ─── 按钮 ─── */
+  .hzx-btn {
+    background: transparent; border: 1.5px solid var(--endspace-accent);
+    color: var(--endspace-accent); padding: 7px 16px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all .2s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .hzx-btn:hover:not(:disabled) {
+    background: var(--endspace-accent); color: #fff;
+    box-shadow: 0 4px 14px var(--endspace-accent-dim);
+    transform: translateY(-1px);
+  }
+  .hzx-btn:disabled { opacity: .55; cursor: not-allowed; }
+  .hzx-btn.soft {
+    border-color: var(--border-color); color: var(--text-secondary);
+    background: var(--bg-secondary);
+  }
+  .hzx-btn.soft:hover:not(:disabled) {
+    border-color: var(--endspace-accent); color: var(--endspace-accent);
+    background: var(--endspace-accent-dim); transform: none;
+  }
+  .hzx-btn.primary { background: var(--endspace-accent); color: #fff; }
+  .hzx-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .hzx-btn.danger { border-color: var(--accent-red); color: var(--accent-red); }
+  .hzx-btn.danger:hover:not(:disabled) { background: var(--accent-red); color: #fff; }
+  a.link-doc { text-decoration: none; }
+
+  main { position: relative; z-index: 1; max-width: 1560px; margin: 0 auto; padding: 22px 26px 70px; }
+
+  /* ─── 统计卡片 ─── */
+  .cards {
+    display: grid; gap: 14px; margin-bottom: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  }
+  .card {
+    position: relative; overflow: hidden;
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: var(--radius); padding: 13px 16px 11px;
+    box-shadow: var(--card-shadow);
+    transition: all .25s cubic-bezier(.4,0,.2,1);
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent 85%);
+    opacity: .9;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--endspace-accent);
+    box-shadow: 0 8px 20px var(--endspace-accent-dim);
+  }
+  .card .label { font-size: 12px; color: var(--text-tertiary); }
+  .card .num {
+    margin-top: 5px; font-size: 25px; font-weight: 800;
+    font-variant-numeric: tabular-nums; color: var(--accent);
+  }
+  .card .note {
+    font-size: 11px; color: var(--text-tertiary); margin-top: 3px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* ─── 导航页签 ─── */
+  .tabs {
+    display: flex; gap: 4px; padding: 6px;
+    background: var(--bg-secondary); border: 1px solid var(--border-color);
+    border-radius: 12px; width: fit-content; max-width: 100%;
+    overflow-x: auto; margin-bottom: 16px;
+  }
+  .tab {
+    border: none; background: transparent; color: var(--text-secondary);
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500; white-space: nowrap;
+    transition: all .18s;
+  }
+  .tab:hover { color: var(--text-primary); background: var(--hover-bg); }
+  .tab.active {
+    background: var(--card-bg); color: var(--endspace-accent);
+    font-weight: 700; box-shadow: var(--card-shadow);
+  }
+
+  /* ─── 面板 ─── */
+  .panel {
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 14px; padding: 18px; box-shadow: var(--card-shadow);
+    margin-bottom: 18px;
+  }
+  .view-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .view-title { margin: 0; font-size: 15px; font-weight: 700; }
+  .view-title small { font-weight: 400; color: var(--text-tertiary); margin-left: 8px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input[type="search"], input[type="text"], input[type="password"], input[type="date"], select, textarea {
+    padding: 7px 12px; border: 1px solid var(--border-color); border-radius: 8px;
+    background: var(--bg-secondary); color: var(--text-primary);
+    font-size: 13px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--endspace-accent);
+    box-shadow: 0 0 0 3px var(--endspace-accent-dim);
+  }
+  textarea { min-width: 320px; min-height: 86px; font-family: ui-monospace, Consolas, monospace; resize: vertical; }
+  textarea.tall { min-height: 300px; width: 100%; min-width: 100%; }
+  .toolbar label {
+    display: inline-flex; align-items: center; gap: 5px; color: var(--text-secondary);
+    font-size: 13px; cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .filters {
+    display: grid; gap: 12px; margin-bottom: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .filters label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-tertiary); }
+  .hint { font-size: 12px; color: var(--text-tertiary); line-height: 1.7; }
+
+  /* ─── 表格 ─── */
+  .table-scroll {
+    overflow: auto; max-height: 620px;
+    border: 1px solid var(--border-color); border-radius: 10px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--bg-secondary); color: var(--text-secondary);
+    font-weight: 600; font-size: 12px; text-align: left;
+    padding: 10px 12px; border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+  }
+  tbody td { padding: 9px 12px; border-bottom: 1px solid var(--border-color); vertical-align: middle; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background-color .12s; }
+  tbody tr:hover td { background: var(--hover-bg); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .ellip {
+    display: inline-block; max-width: 220px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
+  }
+  .ellip.wide { max-width: 340px; }
+  .empty { text-align: center; color: var(--text-tertiary); padding: 42px 0; font-size: 13px; }
+  .pager {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 8px; margin-top: 14px; color: var(--text-secondary); font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .sub-panel { margin-top: 22px; }
+  .sub-panel:first-child { margin-top: 0; }
+  .sub-title { font-size: 13px; font-weight: 700; margin: 0 0 10px; }
+  .config-grid {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+  .config-card {
+    border: 1px solid var(--border-color); border-radius: 12px;
+    padding: 14px; background: var(--bg-secondary);
+  }
+  .config-card h4 { margin: 0 0 12px; font-size: 14px; }
+  .config-card .filters { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .config-card .filters label { min-width: 0; }
+  .config-card .filters input, .config-card .filters select { width: 100%; min-width: 0; max-width: 100%; }
+  .group-row {
+    display: grid; grid-template-columns: minmax(110px, .8fr) minmax(210px, 1.3fr) auto;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .group-row input { min-width: 0; width: 100%; }
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 160;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px; background: rgba(9, 18, 30, .48);
+    backdrop-filter: blur(3px);
+  }
+  .modal-mask.open { display: flex; }
+  .modal {
+    width: min(620px, 100%); max-height: min(820px, 92vh);
+    display: flex; flex-direction: column;
+    background: var(--card-bg); border: 1px solid var(--border-color);
+    border-radius: 16px; box-shadow: 0 24px 70px rgba(0,0,0,.3);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px 10px;
+  }
+  .modal-head h3 { margin: 0; font-size: 17px; }
+  .modal-close {
+    border: 0; background: transparent; color: var(--text-tertiary);
+    font-size: 24px; line-height: 1; cursor: pointer; padding: 2px 6px;
+  }
+  .modal-close:hover { color: var(--text-primary); }
+  .modal-body { padding: 10px 22px 8px; overflow: auto; }
+  .modal-body .filters { grid-template-columns: 1fr; }
+  .modal-foot {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 14px 22px 20px;
+  }
+  .modal-foot .hzx-btn { min-width: 86px; justify-content: center; }
+  .modal-note { min-height: 18px; font-size: 12px; color: var(--text-tertiary); }
+  .group-modal-list { display: grid; gap: 8px; }
+
+  /* ─── 状态徽标 ─── */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 10px; border-radius: 999px; font-size: 12px;
+    white-space: nowrap; line-height: 1.6;
+  }
+  .pill.good { background: rgba(63,185,80,.14); color: var(--accent-green); }
+  .pill.warn { background: rgba(210,153,34,.16); color: var(--accent-orange); }
+  .pill.bad  { background: rgba(248,81,73,.13); color: var(--accent-red); }
+  .pill.info { background: var(--endspace-accent-dim); color: var(--endspace-accent); }
+  .pill.gray { background: var(--bg-tertiary); color: var(--text-tertiary); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  /* ─── 消息预览（仿飞书卡片） ─── */
+  .preview-wrap {
+    display: grid; gap: 16px; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
+    align-items: start;
+  }
+  .feishu-card {
+    background: var(--bg-secondary); border: 1px solid var(--border-color);
+    border-radius: 12px; overflow: hidden;
+  }
+  .feishu-head {
+    padding: 12px 16px; font-weight: 700; font-size: 14px; color: #fff;
+    border-left: 5px solid rgba(255,255,255,.45);
+  }
+  .feishu-head.red { background: linear-gradient(90deg,#d83931,#f05a4f); }
+  .feishu-head.orange { background: linear-gradient(90deg,#d97917,#f0a04b); }
+  .feishu-head.green { background: linear-gradient(90deg,#1f883d,#3fb950); }
+  .feishu-head.blue { background: linear-gradient(90deg,#0969da,#4a9eff); }
+  .feishu-body { padding: 14px 16px; font-size: 13px; line-height: 1.85; }
+  .feishu-body .stat { color: var(--text-secondary); font-size: 12.5px; }
+  .feishu-body .stat b { color: var(--text-primary); }
+  .feishu-group { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border-color); }
+  .feishu-group:first-of-type { margin-top: 10px; }
+  .feishu-group .gname { font-weight: 700; }
+  .feishu-group .gname .at { color: var(--accent-blue); font-weight: 600; }
+  .feishu-item { margin-top: 4px; padding-left: 4px; }
+  .feishu-item .tag { font-weight: 700; }
+  .feishu-item .tag.high { color: var(--accent-red); }
+  .feishu-item .tag.warn { color: var(--accent-orange); }
+  .feishu-item .tag.good { color: var(--accent-green); }
+  .feishu-item .tag.unknown { color: var(--text-tertiary); }
+  .feishu-item .detail { color: var(--text-secondary); }
+  pre.code {
+    margin: 0; padding: 13px 15px; border-radius: 10px;
+    background: var(--code-bg); color: var(--code-text);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.6; overflow: auto; max-height: 520px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* ─── Toast ─── */
+  .toast {
+    position: fixed; top: 22px; right: 24px; z-index: 200; max-width: 460px;
+    background: var(--code-bg); color: #fff; border-radius: 10px;
+    padding: 11px 16px; font-size: 13px; box-shadow: var(--shadow-md);
+    opacity: 0; transform: translateY(-8px); transition: all .2s;
+    border-left: 4px solid var(--accent-green);
+  }
+  .toast.err { border-left-color: var(--accent-red); }
+  .toast.show { opacity: 1; transform: none; }
+
+  @media (max-width: 1100px) {
+    .preview-wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    main { padding: 14px 12px 60px; }
+    .topbar { padding: 12px 14px; }
+    .tabs { width: 100%; }
+    textarea { min-width: 100%; }
+    #tokenBox { width: 150px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">消息</div>
+    <div>
+      <h1>群消息推送服务</h1>
+      <div class="sub">多服务统一管理 · 机器人 / 群 / 人员 / 推送审计 · 端口 7609</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <input id="tokenBox" type="password" placeholder="API Token（可选）" title="配置了 API_TOKEN 时填写">
+    <button class="hzx-btn soft" id="themeBtn" title="切换深浅色">◐ 主题</button>
+    <a class="hzx-btn soft link-doc" href="/api-docs.html" target="_blank">开发文档</a>
+  </div>
+</header>
+
+<main>
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard">仪表盘</button>
+    <button class="tab" data-tab="console">店铺绩效推送</button>
+    <button class="tab" data-tab="coupon">Coupon 推送</button>
+    <button class="tab" data-tab="records">发送记录</button>
+    <button class="tab" data-tab="services">服务配置</button>
+    <button class="tab" data-tab="groups">群列表</button>
+    <button class="tab" data-tab="personnel">人员列表</button>
+    <button class="tab" data-tab="api">接口调试</button>
+    <button class="tab" data-tab="docs">接入说明</button>
+  </nav>
+
+  <!-- 仪表盘 -->
+  <section class="panel" id="view-dashboard">
+    <div class="view-head">
+      <h3 class="view-title">仪表盘<small>推送总量与最近一次群消息</small></h3>
+      <button class="hzx-btn soft" id="dashboardRefreshBtn">刷新统计</button>
+    </div>
+    <section class="cards" id="cards"></section>
+    <div class="sub-panel">
+      <h4 class="sub-title">最近 10 次推送</h4>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>批次号</th><th>状态</th><th>通道</th><th>目标群</th><th>标题</th>
+            <th>记录数</th><th>未决缺陷</th><th>费用</th><th>耗时</th><th>时间</th>
+          </tr></thead>
+          <tbody id="recentBody"><tr><td colspan="10" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 推送控制台 -->
+  <section class="panel" id="view-console" style="display:none">
+    <div class="view-head">
+      <h3 class="view-title">推送控制台<small>粘贴列表数据 → 实时预览 → 发送到飞书群</small></h3>
+      <div class="toolbar">
+        <button class="hzx-btn soft" id="loadExampleBtn">载入示例数据</button>
+        <button class="hzx-btn soft" id="clearDataBtn">清空</button>
+      </div>
+    </div>
+
+    <div class="preview-wrap">
+      <div>
+        <div class="filters" style="grid-template-columns: 1fr 1fr">
+          <label>数据格式
+            <select id="fmtSelect">
+              <option value="python">Python 列表（单引号 / 双层中括号）</option>
+              <option value="json">JSON 数组</option>
+              <option value="tsv">制表符 / 逗号分隔文本（每行一条）</option>
+            </select>
+          </label>
+          <label>消息形态
+            <select id="modeSelect">
+              <option value="post_md">富文本表格（推荐）</option>
+              <option value="post">富文本纯列表</option>
+              <option value="card">飞书卡片</option>
+              <option value="text">纯文本</option>
+            </select>
+          </label>
+          <label>目标群
+            <select id="targetSelect"><option value="">（默认群）</option></select>
+          </label>
+          <label>消息标题<input type="search" id="titleBox" placeholder="店铺绩效缺陷预警"></label>
+        </div>
+        <div class="toolbar" style="margin-bottom:12px">
+          <label><input type="checkbox" id="onlyIssuesChk"> 仅推送严重 / 关注项</label>
+          <label><input type="checkbox" id="atChk" checked> @ 对应运营</label>
+          <label><input type="checkbox" id="dryChk"> 只预览不发送</label>
+        </div>
+        <label style="display:block;font-size:12px;color:var(--text-tertiary);margin-bottom:5px">
+          列表数据（每行一条记录，顺序：店铺账号 / 运营 / 缺陷项 / 缺陷率 / APR / 状态 / 费用）
+        </label>
+        <textarea class="tall" id="dataBox" spellcheck="false" placeholder="粘贴 Python 列表或 JSON 数组…"></textarea>
+        <div class="toolbar" style="margin-top:12px">
+          <button class="hzx-btn" id="previewBtn">生成预览</button>
+          <button class="hzx-btn primary" id="sendBtn">发送群消息</button>
+          <span class="hint" id="parseHint"></span>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="sub-title">消息预览</h4>
+        <div class="feishu-card" id="feishuCard">
+          <div class="feishu-head blue" id="feishuHead">店铺绩效缺陷预警</div>
+          <div class="feishu-body" id="feishuBody">
+            <div class="hint">点击「生成预览」查看群消息效果。</div>
+          </div>
+        </div>
+        <h4 class="sub-title" style="margin-top:16px">发送回执</h4>
+        <pre class="code" id="sendResult">—</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 亚马逊 Coupon 推送 -->
+  <section class="panel" id="view-coupon" style="display:none">
+    <div class="view-head">
+      <h3 class="view-title">亚马逊 Coupon 预算监控与过期提醒<small>POST /api/v1/services/coupon-monitor/send</small></h3>
+      <button class="hzx-btn soft" id="couponExampleBtn">载入示例</button>
+    </div>
+    <div class="filters">
+      <label>消息形态
+        <select id="couponModeSelect">
+          <option value="post">富文本纯列表</option>
+          <option value="post_md">富文本表格</option>
+          <option value="card">飞书卡片</option>
+          <option value="text">纯文本</option>
+        </select>
+      </label>
+      <label>目标群
+        <select id="couponTargetSelect"><option value="">（使用服务默认群）</option></select>
+      </label>
+    </div>
+    <div class="preview-wrap">
+      <div>
+        <label class="hint" for="couponPeopleBox">人员列表（可传 [[店铺, 运营, 店铺代码], ...] 或运营名称数组）</label>
+        <textarea class="tall" id="couponPeopleBox" spellcheck="false" placeholder="[[&quot;Easyplay子账号&quot;,&quot;运营-何紫欣&quot;,&quot;Easyplay&quot;]]"></textarea>
+        <label class="hint" for="couponStoresBox" style="display:block;margin-top:12px">失败店铺列表（可传 [&quot;['店铺', '运营', '代码']&quot;, ...]；允许为空）</label>
+        <textarea id="couponStoresBox" spellcheck="false" placeholder="[]"></textarea>
+        <div class="toolbar" style="margin-top:12px">
+          <button class="hzx-btn" id="couponPreviewBtn">生成预览</button>
+          <button class="hzx-btn primary" id="couponSendBtn">发送 Coupon 消息</button>
+          <span class="hint" id="couponHint"></span>
+        </div>
+        <h4 class="sub-title" style="margin-top:16px">发送回执</h4>
+        <pre class="code" id="couponResult">—</pre>
+      </div>
+      <div>
+        <h4 class="sub-title">消息预览</h4>
+        <div class="feishu-card">
+          <div class="feishu-head blue">=🌸=亚马逊 Coupon 预算监控与过期提醒=🌸=</div>
+          <div class="feishu-body" id="couponPreview">点击「生成预览」查看消息。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 发送记录 -->
+  <section class="panel" id="view-records" style="display:none">
+    <div class="view-head">
+      <h3 class="view-title">发送记录<small>每一次群消息推送的完整回执</small></h3>
+      <div class="toolbar">
+        <select id="serviceFilter">
+          <option value="">全部服务</option>
+          <option value="shop-performance">店铺绩效群消息推送服务</option>
+          <option value="coupon-monitor">亚马逊 Coupon 预算监控与过期提醒</option>
+        </select>
+        <select id="statusFilter">
+          <option value="">全部状态</option>
+          <option value="sent">已发送</option>
+          <option value="failed">发送失败</option>
+          <option value="preview">仅预览</option>
+        </select>
+        <input type="search" id="kwBox" placeholder="批次号 / 标题 / 群名 / 来源">
+        <button class="hzx-btn" id="recordsSearchBtn">查询</button>
+        <button class="hzx-btn soft" id="recordsCsvBtn">导出 CSV</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>批次号</th><th>服务</th><th>状态</th><th>通道</th><th>目标群</th><th>标题</th>
+          <th>记录数</th><th>严重</th><th>关注</th><th>未决缺陷</th><th>费用</th>
+          <th>message_id</th><th>耗时</th><th>时间</th><th>操作</th>
+        </tr></thead>
+        <tbody id="recordsBody"><tr><td colspan="15" class="empty">暂无记录</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pager" id="recordsPager"></div>
+
+    <div class="sub-panel">
+      <h4 class="sub-title">记录详情</h4>
+      <pre class="code" id="recordDetail">—</pre>
+    </div>
+  </section>
+
+  <!-- 服务运行配置 -->
+  <section class="panel" id="view-services" style="display:none">
+    <div class="view-head">
+      <h3 class="view-title">服务运行配置<small>应用机器人、群 ID、服务参数全部可维护</small></h3>
+      <button class="hzx-btn soft" id="refreshServicesBtn">刷新配置</button>
+    </div>
+
+    <div class="sub-panel">
+      <div class="view-head">
+        <h4 class="sub-title" style="margin:0">飞书应用机器人</h4>
+        <button class="hzx-btn primary" id="openRobotModalBtn">+ 添加应用机器人</button>
+      </div>
+      <div class="table-scroll" style="margin-top:12px">
+        <table>
+          <thead><tr><th>ID</th><th>名称</th><th>App ID</th><th>App Secret</th><th>Webhook</th><th>通道</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="robotBody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sub-panel">
+      <h4 class="sub-title">推送服务</h4>
+      <div class="config-grid" id="serviceConfigList"></div>
+    </div>
+  </section>
+
+  <!-- 群列表 -->
+  <section class="panel" id="view-groups" style="display:none">
+    <div class="view-head">
+      <h3 class="view-title">群列表<small>按推送服务维护群名称和 chat_id</small></h3>
+      <div class="toolbar">
+        <select id="groupListServiceSelect"></select>
+        <button class="hzx-btn primary" id="openGroupCreateBtn">+ 添加群</button>
+      </div>
+    </div>
+    <div class="config-card" id="groupListSummary" style="margin-bottom:14px"></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>#</th><th>群名称</th><th>Chat ID</th><th>默认群</th><th>操作</th></tr></thead>
+        <tbody id="groupListBody"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 人员列表 -->
+  <section class="panel" id="view-personnel" style="display:none">
+    <div class="view-head">
+      <h3 class="view-title">人员列表<small>按应用机器人隔离，推送时自动匹配人员 ID</small></h3>
+      <div class="toolbar">
+        <select id="personnelRobotSelect"></select>
+        <button class="hzx-btn soft" id="openPersonnelImportBtn">一键导入</button>
+        <button class="hzx-btn primary" id="openPersonModalBtn">+ 添加人员</button>
+      </div>
+    </div>
+    <div class="table-scroll" style="margin-top:12px">
+      <table>
+        <thead><tr><th>ID</th><th>名称</th><th>用户 ID</th><th>别名</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
+        <tbody id="personnelBody"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 接口调试 -->
+  <section class="panel" id="view-api" style="display:none">
+    <div class="view-head">
+      <h3 class="view-title">接口调试<small>选择服务后查看请求说明并复制 curl</small></h3>
+      <div class="toolbar">
+        <a class="hzx-btn soft link-doc" href="/docs" target="_blank">Swagger 文档</a>
+        <button class="hzx-btn soft" id="refreshCurlBtn">刷新 curl</button>
+      </div>
+    </div>
+    <div class="config-card" id="apiDescriptionBox" style="margin-bottom:14px"></div>
+    <div class="filters" style="grid-template-columns: 1fr 1fr">
+      <label>推送服务
+        <select id="apiServiceSelect">
+          <option value="shop-performance">店铺绩效群消息推送服务</option>
+          <option value="coupon-monitor">亚马逊 Coupon 预算监控与过期提醒</option>
+        </select>
+      </label>
+      <label>请求地址<input type="text" id="apiUrlBox" readonly></label>
+      <label>目标群（target）<input type="search" id="apiTargetBox" placeholder="可留空使用默认群"></label>
+    </div>
+    <div class="preview-wrap">
+      <div>
+        <h4 class="sub-title">请求体示例</h4>
+        <pre class="code" id="apiBodyBox">—</pre>
+      </div>
+      <div>
+        <h4 class="sub-title">curl 示例</h4>
+        <pre class="code" id="curlBox">—</pre>
+      </div>
+    </div>
+    <h4 class="sub-title" style="margin-top:18px">发送成功响应示例</h4>
+    <pre class="code" id="apiRespBox">—</pre>
+    <h4 class="sub-title" style="margin-top:16px">服务运行配置</h4>
+    <pre class="code" id="configBox">—</pre>
+  </section>
+
+  <!-- 接入说明 -->
+  <section class="panel" id="view-docs" style="display:none">
+    <div class="view-head">
+      <h3 class="view-title">接口说明<small>两个服务的 POST 接口、参数、消息模式和返回结构</small></h3>
+      <div class="toolbar">
+        <select id="docServiceSelect">
+          <option value="shop-performance">店铺绩效群消息推送服务</option>
+          <option value="coupon-monitor">亚马逊 Coupon 预算监控与过期提醒</option>
+        </select>
+        <a class="hzx-btn soft link-doc" href="/docs" target="_blank">打开 Swagger</a>
+      </div>
+    </div>
+    <div class="config-card" id="docSummaryBox" style="margin-bottom:16px"></div>
+    <h4 class="sub-title">1. 请求示例</h4>
+    <pre class="code" id="docMin">—</pre>
+    <h4 class="sub-title" style="margin-top:16px">2. 完整请求参数</h4>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+        <tbody id="paramBody"></tbody>
+      </table>
+    </div>
+    <h4 class="sub-title" style="margin-top:16px">3. 返回结构（已发送）</h4>
+    <pre class="code" id="docResp">—</pre>
+    <h4 class="sub-title" style="margin-top:16px">4. 说明与注意事项</h4>
+    <div class="hint" id="docNotes"></div>
+  </section>
+</main>
+
+<!-- 应用机器人弹窗 -->
+<div class="modal-mask" id="robotModal" role="dialog" aria-modal="true" aria-labelledby="robotModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="robotModalTitle">添加应用机器人</h3>
+      <button class="modal-close" type="button" data-close-modal="robotModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="robotEditId">
+      <div class="filters">
+        <label>显示名称<input id="robotName" type="text" placeholder="例如：运营机器人 A"></label>
+        <label>飞书应用 ID<input id="robotAppId" type="text" placeholder="cli_xxx"></label>
+        <label>应用 Secret<input id="robotSecret" type="password" placeholder="保留原密钥时留空"></label>
+        <label>Webhook URL<input id="robotWebhook" type="password" placeholder="可选；保留原值时留空"></label>
+        <label>发送通道
+          <select id="robotChannel">
+            <option value="auto">auto（应用优先）</option>
+            <option value="app">app</option>
+            <option value="webhook">webhook</option>
+          </select>
+        </label>
+      </div>
+      <div class="toolbar">
+        <label><input type="checkbox" id="robotInherit">继承环境变量凭据</label>
+        <label><input type="checkbox" id="robotEnabled" checked>启用</label>
+      </div>
+      <p class="modal-note">Secret 保存后不会回显；编辑时留空表示保持原密钥。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="hzx-btn soft" type="button" data-close-modal="robotModal">取消</button>
+      <button class="hzx-btn primary" id="saveRobotBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 人员弹窗 -->
+<div class="modal-mask" id="personModal" role="dialog" aria-modal="true" aria-labelledby="personModalTitle">
+  <div class="modal" style="width:min(560px,100%)">
+    <div class="modal-head">
+      <h3 id="personModalTitle">添加人员</h3>
+      <button class="modal-close" type="button" data-close-modal="personModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="personEditId">
+      <div class="filters">
+        <label>人员名称<input id="personName" type="text" placeholder="运营B班-何紫欣"></label>
+        <label>飞书用户 ID<input id="personUserId" type="text" placeholder="ou_ / on_ / u_"></label>
+        <label>别名（逗号分隔）<input id="personAliases" type="text" placeholder="运营-何紫欣,何紫欣"></label>
+      </div>
+      <label class="toolbar"><input type="checkbox" id="personEnabled" checked>启用</label>
+    </div>
+    <div class="modal-foot">
+      <button class="hzx-btn soft" type="button" data-close-modal="personModal">取消</button>
+      <button class="hzx-btn primary" id="savePersonBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 人员批量导入弹窗 -->
+<div class="modal-mask" id="personnelImportModal" role="dialog" aria-modal="true" aria-labelledby="personnelImportTitle">
+  <div class="modal" style="width:min(650px,100%)">
+    <div class="modal-head">
+      <h3 id="personnelImportTitle">一键导入人员</h3>
+      <button class="modal-close" type="button" data-close-modal="personnelImportModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="hint" style="margin-top:0">
+        粘贴“人员名称 → 飞书用户 ID”的 JSON 对象。同名人员更新用户 ID，其余人员新增。
+      </p>
+      <textarea id="personnelImportBox" style="width:100%;min-width:100%;min-height:340px" spellcheck="false" placeholder='{
+  "李柳娟": "ou_xxx",
+  "何紫欣": "ou_yyy"
+}'></textarea>
+      <p class="modal-note" id="personnelImportHint">支持 ou_ / on_ / u_ 开头的用户 ID。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="hzx-btn soft" type="button" data-close-modal="personnelImportModal">取消</button>
+      <button class="hzx-btn primary" id="importPersonnelBtn">开始导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 群列表弹窗 -->
+<div class="modal-mask" id="groupModal" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+  <div class="modal" style="width:min(720px,100%)">
+    <div class="modal-head">
+      <h3 id="groupModalTitle">群列表</h3>
+      <button class="modal-close" type="button" data-close-modal="groupModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="groupServiceKey">
+      <p class="hint" style="margin-top:0">维护当前服务可选的群名称和群 ID。默认群在服务卡片中选择。</p>
+      <div class="group-modal-list" id="groupModalList"></div>
+      <button class="hzx-btn soft" id="addGroupRowBtn" type="button" style="margin-top:10px">+ 添加一行</button>
+    </div>
+    <div class="modal-foot">
+      <button class="hzx-btn soft" type="button" data-close-modal="groupModal">取消</button>
+      <button class="hzx-btn primary" id="saveGroupsBtn">保存群列表</button>
+    </div>
+  </div>
+</div>
+
+<!-- 单个群新增/编辑弹窗 -->
+<div class="modal-mask" id="groupItemModal" role="dialog" aria-modal="true" aria-labelledby="groupItemModalTitle">
+  <div class="modal" style="width:min(520px,100%)">
+    <div class="modal-head">
+      <h3 id="groupItemModalTitle">添加群</h3>
+      <button class="modal-close" type="button" data-close-modal="groupItemModal" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="groupItemIndex" value="-1">
+      <div class="filters">
+        <label>群名称<input id="groupItemName" type="text" placeholder="例如：Coupon 运营群"></label>
+        <label>飞书 Chat ID<input id="groupItemChatId" type="text" placeholder="oc_xxx"></label>
+      </div>
+      <p class="modal-note">群名称仅用于控制台展示，实际发送使用 Chat ID。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="hzx-btn soft" type="button" data-close-modal="groupItemModal">取消</button>
+      <button class="hzx-btn primary" id="saveGroupItemBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const PAGE_SIZE = 50;
+const state = {
+  records: [], page: 1, total: 0, config: null, parseError: "",
+  services: [], robots: [], personnel: [], couponLoaded: false,
+  servicesLoaded: false, groupsLoaded: false, personnelLoaded: false,
+};
+
+/* 默认列顺序，与后端 app/columns.py 保持一致 */
+const COLUMNS = [
+  { key: "account", label: "店铺账号" },
+  { key: "operator", label: "运营" },
+  { key: "metric", label: "缺陷项" },
+  { key: "value", label: "缺陷率" },
+  { key: "apr", label: "APR" },
+  { key: "status", label: "状态" },
+  { key: "fee", label: "费用" },
+];
+
+const SAMPLE = `[
+    ['Easyplay子账号', '运营-XXX', 'Shipment placement issues', '1.28%', 'APR 6.83%', '6 Outstanding defects', '$110.40 in fees'],
+    ['Easyplay子账号', '运营-XXX', 'Misrouted shipment defects', '0.24%', 'APR 25.00%', '2 Outstanding defects', '$32.38 in fees'],
+    ['Easyplay子账号', '运营-XXX', 'On-time arrival', '7.26%', 'APR 23.57%', ' All defects resolved'],
+    ['Easyplay子账号', '运营-XXX', 'Incorrect label - product related', '0.03%', 'APR 1.15%', '1 Outstanding defect'],
+    ['Easyplay子账号', '运营-XXX', 'Label missing - product related', '0.00%', 'APR 0.88%', 'No defects, great job!'],
+    ['Easyplay子账号2', '运营-XXX2', 'Label missing - product related', '0.00%', 'APR 0.88%', 'No defects, great job!'],
+    ['Easyplay子账号2', '运营-XXX2', 'Shipment placement issues', '2.10%', 'APR 8.20%', '4 Outstanding defects', '$76.00 in fees'],
+    ['Easyplay子账号2', '运营-XXX2', 'On-time arrival', '5.40%', 'APR 20.10%', '3 Outstanding defects', '$18.50 in fees']
+]`;
+
+/* ─── 工具函数 ─── */
+function esc(v) {
+  if (v === null || v === undefined) return "";
+  return String(v).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+function fmt(v) {
+  if (v === null || v === undefined || v === "") return "—";
+  return v;
+}
+function toast(message, type = "ok") {
+  const el = $("#toast");
+  el.textContent = message;
+  el.className = "toast show " + (type === "err" ? "err" : "");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), type === "err" ? 6000 : 3200);
+}
+function token() { return $("#tokenBox").value.trim(); }
+
+function openModal(id) {
+  const modal = $("#" + id);
+  if (modal) modal.classList.add("open");
+}
+function closeModal(id) {
+  const modal = $("#" + id);
+  if (modal) modal.classList.remove("open");
+}
+
+async function api(path, options = {}) {
+  const headers = Object.assign({}, options.headers || {});
+  const tk = token();
+  if (tk) headers["X-API-Token"] = tk;
+  const resp = await fetch(path, Object.assign({}, options, { headers }));
+  let j = null;
+  try { j = await resp.json(); } catch (e) { j = null; }
+  if (!resp.ok) {
+    const msg = j && (j.detail || j.message) ? String(j.detail || j.message) : ("HTTP " + resp.status);
+    throw new Error(msg);
+  }
+  return j;
+}
+
+function statusPill(text) {
+  const map = { sent: ["good", "已发送"], failed: ["bad", "发送失败"], preview: ["info", "仅预览"] };
+  const t = String(text || "");
+  const cfg = map[t] || ["gray", t || "未知"];
+  const dotColor = cfg[0] === "good" ? "var(--accent-green)"
+    : cfg[0] === "bad" ? "var(--accent-red)"
+    : cfg[0] === "info" ? "var(--endspace-accent)" : "var(--text-tertiary)";
+  return '<span class="pill ' + cfg[0] + '"><span class="dot" style="background:' + dotColor + '"></span>' + esc(cfg[1]) + "</span>";
+}
+
+function severityPill(level) {
+  const map = { high: ["bad", "严重"], warn: ["warn", "关注"], good: ["good", "正常"], unknown: ["gray", "未知"] };
+  const cfg = map[level] || map.unknown;
+  return '<span class="pill ' + cfg[0] + '">' + cfg[1] + "</span>";
+}
+
+function downloadCsv(filename, headers, rows) {
+  const q = (v) => {
+    const s = v === null || v === undefined ? "" : String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const csv = "\uFEFF" + [headers, ...rows].map((r) => r.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ─── 主题与页签 ─── */
+if (localStorage.getItem("shop_alerts_dark") === "1") document.body.classList.add("dark");
+$("#themeBtn").onclick = () => {
+  const dark = document.body.classList.toggle("dark");
+  localStorage.setItem("shop_alerts_dark", dark ? "1" : "0");
+};
+$("#tokenBox").value = localStorage.getItem("shop_alerts_token") || "";
+$("#tokenBox").addEventListener("input", () => localStorage.setItem("shop_alerts_token", $("#tokenBox").value));
+
+const VIEWS = ["dashboard", "console", "coupon", "records", "services", "groups", "personnel", "api", "docs"];
+function switchTab(name) {
+  if (!VIEWS.includes(name)) name = "dashboard";
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  VIEWS.forEach((id) => { $("#view-" + id).style.display = id === name ? "block" : "none"; });
+  if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+  if (name === "records" && !state.recordsLoaded) { state.recordsLoaded = true; loadRecords(1); }
+  if (name === "api" && !state.apiLoaded) { state.apiLoaded = true; loadApiTab(); }
+  if (name === "services" && !state.servicesLoaded) { state.servicesLoaded = true; loadServicesPage(); }
+  if (name === "groups" && !state.groupsLoaded) { state.groupsLoaded = true; loadGroupsPage(); }
+  if (name === "personnel" && !state.personnelLoaded) { state.personnelLoaded = true; loadPersonnelPage(); }
+}
+document.querySelectorAll(".tab").forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+$("#dashboardRefreshBtn").onclick = () => loadSummary().catch((e) => toast(e.message, "err"));
+
+/* ─── 仪表盘 ─── */
+async function loadSummary() {
+  const j = await api("/api/ui/summary");
+  const d = j.data || {};
+  const cfg = d.config || {};
+  const cards = [
+    { label: "推送总次数", num: d.total || 0, note: "含预览与失败", color: "var(--accent-blue)" },
+    { label: "成功发送", num: d.sent || 0, note: "飞书返回 code=0", color: "var(--accent-green)" },
+    { label: "发送失败", num: d.failed || 0, note: "详见发送记录", color: "var(--accent-red)" },
+    { label: "今日推送", num: d.today || 0, note: "北京时间按天统计", color: "var(--accent-blue)" },
+    { label: "累计推送记录数", num: d.rows_sent || 0, note: "成功批次内条目总和", color: "var(--accent-green)" },
+    { label: "未决缺陷合计", num: d.outstanding_total || 0, note: "从状态列解析", color: "var(--accent-orange)" },
+    { label: "预估费用合计", num: "$" + Number(d.fee_total || 0).toFixed(2), note: "从费用列解析", color: "var(--accent-orange)" },
+    { label: "运行端口", num: cfg.port || 7609, note: (cfg.channel || "auto") + " 通道", color: "var(--accent-blue)" },
+  ];
+  $("#cards").innerHTML = cards.map((c) =>
+    '<div class="card" style="--accent:' + c.color + '">' +
+    '<div class="label">' + esc(c.label) + '</div>' +
+    '<div class="num">' + esc(c.num) + "</div>" +
+    '<div class="note" title="' + esc(c.note) + '">' + esc(c.note) + "</div></div>"
+  ).join("");
+
+  const recent = d.recent || [];
+  const body = $("#recentBody");
+  if (!recent.length) {
+    body.innerHTML = '<tr><td colspan="10" class="empty">暂无推送记录</td></tr>';
+  } else {
+    body.innerHTML = recent.map((r) =>
+      "<tr>" +
+      '<td class="mono">' + esc(r.batch_no) + "</td>" +
+      "<td>" + statusPill(r.status) + "</td>" +
+      "<td>" + esc(fmt(r.channel)) + "</td>" +
+      '<td><span class="ellip" title="' + esc(r.target_name || "") + '">' + esc(fmt(r.target_name)) + "</span></td>" +
+      '<td><span class="ellip" title="' + esc(r.title || "") + '">' + esc(fmt(r.title)) + "</span></td>" +
+      "<td>" + esc(r.row_count || 0) + "</td>" +
+      "<td>" + esc(r.outstanding_total || 0) + "</td>" +
+      "<td>" + esc("$" + Number(r.fee_total || 0).toFixed(2)) + "</td>" +
+      "<td>" + esc((r.elapsed_ms || 0) + " ms") + "</td>" +
+      '<td class="mono">' + esc(r.created_at || "") + "</td>" +
+      "</tr>"
+    ).join("");
+  }
+  state.config = cfg;
+  state.services = cfg.services || [];
+  state.robots = cfg.robots || [];
+  const shop = state.services.find((s) => s.service_key === "shop-performance") || {};
+  const coupon = state.services.find((s) => s.service_key === "coupon-monitor") || {};
+  fillTargets(shop.groups || [], shop.default_chat_id || "");
+  fillCouponTargets(coupon.groups || [], coupon.default_chat_id || "");
+}
+
+function fillTargets(groups, defaultId) {
+  const sel = $("#targetSelect");
+  const cur = sel.value;
+  const opts = ['<option value="">（默认群：' + esc(defaultId || "未配置") + "）</option>"];
+  (groups || []).forEach((g) => {
+    opts.push('<option value="' + esc(g.chat_id) + '">' + esc(g.name) + " (" + esc(g.chat_id) + ")</option>");
+  });
+  sel.innerHTML = opts.join("");
+  sel.value = cur && [...sel.options].some((o) => o.value === cur) ? cur : "";
+}
+
+function fillCouponTargets(groups, defaultId) {
+  const sel = $("#couponTargetSelect");
+  const cur = sel.value;
+  const opts = ['<option value="">（服务默认群：' + esc(defaultId || "未配置") + "）</option>"];
+  (groups || []).forEach((g) => {
+    opts.push('<option value="' + esc(g.chat_id) + '">' + esc(g.name) + " (" + esc(g.chat_id) + ")</option>");
+  });
+  sel.innerHTML = opts.join("");
+  sel.value = cur && [...sel.options].some((o) => o.value === cur) ? cur : "";
+}
+
+/* ─── 数据解析 ─── */
+function parseDataText(text, fmt, emptyOk) {
+  text = String(text || "").trim();
+  if (!text) {
+    if (emptyOk) return [];
+    throw new Error("请先粘贴列表数据");
+  }
+  if (fmt === "json") {
+    const rows = JSON.parse(text);
+    if (!Array.isArray(rows)) throw new Error("JSON 顶层必须是数组");
+    return rows;
+  }
+  if (fmt === "tsv") {
+    return text.split(/\r?\n/).filter((l) => l.trim()).map((line) =>
+      line.split(line.includes("\t") ? "\t" : ",").map((c) => c.trim().replace(/^"|"$/g, ""))
+    );
+  }
+  // Python 字面量：单引号 / True/False/None / 尾逗号
+  const jsonish = text
+    .replace(/'/g, '"')
+    .replace(/\bTrue\b/g, "true").replace(/\bFalse\b/g, "false")
+    .replace(/\bNone\b/g, "null")
+    .replace(/,\s*([\]}])/g, "$1");
+  try {
+    const rows = JSON.parse(jsonish);
+    if (!Array.isArray(rows)) throw new Error("顶层必须是数组");
+    return rows;
+  } catch (e) {
+    throw new Error("解析失败，请确认是 Python 列表 / JSON 数组格式：" + e.message);
+  }
+}
+
+function parseData() {
+  return parseDataText($("#dataBox").value, $("#fmtSelect").value, false);
+}
+
+function buildRequest(dryRun) {
+  const rows = parseData();
+  const body = {
+    rows: rows,
+    columns: COLUMNS.map((c) => ({ key: c.key, label: c.label })),
+    mode: $("#modeSelect").value,
+    only_issues: $("#onlyIssuesChk").checked,
+    at: $("#atChk").checked,
+    dry_run: !!dryRun,
+    source: "web-console",
+  };
+  const title = $("#titleBox").value.trim();
+  if (title) body.title = title;
+  const target = $("#targetSelect").value.trim();
+  if (target) body.target = target;
+  return body;
+}
+
+/* ─── 消息预览 ─── */
+function renderPreview(data) {
+  const worst = data.worst || "unknown";
+  const cls = { high: "red", warn: "orange", good: "green", unknown: "blue" }[worst] || "blue";
+  $("#feishuHead").className = "feishu-head " + cls;
+  $("#feishuHead").textContent = data.title || "店铺绩效缺陷预警";
+
+  const s = data.sent_summary || {};
+  const parts = [];
+  parts.push('<div class="stat">记录 <b>' + esc(s.row_count || 0) + "</b> · 店铺 <b>" + esc(s.account_count || 0) +
+    "</b> · 运营 <b>" + esc(s.operator_count || 0) + "</b></div>");
+  parts.push('<div class="stat">未决缺陷 <b>' + esc(s.outstanding_total || 0) +
+    "</b> · 预估费用 <b>" + esc(s.fee_total_text || "$0.00") + "</b></div>");
+
+  const groups = data.groups || [];
+  if (!groups.length) {
+    parts.push('<div class="feishu-group"><span class="hint">本次没有需要推送的缺陷记录。</span></div>');
+  }
+  groups.forEach((g) => {
+    const gname = esc(g.account || "未标注店铺") + (g.operator ? " · " + esc(g.operator) : "");
+    const at = g.operator && $("#atChk").checked ? '<span class="at"> @' + esc(g.operator) + "</span>" : "";
+    const items = (g.items || []).map((it) => {
+      const lv = it.severity || "unknown";
+      const mark = { high: "【严重】", warn: "【关注】", good: "【正常】", unknown: "【未知】" }[lv];
+      const details = COLUMNS.filter((c) => !["account", "operator", "metric"].includes(c.key))
+        .map((c) => (it[c.key] ? c.label + " " + it[c.key] : "")).filter(Boolean).join(" ｜ ");
+      return '<div class="feishu-item"><span class="tag ' + lv + '">' + mark + "</span> <b>" +
+        esc(it.metric || "未命名缺陷项") + "</b>" +
+        (details ? ' <span class="detail">｜ ' + esc(details) + "</span>" : "") + "</div>";
+    }).join("");
+    parts.push('<div class="feishu-group"><div class="gname">' + gname + at + "</div>" + items + "</div>");
+  });
+
+  $("#feishuBody").innerHTML = parts.join("");
+}
+
+async function doPreview(silent) {
+  try {
+    const body = buildRequest(true);
+    const j = await api("/api/v1/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (j.code !== 0) throw new Error(j.message || "预览失败");
+    renderPreview(j.data || {});
+    $("#parseHint").textContent = "解析 " + (body.rows.length || 0) + " 行 · 有效 " +
+      ((j.data && j.data.sent_summary && j.data.sent_summary.row_count) || 0) + " 条";
+    if (!silent) toast("预览已生成");
+  } catch (e) {
+    $("#parseHint").textContent = "";
+    $("#feishuBody").innerHTML = '<div class="hint" style="color:var(--accent-red)">' + esc(e.message) + "</div>";
+    if (!silent) toast(e.message, "err");
+  }
+}
+
+$("#previewBtn").onclick = () => doPreview(false);
+
+$("#sendBtn").onclick = async () => {
+  const btn = $("#sendBtn");
+  btn.disabled = true;
+  btn.textContent = "发送中…";
+  try {
+    const body = buildRequest($("#dryChk").checked);
+    const j = await api("/api/v1/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    $("#sendResult").textContent = JSON.stringify(j, null, 2);
+    if (j.code === 0) {
+      toast(j.data && j.data.sent ? "群消息已发送" : (j.message || "完成"));
+      const d = j.data || {};
+      if (d.sent_summary) renderPreview({ worst: "blue", title: d.title, sent_summary: d.sent_summary, groups: [] });
+      state.recordsLoaded = false;
+      await loadSummary().catch(() => {});
+    } else {
+      toast(j.message || "发送失败", "err");
+    }
+  } catch (e) {
+    $("#sendResult").textContent = String(e.message || e);
+    toast(e.message, "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "发送群消息";
+  }
+};
+
+$("#loadExampleBtn").onclick = () => {
+  $("#dataBox").value = SAMPLE;
+  $("#parseHint").textContent = "";
+  doPreview(true);
+};
+$("#clearDataBtn").onclick = () => {
+  $("#dataBox").value = "";
+  $("#sendResult").textContent = "—";
+  $("#parseHint").textContent = "";
+  $("#feishuBody").innerHTML = '<div class="hint">点击「生成预览」查看群消息效果。</div>';
+};
+$("#fmtSelect").onchange = () => { $("#parseHint").textContent = ""; };
+$("#dataBox").addEventListener("input", () => {
+  clearTimeout(state._t);
+  state._t = setTimeout(() => doPreview(true), 600);
+});
+
+/* ─── Coupon 推送 ─── */
+const COUPON_PEOPLE_SAMPLE = JSON.stringify([
+  ["Easyplay子账号", "运营-何紫欣", "Easyplay"],
+  ["Jollylife2", "运营-李柳娟", "JollylifeDirect"],
+  ["beibing  new", "运营-李柳娟", "BeVeryGood"],
+  ["吕戴新公司Tks Brother", "运营-李柳娟", "TksBrother"],
+  ["Youngher LuckSea2", "运营-赵玉筠", "Youngher"],
+  ["FlySince2", "运营-赵玉筠", "FlySince"],
+  ["刘建峰new", "运营-许心月", "Climber2021"],
+  ["光华Bright Brilliance Store", "运营-许心月", "BrightBrillianceStore"],
+  ["Jilmart90shine2", "运营-吴君怡", "Jilmart"],
+  ["NoveltyDream2", "运营-吴君怡", "NoveltyDream"],
+  ["HappyBuddy2", "运营-吴君怡", "HappyBuddy"],
+  ["SeaGoodbye2", "运营-李玉怡", "SeaGoodbye"],
+  ["Play Novelty吕本勋0707", "运营-李玉怡", "PlayNovelty"],
+  ["舒逢威new", "运营-李永琪", "FinalWinner"],
+  ["Geefuun2", "运营-李永琪", "Geefuun"],
+], null, 2);
+
+function parseLooseList(text, emptyOk) {
+  const raw = String(text || "").trim();
+  if (!raw) return emptyOk ? [] : parseDataText("", "json", false);
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error("顶层必须是数组");
+    return parsed;
+  } catch (_) {
+    return parseDataText(raw, "python", emptyOk);
+  }
+}
+
+function couponBody() {
+  const body = {
+    personnel: parseLooseList($("#couponPeopleBox").value, false),
+    warning_stores: parseLooseList($("#couponStoresBox").value, true),
+    mode: $("#couponModeSelect").value,
+  };
+  const target = $("#couponTargetSelect").value;
+  if (target) body.target = target;
+  return body;
+}
+
+function renderCouponPreview(data) {
+  const people = data.personnel || [];
+  const stores = data.warning_stores || [];
+  const cfg = (state.services.find((s) => s.service_key === "coupon-monitor") || {}).config || {};
+  const linkText = data.link_text || cfg.link_text || "亚马逊Coupon预算监控与过期提醒";
+  const linkUrl = data.link_url || cfg.link_url || "#";
+  let html = "<div>⭐请查收Coupon报告✅ " + people.map((n) => '<span class="at">@' + esc(n) + "</span>").join(" ") + "</div>";
+  html += "<div>📅查询时间：" + esc(data.query_time || "发送时自动生成") + "</div>";
+  html += '<div>🚀详情请查看表格：<a href="' + esc(linkUrl) + '" target="_blank">' + esc(linkText) + "</a></div>";
+  if (stores.length) {
+    html += "<div>⭐失败店铺已重跑，请阅读飞书表格新加数据✅</div>";
+    html += "<div>上一轮失败店铺如下：" + stores.map((s) => "【" + esc(s) + "】").join(" ") + "</div>";
+  }
+  $("#couponPreview").innerHTML = html;
+  $("#couponHint").textContent = "匹配 " + people.length + " 人 · 失败店铺 " + stores.length +
+    " 家 · " + (data.mode || $("#couponModeSelect").value);
+}
+
+async function doCouponPreview() {
+  try {
+    const body = couponBody();
+    const j = await api("/api/v1/services/coupon-monitor/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (j.code !== 0) throw new Error(j.message || "预览失败");
+    renderCouponPreview(j.data || {});
+    toast("Coupon 预览已生成");
+  } catch (e) {
+    $("#couponHint").textContent = "";
+    $("#couponPreview").innerHTML = '<div class="hint" style="color:var(--accent-red)">' + esc(e.message) + "</div>";
+    toast(e.message, "err");
+  }
+}
+
+$("#couponPreviewBtn").onclick = doCouponPreview;
+$("#couponExampleBtn").onclick = () => {
+  $("#couponPeopleBox").value = COUPON_PEOPLE_SAMPLE;
+  $("#couponStoresBox").value = "[]";
+};
+$("#couponSendBtn").onclick = async () => {
+  const btn = $("#couponSendBtn");
+  btn.disabled = true;
+  btn.textContent = "发送中…";
+  try {
+    const j = await api("/api/v1/services/coupon-monitor/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(couponBody()),
+    });
+    $("#couponResult").textContent = JSON.stringify(j, null, 2);
+    if (j.code === 0) {
+      toast("Coupon 群消息已发送");
+      renderCouponPreview(j.data || {});
+      state.recordsLoaded = false;
+      await loadSummary().catch(() => {});
+    } else {
+      toast(j.message || "发送失败", "err");
+    }
+  } catch (e) {
+    $("#couponResult").textContent = String(e.message || e);
+    toast(e.message, "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "发送 Coupon 消息";
+  }
+};
+
+/* ─── 发送记录 ─── */
+async function loadRecords(page) {
+  state.page = page || 1;
+  const params = new URLSearchParams({
+    limit: PAGE_SIZE,
+    offset: (state.page - 1) * PAGE_SIZE,
+    status: $("#statusFilter").value,
+    keyword: $("#kwBox").value.trim(),
+    service_key: $("#serviceFilter").value,
+  });
+  const j = await api("/api/ui/records?" + params.toString());
+  const d = j.data || {};
+  state.records = d.items || [];
+  state.total = d.total || 0;
+
+  const body = $("#recordsBody");
+  if (!state.records.length) {
+    body.innerHTML = '<tr><td colspan="15" class="empty">暂无记录</td></tr>';
+  } else {
+    body.innerHTML = state.records.map((r) =>
+      "<tr>" +
+      '<td class="mono">' + esc(r.batch_no) + "</td>" +
+      "<td>" + esc(fmt(r.service_name || r.service_key)) + "</td>" +
+      "<td>" + statusPill(r.status) + "</td>" +
+      "<td>" + esc(fmt(r.channel)) + "</td>" +
+      '<td><span class="ellip" title="' + esc(r.target_name || "") + '">' + esc(fmt(r.target_name)) + "</span></td>" +
+      '<td><span class="ellip wide" title="' + esc(r.title || "") + '">' + esc(fmt(r.title)) + "</span></td>" +
+      "<td>" + esc(r.row_count || 0) + "</td>" +
+      "<td>" + esc(r.severity_high || 0) + "</td>" +
+      "<td>" + esc(r.severity_warn || 0) + "</td>" +
+      "<td>" + esc(r.outstanding_total || 0) + "</td>" +
+      "<td>" + esc("$" + Number(r.fee_total || 0).toFixed(2)) + "</td>" +
+      '<td class="mono"><span class="ellip" title="' + esc(r.message_id || "") + '">' + esc(fmt(r.message_id)) + "</span></td>" +
+      "<td>" + esc((r.elapsed_ms || 0) + " ms") + "</td>" +
+      '<td class="mono">' + esc(r.created_at || "") + "</td>" +
+      '<td><button class="hzx-btn soft" data-detail="' + esc(r.batch_no) + '">详情</button></td>' +
+      "</tr>"
+    ).join("");
+    body.querySelectorAll("[data-detail]").forEach((b) => {
+      b.onclick = () => showDetail(b.dataset.detail);
+    });
+  }
+
+  const pages = Math.max(1, Math.ceil(state.total / PAGE_SIZE));
+  $("#recordsPager").innerHTML =
+    "共 " + state.total + " 条 · 第 " + state.page + "/" + pages + " 页 " +
+    '<button class="hzx-btn soft" id="prevPage"' + (state.page <= 1 ? " disabled" : "") + ">上一页</button>" +
+    '<button class="hzx-btn soft" id="nextPage"' + (state.page >= pages ? " disabled" : "") + ">下一页</button>";
+  const prev = $("#prevPage"), next = $("#nextPage");
+  if (prev) prev.onclick = () => loadRecords(state.page - 1);
+  if (next) next.onclick = () => loadRecords(state.page + 1);
+}
+
+async function showDetail(batchNo) {
+  try {
+    const j = await api("/api/ui/records/" + encodeURIComponent(batchNo));
+    $("#recordDetail").textContent = JSON.stringify(j.data, null, 2);
+  } catch (e) { toast(e.message, "err"); }
+}
+
+$("#recordsSearchBtn").onclick = () => loadRecords(1).catch((e) => toast(e.message, "err"));
+$("#statusFilter").onchange = () => loadRecords(1).catch((e) => toast(e.message, "err"));
+$("#serviceFilter").onchange = () => loadRecords(1).catch((e) => toast(e.message, "err"));
+$("#recordsCsvBtn").onclick = () => {
+  if (!state.records.length) { toast("没有可导出的记录", "err"); return; }
+  downloadCsv("发送记录_" + new Date().toISOString().slice(0, 10) + ".csv",
+    ["批次号", "状态", "通道", "目标群", "标题", "记录数", "严重", "关注", "正常", "未决缺陷", "费用", "message_id", "耗时(ms)", "时间"],
+    state.records.map((r) => [r.batch_no, r.status, r.channel, r.target_name, r.title, r.row_count,
+      r.severity_high, r.severity_warn, r.severity_good, r.outstanding_total, r.fee_total,
+      r.message_id, r.elapsed_ms, r.created_at]));
+};
+
+/* ─── 服务运行配置 ─── */
+async function loadServicesPage() {
+  const j = await api("/api/ui/config");
+  state.config = j.data || {};
+  state.services = state.config.services || [];
+  state.robots = state.config.robots || [];
+  renderRobots();
+  renderServiceConfigs();
+  fillPersonnelRobots();
+  toast("配置已加载");
+}
+
+function renderRobots() {
+  const body = $("#robotBody");
+  if (!state.robots.length) {
+    body.innerHTML = '<tr><td colspan="8" class="empty">暂无机器人</td></tr>';
+    return;
+  }
+  body.innerHTML = state.robots.map((r) =>
+    "<tr>" +
+    "<td>" + esc(r.id) + "</td>" +
+    "<td><b>" + esc(r.name) + "</b></td>" +
+    '<td class="mono">' + esc(fmt(r.app_id)) + "</td>" +
+    "<td>" + (r.has_app_secret ? statusPill("sent").replace("已发送", "已配置") : statusPill("preview").replace("仅预览", "未配置")) + "</td>" +
+    "<td>" + (r.has_webhook ? "已配置" : "未配置") + "</td>" +
+    "<td>" + esc(r.channel) + "</td>" +
+    "<td>" + (r.enabled ? statusPill("sent").replace("已发送", "启用") : statusPill("failed").replace("发送失败", "停用")) + "</td>" +
+    '<td><button class="hzx-btn soft" data-edit-robot="' + esc(r.id) + '">编辑</button> ' +
+    '<button class="hzx-btn danger" data-del-robot="' + esc(r.id) + '">删除</button></td>' +
+    "</tr>"
+  ).join("");
+  body.querySelectorAll("[data-edit-robot]").forEach((b) => {
+    b.onclick = () => editRobot(Number(b.dataset.editRobot));
+  });
+  body.querySelectorAll("[data-del-robot]").forEach((b) => {
+    b.onclick = () => deleteRobot(Number(b.dataset.delRobot));
+  });
+}
+
+function editRobot(id) {
+  const r = state.robots.find((x) => x.id === id);
+  if (!r) return;
+  $("#robotEditId").value = r.id;
+  $("#robotName").value = r.name || "";
+  $("#robotAppId").value = r.app_id || "";
+  $("#robotSecret").value = "";
+  $("#robotWebhook").value = "";
+  $("#robotChannel").value = r.channel || "auto";
+  $("#robotInherit").checked = !!r.inherit_env;
+  $("#robotEnabled").checked = !!r.enabled;
+  $("#robotModalTitle").textContent = "编辑应用机器人";
+  openModal("robotModal");
+}
+
+function resetRobotForm() {
+  $("#robotEditId").value = "";
+  $("#robotName").value = "";
+  $("#robotAppId").value = "";
+  $("#robotSecret").value = "";
+  $("#robotWebhook").value = "";
+  $("#robotChannel").value = "auto";
+  $("#robotInherit").checked = false;
+  $("#robotEnabled").checked = true;
+  $("#robotModalTitle").textContent = "添加应用机器人";
+}
+
+async function saveRobot() {
+  const id = Number($("#robotEditId").value || 0);
+  const payload = {
+    name: $("#robotName").value.trim(),
+    app_id: $("#robotAppId").value.trim(),
+    app_secret: $("#robotSecret").value.trim(),
+    webhook_url: $("#robotWebhook").value.trim(),
+    channel: $("#robotChannel").value,
+    inherit_env: $("#robotInherit").checked,
+    enabled: $("#robotEnabled").checked,
+  };
+  const j = await api(id ? "/api/ui/robots/" + id : "/api/ui/robots", {
+    method: id ? "PUT" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (j.code !== 0) throw new Error(j.message || "保存机器人失败");
+  closeModal("robotModal");
+  resetRobotForm();
+  await loadServicesPage();
+  toast("机器人配置已保存");
+}
+
+async function deleteRobot(id) {
+  if (!confirm("确认删除该机器人？仍被服务引用时会被拒绝。")) return;
+  const j = await api("/api/ui/robots/" + id, { method: "DELETE" });
+  if (j.code !== 0) throw new Error(j.message || "删除失败");
+  await loadServicesPage();
+  toast("机器人已删除");
+}
+
+function robotOptions(selected) {
+  return state.robots.map((r) =>
+    '<option value="' + r.id + '"' + (r.id === selected ? " selected" : "") + ">" +
+    esc(r.name) + " (" + esc(r.app_id || (r.inherit_env ? "环境变量" : "未配置")) + ")</option>"
+  ).join("");
+}
+
+function groupRow(group) {
+  return '<div class="group-row">' +
+    '<input class="svcGroupName" type="text" value="' + esc(group.name || "") + '" placeholder="群名称">' +
+    '<input class="svcGroupChat" type="text" value="' + esc(group.chat_id || "") + '" placeholder="oc_xxx">' +
+    '<button class="hzx-btn danger svcRemoveGroup" type="button">删除</button>' +
+    "</div>";
+}
+
+function renderServiceConfigs() {
+  const wrap = $("#serviceConfigList");
+  if (!state.services.length) {
+    wrap.innerHTML = '<div class="empty">暂无服务配置</div>';
+    return;
+  }
+  wrap.innerHTML = state.services.map((s) =>
+    '<div class="config-card" data-service-key="' + esc(s.service_key) + '">' +
+      "<h4>" + esc(s.name) + "</h4>" +
+      '<div class="filters">' +
+        "<label>服务名称<input class=\"svcName\" type=\"text\" value=\"" + esc(s.name) + "\"></label>" +
+        "<label>应用机器人<select class=\"svcBot\">" + robotOptions(s.bot_id) + "</select></label>" +
+        "<label>默认群<select class=\"svcDefault\">" + defaultGroupOptions(s.groups, s.default_chat_id) + "</select></label>" +
+        "<label>状态<select class=\"svcEnabled\"><option value=\"1\"" + (s.enabled ? " selected" : "") + ">启用</option><option value=\"0\"" + (!s.enabled ? " selected" : "") + ">停用</option></select></label>" +
+      "</div>" +
+      '<div class="sub-title">群 ID 列表</div>' +
+      '<div class="hint">已配置 ' + (s.groups || []).length + ' 个群：' +
+        esc((s.groups || []).map((g) => g.name || g.chat_id).join("、") || "暂无") + "</div>" +
+      '<button class="hzx-btn soft svcGroupsBtn" type="button" style="margin-top:8px">管理 / 添加群列表</button>' +
+      '<div class="sub-title" style="margin-top:14px">服务参数（JSON）</div>' +
+      '<textarea class="svcConfig" style="width:100%;min-width:100%;min-height:130px" spellcheck="false">' + esc(JSON.stringify(s.config || {}, null, 2)) + "</textarea>" +
+      '<div class="toolbar" style="margin-top:10px"><button class="hzx-btn primary svcSave" type="button">保存服务配置</button></div>' +
+    "</div>"
+  ).join("");
+
+  wrap.querySelectorAll(".svcSave").forEach((b) => {
+    b.onclick = () => saveServiceConfig(b.closest(".config-card")).catch((e) => toast(e.message, "err"));
+  });
+  wrap.querySelectorAll(".svcGroupsBtn").forEach((b) => {
+    b.onclick = () => openGroupModal(b.closest(".config-card").dataset.serviceKey);
+  });
+}
+
+function defaultGroupOptions(groups, selected) {
+  const opts = ['<option value="">（不使用默认群）</option>'];
+  (groups || []).forEach((g) => {
+    opts.push('<option value="' + esc(g.chat_id) + '"' + (g.chat_id === selected ? " selected" : "") + ">" +
+      esc(g.name) + " (" + esc(g.chat_id) + ")</option>");
+  });
+  return opts.join("");
+}
+
+async function saveServiceConfig(card) {
+  const key = card.dataset.serviceKey;
+  const service = state.services.find((s) => s.service_key === key);
+  let config;
+  try {
+    config = JSON.parse(card.querySelector(".svcConfig").value || "{}");
+  } catch (e) {
+    throw new Error("服务参数不是合法 JSON：" + e.message);
+  }
+  const payload = {
+    name: card.querySelector(".svcName").value.trim(),
+    bot_id: Number(card.querySelector(".svcBot").value),
+    default_chat_id: card.querySelector(".svcDefault").value,
+    groups: (service && service.groups) || [],
+    config: config,
+    enabled: card.querySelector(".svcEnabled").value === "1",
+  };
+  const j = await api("/api/ui/services/" + encodeURIComponent(key), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (j.code !== 0) throw new Error(j.message || "服务配置保存失败");
+  state.groupsLoaded = false;
+  await loadServicesPage();
+  toast("服务配置已保存");
+}
+
+function openGroupModal(serviceKey) {
+  const service = state.services.find((s) => s.service_key === serviceKey);
+  if (!service) return;
+  $("#groupServiceKey").value = serviceKey;
+  $("#groupModalTitle").textContent = "群列表 · " + service.name;
+  $("#groupModalList").innerHTML = (service.groups || []).map(groupRow).join("");
+  bindGroupRowDeleteButtons();
+  openModal("groupModal");
+}
+
+function bindGroupRowDeleteButtons() {
+  $("#groupModalList").querySelectorAll(".svcRemoveGroup").forEach((b) => {
+    b.onclick = () => b.parentElement.remove();
+  });
+}
+
+async function saveGroupList() {
+  const serviceKey = $("#groupServiceKey").value;
+  const service = state.services.find((s) => s.service_key === serviceKey);
+  if (!service) throw new Error("推送服务不存在");
+  const groups = [...$("#groupModalList").querySelectorAll(".group-row")].map((row) => ({
+    name: row.querySelector(".svcGroupName").value.trim(),
+    chat_id: row.querySelector(".svcGroupChat").value.trim(),
+  })).filter((g) => g.chat_id);
+  const defaultChatId = groups.some((g) => g.chat_id === service.default_chat_id)
+    ? service.default_chat_id
+    : (groups[0] && groups[0].chat_id) || "";
+  const j = await api("/api/ui/services/" + encodeURIComponent(serviceKey), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: service.name,
+      bot_id: service.bot_id,
+      default_chat_id: defaultChatId,
+      groups: groups,
+      config: service.config,
+      enabled: service.enabled,
+    }),
+  });
+  if (j.code !== 0) throw new Error(j.message || "群列表保存失败");
+  closeModal("groupModal");
+  state.groupsLoaded = false;
+  await loadServicesPage();
+  toast("群列表已保存");
+}
+
+/* ─── 独立群列表页 ─── */
+async function loadGroupsPage() {
+  const j = await api("/api/ui/config");
+  state.config = j.data || {};
+  state.services = state.config.services || [];
+  fillGroupListServiceSelect();
+  renderGroupListPage();
+}
+
+function fillGroupListServiceSelect() {
+  const sel = $("#groupListServiceSelect");
+  const current = sel.value;
+  sel.innerHTML = state.services.map((s) =>
+    '<option value="' + esc(s.service_key) + '">' + esc(s.name) + "</option>"
+  ).join("");
+  if (current && [...sel.options].some((o) => o.value === current)) sel.value = current;
+}
+
+function currentGroupService() {
+  return state.services.find((s) => s.service_key === $("#groupListServiceSelect").value);
+}
+
+function renderGroupListPage() {
+  const service = currentGroupService();
+  const body = $("#groupListBody");
+  if (!service) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">暂无服务</td></tr>';
+    $("#groupListSummary").innerHTML = "";
+    return;
+  }
+  const groups = service.groups || [];
+  $("#groupListSummary").innerHTML =
+    "<h4>" + esc(service.name) + "</h4>" +
+    '<div class="hint">群数量：<b>' + groups.length + "</b> · 默认群：" +
+    esc(groups.find((g) => g.chat_id === service.default_chat_id)?.name || service.default_chat_id || "未设置") +
+    " · 应用机器人：" + esc(service.bot_name || "未配置") + "</div>";
+  if (!groups.length) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">尚未配置群，点击“添加群”创建</td></tr>';
+    return;
+  }
+  body.innerHTML = groups.map((g, index) =>
+    "<tr>" +
+    "<td>" + (index + 1) + "</td>" +
+    "<td><b>" + esc(g.name || "未命名群") + "</b></td>" +
+    '<td class="mono">' + esc(g.chat_id) + "</td>" +
+    "<td>" + (g.chat_id === service.default_chat_id ? '<span class="pill good">默认群</span>' : "—") + "</td>" +
+    '<td><button class="hzx-btn soft" data-edit-group="' + index + '">编辑</button> ' +
+    '<button class="hzx-btn danger" data-del-group="' + index + '">删除</button></td>' +
+    "</tr>"
+  ).join("");
+  body.querySelectorAll("[data-edit-group]").forEach((b) => {
+    b.onclick = () => openGroupItemModal(Number(b.dataset.editGroup));
+  });
+  body.querySelectorAll("[data-del-group]").forEach((b) => {
+    b.onclick = () => deleteGroupItem(Number(b.dataset.delGroup)).catch((e) => toast(e.message, "err"));
+  });
+}
+
+function openGroupItemModal(index) {
+  const service = currentGroupService();
+  if (!service) return;
+  const group = index >= 0 ? (service.groups || [])[index] : null;
+  $("#groupItemIndex").value = index;
+  $("#groupItemName").value = group?.name || "";
+  $("#groupItemChatId").value = group?.chat_id || "";
+  $("#groupItemModalTitle").textContent = group ? "编辑群" : "添加群";
+  openModal("groupItemModal");
+}
+
+async function persistServiceGroups(service, groups) {
+  const defaultExists = groups.some((g) => g.chat_id === service.default_chat_id);
+  const defaultChatId = defaultExists ? service.default_chat_id : ((groups[0] && groups[0].chat_id) || "");
+  const j = await api("/api/ui/services/" + encodeURIComponent(service.service_key), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: service.name,
+      bot_id: service.bot_id,
+      default_chat_id: defaultChatId,
+      groups: groups,
+      config: service.config,
+      enabled: service.enabled,
+    }),
+  });
+  if (j.code !== 0) throw new Error(j.message || "群列表保存失败");
+  return j.data;
+}
+
+async function saveGroupItem() {
+  const service = currentGroupService();
+  if (!service) throw new Error("推送服务不存在");
+  const index = Number($("#groupItemIndex").value);
+  const name = $("#groupItemName").value.trim();
+  const chatId = $("#groupItemChatId").value.trim();
+  if (!chatId) throw new Error("飞书 Chat ID 不能为空");
+  const groups = (service.groups || []).map((g) => ({ ...g }));
+  if (groups.some((g, i) => i !== index && g.chat_id === chatId)) {
+    throw new Error("该 Chat ID 已存在");
+  }
+  const item = { name: name || chatId, chat_id: chatId };
+  if (index >= 0) groups[index] = item;
+  else groups.push(item);
+  await persistServiceGroups(service, groups);
+  closeModal("groupItemModal");
+  await loadGroupsPage();
+  toast(index >= 0 ? "群配置已更新" : "群已添加");
+}
+
+async function deleteGroupItem(index) {
+  const service = currentGroupService();
+  if (!service || !confirm("确认删除该群配置？")) return;
+  const groups = (service.groups || []).filter((_, i) => i !== index);
+  await persistServiceGroups(service, groups);
+  await loadGroupsPage();
+  toast("群配置已删除");
+}
+
+/* ─── 机器人维度人员列表 ─── */
+function fillPersonnelRobots() {
+  const sel = $("#personnelRobotSelect");
+  const current = sel.value;
+  sel.innerHTML = state.robots.map((r) =>
+    '<option value="' + r.id + '">' + esc(r.name) + "</option>"
+  ).join("");
+  if (current && [...sel.options].some((o) => o.value === current)) sel.value = current;
+}
+
+async function loadPersonnelPage() {
+  if (!state.robots.length) {
+    const j = await api("/api/ui/config");
+    state.config = j.data || {};
+    state.robots = state.config.robots || [];
+    state.services = state.config.services || [];
+  }
+  fillPersonnelRobots();
+  await loadPersonnel();
+}
+
+async function loadPersonnel() {
+  const robotId = Number($("#personnelRobotSelect").value || 0);
+  if (!robotId) {
+    $("#personnelBody").innerHTML = '<tr><td colspan="7" class="empty">请先创建机器人</td></tr>';
+    return;
+  }
+  const j = await api("/api/ui/robots/" + robotId + "/personnel");
+  state.personnel = (j.data || {}).items || [];
+  renderPersonnel();
+}
+
+function renderPersonnel() {
+  const body = $("#personnelBody");
+  if (!state.personnel.length) {
+    body.innerHTML = '<tr><td colspan="7" class="empty">该机器人暂无人员</td></tr>';
+    return;
+  }
+  body.innerHTML = state.personnel.map((p) =>
+    "<tr>" +
+    "<td>" + esc(p.id) + "</td>" +
+    "<td><b>" + esc(p.name) + "</b></td>" +
+    '<td class="mono">' + esc(p.user_id) + "</td>" +
+    "<td>" + esc((p.aliases || []).join("，") || "—") + "</td>" +
+    "<td>" + (p.enabled ? "启用" : "停用") + "</td>" +
+    '<td class="mono">' + esc(p.updated_at || "") + "</td>" +
+    '<td><button class="hzx-btn soft" data-edit-person="' + p.id + '">编辑</button> ' +
+    '<button class="hzx-btn danger" data-del-person="' + p.id + '">删除</button></td>' +
+    "</tr>"
+  ).join("");
+  body.querySelectorAll("[data-edit-person]").forEach((b) => {
+    b.onclick = () => editPerson(Number(b.dataset.editPerson));
+  });
+  body.querySelectorAll("[data-del-person]").forEach((b) => {
+    b.onclick = () => deletePerson(Number(b.dataset.delPerson));
+  });
+}
+
+function editPerson(id) {
+  const p = state.personnel.find((x) => x.id === id);
+  if (!p) return;
+  $("#personEditId").value = p.id;
+  $("#personName").value = p.name;
+  $("#personUserId").value = p.user_id;
+  $("#personAliases").value = (p.aliases || []).join(",");
+  $("#personEnabled").checked = !!p.enabled;
+  $("#personModalTitle").textContent = "编辑人员";
+  openModal("personModal");
+}
+
+function resetPersonForm() {
+  $("#personEditId").value = "";
+  $("#personName").value = "";
+  $("#personUserId").value = "";
+  $("#personAliases").value = "";
+  $("#personEnabled").checked = true;
+  $("#personModalTitle").textContent = "添加人员";
+}
+
+async function savePerson() {
+  const robotId = Number($("#personnelRobotSelect").value || 0);
+  const id = Number($("#personEditId").value || 0);
+  const payload = {
+    name: $("#personName").value.trim(),
+    user_id: $("#personUserId").value.trim(),
+    aliases: $("#personAliases").value.split(/[,，]/).map((x) => x.trim()).filter(Boolean),
+    enabled: $("#personEnabled").checked,
+  };
+  const url = id ? "/api/ui/personnel/" + id : "/api/ui/robots/" + robotId + "/personnel";
+  const j = await api(url, {
+    method: id ? "PUT" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (j.code !== 0) throw new Error(j.message || "人员保存失败");
+  closeModal("personModal");
+  resetPersonForm();
+  await loadPersonnel();
+  toast("人员信息已保存");
+}
+
+async function deletePerson(id) {
+  if (!confirm("确认删除该人员？")) return;
+  const j = await api("/api/ui/personnel/" + id, { method: "DELETE" });
+  if (j.code !== 0) throw new Error(j.message || "删除失败");
+  await loadPersonnel();
+  toast("人员已删除");
+}
+
+function openPersonnelImportModal() {
+  const robotId = Number($("#personnelRobotSelect").value || 0);
+  const robot = state.robots.find((r) => r.id === robotId);
+  if (!robot) {
+    toast("请先选择应用机器人", "err");
+    return;
+  }
+  $("#personnelImportTitle").textContent = "一键导入人员 · " + robot.name;
+  $("#personnelImportBox").value = "";
+  $("#personnelImportHint").textContent = "支持 ou_ / on_ / u_ 开头的用户 ID。";
+  openModal("personnelImportModal");
+}
+
+async function importPersonnelMapping() {
+  const robotId = Number($("#personnelRobotSelect").value || 0);
+  if (!robotId) throw new Error("请先选择应用机器人");
+  let mapping;
+  try {
+    mapping = JSON.parse($("#personnelImportBox").value.trim());
+  } catch (e) {
+    throw new Error("JSON 格式错误：" + e.message);
+  }
+  if (!mapping || Array.isArray(mapping) || typeof mapping !== "object") {
+    throw new Error("导入内容必须是 JSON 对象");
+  }
+  const j = await api("/api/ui/robots/" + robotId + "/personnel/import", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(mapping),
+  });
+  if (j.code !== 0) throw new Error(j.message || "导入失败");
+  const result = j.data || {};
+  closeModal("personnelImportModal");
+  await loadPersonnel();
+  toast("导入完成：新增 " + (result.created || 0) + "，更新 " + (result.updated || 0));
+}
+
+$("#personnelRobotSelect").onchange = () => {
+  resetPersonForm();
+  loadPersonnel().catch((e) => toast(e.message, "err"));
+};
+$("#savePersonBtn").onclick = () => savePerson().catch((e) => toast(e.message, "err"));
+$("#openPersonnelImportBtn").onclick = openPersonnelImportModal;
+$("#importPersonnelBtn").onclick = () => importPersonnelMapping().catch((e) => {
+  $("#personnelImportHint").textContent = e.message;
+  toast(e.message, "err");
+});
+$("#openPersonModalBtn").onclick = () => {
+  resetPersonForm();
+  openModal("personModal");
+};
+$("#refreshServicesBtn").onclick = () => loadServicesPage().catch((e) => toast(e.message, "err"));
+$("#saveRobotBtn").onclick = () => saveRobot().catch((e) => toast(e.message, "err"));
+$("#openRobotModalBtn").onclick = () => {
+  resetRobotForm();
+  openModal("robotModal");
+};
+$("#addGroupRowBtn").onclick = () => {
+  $("#groupModalList").insertAdjacentHTML("beforeend", groupRow({ name: "", chat_id: "" }));
+  bindGroupRowDeleteButtons();
+};
+$("#saveGroupsBtn").onclick = () => saveGroupList().catch((e) => toast(e.message, "err"));
+$("#groupListServiceSelect").onchange = renderGroupListPage;
+$("#openGroupCreateBtn").onclick = () => openGroupItemModal(-1);
+$("#saveGroupItemBtn").onclick = () => saveGroupItem().catch((e) => toast(e.message, "err"));
+document.querySelectorAll("[data-close-modal]").forEach((b) => {
+  b.onclick = () => closeModal(b.dataset.closeModal);
+});
+document.querySelectorAll(".modal-mask").forEach((mask) => {
+  mask.addEventListener("click", (event) => {
+    if (event.target === mask) mask.classList.remove("open");
+  });
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    document.querySelectorAll(".modal-mask.open").forEach((mask) => mask.classList.remove("open"));
+  }
+});
+
+/* ─── 接口调试 / 说明 ─── */
+function serviceDoc(serviceKey) {
+  const shop = {
+    key: "shop-performance",
+    label: "店铺绩效群消息推送服务",
+    path: "/api/v1/services/shop-performance/send",
+    compatiblePath: "/api/v1/send",
+    description: "接收店铺绩效缺陷列表，按店铺和运营分组后发送飞书群消息。",
+    body: {
+      rows: [
+        ["Easyplay子账号", "运营-XXX", "Shipment placement issues", "1.28%", "APR 6.83%", "6 Outstanding defects", "$110.40 in fees"],
+        ["Easyplay子账号", "运营-XXX", "On-time arrival", "7.26%", "APR 23.57%", " All defects resolved"],
+      ],
+      mode: "post_md",
+      only_issues: false,
+      at: true,
+      source: "api-debug",
+    },
+    params: [
+      ["rows", "array", "是", "店铺绩效数据，二维列表或字典列表"],
+      ["columns", "array", "否", "自定义列，默认店铺账号/运营/缺陷项/缺陷率/APR/状态/费用"],
+      ["title", "string", "否", "消息标题，缺省使用服务配置标题"],
+      ["target", "string", "否", "目标群名称或 chat_id；缺省使用服务默认群"],
+      ["mode", "string", "否", "post_md / post / card / text"],
+      ["at", "boolean", "否", "是否 @ 对应运营"],
+      ["only_issues", "boolean", "否", "是否仅发送严重/关注项"],
+      ["source", "string", "否", "来源标识"],
+      ["note", "string", "否", "消息末尾备注"],
+      ["dry_run", "boolean", "否", "只渲染不发送"],
+    ],
+    response: {
+      code: 0,
+      message: "群消息已发送",
+      data: {
+        batch_no: "SP20261110153000-a1b2c3",
+        service_key: "shop-performance",
+        status: "sent",
+        sent: true,
+        mode: "post_md",
+        msg_type: "post",
+        message_id: "om_xxxxxxxxxxxx",
+        sent_summary: { row_count: 2, account_count: 1, operator_count: 1 },
+      },
+      meta: { run_id: "20261110153000-abcdef12" },
+    },
+    notes: "旧接口 <code>POST /api/v1/send</code> 仍然兼容。消息形态支持飞书富文本、卡片和纯文本；店铺绩效数据按默认 7 列解析，也可传 <code>columns</code> 自定义列。",
+  };
+  if (serviceKey !== "coupon-monitor") return shop;
+  return {
+    key: "coupon-monitor",
+    label: "亚马逊 Coupon 预算监控与过期提醒",
+    path: "/api/v1/services/coupon-monitor/send",
+    compatiblePath: "",
+    description: "接收 @ 人员二维列表和失败店铺列表，按所选机器人的人员名单匹配飞书用户 ID。",
+    body: {
+      personnel: [
+        ["Easyplay子账号", "运营-何紫欣", "Easyplay"],
+        ["Jollylife2", "运营-李柳娟", "JollylifeDirect"],
+      ],
+      warning_stores: [
+        "['Easyplay子账号', '运营-何紫欣', 'Easyplay']",
+        "['Jollylife2', '运营-李柳娟', 'JollylifeDirect']",
+      ],
+      mode: "post_md",
+    },
+    params: [
+      ["personnel", "array", "是", "人员列表；二维列表读取第二列运营名称，也可直接传名称数组"],
+      ["warning_stores", "array", "否", "失败店铺列表；每个列表字面量读取第一项，允许空数组"],
+      ["mode", "string", "否", "post / post_md / card / text，默认读取 Coupon 服务配置"],
+      ["target", "string", "否", "目标群名称或 chat_id；缺省使用 Coupon 服务默认群"],
+    ],
+    response: {
+      code: 0,
+      message: "Coupon 群消息已发送",
+      data: {
+        batch_no: "CP20261110153000-a1b2c3",
+        service_key: "coupon-monitor",
+        status: "sent",
+        sent: true,
+        mode: "post_md",
+        msg_type: "post",
+        personnel: ["运营-何紫欣", "运营-李柳娟"],
+        warning_stores: ["Easyplay子账号", "Jollylife2"],
+        query_time: "2026-11-10 15:30:00",
+        message_id: "om_xxxxxxxxxxxx",
+      },
+      meta: { run_id: "20261110153000-abcdef12" },
+    },
+    notes: "实际发送方式为 <code>POST /api/v1/services/coupon-monitor/send</code>；只预览使用同路径的 <code>/preview</code>。参数名兼容 <code>glv['当前店铺_pro']</code> 和 <code>glv['FailureShop']</code>。失败店铺在同一行使用空格分隔。",
+  };
+}
+
+function apiDescriptionHtml(doc) {
+  return "<h4>" + esc(doc.label) + " · POST</h4>" +
+    '<div class="hint" style="margin-bottom:8px">' + esc(doc.description) + "</div>" +
+    '<div style="margin-bottom:8px"><span class="pill info">POST</span> <code class="mono">' +
+    esc(doc.path) + "</code></div>" +
+    (doc.compatiblePath
+      ? '<div class="hint">兼容旧地址：<code class="mono">' + esc(doc.compatiblePath) + "</code></div>"
+      : "");
+}
+
+function syncApiService() {
+  const doc = serviceDoc($("#apiServiceSelect").value);
+  $("#apiUrlBox").value = location.origin + doc.path;
+  $("#apiDescriptionBox").innerHTML = apiDescriptionHtml(doc);
+  refreshCurl();
+}
+
+function shellQuote(value) {
+  return "'" + String(value).replace(/'/g, "'\\''") + "'";
+}
+
+function loadApiTab() {
+  syncApiService();
+  api("/api/ui/config").then((j) => {
+    $("#configBox").textContent = JSON.stringify(j.data, null, 2);
+  }).catch((e) => { $("#configBox").textContent = e.message; });
+}
+
+function refreshCurl() {
+  const doc = serviceDoc($("#apiServiceSelect").value);
+  const base = $("#apiUrlBox").value || (location.origin + doc.path);
+  const target = $("#apiTargetBox").value.trim();
+  const payload = JSON.parse(JSON.stringify(doc.body));
+  if (target) payload.target = target;
+  const body = JSON.stringify(payload, null, 2);
+  const tk = token();
+  $("#apiBodyBox").textContent = body;
+  $("#apiRespBox").textContent = JSON.stringify(doc.response, null, 2);
+  $("#curlBox").textContent =
+    "curl -X POST \"" + base + "\" \\\n" +
+    '  -H "Content-Type: application/json" \\\n' +
+    (tk ? '  -H "X-API-Token: ' + tk + '" \\\n' : "") +
+    "  --data-binary " + shellQuote(body);
+}
+$("#refreshCurlBtn").onclick = refreshCurl;
+$("#apiTargetBox").addEventListener("input", refreshCurl);
+$("#apiServiceSelect").onchange = syncApiService;
+
+function loadDocTab() {
+  renderDocTab($("#docServiceSelect").value);
+}
+
+function renderDocTab(serviceKey) {
+  const doc = serviceDoc(serviceKey);
+  $("#docSummaryBox").innerHTML = apiDescriptionHtml(doc);
+  $("#docMin").textContent = JSON.stringify(doc.body, null, 2);
+  $("#docResp").textContent = JSON.stringify(doc.response, null, 2);
+  $("#docNotes").innerHTML = doc.notes;
+  $("#paramBody").innerHTML = doc.params.map((p) =>
+    "<tr><td class=\"mono\">" + esc(p[0]) + "</td><td>" + esc(p[1]) + "</td><td>" + esc(p[2]) +
+    '</td><td style="white-space:normal">' + esc(p[3]) + "</td></tr>"
+  ).join("");
+}
+$("#docServiceSelect").onchange = () => renderDocTab($("#docServiceSelect").value);
+
+/* ─── 初始化 ─── */
+loadSummary().catch((e) => toast(e.message, "err"));
+loadDocTab();
+$("#dataBox").value = SAMPLE;
+doPreview(true);
+switchTab((location.hash || "#dashboard").slice(1));
+</script>
+</body>
+</html>

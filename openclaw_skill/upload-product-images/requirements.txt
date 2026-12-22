@@ -1,0 +1,10 @@
+playwright>=1.40.0
+loguru>=0.7.0
+python-dotenv>=1.0.0
+pillow>=10.0.0
+requests>=2.31.0
+rich>=13.0.0
+openpyxl>=3.1.0
+pyautogui>=0.9.54
+# 统一登录库（领星登录：5天自动登录勾选 / MFA 弹窗 / 平台切换）
+lingxing-common @ git+http://gitpull:835d0e296f115841286d0e3b267926e76a5e11a3@192.168.0.187:3000/yuwenjun/lingxing_common.git@v0.1.3.5

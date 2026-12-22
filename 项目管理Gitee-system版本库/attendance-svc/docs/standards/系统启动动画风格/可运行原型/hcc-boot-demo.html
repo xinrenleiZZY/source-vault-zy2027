@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCC 启动动画 · 离线演示（不修改源码）</title>
+<!--
+  HCC 启动动画 · 单文件离线演示
+  ------------------------------------------------------------
+  · 不是产品代码，是方案 A 的可运行原型：双击本文件即可体验
+  · 零依赖、零网络请求、零构建；不需要启动服务器
+  · 模拟数据：张三 / 工号 0087 / 角色 HCC · IT / 资产 128 台
+  · 真实落点见 docs/HCC-启动动画改造方案.md 第 4 章
+  · 体验完可直接删除本文件，不影响任何既有代码
+-->
+<style>
+  /* ===== 设计令牌：与 server/static/styles.css:7-43 + ui_kit.py:20-39 对齐 ===== */
+  :root{
+    --bg:#070d17; --bg-soft:#0b1524; --card:#0f1b2c; --card-alt:#14243a;
+    --line:#22395a; --line-soft:#1a2c46;
+    --text:#eef5ff; --sub:#a3b8d1; --muted:#6e86a3;
+    --accent:#3ddc97; --primary:#5294ff; --warn:#f6bb54; --danger:#ff7187;
+    --boot-bg:#050a12; --boot-accent:#3ddc97; --boot-ink:#eef5ff;
+    --ease-out:cubic-bezier(.16,.84,.24,1);
+    --ease-reveal:cubic-bezier(.4,0,.2,1);
+    --zh:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","HarmonyOS Sans SC",sans-serif;
+    --mono:"Cascadia Mono","Consolas","Menlo","DejaVu Sans Mono",monospace;
+    --din:"Bahnschrift","DIN Alternate","Oswald","Arial Narrow",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--zh); overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== 被启动层盖住的“主界面”——揭幕后露出来的东西 ===== */
+  .app{position:fixed;inset:0;display:flex;background:var(--bg)}
+  .app::before{ /* 氛围光斑 */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(58vw 58vw at 78% -8%, rgba(82,148,255,.16), transparent 62%),
+      radial-gradient(46vw 46vw at 6% 104%, rgba(61,220,151,.10), transparent 60%);
+  }
+  .side{
+    width:232px;flex:0 0 232px;border-right:1px solid var(--line-soft);
+    padding:22px 16px;display:flex;flex-direction:column;gap:22px;
+    background:linear-gradient(180deg,rgba(11,21,36,.9),rgba(7,13,23,.9));
+    position:relative;z-index:1;
+  }
+  .brand2{display:flex;align-items:center;gap:10px}
+  .brand2 svg{width:34px;height:34px}
+  .brand2 b{font-family:var(--din);font-size:19px;letter-spacing:.24em;display:block}
+  .brand2 small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;margin-top:3px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{
+    display:flex;gap:10px;align-items:center;color:var(--sub);text-decoration:none;
+    font-size:13px;padding:9px 10px;border-radius:9px;border:1px solid transparent;
+  }
+  .nav a.on{background:var(--card);border-color:var(--line);color:var(--text)}
+  .nav a span{width:18px;text-align:center;color:var(--muted);font-size:13px}
+  .side-foot{margin-top:auto;border-top:1px solid var(--line-soft);padding-top:14px;color:var(--muted);font-size:11px;display:flex;flex-direction:column;gap:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px;box-shadow:0 0 8px rgba(61,220,151,.8)}
+  .main{flex:1;padding:22px 26px;position:relative;z-index:1;overflow:hidden}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+  .top p{margin:0;color:var(--muted);font-size:10px;letter-spacing:.3em;font-family:var(--mono)}
+  .top h1{margin:6px 0 0;font-size:22px;font-weight:600;letter-spacing:.06em}
+  .metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .metric{background:linear-gradient(180deg,var(--card),rgba(15,27,44,.6));border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px}
+  .metric small{color:var(--muted);font-size:11px;letter-spacing:.06em}
+  .metric b{display:block;font-family:var(--din);font-size:26px;margin-top:6px;letter-spacing:.04em}
+  .metric.m1 b{color:var(--primary)} .metric.m2 b{color:var(--accent)}
+  .metric.m3 b{color:#63d3f5} .metric.m4 b{color:var(--warn)}
+  .metric.m5 b{color:#bfa1ff} .metric.m6 b{color:var(--danger)}
+
+  /* ===== 启动层 ===== */
+  #bootLayer{
+    position:fixed;inset:0;z-index:9999;background:var(--boot-bg);color:var(--boot-ink);
+    overflow:hidden;cursor:default;
+  }
+  #bootLayer.out{
+    transition:opacity 700ms var(--ease-reveal), transform 780ms var(--ease-reveal), filter 780ms var(--ease-reveal);
+    opacity:0; transform:scale(1.035); filter:blur(5px); pointer-events:none;
+  }
+  #bootLayer.gone{display:none}
+
+  .grid{
+    position:absolute;inset:-10%;
+    background-image:linear-gradient(rgba(82,148,255,.10) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(82,148,255,.10) 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(58% 58% at 50% 46%,#000 20%,transparent 78%);
+            mask-image:radial-gradient(58% 58% at 50% 46%,#000 20%,transparent 78%);
+    opacity:0; transition:opacity 1.2s ease;
+  }
+  #bootLayer.lit .grid{opacity:.9}
+  .grain{
+    position:absolute;inset:-50%;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.9'/></svg>");
+  }
+  .corner{position:absolute;width:34px;height:34px;opacity:0;transition:opacity .5s ease,transform .7s var(--ease-out)}
+  .corner::before,.corner::after{content:"";position:absolute;background:rgba(163,184,209,.5)}
+  .corner::before{width:100%;height:1px}
+  .corner::after{width:1px;height:100%}
+  .c-tl{left:28px;top:28px;transform:translate(-10px,-10px)}
+  .c-tl::before{left:0;top:0} .c-tl::after{left:0;top:0}
+  .c-tr{right:28px;top:28px;transform:translate(10px,-10px)}
+  .c-tr::before{right:0;top:0} .c-tr::after{right:0;top:0}
+  .c-bl{left:28px;bottom:28px;transform:translate(-10px,10px)}
+  .c-bl::before{left:0;bottom:0} .c-bl::after{left:0;bottom:0}
+  .c-br{right:28px;bottom:28px;transform:translate(10px,10px)}
+  .c-br::before{right:0;bottom:0} .c-br::after{right:0;bottom:0}
+  #bootLayer.lit .corner{opacity:1;transform:none}
+  #bootLayer.lit .c-tr{transition-delay:.08s}
+  #bootLayer.lit .c-br{transition-delay:.16s}
+  #bootLayer.lit .c-bl{transition-delay:.24s}
+
+  .boot-brand{
+    position:absolute;left:46px;top:44px;display:flex;align-items:flex-end;gap:14px;
+    opacity:0;transition:opacity .6s ease;
+  }
+  #bootLayer.lit .boot-brand{opacity:1}
+  .boot-brand b{font-family:var(--din);font-size:30px;font-weight:700;letter-spacing:.3em}
+  .boot-brand span{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--sub);padding-bottom:6px}
+
+  .center{
+    position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+    width:min(780px,86vw);text-align:center;
+  }
+  .wave{width:min(340px,54vw);height:86px;display:block;margin:0 auto 26px;overflow:visible}
+  .wave path{
+    fill:none;stroke:var(--boot-accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 10px rgba(61,220,151,.35));
+    opacity:0;transition:opacity .3s ease;
+  }
+  .zh{
+    margin:0;font-size:clamp(26px,3.6vw,44px);font-weight:600;
+    font-family:var(--din);letter-spacing:.16em;min-height:1.2em;
+    opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease-out),transform .6s var(--ease-out);
+  }
+  .zh.show{opacity:1;transform:none}
+  .zh.zh-cn{font-family:var(--zh);font-size:clamp(24px,3vw,38px);letter-spacing:.22em}
+  .en{
+    margin:16px 0 0;font-family:var(--mono);font-size:12px;letter-spacing:.44em;
+    color:var(--sub);min-height:1.4em;opacity:0;transition:opacity .5s ease;
+  }
+  .en.show{opacity:.85}
+  .meta{
+    margin-top:26px;display:flex;gap:28px;justify-content:center;align-items:center;
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted);
+    opacity:0;transition:opacity .6s ease;min-height:16px;
+  }
+  .meta.show{opacity:1}
+  .meta b{color:var(--boot-ink);font-weight:500;letter-spacing:.1em}
+  .meta i{width:18px;height:1px;background:var(--line);display:inline-block}
+
+  .progress{
+    position:absolute;left:46px;bottom:34px;width:min(520px,46vw);height:1px;background:var(--line-soft);
+    opacity:0;transition:opacity .5s ease;
+  }
+  #bootLayer.lit .progress{opacity:1}
+  .progress i{display:block;height:100%;width:2%;background:var(--boot-accent);box-shadow:0 0 12px rgba(61,220,151,.7);transition:width .7s var(--ease-out)}
+
+  .lines{position:absolute;left:46px;bottom:64px;display:flex;flex-direction:column;gap:9px;font-size:12px}
+  .lines p{margin:0;display:flex;align-items:center;gap:10px;color:var(--muted);opacity:0;transform:translateY(6px);transition:opacity .45s var(--ease-out),transform .45s var(--ease-out)}
+  .lines p.show{opacity:1;transform:none}
+  .lines p b{font-weight:500;color:var(--sub);letter-spacing:.04em}
+  .lines p em{font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;color:var(--muted)}
+  .lines .st{width:6px;height:6px;border-radius:50%;background:var(--line);flex:0 0 6px}
+  .lines p.on .st{background:var(--boot-accent);box-shadow:0 0 8px rgba(61,220,151,.9)}
+  .lines p.on b{color:var(--boot-ink)}
+
+  .skip{
+    position:absolute;right:46px;top:70px;
+    font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--sub);
+    background:transparent;border:1px solid var(--line);border-radius:99px;
+    padding:7px 14px;cursor:pointer;opacity:0;transition:opacity .4s ease,border-color .2s,color .2s;
+  }
+  .skip.show{opacity:1}
+  .skip:hover{color:var(--text);border-color:var(--sub)}
+
+  .scanline{
+    position:absolute;left:0;right:0;top:-16%;height:96px;pointer-events:none;opacity:0;
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.55) 45%,rgba(0,0,0,.55) 55%,transparent);
+  }
+  .scanline.go{animation:scan 2.2s cubic-bezier(.42,0,.58,1) 1}
+  @keyframes scan{0%{top:-16%;opacity:.9}100%{top:104%;opacity:.9}}
+
+  .flash{position:absolute;inset:0;background:#eaf6ff;opacity:0;pointer-events:none}
+  .glow{
+    position:absolute;left:50%;top:47%;width:130vmax;height:130vmax;transform:translate(-50%,-50%) scale(.06);
+    pointer-events:none;opacity:0;
+    background:radial-gradient(circle,rgba(61,220,151,.20) 0%,rgba(82,148,255,.10) 34%,transparent 62%);
+    transition:opacity 1s ease,transform 1.25s cubic-bezier(.22,.68,.2,1);
+  }
+  .glow.go{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+  .hud{
+    position:absolute;left:46px;top:96px;font-family:var(--mono);font-size:10px;
+    letter-spacing:.14em;color:var(--muted);opacity:.75;white-space:pre;
+  }
+  .hud b{color:var(--boot-accent);font-weight:500}
+
+  /* ===== 演示控制条（不是产品的一部分） ===== */
+  .panel{
+    position:fixed;right:18px;bottom:18px;z-index:20000;
+    background:rgba(11,21,36,.92);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    backdrop-filter:blur(10px);font-size:11px;color:var(--sub);max-width:min(560px,92vw);
+    box-shadow:0 18px 46px rgba(0,0,0,.5);
+    opacity:.75;transition:opacity .3s ease;
+  }
+  .panel:hover{opacity:1}
+  .panel .tag{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--muted);margin-right:2px}
+  .panel button{
+    font:inherit;color:var(--text);background:var(--card-alt);border:1px solid var(--line);
+    border-radius:8px;padding:6px 10px;cursor:pointer;transition:border-color .2s,background .2s;
+  }
+  .panel button:hover{border-color:var(--primary);background:#1a2f4e}
+  .panel button.on{border-color:var(--boot-accent);color:var(--boot-accent)}
+  .panel button:active{transform:translateY(1px)}
+  .panel .hint{width:100%;font-size:10px;color:var(--muted);letter-spacing:.04em}
+
+  @media (max-width:900px){
+    .metrics{grid-template-columns:repeat(3,1fr)}
+    .side{display:none}
+    .lines{left:24px;bottom:136px}
+    .boot-brand{left:24px}
+    .progress{left:24px;bottom:108px;width:min(420px,52vw)}
+    .skip{right:24px}
+  }
+  @media (max-width:640px){
+    .boot-brand span{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .grid,.grain,.scanline,.glow,.flash{display:none!important}
+    *{transition-duration:1ms!important;animation-duration:1ms!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- 主界面（揭幕后可见） -->
+<div class="app" aria-hidden="true">
+  <aside class="side">
+    <div class="brand2">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="11" fill="#122139" stroke="#22395a"/>
+        <path d="M7 22 L12 22 L15 15 L19 27 L23 19 L26 22 L33 22" fill="none" stroke="#3ddc97" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><b>HCC</b><small>主机资产中心</small></div>
+    </div>
+    <nav class="nav">
+      <a class="on" href="#"><span>◫</span>运行概览</a>
+      <a href="#"><span>▣</span>机器档案</a>
+      <a href="#"><span>◎</span>人员配对</a>
+      <a href="#"><span>⇄</span>配件更换</a>
+      <a href="#"><span>▤</span>月度报表</a>
+      <a href="#"><span>⇩</span>安装部署</a>
+    </nav>
+    <div class="side-foot">
+      <div><i class="dot"></i>服务在线</div>
+      <div>服务版本 V3.4.0</div>
+      <div>张三 · HCC · IT</div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div><p>HOST CONFIGURATION CENTER</p><h1>运行概览</h1></div>
+      <div style="color:var(--muted);font-size:11px">更新于 15:42</div>
+    </div>
+    <section class="metrics">
+      <article class="metric m1"><small>资产总数</small><b>128</b></article>
+      <article class="metric m2"><small>当前在线</small><b>96</b></article>
+      <article class="metric m3"><small>今日已采</small><b>41</b></article>
+      <article class="metric m4"><small>异常设备</small><b>3</b></article>
+      <article class="metric m5"><small>未配对</small><b>7</b></article>
+      <article class="metric m6"><small>待验收归还</small><b>2</b></article>
+    </section>
+  </main>
+</div>
+
+<!-- 启动层 -->
+<div id="bootLayer">
+  <div class="grid"></div>
+  <div class="grain"></div>
+  <div class="glow" id="glow"></div>
+
+  <div class="corner c-tl"></div>
+  <div class="corner c-tr"></div>
+  <div class="corner c-bl"></div>
+  <div class="corner c-br"></div>
+
+  <div class="boot-brand"><b>HCC</b><span>HOST CONFIGURATION CENTER</span></div>
+
+  <div class="center">
+    <svg class="wave" viewBox="0 0 340 86" aria-hidden="true">
+      <path id="wavePath" d="M10 47 L56 47 Q66 47 70 38 L78 22 Q84 10 90 34 L100 60 Q106 74 112 47 L150 47 L158 41 L166 47 L228 47 L235 33 L244 47 L330 47"/>
+    </svg>
+    <p class="zh" id="bootZh" aria-live="polite">建立安全会话</p>
+    <p class="en" id="bootEn">ESTABLISHING SECURE SESSION</p>
+    <div class="meta" id="bootMeta"></div>
+  </div>
+
+  <div class="hud" id="hud">DEMO · 就绪</div>
+
+  <div class="lines" id="lines">
+    <p data-k="identity"><i class="st"></i><b>门户身份已核验</b><em>PORTAL IDENTITY VERIFIED</em></p>
+    <p data-k="role"><i class="st"></i><b>角色授权</b><em>ROLE GRANTED</em></p>
+    <p data-k="assets"><i class="st"></i><b>正在载入资产索引</b><em>LOADING ASSET INDEX</em></p>
+  </div>
+
+  <button class="skip" id="skipBtn" type="button">跳过 ESC</button>
+  <div class="scanline" id="scanline"></div>
+  <div class="flash" id="flash"></div>
+  <div class="progress"><i id="prog"></i></div>
+</div>
+
+<!-- 演示控制条 -->
+<div class="panel" id="panel">
+  <span class="tag">DEMO</span>
+  <button id="btnReplay" class="on">重播</button>
+  <button id="btnMode">模式：完整</button>
+  <button id="btnDelay">数据延迟：0s</button>
+  <button id="btnReduced">减少动态：关</button>
+  <button id="btnSound">音效：关</button>
+  <div class="hint">完整版约 8.4s · 轻量版约 2.5s（+0.8s 淡出）· 点击启动层 / Esc / 跳过按钮 可提前揭幕 · 改动设置会自动重播 · 延迟档会放宽硬上限以便看到收尾</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var layer = document.getElementById('bootLayer');
+  var zh = document.getElementById('bootZh');
+  var en = document.getElementById('bootEn');
+  var meta = document.getElementById('bootMeta');
+  var hud = document.getElementById('hud');
+  var lines = document.getElementById('lines');
+  var prog = document.getElementById('prog');
+  var skipBtn = document.getElementById('skipBtn');
+  var scanline = document.getElementById('scanline');
+  var flash = document.getElementById('flash');
+  var glow = document.getElementById('glow');
+  var wave = document.getElementById('wavePath');
+  var panel = document.getElementById('panel');
+
+  var state = {
+    gen: 0,
+    mode: 'full',          // full | light
+    dataDelay: 0,          // ms：模拟后端就绪延迟
+    reduced: false,
+    sound: false,
+    timers: [],
+    capId: 0,
+    goneId: 0,
+    finished: false,
+    startAt: 0,
+    audio: null
+  };
+  var ASSETS = 128;        // 模拟 /api/overview 返回的资产总数
+
+  /* ---------- 工具 ---------- */
+  function sleep(ms) {
+    return new Promise(function (resolve) {
+      var entry = { id: 0, resolve: resolve };
+      entry.id = setTimeout(function () { resolve(); }, ms);
+      state.timers.push(entry);
+    });
+  }
+  function clearTimers() {
+    if (state.capId) { clearTimeout(state.capId); state.capId = 0; }
+    state.timers.forEach(function (t) {
+      clearTimeout(t.id);
+      try { t.resolve(); } catch (e) { /* noop */ }
+    });
+    state.timers = [];
+  }
+  function now() { return Math.round(performance.now() - state.startAt); }
+  function mark(text) { hud.textContent = 'DEMO · ' + text + ' · ' + now() + 'ms'; }
+  function setZh(text, cn) {
+    zh.textContent = text;
+    zh.classList.toggle('zh-cn', !!cn);
+    zh.classList.remove('show');
+    void zh.offsetWidth;          // 强制重排，动画可重放
+    zh.classList.add('show');
+  }
+  function setEn(text) {
+    en.textContent = text;
+    en.classList.remove('show');
+    void en.offsetWidth;
+    en.classList.add('show');
+  }
+  function setMeta(html) {
+    meta.innerHTML = html;
+    meta.classList.add('show');
+  }
+  function setProgress(p) { prog.style.width = Math.max(2, Math.min(100, p)) + '%'; }
+  function line(key, on) {
+    var p = lines.querySelector('[data-k="' + key + '"]');
+    if (!p) return;
+    p.classList.add('show');
+    if (on) p.classList.add('on');
+  }
+  function waveDraw() {
+    try {
+      var len = wave.getTotalLength();
+      wave.style.strokeDasharray = String(len);
+      wave.style.strokeDashoffset = String(len);
+      wave.style.transition = 'stroke-dashoffset 1s cubic-bezier(.55,.06,.24,1), opacity .3s ease';
+      wave.style.opacity = '1';
+      void wave.getBoundingClientRect();
+      wave.style.strokeDashoffset = '0';
+    } catch (e) { /* Web Animations / SVG 不支持时直接显示 */ }
+  }
+
+  /* ---------- 音效（默认关，首次点击后才允许 AudioContext） ---------- */
+  function tone(freq, ms, gain) {
+    if (!state.sound) return;
+    try {
+      if (!state.audio) state.audio = new (window.AudioContext || window.webkitAudioContext)();
+      var ac = state.audio;
+      if (ac.state === 'suspended') ac.resume();
+      var osc = ac.createOscillator();
+      var g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(gain || 0.02, ac.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + (ms || 150) / 1000);
+      osc.connect(g); g.connect(ac.destination);
+      osc.start();
+      osc.stop(ac.currentTime + (ms || 150) / 1000 + 0.05);
+    } catch (e) { /* 静默失败 */ }
+  }
+  function tick(kind) {
+    if (kind === 'confirm') tone(660, 160, 0.03);
+    else if (kind === 'step') tone(440, 110, 0.02);
+    else tone(880, 70, 0.012);
+  }
+
+  /* ---------- 揭幕 ---------- */
+  function reveal(reason) {
+    if (state.finished) return;
+    state.finished = true;
+    clearTimers();
+    // 无障碍：主界面解除隐藏，live region 只保留在 .zh 上，避免整层被朗读
+    var app = document.querySelector('.app');
+    if (app) app.removeAttribute('aria-hidden');
+    // 若数字滚动被硬上限截断，直接落回目标值，避免停在中间数
+    var cn = document.getElementById('countNum');
+    if (cn) cn.textContent = String(ASSETS);
+    window.__HCC_BOOT__ = { reason: reason, elapsed: now() };
+    mark('揭幕 · ' + reason);
+    layer.classList.add('out');
+    skipBtn.classList.remove('show');
+    state.goneId = setTimeout(function () {
+      layer.classList.add('gone');
+      mark('已揭幕 · ' + reason + '（点“重播”再看一次）');
+    }, 820);
+  }
+
+  /* ---------- 启动判定（真实实现里在这里读 localStorage/sessionStorage） ---------- */
+  function shouldPlay() {
+    // 演示页永远播放；真实实现：
+    //   mode==='daily'   && localStorage['hcc.boot.<username>'] === 今天  -> 不播
+    //   mode==='session' && sessionStorage['hcc.boot.shown'] === '1'      -> 不播
+    //   ?boot=1 或 Shift 打开                                            -> 强制播
+    return true;
+  }
+
+  /* ---------- 主时间线 ---------- */
+  async function play() {
+    var gen = ++state.gen;
+    state.startAt = performance.now();
+    reset();
+    if (!shouldPlay()) { reveal('decision'); return; }
+    state.startAt = performance.now();
+
+    // 硬上限：真实实现固定 10000ms（对齐门户 10s 超时）；演示页加上模拟延迟，保证延迟档也能看到收尾
+    state.capId = setTimeout(function () {
+      if (gen === state.gen) reveal('timeout-10s');
+    }, 10000 + state.dataDelay);
+
+    try {
+      if (state.reduced) {                     // 无障碍分支：不做逐字/扫描
+        layer.classList.add('lit');
+        setZh('主机资产中心', true);
+        setEn('REDUCED MOTION · 已跳过动画');
+        await sleep(600);
+        if (gen !== state.gen || state.finished) return;
+        reveal('reduced-motion');
+        return;
+      }
+
+      if (state.mode === 'light') { await playLight(gen); return; }
+      await playFull(gen);
+    } catch (e) {
+      if (gen === state.gen) reveal('error');
+    }
+  }
+
+  /* 轻量版：3 幕 / 约 2.2s */
+  async function playLight(gen) {
+    mark('轻量版 · 建立会话');
+    await sleep(380);
+    if (gen !== state.gen || state.finished) return;
+    layer.classList.add('lit');
+    waveDraw();
+    tick('step');
+    setZh('建立安全会话', false);
+    setEn('ESTABLISHING SECURE SESSION');
+    setProgress(18);
+
+    await sleep(820);
+    if (gen !== state.gen || state.finished) return;
+    mark('轻量版 · 身份核验');
+    setZh('门户身份已核验', true);
+    setEn('PORTAL IDENTITY VERIFIED');
+    setMeta('<b>张三</b><i></i><span>工号 0087</span><i></i><span>HCC · IT</span>');
+    line('identity', true);
+    setProgress(58);
+
+    await sleep(760);
+    if (gen !== state.gen || state.finished) return;
+    setZh('欢迎访问，张三', true);
+    setEn('WELCOME');
+    setProgress(100);
+    tick('confirm');
+
+    await sleep(520);
+    if (gen !== state.gen || state.finished) return;
+    reveal('light-done');
+  }
+
+  /* 完整版：5 幕 / 约 8.4s（数据延迟拉长时以 10s 硬上限收尾） */
+  async function playFull(gen) {
+    /* ---- 幕 1：黑幕 → 网格/品牌 ---- */
+    mark('幕1 黑幕');
+    await sleep(420);
+    if (gen !== state.gen || state.finished) return;
+    setZh('主机资产中心', true);
+    setEn('HOST CONFIGURATION CENTER');
+    setProgress(5);
+
+    await sleep(600);                       // t≈1.0s
+    if (gen !== state.gen || state.finished) return;
+    layer.classList.add('lit');
+    tick('tick');
+
+    /* ---- 幕 2：波形一笔画 ---- */
+    mark('幕2 品牌波形');
+    await sleep(300);                       // t≈1.3s
+    if (gen !== state.gen || state.finished) return;
+    waveDraw();
+    tick('step');
+    setZh('建立安全会话', false);
+    setEn('ESTABLISHING SECURE SESSION');
+    setProgress(16);
+
+    await sleep(900);                       // t≈2.2s
+    if (gen !== state.gen || state.finished) return;
+
+    /* ---- 幕 3：身份核验（真实数据来自 /api/auth/me） ---- */
+    mark('幕3 身份核验');
+    setZh('门户身份已核验', true);
+    setEn('PORTAL IDENTITY VERIFIED');
+    setProgress(30);
+    tick('tick');
+    line('identity', true);
+
+    await sleep(700);                       // t≈2.9s
+    if (gen !== state.gen || state.finished) return;
+    setMeta('<b>张三</b><i></i><span>工号 0087</span><i></i><span>HCC · IT</span>');
+    setProgress(40);
+
+    await sleep(600);                       // t≈3.5s
+    if (gen !== state.gen || state.finished) return;
+    line('role', true);
+    setZh('角色授权 · HCC · IT', true);
+    setEn('ROLE GRANTED');
+    setProgress(52);
+
+    await sleep(700);                       // t≈4.2s
+    if (gen !== state.gen || state.finished) return;
+
+    /* ---- 幕 4：资产索引（真实数据来自 /api/overview，未就绪则在此等待） ---- */
+    mark('幕4 资产索引' + (state.dataDelay ? ' · 模拟后端 ' + (state.dataDelay / 1000) + 's' : ''));
+    setZh('正在载入资产索引', true);
+    setEn('LOADING ASSET INDEX');
+    setMeta('');
+    meta.classList.remove('show');
+    line('assets', true);
+    setProgress(64);
+    tick('tick');
+
+    if (state.dataDelay > 0) {
+      // 数据未就绪：停留 + 右上角提示，等待真实数据（这里用 sleep 模拟）
+      await sleep(state.dataDelay);
+      if (gen !== state.gen || state.finished) return;
+    } else {
+      await sleep(600);
+      if (gen !== state.gen || state.finished) return;
+    }
+
+    // 数据就绪：数字滚动 + 扫描线
+    mark('资产数据就绪');
+    scanline.classList.remove('go');
+    void scanline.offsetWidth;
+    scanline.classList.add('go');
+    tick('step');
+    setMeta('<b><span id="countNum">0</span> 台资产</b><i></i><span>96 台在线</span><i></i><span>41 台今日已采</span>');
+    countUp(ASSETS, 900, gen);
+    line('assets', true);
+    setProgress(84);
+
+    await sleep(1600);                      // t≈6.4s（延迟大时已被 10s 兜底截断）
+    if (gen !== state.gen || state.finished) return;
+
+    /* ---- 幕 5：欢迎 + 光晕 + 白闪 + 揭幕 ---- */
+    mark('幕5 欢迎访问');
+    lines.style.opacity = '0';
+    setZh('欢迎访问，张三', true);
+    setEn('WELCOME, SESSION ESTABLISHED');
+    setProgress(96);
+    glow.classList.add('go');
+    tick('confirm');
+
+    await sleep(420);
+    if (gen !== state.gen || state.finished) return;
+    flash.style.transition = 'opacity 70ms linear';
+    flash.style.opacity = '0.55';
+    await sleep(90);
+    if (gen !== state.gen || state.finished) return;
+    flash.style.transition = 'opacity 340ms cubic-bezier(.4,0,.2,1)';
+    flash.style.opacity = '0';
+    setProgress(100);
+
+    await sleep(700);
+    if (gen !== state.gen || state.finished) return;
+    reveal('done');
+  }
+
+  /* 数字滚动 */
+  function countUp(target, duration, gen) {
+    var el = document.getElementById('countNum');
+    if (!el) return;
+    var t0 = performance.now();
+    function step() {
+      if (gen !== state.gen || state.finished) return;
+      var k = Math.min(1, (performance.now() - t0) / duration);
+      var eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = String(Math.round(target * eased));
+      el = document.getElementById('countNum');
+      if (k < 1 && el) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- 复位 ---------- */
+  function reset() {
+    clearTimers();
+    if (state.goneId) { clearTimeout(state.goneId); state.goneId = 0; }
+    state.startAt = performance.now();
+    state.finished = false;
+    layer.classList.remove('gone', 'out', 'lit');
+    lines.style.opacity = '';
+    Array.prototype.forEach.call(lines.querySelectorAll('p'), function (p) {
+      p.classList.remove('show', 'on');
+    });
+    zh.classList.remove('show');
+    en.classList.remove('show');
+    meta.classList.remove('show');
+    meta.innerHTML = '';
+    wave.style.transition = 'none';
+    wave.style.opacity = '0';
+    wave.style.strokeDasharray = 'none';
+    wave.style.strokeDashoffset = '0';
+    scanline.classList.remove('go');
+    flash.style.opacity = '0';
+    glow.classList.remove('go');
+    skipBtn.classList.add('show');
+    setProgress(2);
+    mark('就绪 · 准备播放');
+    // 复位后强制一帧，确保动画起点干净
+    void layer.offsetWidth;
+  }
+
+  /* ---------- 交互：跳过 ---------- */
+  function skip(reason) {
+    if (state.finished) return;
+    reveal(reason || 'skip');
+  }
+  skipBtn.addEventListener('click', function (e) { e.stopPropagation(); skip('skip-button'); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') skip('esc');
+    if (e.key === 'r' || e.key === 'R') { play(); }
+  });
+  layer.addEventListener('click', function (e) {
+    if (panel.contains(e.target)) return;
+    skip('click');
+  });
+
+  /* ---------- 演示控制条 ---------- */
+  function label(btn, text) { btn.textContent = text; }
+
+  document.getElementById('btnReplay').addEventListener('click', function () { play(); });
+  document.getElementById('btnMode').addEventListener('click', function () {
+    state.mode = state.mode === 'full' ? 'light' : 'full';
+    label(this, '模式：' + (state.mode === 'full' ? '完整' : '轻量'));
+    this.classList.toggle('on', state.mode === 'full');
+    play();
+  });
+  document.getElementById('btnDelay').addEventListener('click', function () {
+    var steps = [0, 3000, 8000];
+    var i = (steps.indexOf(state.dataDelay) + 1) % steps.length;
+    state.dataDelay = steps[i];
+    label(this, '数据延迟：' + (state.dataDelay ? state.dataDelay / 1000 + 's' : '0s'));
+    this.classList.toggle('on', state.dataDelay > 0);
+    play();
+  });
+  document.getElementById('btnReduced').addEventListener('click', function () {
+    state.reduced = !state.reduced;
+    label(this, '减少动态：' + (state.reduced ? '开' : '关'));
+    this.classList.toggle('on', state.reduced);
+    play();
+  });
+  document.getElementById('btnSound').addEventListener('click', function () {
+    state.sound = !state.sound;
+    label(this, '音效：' + (state.sound ? '开' : '关'));
+    this.classList.toggle('on', state.sound);
+    if (state.sound) tick('confirm');
+  });
+
+  /* ---------- 截图/演示辅助：?snap=1..5 冻结在对应幕；?panel=0 隐藏控制条 ---------- */
+  var snapMatch = /[?&]snap=([1-5])/.exec(location.search);
+  function applySnap(n) {
+    state.finished = true;
+    reset();
+    // 截图要求静态定格：停掉所有过渡，避免抓到中间帧
+    var st = document.createElement('style');
+    st.textContent = '#bootLayer *{transition:none!important}';
+    document.head.appendChild(st);
+    layer.classList.remove('boot-hidden', 'gone', 'out');
+    layer.classList.add('lit');
+    var panelEl = document.getElementById('panel');
+    if (panelEl) panelEl.style.display = 'none';
+    var hudEl = document.getElementById('hud');
+    if (hudEl) hudEl.style.display = 'none';
+    skipBtn.classList.remove('show');
+    function drawWaveStatic() {
+      waveDraw();
+      wave.style.transition = 'none';
+      wave.style.strokeDashoffset = '0';
+    }
+    if (n === '1') {
+      setZh('主机资产中心');
+      setEn('HOST CONFIGURATION CENTER');
+      setProgress(5);
+    } else if (n === '2') {
+      drawWaveStatic();
+      setZh('建立安全会话');
+      setEn('ESTABLISHING SECURE SESSION');
+      setProgress(16);
+    } else if (n === '3') {
+      drawWaveStatic();
+      setZh('角色授权 · HCC · IT');
+      setEn('ROLE GRANTED');
+      setMeta('<b>张三</b><i></i><span>工号 0087</span><i></i><span>HCC · IT</span>');
+      line('identity', true);
+      line('role', true);
+      setProgress(52);
+    } else if (n === '4') {
+      drawWaveStatic();
+      setZh('正在载入资产索引');
+      setEn('LOADING ASSET INDEX');
+      setMeta('<b><span id="countNum">128</span> 台资产</b><i></i><span>96 台在线</span><i></i><span>41 台今日已采</span>');
+      line('identity', true);
+      line('role', true);
+      line('assets', true);
+      setProgress(84);
+    } else if (n === '5') {
+      setZh('欢迎访问，张三');
+      setEn('WELCOME, SESSION ESTABLISHED');
+      lines.style.opacity = '0';
+      glow.classList.add('go');
+      setProgress(100);
+    }
+  }
+  if (snapMatch) {
+    applySnap(snapMatch[1]);
+  } else {
+    if (/[?&]panel=0/.test(location.search)) {
+      var panelCtl = document.getElementById('panel');
+      if (panelCtl) panelCtl.style.display = 'none';
+    }
+    requestAnimationFrame(function () { play(); });
+  }
+
+  // 对外暴露，方便控制台调试：__demo.replay() / __demo.skip()
+  window.__demo = { replay: play, skip: skip, state: state };
+})();
+</script>
+</body>
+</html>

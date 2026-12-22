@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>自动询价系统 · Automatic Inquiry System</title>
+    <style>
+      :root {
+        --boot-bg: #f2f4f8;
+        --boot-surface: #ffffff;
+        --boot-line: #e8ecf3;
+        --boot-skeleton: #e9eef6;
+        --boot-skeleton-strong: #dce3ee;
+        --boot-sidebar: linear-gradient(180deg, #ffffff 0%, #f5f8fd 62%, #eef3fa 100%);
+        --boot-sidebar-line: rgba(32, 53, 87, 0.1);
+      }
+      :root[data-theme='dark'] {
+        --boot-bg: #0d1524;
+        --boot-surface: #151f31;
+        --boot-line: #293449;
+        --boot-skeleton: #202c40;
+        --boot-skeleton-strong: #29374e;
+        --boot-sidebar: linear-gradient(180deg, #060a1b 0%, #0b1433 60%, #060a1b 100%);
+        --boot-sidebar-line: rgba(255, 255, 255, 0.1);
+      }
+      html, body, #root {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        background: var(--boot-bg);
+      }
+      body {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] body {
+        color-scheme: dark;
+      }
+      .ais-boot-shell {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        min-height: 100vh;
+        background: var(--boot-bg);
+      }
+      .ais-boot-sider {
+        width: 236px;
+        flex: none;
+        background: var(--boot-sidebar);
+        padding: 20px 16px;
+      }
+      .ais-boot-brand,
+      .ais-boot-nav-row,
+      .ais-boot-header-line,
+      .ais-boot-card-row,
+      .ais-boot-card-block {
+        background: linear-gradient(90deg, var(--boot-skeleton), var(--boot-skeleton-strong), var(--boot-skeleton));
+        background-size: 200% 100%;
+        animation: ais-boot-shimmer 1.35s ease-in-out infinite;
+      }
+      .ais-boot-brand {
+        width: 152px;
+        height: 34px;
+        margin: 0 0 32px;
+        border-radius: 10px;
+        opacity: 0.22;
+      }
+      .ais-boot-nav {
+        display: grid;
+        gap: 11px;
+      }
+      .ais-boot-nav-row {
+        height: 34px;
+        border-radius: 9px;
+        opacity: 0.13;
+      }
+      .ais-boot-main {
+        min-width: 0;
+        flex: 1;
+        background: var(--boot-bg);
+      }
+      .ais-boot-header {
+        height: 60px;
+        display: flex;
+        align-items: center;
+        padding: 0 22px;
+        background: var(--boot-surface);
+        border-bottom: 1px solid var(--boot-line);
+      }
+      .ais-boot-header-line {
+        width: 180px;
+        height: 18px;
+        border-radius: 6px;
+      }
+      .ais-boot-content {
+        padding: 22px;
+      }
+      .ais-boot-card-row {
+        width: 180px;
+        height: 22px;
+        border-radius: 7px;
+        margin-bottom: 18px;
+      }
+      .ais-boot-card-block {
+        width: 100%;
+        height: 176px;
+        border-radius: 16px;
+      }
+      .ais-boot-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+      @keyframes ais-boot-shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+      @media (max-width: 767px) {
+        .ais-boot-sider {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ais-boot-brand,
+        .ais-boot-nav-row,
+        .ais-boot-header-line,
+        .ais-boot-card-row,
+        .ais-boot-card-block {
+          animation: none;
+        }
+      }
+    </style>
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('ais:theme');
+          const mode = saved === 'light' || saved === 'dark'
+            ? saved
+            : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.dataset.theme = mode;
+          document.documentElement.style.colorScheme = mode;
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <div class="ais-boot-shell" aria-busy="true" aria-label="自动询价系统正在加载">
+        <aside class="ais-boot-sider" aria-hidden="true">
+          <div class="ais-boot-brand"></div>
+          <div class="ais-boot-nav">
+            <div class="ais-boot-nav-row"></div>
+            <div class="ais-boot-nav-row"></div>
+            <div class="ais-boot-nav-row"></div>
+            <div class="ais-boot-nav-row"></div>
+            <div class="ais-boot-nav-row"></div>
+            <div class="ais-boot-nav-row"></div>
+          </div>
+        </aside>
+        <main class="ais-boot-main" aria-hidden="true">
+          <header class="ais-boot-header"><div class="ais-boot-header-line"></div></header>
+          <section class="ais-boot-content">
+            <div class="ais-boot-card-row"></div>
+            <div class="ais-boot-card-block"></div>
+          </section>
+        </main>
+        <span class="ais-boot-sr">正在加载自动询价系统</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

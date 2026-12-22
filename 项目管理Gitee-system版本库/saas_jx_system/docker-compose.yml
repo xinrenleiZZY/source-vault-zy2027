@@ -1,0 +1,320 @@
+# =============================================================
+# 企业应用门户 · Portal
+# 服务编排：
+#   portal-web   Next.js 15 前端    → 宿主机 6680 → 容器 3000
+#   portal-api  FastAPI 后端       → 宿主机 6681 → 容器 8000
+#   portal-db   旧本地 PostgreSQL  → 仅保留用于回滚，正常启动不运行
+#   正式数据库使用外部 PostgreSQL 16（默认 192.168.40.140:5432）
+#
+# 部署：
+#   cp .env.example .env   # 按需修改
+#   docker compose up -d --build
+# 访问：
+#   http://<宿主机IP>:6680
+# 管理员：迁移存量 admin 或使用受控 bootstrap 命令创建；不再自动生成默认口令
+# =============================================================
+
+name: portal
+
+services:
+  # -----------------------------------------------------------
+  # 旧本地 PostgreSQL 16
+  # 切库后仅作为回滚资产保留；正常 compose up 不启动。
+  # 回滚时使用：docker compose --profile legacy-db up -d portal-db
+  # -----------------------------------------------------------
+  portal-db:
+    profiles: ["legacy-db"]
+    image: postgres:16-alpine
+    container_name: portal-db
+    restart: unless-stopped
+    ports:
+      - "${PORTAL_DB_PORT:-6682}:5432"
+    environment:
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set_DB_PASSWORD}
+      POSTGRES_DB: portal
+      TZ: Asia/Shanghai
+    volumes:
+      - portal_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal -d portal"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # -----------------------------------------------------------
+  # Redis：登录限流、权限缓存和短期失效黑名单。仅容器网络暴露。
+  # -----------------------------------------------------------
+  redis:
+    image: redis:alpine
+    container_name: portal-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    volumes:
+      - portal_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # -----------------------------------------------------------
+  # FastAPI 后端
+  # -----------------------------------------------------------
+  portal-api:
+    build:
+      context: ./portal/apps/api
+      dockerfile: Dockerfile
+    container_name: portal-api
+    restart: unless-stopped
+    ports:
+      - "${PORTAL_API_PORT:-6681}:8000"
+    volumes:
+      - portal_static:/app/static
+      - E:/2026ZZY:/data/2026ZZY:ro
+      - ./secrets:/run/secrets:ro
+      - ./config:/app/config:ro
+    environment:
+      TZ: Asia/Shanghai
+      PORTAL_BRAND_CONFIG_DIR: /app/config
+      PORTAL_BRAND_OSS_CONFIG: /app/config/brand-oss.json
+      PORTAL_BRAND_CONFIG: /app/config/brand.json
+      PORTAL_BRAND_OSS_URL: ${PORTAL_BRAND_OSS_URL:-http://192.168.0.193:9600/f/resources/portal/config/brand-oss.json}
+      PORTAL_BRAND_CACHE_SECONDS: ${PORTAL_BRAND_CACHE_SECONDS:-30}
+      PORTAL_BRAND_OSS_TIMEOUT_SECONDS: ${PORTAL_BRAND_OSS_TIMEOUT_SECONDS:-4}
+      PORTAL_API_WORKERS: ${PORTAL_API_WORKERS:-2}
+      # 使用 DOMAIN 变量连接外部库；app/database.py 自动转换为 asyncpg。
+      DATABASE_URL: postgresql://${DB_USER:-portal}:${DB_PASSWORD:?set_DB_PASSWORD}@${DB_HOST:-192.168.40.140}:${DB_PORT:-5432}/${DB_NAME:-portal}
+      REDIS_URL: redis://redis:6379/0
+      ZOSS_API_BASE_URL: ${ZOSS_API_BASE_URL:-http://192.168.0.193:9600}
+      ZOSS_PUBLIC_BASE_URL: ${ZOSS_PUBLIC_BASE_URL:-http://192.168.0.193:9600}
+      ZOSS_BUCKET: ${ZOSS_BUCKET:-resources}
+      ZOSS_ACCESS_KEY: ${ZOSS_ACCESS_KEY:-}
+      ZOSS_SECRET_KEY: ${ZOSS_SECRET_KEY:-}
+      ZOSS_AVATAR_PREFIX: ${ZOSS_AVATAR_PREFIX:-portal/avatars}
+      ZOSS_AGENT_IMAGE_PREFIX: ${ZOSS_AGENT_IMAGE_PREFIX:-portal/agent-images}
+      ZOSS_BRANDING_OBJECT: ${ZOSS_BRANDING_OBJECT:-portal/branding/hzx-01-384.webp}
+      PORTAL_PUBLIC_BASE_URL: ${PORTAL_PUBLIC_BASE_URL:-}
+      PORTAL_HOST: ${PORTAL_HOST:-192.168.40.194}
+      PORTAL_API_PORT: ${PORTAL_API_PORT:-6681}
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_PRIVATE_KEY_PATH: /run/secrets/jwt_private.pem
+      JWT_PUBLIC_KEY_PATH: /run/secrets/jwt_public.pem
+      JWT_NEXT_PRIVATE_KEY_PATH: /run/secrets/jwt_next_private.pem
+      JWT_NEXT_PUBLIC_KEY_PATH: /run/secrets/jwt_next_public.pem
+      JWT_KEY_ID: ${JWT_KEY_ID:-rsa-2026-11}
+      JWT_NEXT_KEY_ID: ${JWT_NEXT_KEY_ID:-rsa-2027-01}
+      JWT_ISSUER: ${JWT_ISSUER:-portal}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-portal}
+      IAM_ACCESS_TTL_SECONDS: ${IAM_ACCESS_TTL_SECONDS:-1800}
+      IAM_REFRESH_TTL_SECONDS: ${IAM_REFRESH_TTL_SECONDS:-604800}
+      IAM_COOKIE_SECURE: ${IAM_COOKIE_SECURE:-false}
+      PORTAL_REQUIRE_HTTPS: ${PORTAL_REQUIRE_HTTPS:-false}
+      IAM_INTERNAL_TOKEN: ${IAM_INTERNAL_TOKEN:-}
+      IAM_PRINCIPAL_CACHE_TTL_SECONDS: ${IAM_PRINCIPAL_CACHE_TTL_SECONDS:-300}
+      FLOW_SERVICE_URL: ${FLOW_SERVICE_URL:-http://portal-v1-flow:8000}
+      SKILL_CENTER_BASE_URL: ${SKILL_CENTER_BASE_URL:-http://192.168.40.34:3002}
+      SKILL_CENTER_API_PREFIX: ${SKILL_CENTER_API_PREFIX:-/skill-v2-backend/api/v2}
+      SKILL_CENTER_TIMEOUT: ${SKILL_CENTER_TIMEOUT:-20}
+      PORTAL_INTERNAL_BASE_URL: ${PORTAL_INTERNAL_BASE_URL:-http://127.0.0.1:8000}
+      SKILL_ALERT_ENABLED: ${SKILL_ALERT_ENABLED:-true}
+      SKILL_ALERT_POLL_SECONDS: ${SKILL_ALERT_POLL_SECONDS:-60}
+      SKILL_ALERT_MAX_AGE_HOURS: ${SKILL_ALERT_MAX_AGE_HOURS:-24}
+      VM_SESSION_CLEANUP_SECONDS: ${VM_SESSION_CLEANUP_SECONDS:-60}
+      BOT_PORTAL_USERNAME: ${BOT_PORTAL_USERNAME:-xiaohui-bot}
+      BOT_PORTAL_PASSWORD: ${BOT_PORTAL_PASSWORD:-}
+      BOT_PORTAL_TENANT_ID: ${BOT_PORTAL_TENANT_ID:-}
+      BOT_PORTAL_TENANT_CODE: ${BOT_PORTAL_TENANT_CODE:-}
+      ALLOW_SELF_REGISTRATION: ${ALLOW_SELF_REGISTRATION:-true}
+      PASSWORD_MIN_LENGTH: ${PASSWORD_MIN_LENGTH:-8}
+      PASSWORD_MAX_LENGTH: ${PASSWORD_MAX_LENGTH:-24}
+      AUTH_LEGACY_HS256_ENABLED: ${AUTH_LEGACY_HS256_ENABLED:-false}
+      SSO_ALLOWED_ORIGINS: ${SSO_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      SSO_ALLOW_REGISTERED_APPS: ${SSO_ALLOW_REGISTERED_APPS:-true}
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:6680,http://127.0.0.1:6680}
+      VM_PASSWORD_ENCRYPTION_KEY: ${VM_PASSWORD_ENCRYPTION_KEY:-}
+      VM_AES_GCM_KEY: ${VM_AES_GCM_KEY:-}
+      VM_CREDENTIAL_KEY_VERSION: ${VM_CREDENTIAL_KEY_VERSION:-v1}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-480}
+      # DeepSeek LLM 配置（用于小汇智能搜索的 LLM 增强问答）
+      LLM_API_BASE: ${LLM_API_BASE:-https://api.deepseek.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
+      # 回答生成 / 意图判定超时（秒），留空用代码内默认值
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-60}
+      LLM_ROUTE_TIMEOUT: ${LLM_ROUTE_TIMEOUT:-20}
+      # 多轮上下文轮数 / 命中可信度阈值
+      LLM_HISTORY_MAX_TURNS: ${LLM_HISTORY_MAX_TURNS:-3}
+      SEARCH_STRONG_SCORE: ${SEARCH_STRONG_SCORE:-2}
+      # 系统监控只读 API（图片上传 / 物流追踪）
+      IMAGE_MONITOR_API_BASE: ${IMAGE_MONITOR_API_BASE:-http://192.168.40.34:7701}
+      LOGISTICS_API_BASE: ${LOGISTICS_API_BASE:-http://192.168.40.34:7650}
+      LOGISTICS_API_TOKEN: ${LOGISTICS_API_TOKEN:-}
+      MONITOR_API_TIMEOUT: ${MONITOR_API_TIMEOUT:-15}
+      # 领星API服务站直连（原生 CNY / 按月）
+      LX_PROXY_BASE: ${LX_PROXY_BASE:-http://host.docker.internal:7788}
+      LX_PROXY_USER_ID: ${LX_PROXY_USER_ID:-xiaohui}
+      LX_PROXY_PASSWORD: ${LX_PROXY_PASSWORD:-}
+      LX_PROXY_ACCOUNT: ${LX_PROXY_ACCOUNT:-xiazhanggui}
+      LX_PROXY_TIMEOUT: ${LX_PROXY_TIMEOUT:-60}
+      LX_PROXY_CACHE_TTL: ${LX_PROXY_CACHE_TTL:-120}
+      LX_PROXY_CONCURRENCY: ${LX_PROXY_CONCURRENCY:-4}
+      LX_PROFIT_BATCH_SIZE: ${LX_PROFIT_BATCH_SIZE:-20}
+      # 经营利润分析接口（yy021）：令牌为空则小汇跳过该工具
+      ANALYSIS_API_BASE: ${ANALYSIS_API_BASE:-http://192.168.40.34:9100}
+      YY021_AUTH_MODE: ${YY021_AUTH_MODE:-gateway}
+      ANALYSIS_API_TOKEN: ${ANALYSIS_API_TOKEN:-}
+      ANALYSIS_API_TIMEOUT: ${ANALYSIS_API_TIMEOUT:-60}
+      ANALYSIS_CACHE_TTL: ${ANALYSIS_CACHE_TTL:-120}
+      ANALYSIS_MAX_ASINS: ${ANALYSIS_MAX_ASINS:-100}
+      API_AUTH_TOKEN: ${API_AUTH_TOKEN:-}
+      # 小汇机器人主动提醒与飞书 OAuth 绑定
+      FEISHU_APP_ID: ${FEISHU_APP_ID:-}
+      FEISHU_APP_SECRET: ${FEISHU_APP_SECRET:-}
+      FEISHU_OAUTH_ENABLED: ${FEISHU_OAUTH_ENABLED:-false}
+      FEISHU_REDIRECT_URI: ${FEISHU_REDIRECT_URI:-}
+      FEISHU_KNOWLEDGE_SOURCES_FILE: /run/secrets/feishu-knowledge-sources.json
+      # 忘记密码：邮箱验证码（SMTP）、飞书验证码与验证码安全参数
+      SMTP_HOST: ${SMTP_HOST:-smtp.qq.com}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-}
+      SMTP_USE_SSL: ${SMTP_USE_SSL:-true}
+      FORGOT_PASSWORD_SECRET: ${FORGOT_PASSWORD_SECRET:-}
+      FORGOT_PASSWORD_CODE_TTL_SECONDS: ${FORGOT_PASSWORD_CODE_TTL_SECONDS:-600}
+      FORGOT_PASSWORD_RESEND_SECONDS: ${FORGOT_PASSWORD_RESEND_SECONDS:-60}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # -----------------------------------------------------------
+  # Next.js 前端
+  #   注意：NEXT_PUBLIC_* 在 build 时内联进 JS bundle，
+  #        必须通过 build args 传入（因为客户端浏览器要访问 API）
+  # -----------------------------------------------------------
+  portal-web:
+    build:
+      context: ./portal/apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_HOST: ${PORTAL_HOST:-192.168.0.193}
+        NEXT_PUBLIC_API_PORT: ${PORTAL_API_PORT:-6681}
+        # 空字符串让浏览器统一请求当前源站 /api，由 Nginx 反向代理到 portal-api
+        NEXT_PUBLIC_API_BASE_URL: ""
+    container_name: portal-web
+    restart: unless-stopped
+    ports:
+      # 仅允许宿主机 Nginx 通过回环地址访问，防止局域网绕过 Nginx 直连。
+      - "127.0.0.1:${PORTAL_WEB_CONTAINER_PORT:-16680}:3000"
+    environment:
+      TZ: Asia/Shanghai
+      # 服务端渲染时 API 直连内网 service 名
+      API_BASE_URL: http://portal-api:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+      PORTAL_BRAND_CONFIG_DIR: /app/config
+      PORTAL_BRAND_OSS_CONFIG: /app/config/brand-oss.json
+      PORTAL_BRAND_CONFIG: /app/config/brand.json
+      PORTAL_BRAND_OSS_URL: ${PORTAL_BRAND_OSS_URL:-http://192.168.0.193:9600/f/resources/portal/config/brand-oss.json}
+      PORTAL_BRAND_CACHE_SECONDS: ${PORTAL_BRAND_CACHE_SECONDS:-30}
+    volumes:
+      - ./config:/app/config:ro
+    depends_on:
+      portal-api:
+        condition: service_healthy
+
+  # -----------------------------------------------------------
+  # 小汇助手 · 飞书机器人网关
+  #   通过 lark-oapi WebSocket 长连接接收消息（无需公网回调地址），
+  #   内部调用 portal-api 的流式问答接口，复用检索/DeepSeek/经营分析。
+  # -----------------------------------------------------------
+  xiaohui-bot:
+    build:
+      context: ./portal/apps/bot
+      dockerfile: Dockerfile
+    container_name: xiaohui-bot
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      FEISHU_APP_ID: ${FEISHU_APP_ID:-}
+      FEISHU_APP_SECRET: ${FEISHU_APP_SECRET:-}
+      # 容器内直连后端服务，不经过宿主机端口
+      PORTAL_API_BASE: http://portal-api:8000
+      # 卡片按钮"在门户中打开"用的浏览器地址
+      PORTAL_PUBLIC_BASE: ${PORTAL_PUBLIC_BASE:-http://192.168.40.194:6680}
+      # 门户服务账号（搜索只读使用，角色决定能看到哪些应用/虚拟机）
+      PORTAL_USERNAME: ${BOT_PORTAL_USERNAME:-xiaohui-bot}
+      PORTAL_PASSWORD: ${BOT_PORTAL_PASSWORD:-}
+      # 服务账号属于多个租户时可选：留空自动使用默认租户
+      PORTAL_TENANT_ID: ${BOT_PORTAL_TENANT_ID:-}
+      PORTAL_TENANT_CODE: ${BOT_PORTAL_TENANT_CODE:-}
+      PORTAL_AGENT_ENABLED: ${PORTAL_AGENT_ENABLED:-true}
+      # 飞书群卡片身份采集（P0：与机器人共用同一条 WebSocket）
+      FEISHU_IDENTITY_STORE: /data/feishu_identities.json
+      FEISHU_IDENTITY_ALLOWED_CHAT_IDS: ${FEISHU_IDENTITY_ALLOWED_CHAT_IDS:-}
+      FEISHU_IDENTITY_CAMPAIGN_ID: ${FEISHU_IDENTITY_CAMPAIGN_ID:-attendance_identity_20261127}
+      FEISHU_IDENTITY_API_TOKEN: ${FEISHU_IDENTITY_API_TOKEN:-}
+      FEISHU_IDENTITY_ADMIN_PASSWORD_HASH: ${FEISHU_IDENTITY_ADMIN_PASSWORD_HASH:-}
+      FEISHU_CREDENTIALS_API_URL: ${FEISHU_CREDENTIALS_API_URL:-http://portal-api:8000/api/knowledge/feishu/credentials}
+      FEISHU_CREDENTIALS_API_TOKEN: ${API_AUTH_TOKEN:-}
+      FEISHU_IDENTITY_DEFAULT_BOT_NAME: ${FEISHU_IDENTITY_DEFAULT_BOT_NAME:-小汇助手(新)}
+      FEISHU_IDENTITY_ACTIVE_BOTS: ${FEISHU_IDENTITY_ACTIVE_BOTS:-}
+      FEISHU_IDENTITY_EXTERNAL_LISTENER_APP_IDS: ${FEISHU_IDENTITY_EXTERNAL_LISTENER_APP_IDS:-}
+      # 群聊白名单（逗号分隔，空=不限）；群聊默认必须 @机器人
+      BOT_ALLOWED_CHAT_IDS: ${BOT_ALLOWED_CHAT_IDS:-}
+      BOT_REQUIRE_MENTION: ${BOT_REQUIRE_MENTION:-true}
+      BOT_MENTION_NAMES: ${BOT_MENTION_NAMES:-小汇助手,小汇}
+      BOT_HISTORY_TURNS: ${BOT_HISTORY_TURNS:-3}
+      LOG_LEVEL: ${BOT_LOG_LEVEL:-INFO}
+    depends_on:
+      portal-api:
+        condition: service_healthy
+    volumes:
+      - xiaohui_identity_data:/data
+
+  feishu-identity-api:
+    build:
+      context: ./portal/apps/bot
+      dockerfile: Dockerfile
+    container_name: feishu-identity-api
+    restart: unless-stopped
+    command: ["python", "-m", "feishu_identity.api_server"]
+    environment:
+      TZ: Asia/Shanghai
+      FEISHU_APP_ID: ${FEISHU_APP_ID:-}
+      FEISHU_APP_SECRET: ${FEISHU_APP_SECRET:-}
+      FEISHU_IDENTITY_STORE: /data/feishu_identities.json
+      FEISHU_IDENTITY_ALLOWED_CHAT_IDS: ${FEISHU_IDENTITY_ALLOWED_CHAT_IDS:-}
+      FEISHU_IDENTITY_CAMPAIGN_ID: ${FEISHU_IDENTITY_CAMPAIGN_ID:-attendance_identity_20261127}
+      FEISHU_IDENTITY_API_TOKEN: ${FEISHU_IDENTITY_API_TOKEN:-}
+      FEISHU_IDENTITY_ADMIN_PASSWORD_HASH: ${FEISHU_IDENTITY_ADMIN_PASSWORD_HASH:-}
+      FEISHU_CREDENTIALS_API_URL: ${FEISHU_CREDENTIALS_API_URL:-http://portal-api:8000/api/knowledge/feishu/credentials}
+      FEISHU_CREDENTIALS_API_TOKEN: ${API_AUTH_TOKEN:-}
+      FEISHU_IDENTITY_DEFAULT_BOT_NAME: ${FEISHU_IDENTITY_DEFAULT_BOT_NAME:-小汇助手(新)}
+      FEISHU_IDENTITY_EXTERNAL_LISTENER_APP_IDS: ${FEISHU_IDENTITY_EXTERNAL_LISTENER_APP_IDS:-}
+      FEISHU_IDENTITY_API_PORT: 8088
+      LOG_LEVEL: ${BOT_LOG_LEVEL:-INFO}
+    ports:
+      - "0.0.0.0:${FEISHU_IDENTITY_API_CONTAINER_PORT:-16692}:8088"
+    volumes:
+      - xiaohui_identity_data:/data
+
+# =============================================================
+# 持久化卷
+# =============================================================
+volumes:
+  portal_pgdata:
+    name: portal_pgdata
+  portal_static:
+    name: portal_static
+  portal_redis:
+    name: portal_redis
+  xiaohui_identity_data:
+    name: xiaohui_identity_data

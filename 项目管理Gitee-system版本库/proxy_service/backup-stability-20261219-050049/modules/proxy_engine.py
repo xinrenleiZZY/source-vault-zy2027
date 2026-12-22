@@ -1,0 +1,507 @@
+# -*- coding: utf-8 -*-
+"""
+核心代理引擎 — 领星 Web API 请求转发
+
+职责：
+  1. 按用户动态构建 headers（auth-token / x-ak-company-id / x-ak-uid 全部从 Redis 注入）
+  2. 请求转发（POST/GET），超时/异常处理
+  3. token 过期（code=8003）时自动通过浏览器刷新并重试一次
+  4. 自动翻页（offset/length、page/pageSize 两种模式）
+  5. 统一响应解析（兼容 showOnline / product/lists / getRelationTagList 等多种返回结构）
+
+多用户隔离：
+  - 每个请求只使用当前用户自己的 token 与身份信息，用户间数据天然隔离
+  - token 缺失/过期均按用户维度处理
+"""
+import logging
+import threading
+import time
+
+import requests
+
+from . import config, token_manager, quota_manager, log_manager
+
+logger = logging.getLogger(__name__)
+
+
+class TaskCancelled(RuntimeError):
+    """Raised when a task owner explicitly requests termination."""
+
+
+def _check_cancel(cancel_event):
+    if cancel_event is not None and cancel_event.is_set():
+        raise TaskCancelled("task_cancelled: 任务已被主动终止")
+
+
+def _wait_or_cancel(cancel_event, seconds):
+    if cancel_event is not None:
+        if cancel_event.wait(seconds):
+            raise TaskCancelled("task_cancelled: 任务已被主动终止")
+    else:
+        time.sleep(seconds)
+
+
+def _progress(callback, message, level="info"):
+    if callback is None:
+        return
+    try:
+        callback(message, level)
+    except Exception:
+        logger.debug("任务进度回调失败", exc_info=True)
+
+
+# 领星 Web API 鉴权失败错误码（8003=鉴权失败；-999=登录已过期 / auth-token 格式不正确或已过期）
+TOKEN_EXPIRED_CODES = ("8003", "-999")
+TOKEN_EXPIRED_HINTS = ("鉴权", "token", "登录过期", "登录已过期", "已过期", "未登录")
+
+# 登录态刷新合并：同一账号/用户并发遇到登录态失效时只重新登录一次，
+# 其余请求复用新 token 重试，避免「各自重登 -> 互相顶号 -> 8003 刷屏」。
+_refresh_locks = {}
+_refresh_locks_guard = threading.Lock()
+_last_refresh_at = {}
+
+
+def _get_refresh_lock(key: str) -> threading.Lock:
+    with _refresh_locks_guard:
+        lock = _refresh_locks.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _refresh_locks[key] = lock
+        return lock
+
+# 常见数据列表字段 / 总数字段（兼容不同接口的返回结构）
+LIST_KEYS = ("list", "rows", "records", "items", "dataList", "listData")
+TOTAL_KEYS = ("total", "totalCount", "total_count", "count", "pageTotal", "page_total")
+
+DEFAULT_HEADERS_EXTRA = {
+    "accept": "application/json, text/plain, */*",
+}
+
+
+# ═══════════════════════ 响应解析（兼容多种返回结构） ═══════════════════════
+
+def _pick_total(obj: dict):
+    """从响应 dict 中提取总数（多个候选字段，取第一个非空）"""
+    if not isinstance(obj, dict):
+        return None
+    for key in TOTAL_KEYS:
+        val = obj.get(key)
+        if val is not None:
+            return val
+    return None
+
+
+def _find_list(obj: dict) -> tuple:
+    """从响应 dict 中找数据列表，返回 (list, total)"""
+    if not isinstance(obj, dict):
+        return None, None
+    for key in LIST_KEYS:
+        val = obj.get(key)
+        if isinstance(val, list):
+            return val, _pick_total(obj)
+    return None, None
+
+
+def parse_lx_response(resp_json: dict) -> tuple:
+    """统一解析领星响应。
+
+    Returns:
+        (success, data, total, message)
+        - success: 是否业务成功（code==1）
+        - data: 提取出的有效数据（list 或 dict）
+        - total: 总数（若响应包含）；否则 None
+        - message: 原始 msg / 错误描述
+    """
+    if not isinstance(resp_json, dict):
+        return False, None, None, f"响应非 JSON 对象: {str(resp_json)[:200]}"
+
+    code = resp_json.get("code")
+    msg = resp_json.get("msg", "")
+    if code != 1:
+        return False, None, None, msg or f"API error: code={code}"
+
+    raw = resp_json.get("data", resp_json)  # 部分接口数据字段在顶层（如 product/lists）
+
+    # 情况1: data 为 dict 且含 list（分页接口）
+    if isinstance(raw, dict):
+        lst, total = _find_list(raw)
+        if lst is not None:
+            return True, lst, total, msg
+        # 情况2: data 内嵌 data
+        inner = raw.get("data")
+        if isinstance(inner, dict):
+            lst, inner_total = _find_list(inner)
+            if lst is not None:
+                return True, lst, inner_total if inner_total is not None else total, msg
+        # 情况2b: data 内嵌 data 为纯 list（listing-publish-api 等结构: {total, data:[...]}）
+        if isinstance(inner, list):
+            return True, inner, _pick_total(raw), msg
+        # 情况3: data 为普通 dict（单对象）
+        return True, raw, None, msg
+    # 情况4: data 为 list
+    if isinstance(raw, list):
+        return True, raw, len(raw), msg
+    # 情况5: 标量
+    return True, raw, None, msg
+
+
+# ═══════════════════════ 分页模式检测 ═══════════════════════
+
+def detect_pagination(body: dict) -> tuple:
+    """检测分页模式，返回 (mode, offset_key, size_key, page_key)；无分页返回 (None,)*4"""
+    body = body or {}
+    if "offset" in body and "length" in body:
+        return "offset_length", "offset", "length", None
+    if "page" in body:
+        for size_key in ("pageSize", "page_size", "size"):
+            if size_key in body:
+                return "page", "page", size_key, "page"
+    if "page_num" in body:
+        for size_key in ("pageSize", "page_size", "size"):
+            if size_key in body:
+                return "page", "page_num", size_key, "page_num"
+    if "current_page" in body:
+        for size_key in ("pageSize", "page_size", "size"):
+            if size_key in body:
+                return "page", "current_page", size_key, "current_page"
+    return None, None, None, None
+
+
+# ═══════════════════════ 单次请求 ═══════════════════════
+
+def _do_call(user_id: str, url: str, body: dict, method: str = "POST",
+             timeout: int = None, allow_refresh: bool = True, account: str = "",
+             cancel_event=None, progress=None) -> dict:
+    """执行一次领星 Web API 请求（8003 时自动刷新 token 重试一次）。
+
+    account 非空时按「领星账号」直连（用全局账号库登录态，不依赖用户绑定）；
+    否则用用户的当前账号登录态。
+    """
+    _check_cancel(cancel_event)
+    if account:
+        try:
+            headers = token_manager.get_account_headers(account)
+        except ValueError as e:
+            raise RuntimeError(str(e))
+    else:
+        headers = token_manager.get_user_headers(user_id)
+    headers.update(DEFAULT_HEADERS_EXTRA)
+    _progress(progress, f"使用{'账号 ' + account if account else '用户 ' + user_id}登录态发起请求")
+    if not token_manager.is_valid_token(headers.get("auth-token")):
+        raise RuntimeError(
+            "lingxing_login_expired: 领星登录态无效或已过期（浏览器会话已失效），"
+            "请重新调用 /api/auth/login 登录该账号")
+
+    def _request_once(hdrs: dict):
+        """执行一次 HTTP 请求并返回响应"""
+        _check_cancel(cancel_event)
+        if method.upper() == "GET":
+            return requests.get(url, headers=hdrs, params=body, timeout=timeout or config.REQUEST_TIMEOUT)
+        return requests.post(url, headers=hdrs, json=body, timeout=timeout or config.REQUEST_TIMEOUT)
+
+    def _request_with_retry(hdrs: dict, stage: str = "") -> dict:
+        """网络层异常（SSL/超时/连接断开等偶发问题）自动重试，业务错误不重试"""
+        last_exc = None
+        for attempt in range(1, config.MAX_NETWORK_RETRIES + 1):
+            _check_cancel(cancel_event)
+            try:
+                _progress(progress, f"网络请求第 {attempt}/{config.MAX_NETWORK_RETRIES} 次")
+                resp = _request_once(hdrs)
+                _check_cancel(cancel_event)
+                resp.raise_for_status()
+                return resp.json()
+            except requests.RequestException as e:
+                last_exc = e
+                if attempt < config.MAX_NETWORK_RETRIES:
+                    _progress(progress, f"网络异常，{config.NETWORK_RETRY_DELAY}s 后重试: {e}", "warning")
+                    logger.warning(f"{stage}{'账号 ' + account if account else '用户 ' + user_id} "
+                                   f"网络异常(第{attempt}/{config.MAX_NETWORK_RETRIES}次): {e}，"
+                                   f"{config.NETWORK_RETRY_DELAY}s 后重试")
+                    _wait_or_cancel(cancel_event, config.NETWORK_RETRY_DELAY)
+        if isinstance(last_exc, requests.HTTPError):
+            raise RuntimeError(f"HTTP请求失败: {last_exc}")
+        raise RuntimeError(f"网络请求异常: {last_exc}")
+
+    data = _request_with_retry(headers)
+    _check_cancel(cancel_event)
+
+    # 鉴权失败 → 自动刷新 token 重试一次
+    code = str(data.get("code", ""))
+    msg = str(data.get("msg", ""))
+    expired = code in TOKEN_EXPIRED_CODES or any(h in msg for h in TOKEN_EXPIRED_HINTS)
+    if expired and allow_refresh:
+        label = f"账号 {account}" if account else f"用户 {user_id}"
+        key = f"acct:{account}" if account else f"user:{user_id}"
+        with _get_refresh_lock(key):
+            _check_cancel(cancel_event)
+            since = time.time() - _last_refresh_at.get(key, 0)
+            if since < config.REFRESH_COALESCE_WINDOW:
+                # 窗口内已有请求完成重新登录：直接复用新登录态重试，避免重复重登互相顶号
+                logger.info(f"{label} 检测到 token 过期(code={code})，"
+                            f"{since:.1f}s 前已刷新登录态，复用新 token 重试")
+                headers = (token_manager.get_account_headers(account) if account
+                           else token_manager.get_user_headers(user_id))
+                headers.update(DEFAULT_HEADERS_EXTRA)
+                return _request_with_retry(headers, stage="复用刷新后")
+            logger.info(f"{label} 检测到 token 过期(code={code})，自动刷新并重试...")
+            _progress(progress, f"检测到 Token 过期(code={code})，开始恢复登录态", "warning")
+            from . import browser_auth
+            _check_cancel(cancel_event)
+            if account:
+                refreshed = browser_auth.capture_account_token(account)  # 打开账号浏览器 cookie 重捕
+                headers = token_manager.get_account_headers(account)
+            else:
+                refreshed = browser_auth.refresh_token(user_id)
+                headers = token_manager.get_user_headers(user_id)
+            headers.update(DEFAULT_HEADERS_EXTRA)
+            if refreshed:
+                _last_refresh_at[key] = time.time()
+                _check_cancel(cancel_event)
+                _progress(progress, "登录态恢复成功，重试原请求")
+                return _request_with_retry(headers, stage="刷新后")
+            raise RuntimeError("token_expired: 领星Token过期且自动刷新失败，请重新登录")
+
+    return data
+
+
+# ═══════════════════════ 对外调用入口 ═══════════════════════
+
+def call_api(user_id: str, url: str, body: dict, auto_pagination: bool = False,
+             method: str = "POST", account: str = "", cancel_event=None,
+             progress=None) -> dict:
+    """代理调用入口。
+
+    account 非空时按「领星账号」直连（用全局账号库登录态，不依赖用户绑定/切换）。
+
+    Returns:
+        {success, data, total, message} 统一格式
+        auto_pagination 时额外返回 pages
+    """
+    start = time.time()
+    ok, quota_error = quota_manager.check_and_record(user_id)
+    if not ok:
+        log_manager.record_log(user_id, url, False, time.time() - start, error=quota_error)
+        return {"success": False, "error": "quota_exceeded", "message": quota_error,
+                "duration": round(time.time() - start, 3)}
+
+    try:
+        _check_cancel(cancel_event)
+        if auto_pagination:
+            result = _call_with_pagination(
+                user_id, url, body, method, account=account,
+                cancel_event=cancel_event, progress=progress,
+            )
+        else:
+            resp_json = _do_call(
+                user_id, url, body, method, account=account,
+                cancel_event=cancel_event, progress=progress,
+            )
+            success, data, total, message = parse_lx_response(resp_json)
+            result = {
+                "success": success,
+                "data": data,
+                "message": message or "success",
+            }
+            if total is not None:
+                result["total"] = total
+            if not success:
+                result["error"] = "api_error"
+
+        # 数据入库（按领星账号建表，表名带账号后缀）
+        if result.get("success"):
+            from . import data_store
+            data_store.save_data(
+                user_id, url, body,
+                data=result.get("data"),
+                total=result.get("total"),
+                status="success",
+                extra={"auto_pagination": auto_pagination, "pages": result.get("pages")},
+            )
+
+        result["duration"] = round(time.time() - start, 3)
+        log_manager.record_log(user_id, url, result.get("success", False),
+                               time.time() - start,
+                               error="" if result.get("success") else result.get("message", ""))
+        return result
+    except TaskCancelled as e:
+        log_manager.record_log(user_id, url, False, time.time() - start, error=str(e))
+        return {"success": False, "error": "task_cancelled", "message": str(e)}
+    except RuntimeError as e:
+        err = str(e)
+        log_manager.record_log(user_id, url, False, time.time() - start, error=err)
+        return {"success": False, "error": _classify_error(err), "message": err,
+                "duration": round(time.time() - start, 3)}
+
+
+def trial_call(user_id: str, url: str, body: dict, method: str = "POST",
+               account: str = "") -> dict:
+    """试调：解析结果入库前的验证调用。
+
+    与 call_api 的区别：不占配额、不记日志、不入库，只验证接口与参数是否可用。
+    """
+    try:
+        resp_json = _do_call(user_id, url, body, method, account=account)
+        success, data, total, message = parse_lx_response(resp_json)
+        result = {
+            "success": success,
+            "data": data,
+            "message": message or "success",
+        }
+        if total is not None:
+            result["total"] = total
+        if not success:
+            result["error"] = "api_error"
+        return result
+    except RuntimeError as e:
+        err = str(e)
+        return {"success": False, "error": _classify_error(err), "message": err}
+
+
+def mcp_call(user_id: str, lib_api: dict, arguments: dict = None, account: str = "",
+             cancel_event=None, progress=None) -> dict:
+    """调用接口库中的 MCP 工具（JSON-RPC / streamable-http）。
+
+    lib_api 需包含 kind="mcp"、url=MCP服务器地址、meta={tool, auth_header, auth_value}。
+    account 对 MCP 无效（MCP 使用自身的鉴权 Header），仅用于接口签名一致性。
+    """
+    start = time.time()
+    url = lib_api.get("url", "")
+    meta = lib_api.get("meta") or {}
+    tool = meta.get("tool") or ""
+    log_key = f"mcp://{url}#{tool}"
+
+    ok, quota_error = quota_manager.check_and_record(user_id)
+    if not ok:
+        log_manager.record_log(user_id, log_key, False, time.time() - start, error=quota_error)
+        return {"success": False, "error": "quota_exceeded", "message": quota_error}
+
+    if not url or not tool:
+        log_manager.record_log(user_id, log_key, False, time.time() - start, error="MCP 接口缺少 server/tool")
+        return {"success": False, "error": "invalid_params",
+                "message": "MCP 接口缺少 server/tool（请检查接口库 meta 配置）"}
+
+    try:
+        _check_cancel(cancel_event)
+        _progress(progress, f"调用 MCP 工具 {tool}")
+        from . import mcp_client
+        auth_args = {
+            "auth_header": meta.get("auth_header") or "",
+            "auth_value": meta.get("auth_value") or "",
+        }
+        # 领星 MCP 是网关式服务：真实调用必须走 action {toolId, params}
+        # （help/search/action/approval_status 四个网关工具）。
+        # SIF 等直连 MCP 仍然直接调用工具名。
+        if meta.get("server_kind") == "lingxing":
+            out = mcp_client.mcp_call(
+                url,
+                "action",
+                {"toolId": tool, "params": arguments or {}},
+                **auth_args,
+            )
+        else:
+            out = mcp_client.mcp_call(url, tool, arguments or {}, **auth_args)
+        _check_cancel(cancel_event)
+        data = out.get("data")
+        result = {"success": True, "data": data, "message": "success", "mcp": True}
+        if isinstance(data, list):
+            result["total"] = len(data)
+
+        from . import data_store
+        data_store.save_data(
+            user_id, log_key, arguments or {},
+            data=result.get("data"),
+            total=result.get("total"),
+            status="success",
+            extra={"kind": "mcp", "tool": tool},
+        )
+        log_manager.record_log(user_id, log_key, True, time.time() - start)
+        return result
+    except TaskCancelled as e:
+        log_manager.record_log(user_id, log_key, False, time.time() - start, error=str(e))
+        return {"success": False, "error": "task_cancelled", "message": str(e)}
+    except RuntimeError as e:
+        err = str(e)
+        log_manager.record_log(user_id, log_key, False, time.time() - start, error=err)
+        return {"success": False, "error": "mcp_error", "message": err}
+    except Exception as e:
+        err = str(e)
+        log_manager.record_log(user_id, log_key, False, time.time() - start, error=err)
+        return {"success": False, "error": "internal_error", "message": err}
+
+
+def _call_with_pagination(user_id: str, url: str, body: dict, method: str = "POST",
+                          account: str = "", cancel_event=None, progress=None) -> dict:
+    """自动翻页获取全量数据（防死循环：最大页数限制 + 空页/末页检测）"""
+    body = dict(body or {})
+    mode, off_key, size_key, page_key = detect_pagination(body)
+    if not mode:
+        # 无分页参数但要求自动翻页 → 退化为单次调用
+        resp_json = _do_call(
+            user_id, url, body, method, account=account,
+            cancel_event=cancel_event, progress=progress,
+        )
+        success, data, total, message = parse_lx_response(resp_json)
+        result = {"success": success, "data": data, "message": message or "success", "pages": 1}
+        if total is not None:
+            result["total"] = total
+        return result
+
+    page_size = body.get(size_key, config.DEFAULT_PAGE_SIZE) or config.DEFAULT_PAGE_SIZE
+    all_items = []
+    total_known = None
+    pages = 0
+    max_pages = config.MAX_AUTO_PAGINATION_PAGES
+
+    while pages < max_pages:
+        _check_cancel(cancel_event)
+        _progress(progress, f"正在获取自动分页第 {pages + 1} 页")
+        resp_json = _do_call(
+            user_id, url, body, method, account=account,
+            cancel_event=cancel_event, progress=progress,
+        )
+        success, items, total, message = parse_lx_response(resp_json)
+        if not success:
+            return {"success": False, "error": "api_error", "data": all_items,
+                    "message": message, "pages": pages}
+
+        if total_known is None:
+            total_known = total
+        if not items:
+            break
+
+        all_items.extend(items)
+        pages += 1
+
+        # 优先用服务端 total 判断是否收集完（服务端可能截断每页条数，不能只看返回条数）
+        if total_known is not None and len(all_items) >= total_known:
+            break
+        # 兜底：无 total 时，返回条数小于请求页大小才视为末页（防死循环）
+        if total_known is None and len(items) < page_size:
+            break
+
+        # 翻页
+        if mode == "offset_length":
+            body[off_key] = (body.get(off_key, 0) or 0) + len(items)
+        else:  # page 模式（page / page_num / current_page）
+            body[page_key] = (body.get(page_key, 1) or 1) + 1
+        _wait_or_cancel(cancel_event, config.AUTO_PAGINATION_INTERVAL)
+
+    return {
+        "success": True,
+        "data": all_items,
+        "total": len(all_items),
+        "pages": pages,
+        "message": f"成功获取 {len(all_items)} 条数据",
+    }
+
+
+def _classify_error(err: str) -> str:
+    if "no_lingxing_token" in err:
+        return "no_lingxing_token"
+    if "token_expired" in err:
+        return "token_expired"
+    if "quota" in err:
+        return "quota_exceeded"
+    if "HTTP" in err or "网络" in err:
+        return "request_failed"
+    return "api_error"

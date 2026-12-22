@@ -1,0 +1,54 @@
+{
+  "schema": "lingxing-mfa-migration-v1",
+  "exported_at": "2026-11-04T23:37:28-03:00",
+  "accounts": {
+    "temu-yy-LX": {
+      "secret": "XJJFIEE3ORTEJ7M7AIFIN3AKPCCGKM2M",
+      "algorithm": "SHA1"
+    },
+    "temu-ydcs01": {
+      "secret": "XP6Y7UMGU6LJ33ZINL5TXDKHYZ6QVKLB",
+      "algorithm": "SHA1"
+    },
+    "xiazhanggui-3": {
+      "secret": "W62ANEWKDZU2OUQBWPPZ5TYXTQY2R6QO",
+      "algorithm": "SHA1"
+    },
+    "xiazhanggui-6": {
+      "secret": "JLWJQNBST5CKCRMAZD4IUYYMIIODI3LC",
+      "algorithm": "SHA1"
+    },
+    "temu-ydcs02": {
+      "secret": "FPHNVEZEKQVEEAFHUODWQFBSL7M72EGV",
+      "algorithm": "SHA1"
+    },
+    "xiazhanggui-4": {
+      "secret": "GBN5S2FVCCFL22O663SXUEIARCTQRA4Z",
+      "algorithm": "SHA1"
+    },
+    "amazon-cg-LX": {
+      "secret": "D4VIMUH36DR2FV6ZC7KLSBLR44EZR7KQ",
+      "algorithm": "SHA1"
+    },
+    "xiazhanggui5": {
+      "secret": "E42ROF74XETEFNGMPCDFLR7LDSIJ3V6U",
+      "algorithm": "SHA1"
+    },
+    "xiazhanggui-2": {
+      "secret": "4YYZO56VLSCHCF54KX3FBSKDJ6QWXCGL",
+      "algorithm": "SHA1"
+    },
+    "001xiazhanggui": {
+      "secret": "CUQ23LPYVHO5NLVS3XSN2QO5GGYNXOAF",
+      "algorithm": "SHA1"
+    },
+    "temu-fblj": {
+      "secret": "EAHDRTWC2AJORU3B2BLZFP5DGNXZNMVI",
+      "algorithm": "SHA1"
+    },
+    "xiazhanggui-1": {
+      "secret": "TGPJ6SDXBMJCH3UPHXMYOBY5EAJMGGW3",
+      "algorithm": "SHA1"
+    }
+  }
+}

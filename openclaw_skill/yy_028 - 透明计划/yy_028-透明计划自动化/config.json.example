@@ -1,0 +1,41 @@
+{
+  "lingxing": {
+    "app_id": "",
+    "app_secret": "",
+    "login_account": "",
+    "login_password": ""
+  },
+  "ziniao": {
+    "cdp_port": 18800,
+    "stores": {
+      "Seagoodbye": 18800,
+      "Fly Since": 9222
+    }
+  },
+  "feishu": {
+    "app_id": "",
+    "app_secret": "",
+    "chat_id": ""
+  },
+  "browser": {
+    "headless": false,
+    "timeout": 30000
+  },
+  "sync_stores": [
+    "Seagoodbye",
+    "Fly Since",
+    "Happy Buddy",
+    "Youngher",
+    "Geefuun",
+    "Easyplay",
+    "Jollylife",
+    "jilmart"
+  ],
+  "delay": {
+    "short": 0.5,
+    "medium": 1.5,
+    "long": 3.0,
+    "upload_wait": 300,
+    "retry_interval": 20
+  }
+}

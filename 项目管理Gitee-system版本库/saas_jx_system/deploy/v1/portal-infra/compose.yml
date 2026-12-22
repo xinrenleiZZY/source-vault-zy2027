@@ -1,0 +1,74 @@
+name: portal-v1-infra
+
+services:
+  edge:
+    image: nginx:alpine
+    container_name: portal-v1-edge
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - ./edge/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - portal_default
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backup-agent:
+    image: postgres:16-alpine
+    container_name: portal-v1-backup
+    restart: unless-stopped
+    env_file:
+      - ../portal-app/.env
+    environment:
+      LOCAL_DB_HOST: local-db
+      LOCAL_DB_PORT: 5432
+      BACKUP_DIR: /backups
+      BACKUP_RETAIN_DAYS: "30"
+      BACKUP_INTERVAL_SECONDS: "86400"
+    volumes:
+      - ../../../backups/v1:/backups
+      - ./backup/backup-loop.sh:/usr/local/bin/backup-loop.sh:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/backup-loop.sh"]
+    networks:
+      - portal_default
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -maxdepth 1 -type f -name 'local_*.dump' -mmin -1560 | grep -q ."]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+
+  minio:
+    profiles: ["object-storage"]
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    container_name: portal-v1-minio
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-portal_minio}
+      # Set MINIO_ROOT_PASSWORD in deploy/v1/portal-infra/.env before enabling this profile.
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set_MINIO_ROOT_PASSWORD}
+    volumes:
+      - portal_minio:/data
+    networks:
+      - portal_default
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  portal_default:
+    external: true
+    name: portal_default
+
+volumes:
+  portal_minio:
+    name: portal_minio

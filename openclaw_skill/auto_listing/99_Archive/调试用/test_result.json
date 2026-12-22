@@ -1,0 +1,33 @@
+{
+  "pass": 0,
+  "fail": 5,
+  "total": 5,
+  "results": [
+    {
+      "run": 1,
+      "success": false,
+      "error": "CDP timeout: Page.navigate"
+    },
+    {
+      "run": 2,
+      "success": false,
+      "error": "CDP timeout: Page.navigate"
+    },
+    {
+      "run": 3,
+      "success": false,
+      "error": "CDP timeout: Page.navigate"
+    },
+    {
+      "run": 4,
+      "success": false,
+      "error": "CDP timeout: Page.navigate"
+    },
+    {
+      "run": 5,
+      "success": false,
+      "error": "CDP timeout: Page.navigate"
+    }
+  ],
+  "time": "2026-05-25T07:43:55.817Z"
+}

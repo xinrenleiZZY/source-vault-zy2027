@@ -1,0 +1,114 @@
+{
+  "loginToDashboardVisibleMs": 5920,
+  "apiRequestCount": 16,
+  "counts": {
+    "/api/branding/logo": 3,
+    "/api/v1/iam/auth/refresh": 1,
+    "/api/auth/me": 4,
+    "/api/analytics/presence": 1,
+    "/api/notifications": 1,
+    "/api/v1/iam/auth/me/tenants": 1,
+    "/api/apps": 2,
+    "/api/vms": 1,
+    "/api/favorites": 1,
+    "/api/analytics/dashboard": 1
+  },
+  "entries": [
+    {
+      "path": "/api/branding/logo",
+      "start": 63.6,
+      "duration": 2.3,
+      "transferSize": 0
+    },
+    {
+      "path": "/api/branding/logo",
+      "start": 64.2,
+      "duration": 2.7,
+      "transferSize": 0
+    },
+    {
+      "path": "/api/v1/iam/auth/refresh",
+      "start": 66.6,
+      "duration": 187.2,
+      "transferSize": 1541
+    },
+    {
+      "path": "/api/auth/me",
+      "start": 255.9,
+      "duration": 230.2,
+      "transferSize": 2571
+    },
+    {
+      "path": "/api/branding/logo",
+      "start": 1479.8,
+      "duration": 42.2,
+      "transferSize": 0
+    },
+    {
+      "path": "/api/analytics/presence",
+      "start": 1513.4,
+      "duration": 289.4,
+      "transferSize": 329
+    },
+    {
+      "path": "/api/auth/me",
+      "start": 1514,
+      "duration": 213.1,
+      "transferSize": 2571
+    },
+    {
+      "path": "/api/notifications",
+      "start": 1514.2,
+      "duration": 268.6,
+      "transferSize": 926
+    },
+    {
+      "path": "/api/auth/me",
+      "start": 1514.4,
+      "duration": 443.4,
+      "transferSize": 2571
+    },
+    {
+      "path": "/api/v1/iam/auth/me/tenants",
+      "start": 1514.6,
+      "duration": 140,
+      "transferSize": 473
+    },
+    {
+      "path": "/api/auth/me",
+      "start": 1514.9,
+      "duration": 602.8,
+      "transferSize": 2571
+    },
+    {
+      "path": "/api/apps",
+      "start": 1515,
+      "duration": 323.1,
+      "transferSize": 7934
+    },
+    {
+      "path": "/api/vms",
+      "start": 1515.3,
+      "duration": 326.2,
+      "transferSize": 12719
+    },
+    {
+      "path": "/api/favorites",
+      "start": 1515.5,
+      "duration": 378.7,
+      "transferSize": 326
+    },
+    {
+      "path": "/api/analytics/dashboard",
+      "start": 1515.7,
+      "duration": 504.2,
+      "transferSize": 1921
+    },
+    {
+      "path": "/api/apps",
+      "start": 1729.2,
+      "duration": 345.8,
+      "transferSize": 7934
+    }
+  ]
+}

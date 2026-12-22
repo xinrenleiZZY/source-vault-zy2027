@@ -1,0 +1,157 @@
+{
+  "asin": "B0DP2FLFKM",
+  "product_name": "沙滩球纸灯笼",
+  "classification_date": "2026-06-03",
+  "rules_applied": {
+    "search_volume_percentile": "Top 5%",
+    "relevance_score_min": 4,
+    "traffic_score_equals": 5,
+    "competition_score_equals": 1,
+    "conversion_score_min": 4,
+    "special_correction": "核心类目词可上调"
+  },
+  "thresholds": {
+    "top_5_percent_min_search_volume": 39302,
+    "total_keywords_with_data": 327
+  },
+  "candidates": [
+    {
+      "keyword": "birthday decorations",
+      "search_volume": 274954,
+      "relevance_score": 4,
+      "traffic_score": 5,
+      "competition_score": 5,
+      "conversion_score": 4,
+      "total_score": 18,
+      "assigned_role": "核心词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    },
+    {
+      "keyword": "party decorations",
+      "search_volume": 112101,
+      "relevance_score": 4,
+      "traffic_score": 5,
+      "competition_score": 5,
+      "conversion_score": 4,
+      "total_score": 18,
+      "assigned_role": "核心词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    },
+    {
+      "keyword": "party decor",
+      "search_volume": 33433,
+      "relevance_score": 4,
+      "traffic_score": 4,
+      "competition_score": 5,
+      "conversion_score": 4,
+      "total_score": 17,
+      "assigned_role": "核心词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    },
+    {
+      "keyword": "decorations",
+      "search_volume": 21806,
+      "relevance_score": 3,
+      "traffic_score": 4,
+      "competition_score": 5,
+      "conversion_score": 4,
+      "total_score": 16,
+      "assigned_role": "场景词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    },
+    {
+      "keyword": "luau party decorations",
+      "search_volume": 82719,
+      "relevance_score": 5,
+      "traffic_score": 5,
+      "competition_score": 1,
+      "conversion_score": 4,
+      "total_score": 15,
+      "assigned_role": "核心词",
+      "source_tags": [
+        "ASIN反查"
+      ]
+    },
+    {
+      "keyword": "pool party decorations",
+      "search_volume": 82036,
+      "relevance_score": 5,
+      "traffic_score": 5,
+      "competition_score": 1,
+      "conversion_score": 4,
+      "total_score": 15,
+      "assigned_role": "核心词",
+      "source_tags": [
+        "ASIN反查"
+      ]
+    },
+    {
+      "keyword": "summer decorations",
+      "search_volume": 25386,
+      "relevance_score": 4,
+      "traffic_score": 4,
+      "competition_score": 1,
+      "conversion_score": 4,
+      "total_score": 13,
+      "assigned_role": "核心词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    },
+    {
+      "keyword": "beach decorations",
+      "search_volume": 7570,
+      "relevance_score": 4,
+      "traffic_score": 3,
+      "competition_score": 1,
+      "conversion_score": 4,
+      "total_score": 12,
+      "assigned_role": "核心词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    },
+    {
+      "keyword": "paper lanterns",
+      "search_volume": 69860,
+      "relevance_score": 3,
+      "traffic_score": 5,
+      "competition_score": 3,
+      "conversion_score": 1,
+      "total_score": 12,
+      "assigned_role": "场景词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    },
+    {
+      "keyword": "paper lantern",
+      "search_volume": 21374,
+      "relevance_score": 3,
+      "traffic_score": 4,
+      "competition_score": 3,
+      "conversion_score": 1,
+      "total_score": 11,
+      "assigned_role": "场景词",
+      "source_tags": [
+        "ASIN反查"
+      ],
+      "special_correction": "核心类目词上调"
+    }
+  ]
+}

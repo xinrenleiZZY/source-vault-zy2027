@@ -1,0 +1,19 @@
+# ============ 运行期依赖（Python 3.10+）============
+# 只跑 4 个 CLI 子命令（core）→ 装前 4 个即可
+# 还要起 HTTP API（api/ 目录）→ 把下面「HTTP API」那段也装上
+pydantic==2.13.5
+pydantic-settings==2.15.0
+requests>=2.31
+tenacity==9.1.4
+psycopg2-binary==2.9.9
+
+# ============ HTTP API（api/ 目录用；不用 API 可以不装）============
+fastapi==0.143.2
+uvicorn==0.54.0
+# 自带调度器（可用 KFW_SCHEDULER_ENABLED=false 整体关掉，改由外部定时调用）
+apscheduler==3.11.3
+
+# ============ 开发 / 测试用（生产机器上不需要装）============
+pytest==9.1.1
+# FastAPI TestClient 依赖 httpx
+httpx==0.28.1

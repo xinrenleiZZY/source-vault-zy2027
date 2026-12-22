@@ -1,0 +1,54 @@
+{
+  "total_products": 2,
+  "successfully_completed": 2,
+  "failed": 0,
+  "failed_reasons": [],
+  "products": [
+    {
+      "asin": "B0F6CZ74YQ",
+      "product_name": "草莓毛毡横幅",
+      "operator": "柳娟",
+      "stages": {
+        "stage1_product_profiles": "OK",
+        "stage2_keyword_pool": "OK (100 keywords)",
+        "stage3_clean_pool": "OK (93 keywords)",
+        "stage4_scored_keywords": "OK (93 scored)",
+        "stage5_layered_keywords": "OK (16 core / 11 scenario / 1 traffic / 65 test)",
+        "stage6_ad_keywords_excel": "OK (93 ad keywords, NAS saved)",
+        "stage7_listing_generated": "OK (title + 5 bullets + SCQA + A+ + SCQA A+ + search terms)",
+        "stage8_delivery_report": "OK (docx saved, NAS saved)"
+      },
+      "output_files": {
+        "report_docx": "listing交付报告-B0F6CZ74YQ-草莓毛毡横幅-柳娟.docx",
+        "ad_keywords_xlsx": "广告关键词-B0F6CZ74YQ-草莓毛毡横幅-柳娟.xlsx",
+        "listing_json": "草莓毛毡横幅-柳娟.json"
+      }
+    },
+    {
+      "asin": "B0DP2FLFKM",
+      "product_name": "沙滩球纸灯笼",
+      "operator": "心月",
+      "stages": {
+        "stage1_product_profiles": "OK",
+        "stage2_keyword_pool": "OK (100 keywords)",
+        "stage3_clean_pool": "OK (100 keywords)",
+        "stage4_scored_keywords": "OK (100 scored)",
+        "stage5_layered_keywords": "OK (8 core / 42 scenario / 0 traffic / 50 test)",
+        "stage6_ad_keywords_excel": "OK (100 ad keywords, NAS saved)",
+        "stage7_listing_generated": "OK (title + 5 bullets + SCQA + A+ + SCQA A+ + search terms)",
+        "stage8_delivery_report": "OK (docx saved, NAS saved)"
+      },
+      "output_files": {
+        "report_docx": "listing交付报告-B0DP2FLFKM-沙滩球纸灯笼-心月.docx",
+        "ad_keywords_xlsx": "广告关键词-B0DP2FLFKM-沙滩球纸灯笼-心月.xlsx",
+        "listing_json": "沙滩球纸灯笼-心月.json"
+      }
+    }
+  ],
+  "nas_paths": {
+    "柳娟": "\\\\NASGZhzx\\00运营部共享\\自动写listing成品\\柳娟",
+    "心月": "\\\\NASGZhzx\\00运营部共享\\自动写listing成品\\心月"
+  },
+  "completion_time": "2026-06-02 19:48",
+  "banned_word_check": "PASS for all products (all 'perfect/perfectly' occurrences replaced)"
+}

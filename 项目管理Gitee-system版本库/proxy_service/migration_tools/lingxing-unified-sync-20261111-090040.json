@@ -1,0 +1,112 @@
+{
+  "schema": "lingxing-account-migration-v1",
+  "exported_at": "2026-11-11T09:00:40-03:00",
+  "account_count": 8,
+  "current_username": "xiazhanggui",
+  "accounts": [
+    {
+      "username": "xiazhanggui-1",
+      "company_id": "90136117059997696",
+      "uid": "11573526",
+      "zid": "1",
+      "token": "c7d4rH+lp1rFG6/3uCfY2te6Mg7qD4MkYsYZ4KNU9WIjlr+SNP5B5pzyTiEEzYg6ZoiY4d+swSDnY5w0wsptTMO0/z4iDtRk+/06MOROzF3FuYWGjF+IabJY2RByTTrye9k2ToGDTr/C9jDKXNWqzjaQSaQ",
+      "bound_at": "2026-11-11T08:46:43-03:00",
+      "mfa": {
+        "secret": "TGPJ6SDXBMJCH3UPHXMYOBY5EAJMGGW3",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktMQ=="
+    },
+    {
+      "username": "xiazhanggui-2",
+      "company_id": "90136117059997696",
+      "uid": "11573530",
+      "zid": "1",
+      "token": "db406VwF/yrAaYkqn3wCOEbgZDpExkacktUpb18B1A8HWKVCFW1UzeGAmQuDIm4RshhQZRd8Is/3H/H6ZP2HSlELh2KCRX7TtIHVcAfIebbkVwuut/z44G7suztEKVzkV+LXSy3JL6/Wam0oLtab12MH1WI",
+      "bound_at": "2026-11-11T08:47:45-03:00",
+      "mfa": {
+        "secret": "4YYZO56VLSCHCF54KX3FBSKDJ6QWXCGL",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktMg=="
+    },
+    {
+      "username": "xiazhanggui-3",
+      "company_id": "90136117059997696",
+      "uid": "11573532",
+      "zid": "1",
+      "token": "23b0IEqJ5Fh3pDhun8Sso4BvOrU2TGyBkGJJ5G0PVvuo0Th4AAd4tIGjJ0mvYCTFEo4mA9g/xadaIjGkDz3uR2XGZTzn+058lZHuEssl8Y/KJ7aBESlSPZE3Yp8ks+eiR3lRbtOqUjEzucSUscGwcJ/HfV4",
+      "bound_at": "2026-11-11T08:48:55-03:00",
+      "mfa": {
+        "secret": "W62ANEWKDZU2OUQBWPPZ5TYXTQY2R6QO",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktMw=="
+    },
+    {
+      "username": "xiazhanggui-4",
+      "company_id": "90136117059997696",
+      "uid": "11573535",
+      "zid": "1",
+      "token": "e70aisqaaFKecYn2tRd7ZcOSH3+rmCO5DfqboFKLkvACzEP1Cdn6beSf4XKNx+2qztNbyDryf4pcob808sV522hHls3aetMyS8GvYLN5OIKilLGPc0HTy2F/IoeE3wfxEITc96EyumcWuZTeOc73TJ7nuvI",
+      "bound_at": "2026-11-11T08:50:04-03:00",
+      "mfa": {
+        "secret": "GBN5S2FVCCFL22O663SXUEIARCTQRA4Z",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktNA=="
+    },
+    {
+      "username": "xiazhanggui-6",
+      "company_id": "90136117059997696",
+      "uid": "11573539",
+      "zid": "1",
+      "token": "4465T0U4orrhOfxcbaZMYGjlO8QP4aRUF3MdDGl6BPAmM6ddObjil1meMxs9uDPTkuDqEtjcpFm6MpHYrDg+KzNOu+lonGc0T5VDUBKMDQnJVlHK5pFC3BMdCQxM20mZl1axcSMi3WVqLNKTHOPExc5rt6g",
+      "bound_at": "2026-11-11T08:52:42-03:00",
+      "mfa": {
+        "secret": "JLWJQNBST5CKCRMAZD4IUYYMIIODI3LC",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktNg=="
+    },
+    {
+      "username": "xiazhanggui",
+      "company_id": "90136117059997696",
+      "uid": "11054904",
+      "zid": "1",
+      "token": "d6b6rYLgLLUs8s9uOvzsWbLC9mWFLDGbB7COD8JUaO7SWETetOHtycHlmGJ1MNuwL6Cbl1PYuzabDD1TWmI4SCgE4aATGKgYxFby/OS0uLNQ3FI1/200R80chhbgqQaWw/NfkjqX6JAOgdHe4LXCTMd5Hr4",
+      "bound_at": "2026-11-11T08:45:40-03:00",
+      "mfa": {
+        "secret": "I7JTU33M5J45W3QFC7FTGTUISIN7OXYI",
+        "algorithm": "SHA1"
+      },
+      "_pw": "MTIzYW1hem9uYy4="
+    },
+    {
+      "username": "xiazhanggui5",
+      "company_id": "90136117059997696",
+      "uid": "11573537",
+      "zid": "1",
+      "token": "2712UEALbiMULzy8BBhf2nKwQX2f22yBfXbUXvnZcLUf8U5XPo6LoAYT1R8A0RLJ8WJYYiaQ9YvUMmkbcm9rzAEt39u6SlYHJL/FbNmU4a1i7NrG7oRznRNyyEKRjIweDpzrHRVivtqi4fvsmS3J2TosVLE",
+      "bound_at": "2026-11-11T08:54:08-03:00",
+      "mfa": {
+        "secret": "E42ROF74XETEFNGMPCDFLR7LDSIJ3V6U",
+        "algorithm": "SHA1"
+      },
+      "_pw": "WGlhemhhbmdndWktNQ=="
+    },
+    {
+      "username": "amazon-cg-LX",
+      "company_id": "90136117059997696",
+      "uid": "11236858",
+      "zid": "1",
+      "token": "baebhulby+5nADO2adRJKbcFKYvmB3FIOTRAwwYqR+wiv3uGfq8XH+JQaX9vcpnWJdshaOEWpry4NDiRiDLuOm6vadOKl2Sk56F6fxWS2eJczJHFEPOvYzJjFOwuVClt1Y1b+zrX63zlIPu1BzrosnPfY9M",
+      "bound_at": "2026-11-05T19:27:39",
+      "mfa": {
+        "secret": "D4VIMUH36DR2FV6ZC7KLSBLR44EZR7KQ",
+        "algorithm": "SHA1"
+      },
+      "_pw": "RHhvOE5uMzBkMDEyMw=="
+    }
+  ]
+}

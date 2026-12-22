@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "apps": [
+    {
+      "app_key": "scheduler",
+      "name": "定时任务触发（新）",
+      "app_id": "cli_aa63224f03381d0f",
+      "secret_env": "FEISHU_SCHEDULER_APP_SECRET",
+      "status": "ACTIVE",
+      "capabilities": [
+        "attendance"
+      ]
+    },
+    {
+      "app_key": "identity",
+      "name": "小汇助手（新）",
+      "app_id": "cli_aa7fc5a848791d0d",
+      "secret_env": "FEISHU_IDENTITY_APP_SECRET",
+      "status": "ACTIVE",
+      "capabilities": [
+        "identity",
+        "contact"
+      ]
+    },
+    {
+      "app_key": "hr_leave_contract_reminder",
+      "name": "人事年假合同提醒",
+      "app_id": "cli_aa7831f43a381cf5",
+      "secret_env": "FEISHU_HR_REMINDER_APP_SECRET",
+      "status": "ACTIVE",
+      "capabilities": [
+        "attendance",
+        "approval"
+      ]
+    },
+    {
+      "app_key": "jiusheng_attendance",
+      "name": "久昇考勤机器人",
+      "app_id": "cli_aa7107f0e5385d3f",
+      "secret_env": "FEISHU_JIUSHENG_ATTENDANCE_APP_SECRET",
+      "status": "ACTIVE",
+      "capabilities": [
+        "attendance"
+      ]
+    },
+    {
+      "app_key": "xuyu_attendance",
+      "name": "旭聿考勤机器人",
+      "app_id": "cli_aa7104336f381c0d",
+      "secret_env": "FEISHU_XUYU_ATTENDANCE_APP_SECRET",
+      "status": "ACTIVE",
+      "capabilities": [
+        "attendance"
+      ]
+    },
+    {
+      "app_key": "jiuhui_attendance",
+      "name": "久辉考勤机器人",
+      "app_id": "cli_aa710b1a97785c04",
+      "secret_env": "FEISHU_JIUHUI_ATTENDANCE_APP_SECRET",
+      "status": "ACTIVE",
+      "capabilities": [
+        "attendance"
+      ]
+    },
+    {
+      "app_key": "senxuda_attendance",
+      "name": "森旭达考勤机器人",
+      "app_id": "cli_aa7107792ef89cf5",
+      "secret_env": "FEISHU_SENXUDA_ATTENDANCE_APP_SECRET",
+      "status": "ACTIVE",
+      "capabilities": [
+        "attendance"
+      ]
+    }
+  ]
+}

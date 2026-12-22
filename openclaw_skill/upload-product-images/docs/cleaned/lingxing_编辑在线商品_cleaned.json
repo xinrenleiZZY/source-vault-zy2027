@@ -1,0 +1,528 @@
+[
+  {
+    "time": "2026-07-21T03:38:19.196Z",
+    "step_name": "编辑在线商品页",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "span",
+      "id": null,
+      "class": "el-dialog__title",
+      "text": "批量编辑在线商品",
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": null,
+      "css_selector": "#listing-wrapper > div.product-add-dialog:nth-child(24) > div.is-full-size > div:nth-child(1) > span",
+      "xpath_short": "///*[@id=\"listing-wrapper\"]/div[24]/div/div[1]/span",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[24]/div[1]/div[1]/span[1]",
+      "playwright_selector": "page.getByText(\"批量编辑在线商品\", { exact: true })",
+      "rect": {
+        "x": 92,
+        "y": 66,
+        "width": 128,
+        "height": 19,
+        "top": 66,
+        "right": 220,
+        "bottom": 85,
+        "left": 92
+      },
+      "inner_text": "批量编辑在线商品"
+    },
+    "ancestors": [
+      {
+        "tag": "div",
+        "id": null,
+        "class": "el-dialog__header",
+        "text": "批量编辑在线商品",
+        "role": null,
+        "aria_label": null,
+        "depth": 1,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": null,
+        "class": "el-dialog is-full-size",
+        "text": "批量编辑在线商品编辑字段 全选 商品标题商品亮点商品描述要点搜索词商品图片 1）只提交勾选的内容至平",
+        "role": "dialog",
+        "aria_label": "批量编辑在线商品",
+        "depth": 2,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": null,
+        "class": "el-dialog__wrapper product-add-dialog",
+        "text": "批量编辑在线商品编辑字段 全选 商品标题商品亮点商品描述要点搜索词商品图片 1）只提交勾选的内容至平",
+        "role": null,
+        "aria_label": null,
+        "depth": 3,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": "listing-wrapper",
+        "class": null,
+        "text": "子体父体北美洲\\美国+3国家店铺\n        \n      \n        \n      全选",
+        "role": null,
+        "aria_label": null,
+        "depth": 4,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": "root-app",
+        "class": "page-container el-row",
+        "text": "子体父体北美洲\\美国+3国家店铺\n        \n      \n        \n      全选",
+        "role": null,
+        "aria_label": null,
+        "depth": 7,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "parent",
+    "screenshot": "el_009_113819.png",
+    "action_value": null,
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "css",
+            "value": ".el-dialog"
+          },
+          "target": {
+            "type": "text",
+            "value": "批量编辑在线商品"
+          },
+          "description": "css=.el-dialog 内 text=批量编辑在线商品"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "css",
+            "value": ".el-dialog"
+          },
+          "target": {
+            "type": "css",
+            "value": "span.el-dialog__title"
+          },
+          "description": "css=.el-dialog 内 css=span.el-dialog__title"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "role",
+            "value": "dialog"
+          },
+          "target": {
+            "type": "text",
+            "value": "批量编辑在线商品"
+          },
+          "description": "role=dialog 内 text=批量编辑在线商品"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "role",
+            "value": "dialog"
+          },
+          "target": {
+            "type": "css",
+            "value": "span.el-dialog__title"
+          },
+          "description": "role=dialog 内 css=span.el-dialog__title"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "css",
+            "value": ".el-dialog"
+          },
+          "target": {
+            "type": "text",
+            "value": "批量编辑在线商品"
+          },
+          "description": "css=.el-dialog 内 text=批量编辑在线商品"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "css",
+            "value": ".el-dialog"
+          },
+          "target": {
+            "type": "css",
+            "value": "span.el-dialog__title"
+          },
+          "description": "css=.el-dialog 内 css=span.el-dialog__title"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "listing-wrapper"
+          },
+          "target": {
+            "type": "text",
+            "value": "批量编辑在线商品"
+          },
+          "description": "id=listing-wrapper 内 text=批量编辑在线商品"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "listing-wrapper"
+          },
+          "target": {
+            "type": "css",
+            "value": "span.el-dialog__title"
+          },
+          "description": "id=listing-wrapper 内 css=span.el-dialog__title"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "root-app"
+          },
+          "target": {
+            "type": "text",
+            "value": "批量编辑在线商品"
+          },
+          "description": "id=root-app 内 text=批量编辑在线商品"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "root-app"
+          },
+          "target": {
+            "type": "css",
+            "value": "span.el-dialog__title"
+          },
+          "description": "id=root-app 内 css=span.el-dialog__title"
+        },
+        {
+          "type": "text",
+          "value": "批量编辑在线商品"
+        },
+        {
+          "type": "css",
+          "value": "span.el-dialog__title"
+        }
+      ],
+      "best_strategy": {
+        "type": "anchored",
+        "anchor": {
+          "type": "css",
+          "value": ".el-dialog"
+        },
+        "target": {
+          "type": "text",
+          "value": "批量编辑在线商品"
+        },
+        "description": "css=.el-dialog 内 text=批量编辑在线商品"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "div",
+        "dialog",
+        "div",
+        "listing-wrapper",
+        "root-app"
+      ]
+    }
+  },
+  {
+    "time": "2026-07-21T03:38:34.196Z",
+    "step_name": "编辑在线商品页",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "label",
+      "id": null,
+      "class": "el-checkbox",
+      "text": "商品图片",
+      "placeholder": null,
+      "type": null,
+      "name": null,
+      "data-*": {
+        "data-v-8a842282": ""
+      },
+      "css_selector": "#content > div.content-form > div.left-fix:nth-child(1) > div.ak-mg-top-20.field-checkbox-group:nth-child(2) > div > div.check-box > label:nth-child(6)",
+      "xpath_short": "///*[@id=\"content\"]/div/div[1]/div[2]/div/div/label[6]",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[24]/div[1]/div[2]/div[1]/div[1]/div[1]/div[2]/div[1]/div[1]/label[6]",
+      "playwright_selector": "page.getByText(\"商品图片\", { exact: true })",
+      "rect": {
+        "x": 88,
+        "y": 321,
+        "width": 180,
+        "height": 16,
+        "top": 321,
+        "right": 268,
+        "bottom": 337,
+        "left": 88
+      },
+      "inner_text": "商品图片"
+    },
+    "ancestors": [
+      {
+        "tag": "div",
+        "id": null,
+        "class": "el-checkbox-group",
+        "text": "商品标题商品亮点商品描述要点搜索词商品图片",
+        "role": "group",
+        "aria_label": "checkbox-group",
+        "depth": 2,
+        "is_stable_anchor": "checkbox-group"
+      },
+      {
+        "tag": "div",
+        "id": "content",
+        "class": "content",
+        "text": "编辑字段 全选 商品标题商品亮点商品描述要点搜索词商品图片 1）只提交勾选的内容至平台修改，覆盖更新",
+        "role": null,
+        "aria_label": null,
+        "depth": 6,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": null,
+        "class": "el-dialog__body",
+        "text": "编辑字段 全选 商品标题商品亮点商品描述要点搜索词商品图片 1）只提交勾选的内容至平台修改，覆盖更新",
+        "role": null,
+        "aria_label": null,
+        "depth": 7,
+        "is_stable_anchor": true
+      },
+      {
+        "tag": "div",
+        "id": null,
+        "class": "el-dialog is-full-size",
+        "text": "批量编辑在线商品编辑字段 全选 商品标题商品亮点商品描述要点搜索词商品图片 1）只提交勾选的内容至平",
+        "role": "dialog",
+        "aria_label": "批量编辑在线商品",
+        "depth": 8,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "click",
+    "screenshot": "el_010_113834.png",
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "aria_label",
+            "value": "checkbox-group"
+          },
+          "target": {
+            "type": "text",
+            "value": "商品图片"
+          },
+          "description": "aria_label=checkbox-group 内 text=商品图片"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "aria_label",
+            "value": "checkbox-group"
+          },
+          "target": {
+            "type": "css",
+            "value": "label.el-checkbox"
+          },
+          "description": "aria_label=checkbox-group 内 css=label.el-checkbox"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "content"
+          },
+          "target": {
+            "type": "text",
+            "value": "商品图片"
+          },
+          "description": "id=content 内 text=商品图片"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "id",
+            "value": "content"
+          },
+          "target": {
+            "type": "css",
+            "value": "label.el-checkbox"
+          },
+          "description": "id=content 内 css=label.el-checkbox"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "css",
+            "value": ".el-dialog"
+          },
+          "target": {
+            "type": "text",
+            "value": "商品图片"
+          },
+          "description": "css=.el-dialog 内 text=商品图片"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "css",
+            "value": ".el-dialog"
+          },
+          "target": {
+            "type": "css",
+            "value": "label.el-checkbox"
+          },
+          "description": "css=.el-dialog 内 css=label.el-checkbox"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "role",
+            "value": "dialog"
+          },
+          "target": {
+            "type": "text",
+            "value": "商品图片"
+          },
+          "description": "role=dialog 内 text=商品图片"
+        },
+        {
+          "type": "anchored",
+          "anchor": {
+            "type": "role",
+            "value": "dialog"
+          },
+          "target": {
+            "type": "css",
+            "value": "label.el-checkbox"
+          },
+          "description": "role=dialog 内 css=label.el-checkbox"
+        },
+        {
+          "type": "text",
+          "value": "商品图片"
+        },
+        {
+          "type": "css",
+          "value": "label.el-checkbox"
+        }
+      ],
+      "best_strategy": {
+        "type": "anchored",
+        "anchor": {
+          "type": "aria_label",
+          "value": "checkbox-group"
+        },
+        "target": {
+          "type": "text",
+          "value": "商品图片"
+        },
+        "description": "aria_label=checkbox-group 内 text=商品图片"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "group",
+        "content",
+        "div",
+        "dialog"
+      ]
+    }
+  },
+  {
+    "time": "2026-07-21T03:38:53.379Z",
+    "step_name": "编辑在线商品页-本地上传",
+    "page_url": "https://huizhixin.lingxing.com/erp/listing",
+    "page_title": "领星ERP - 跨境电商管理系统",
+    "selectors": {
+      "tag": "button",
+      "id": null,
+      "class": "el-button el-button--primary el-button--small is-round",
+      "text": "本地上传",
+      "placeholder": null,
+      "type": "button",
+      "name": null,
+      "data-*": {
+        "data-v-2c8e3de6": "",
+        "data-auth": "auth-button"
+      },
+      "css_selector": "#content > div.content-form > div.right-edit-form:nth-child(2) > form > div.is-no-asterisk:nth-child(9) > div > div.product-image-upload-container > div:nth-child(1) > div.image-upload-box.draft-img-upload-container > div.upload-button-wrapper:nth-child(1) > button.is-round:nth-child(1)",
+      "xpath_short": "///*[@id=\"content\"]/div/div[2]/form/div[9]/div/div/div[1]/div/div[1]/button[1]",
+      "xpath_full": "/html[1]/body[1]/div[2]/div[1]/div[2]/div[2]/div[1]/div[1]/div[1]/div[1]/div[1]/div[1]/div[24]/div[1]/div[2]/div[1]/div[1]/div[2]/form[1]/div[9]/div[1]/div[1]/div[1]/div[1]/div[1]/button[1]",
+      "playwright_selector": "page.getByText(\"本地上传\", { exact: true })",
+      "rect": {
+        "x": 320,
+        "y": 265,
+        "width": 74,
+        "height": 32,
+        "top": 265,
+        "right": 394,
+        "bottom": 297,
+        "left": 320
+      },
+      "inner_text": "本地上传"
+    },
+    "ancestors": [
+      {
+        "tag": "form",
+        "id": null,
+        "class": "el-form",
+        "text": "商品信息 *商品信息语言：请选择\n        \n      \n        \n      \n ",
+        "role": null,
+        "aria_label": null,
+        "depth": 7,
+        "is_stable_anchor": true
+      }
+    ],
+    "action_type": "click",
+    "screenshot": "el_011_113853.png",
+    "cleaned": {
+      "strategies": [
+        {
+          "type": "text",
+          "value": "本地上传"
+        },
+        {
+          "type": "css",
+          "value": "button.el-button.el-button--primary.el-button--small"
+        },
+        {
+          "type": "css",
+          "value": "button[type=\"button\"]"
+        }
+      ],
+      "best_strategy": {
+        "type": "text",
+        "value": "本地上传"
+      },
+      "reliability": "high",
+      "filtered_out": {
+        "id": null,
+        "classes": []
+      },
+      "anchors_available": [
+        "form"
+      ]
+    }
+  }
+]

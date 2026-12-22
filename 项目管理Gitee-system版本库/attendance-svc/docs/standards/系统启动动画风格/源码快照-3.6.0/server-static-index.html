@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>HCC · 主机资产中心</title>
+  <script id="hccThemeInit">
+    (function () {
+      var theme = "dark";
+      try {
+        var saved = localStorage.getItem("hcc-theme");
+        if (saved === "light" || saved === "dark") theme = saved;
+      } catch (_) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "light" ? "#f2f5fa" : "#0b1220");
+    })();
+  </script>
+  <style id="hccBootCritical">
+    /* 首屏关键样式：先于 styles.css 生效，保证启动层默认隐藏、不闪黑、不锁滚动 */
+    html.boot-lock { overflow: hidden !important; }
+    html.boot-lock body { background: #e5e3df !important; }
+    #bootLayer { position: fixed; inset: 0; z-index: 9999; background: #e5e3df; color: #0a0a0a; overflow: hidden; }
+    #bootLayer.boot-hidden { visibility: hidden; }
+    #bootLayer.out { pointer-events: none; }
+    #bootLayer.gone { display: none; }
+  </style>
+  <link rel="stylesheet" href="/static/styles.css?v=3.7.1">
+</head>
+<body>
+  <!-- 启动层：默认隐藏（boot-hidden）。只有 boot.start() 才显示并锁滚动；不播/未判定时用户看到的是正常骨架屏。 -->
+  <div id="bootLayer" class="boot-layer boot-hidden" aria-hidden="true">
+    <div class="boot-grid"></div>
+    <div class="boot-grain"></div>
+    <div class="boot-glow" id="bootGlow"></div>
+
+    <div class="boot-corner boot-tl"></div>
+    <div class="boot-corner boot-tr"></div>
+    <div class="boot-corner boot-bl"></div>
+    <div class="boot-corner boot-br"></div>
+
+    <div class="boot-brand"><b>HCC</b><span>HOST CONFIGURATION CENTER</span></div>
+
+    <div class="boot-center">
+      <svg class="boot-wave" viewBox="0 0 340 86" aria-hidden="true">
+        <path id="bootWavePath" d="M10 47 L56 47 Q66 47 70 38 L78 22 Q84 10 90 34 L100 60 Q106 74 112 47 L150 47 L158 41 L166 47 L228 47 L235 33 L244 47 L330 47"></path>
+      </svg>
+      <p class="boot-zh" id="bootZh" aria-live="polite"></p>
+      <p class="boot-en" id="bootEn"></p>
+      <div class="boot-meta" id="bootMeta">
+        <span class="boot-meta-group" id="bootMetaId">
+          <b id="bootName"></b>
+          <i class="boot-sep"></i>
+          <span id="bootId"></span>
+          <i class="boot-sep"></i>
+          <span id="bootRoles"></span>
+        </span>
+        <span class="boot-meta-group" id="bootMetaAssets" hidden>
+          <b><span id="bootCount">—</span> 台资产</b>
+          <i class="boot-sep"></i>
+          <span id="bootOnline">—</span>
+          <i class="boot-sep"></i>
+          <span id="bootToday">—</span>
+        </span>
+        <span class="boot-meta-group" id="bootMetaWait" hidden>
+          <span>等待后端数据…</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="boot-lines" id="bootLines">
+      <p class="boot-line" data-k="identity"><i class="boot-st"></i><b>门户身份已核验</b><em>PORTAL IDENTITY VERIFIED</em></p>
+      <p class="boot-line" data-k="role"><i class="boot-st"></i><b>角色授权</b><em>ROLE GRANTED</em></p>
+      <p class="boot-line" data-k="assets"><i class="boot-st"></i><b>正在载入资产索引</b><em>LOADING ASSET INDEX</em></p>
+    </div>
+
+    <button class="boot-skip" id="bootSkip" type="button" hidden>跳过 ESC</button>
+    <div class="boot-scan" id="bootScan"></div>
+    <div class="boot-flash" id="bootFlash"></div>
+    <div class="boot-progress"><i id="bootProgress" style="width:2%"></i></div>
+  </div>
+
+  <!-- 页面解析期判定（同步、约 0.8KB）：只看配置/URL/会话标记，不计时、不删层、不锁滚动。
+       强制重播：在地址栏追加 ?boot=1（优先于 off/关闭，且不写任何“已播”标记）。 -->
+  <script id="hccBootGate">
+  (function () {
+    // 强制重播入口：地址栏 ?boot=1（优先于 off/关闭，且不写任何“已播”标记）
+    var cfg = null;
+    try {
+      if (window.__HCC_BOOT_CFG__ && typeof window.__HCC_BOOT_CFG__ === "object") cfg = window.__HCC_BOOT_CFG__;
+    } catch (e) { cfg = null; }
+    // 服务端未更新（/api/boot-config 404）时没有注入：退回本浏览器的设置页缓存
+    if (!cfg) {
+      try {
+        var localCfg = JSON.parse(localStorage.getItem("hcc.boot.cfg") || "null");
+        if (localCfg && typeof localCfg === "object") cfg = localCfg;
+      } catch (e) { cfg = null; }
+    }
+    var safe = cfg || {};
+    var enabled = safe.enabled !== false;
+    var mode = String(safe.mode || "daily").toLowerCase();
+    if (["daily", "session", "always", "off"].indexOf(mode) < 0) mode = "daily";
+    var style = String(safe.style || "full").toLowerCase();
+    if (["full", "light"].indexOf(style) < 0) style = "full";
+    var force = false;
+    var shown = "";
+    try {
+      force = /[?&]boot=1(?:&|$)/.test(location.search);
+      if (!force && sessionStorage.getItem("hcc.boot.force") === "1") force = true;
+      if (force) sessionStorage.setItem("hcc.boot.force", "1");
+      shown = sessionStorage.getItem("hcc.boot.shown") || "";
+    } catch (e) { force = false; shown = ""; }
+    var play = force || (enabled && mode !== "off" && !(mode === "session" && shown === "1"));
+    window.__HCC_BOOT_CFG__ = safe;
+    window.__HCC_BOOT_MODE__ = mode;
+    window.__HCC_BOOT_STYLE__ = style;
+    window.__HCC_BOOT_FORCE__ = force;
+    window.__HCC_BOOT_SKIP__ = !play;
+    if (!play) {
+      // 观测口径：off=总开关/模式关闭，session=本会话已播
+      window.__HCC_BOOT_REASON__ = (!enabled || mode === "off") ? "off" : "session";
+      var shell = document.querySelector(".app-shell");
+      if (shell) shell.removeAttribute("aria-hidden");
+      var layer = document.getElementById("bootLayer");
+      if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+    }
+    // 灾难兜底：app.js 未加载/执行中断时，20s 后解除主界面对读屏的隐藏并收起启动层。
+    // 20s = 门户/接口最坏 10s + 动画硬上限 10s，正常路径绝不会先于动画收尾触发。
+    setTimeout(function () {
+      var shell = document.querySelector(".app-shell");
+      if (shell) shell.removeAttribute("aria-hidden");
+      var layer = document.getElementById("bootLayer");
+      if (layer && !layer.classList.contains("out") && !layer.classList.contains("gone")) {
+        layer.classList.add("gone");
+        document.documentElement.classList.remove("boot-lock");
+        window.__HCC_BOOT_FAILED__ = true;
+      }
+    }, 20000);
+  })();
+  </script>
+  <noscript>
+    <style>#bootLayer{display:none!important}html.boot-lock{overflow:auto!important}</style>
+  </noscript>
+
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <div class="app-shell" aria-hidden="true">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div>
+          <strong>HCC</strong>
+          <small>主机资产中心</small>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-icon">◫</span><span>运行概览</span>
+        </button>
+        <button class="nav-item" data-view="machines">
+          <span class="nav-icon">▣</span><span>机器档案</span>
+        </button>
+        <button class="nav-item" data-view="employees">
+          <span class="nav-icon">◎</span><span>人员配对</span>
+        </button>
+        <button class="nav-item" data-view="hardware-reports">
+          <span class="nav-icon">▧</span><span>硬件差异报告</span>
+        </button>
+        <button class="nav-item" data-view="departments">
+          <span class="nav-icon">⊞</span><span>部门配置</span>
+        </button>
+        <button class="nav-item" data-view="parts">
+          <span class="nav-icon">⇄</span><span>配件更换</span>
+        </button>
+        <button class="nav-item" data-view="reports">
+          <span class="nav-icon">▤</span><span>月度报表</span>
+        </button>
+        <button class="nav-item" data-view="deploy">
+          <span class="nav-icon">⇩</span><span>安装部署</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙</span><span>设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="theme-switch" id="themeSwitch" role="group" aria-label="主题切换">
+          <button type="button" class="theme-switch-btn" data-theme-value="dark" title="暗色主题" aria-pressed="true">
+            <span class="theme-switch-icon">☾</span><span>暗色</span>
+          </button>
+          <button type="button" class="theme-switch-btn" data-theme-value="light" title="亮色主题" aria-pressed="false">
+            <span class="theme-switch-icon">☀</span><span>亮色</span>
+          </button>
+        </div>
+        <div class="server-state"><i id="serverDot"></i><span id="serverText">连接中</span></div>
+        <div class="version-line">服务版本 <span id="appVersion">—</span></div>
+        <div class="portal-user">
+          <div class="portal-avatar" id="portalAvatar">H</div>
+          <div class="portal-user-copy">
+            <strong id="portalName">门户身份校验中</strong>
+            <small id="portalRoles">正在连接企业门户</small>
+          </div>
+        </div>
+        <button class="text-button" id="logoutBtn">退出企业门户</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">HOST CONFIGURATION CENTER</p>
+          <h1 id="pageTitle">运行概览</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="sync-time" id="syncTime">等待连接</span>
+          <button class="icon-button" id="refreshBtn" title="立即刷新">↻</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="metrics">
+          <article class="metric blue">
+            <span class="metric-label">资产总数</span>
+            <strong id="metricTotal">—</strong>
+            <small>已接入托盘</small>
+          </article>
+          <article class="metric green">
+            <span class="metric-label">当前在线</span>
+            <strong id="metricOnline">—</strong>
+            <small>15 分钟内有心跳</small>
+          </article>
+          <article class="metric cyan">
+            <span class="metric-label">今日已采</span>
+            <strong id="metricToday">—</strong>
+            <small id="todayPercent">完成率 —</small>
+          </article>
+          <article class="metric amber">
+            <span class="metric-label">异常设备</span>
+            <strong id="metricAbnormal">—</strong>
+            <small>需 IT 关注</small>
+          </article>
+          <article class="metric rose">
+            <span class="metric-label">未配对</span>
+            <strong id="metricUnmatched">—</strong>
+            <small>尚无员工资料</small>
+          </article>
+          <article class="metric violet clickable" data-jump="machines" title="前往机器档案处理待验收归还">
+            <span class="metric-label">待验收归还</span>
+            <strong id="metricPendingReturns">—</strong>
+            <small>等待管理员验收</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel machine-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">LIVE ASSETS</p>
+                <h2>机器实时状态</h2>
+              </div>
+              <button class="ghost-button" data-jump="machines">查看全部</button>
+            </div>
+            <div class="machine-list" id="recentMachines">
+              <div class="empty-state">正在读取设备…</div>
+            </div>
+          </article>
+
+          <article class="panel trend-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">7 DAY TREND</p>
+                <h2>采集趋势</h2>
+              </div>
+              <span class="change-count"><b id="changes7d">—</b> 项配置变化</span>
+            </div>
+            <div class="bar-chart" id="trendChart"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">RECENT ACTIVITY</p>
+              <h2>最近上报</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>设备</th><th>使用人</th><th>部门</th><th>类型</th><th>结果</th><th>时间</th></tr></thead>
+              <tbody id="recentRecords"><tr><td colspan="6" class="empty-cell">正在读取上报流水…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-machines">
+        <article class="panel return-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">RETURN ACCEPTANCE</p>
+              <h2>待验收归还</h2>
+            </div>
+            <span class="panel-note">待验收 <b id="pendingReturnCount">0</b> 台 · 员工端提交归还申请后在此确认验收</span>
+          </div>
+          <div class="return-list" id="pendingReturns">
+            <div class="empty-state">正在读取待验收归还…</div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="toolbar">
+            <div class="search-box">
+              <span>⌕</span>
+              <input id="machineSearch" placeholder="搜索姓名、部门、主机名、IP、序列号或机器指纹">
+            </div>
+            <select id="machineState">
+              <option value="">全部状态</option>
+              <option value="online">在线</option>
+              <option value="offline">离线</option>
+              <option value="abnormal">异常</option>
+              <option value="unmatched">未配对</option>
+            </select>
+            <select id="departmentFilter"><option value="">全部部门</option></select>
+            <button class="primary-button" id="machineSearchBtn">查询</button>
+          </div>
+          <div class="summary-strip">
+            <span>共 <b id="machineCount">0</b> 台</span>
+            <span class="legend green"><i></i>在线</span>
+            <span class="legend amber"><i></i>异常</span>
+            <span class="legend gray"><i></i>离线</span>
+          </div>
+          <div class="table-wrap large">
+            <table class="wide-table table-machines">
+              <colgroup>
+                <col class="col-m-status">
+                <col class="col-m-host">
+                <col class="col-m-name">
+                <col class="col-m-dept">
+                <col class="col-m-ip">
+                <col class="col-m-config">
+                <col class="col-m-serial">
+                <col class="col-m-onboard">
+                <col class="col-m-binding">
+                <col class="col-m-last">
+                <col class="col-m-actions">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>状态</th><th>计算机名</th><th>姓名</th><th>部门 / 职务</th>
+                  <th>IP 地址</th><th>处理器 / 内存</th><th>设备序列号</th><th>入职时间</th>
+                  <th>绑定状态</th><th>最近采集</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="machineRows"><tr><td colspan="11" class="empty-cell">正在读取机器…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-employees">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">EMPLOYEE BINDING</p>
+              <h2>员工与设备配对</h2>
+            </div>
+            <span class="panel-note">托盘首次配置的姓名、部门、职务、入职时间会自动建立人员配对与领用档案</span>
+          </div>
+          <div class="toolbar">
+            <select id="employeeDepartmentFilter"><option value="">全部部门</option></select>
+            <span class="panel-note">按部门筛选人员与设备绑定</span>
+          </div>
+          <div class="table-wrap large">
+            <table class="wide-table table-employees">
+              <thead><tr><th>姓名</th><th>部门</th><th>职务</th><th>入职时间</th><th>首次登录（激活）</th><th>状态</th><th>设备数</th><th>在线数</th><th>最近上报</th><th>操作</th></tr></thead>
+              <tbody id="employeeRows"><tr><td colspan="10" class="empty-cell">正在读取人员…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">DEVICE BINDINGS</p>
+              <h2>设备绑定管理</h2>
+            </div>
+            <span class="panel-note">禁用后继续接收数据但不进入导出；删除后机器端将自动卸载托盘</span>
+          </div>
+          <div class="table-wrap large">
+            <table class="wide-table table-bindings">
+              <thead><tr><th>状态</th><th>计算机名</th><th>姓名</th><th>部门 / 职务</th><th>IP</th><th>序列号</th><th>绑定状态</th><th>版本</th><th>最近采集</th><th>操作</th></tr></thead>
+              <tbody id="bindingRows"><tr><td colspan="10" class="empty-cell">正在读取设备绑定…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="view" id="view-hardware-reports">
+        <article class="panel">
+          <div class="panel-head hw-page-head">
+            <div>
+              <p class="eyebrow">HARDWARE DIFF REPORTS</p>
+              <h2>硬件差异报告</h2>
+              <p class="panel-desc">按人员查看「入职基线 vs 离职当前」的硬件差异报告；支持单台机器下载 Excel，或一键下载该人员全部机器报告。</p>
+              <p class="hw-archive-hint">基线 / 差异报告归档保留，不随设备删除，可在员工或报告编号下长期追溯。</p>
+            </div>
+            <span class="panel-note" id="hwReportSummary">等待加载…</span>
+          </div>
+          <div class="toolbar hw-reports-toolbar">
+            <select id="hwReportEmployee" aria-label="按人员筛选"><option value="">全部人员</option></select>
+            <select id="hwReportStatus" aria-label="按状态筛选">
+              <option value="">全部状态</option>
+              <option value="有差异">有差异</option>
+              <option value="一致">一致</option>
+            </select>
+            <div class="search-box hw-reports-search">
+              <span>⌕</span>
+              <input id="hwReportSearch" placeholder="搜索员工姓名、主机名或设备序列号">
+            </div>
+            <button class="ghost-button" id="hwReportRefreshBtn">刷新</button>
+          </div>
+          <div class="hw-reports-error hidden" id="hwReportsError">
+            <span id="hwReportsErrorText">硬件差异报告读取失败</span>
+            <button class="ghost-button" id="hwReportsRetryBtn">重试</button>
+          </div>
+          <div class="hw-reports-loading hidden" id="hwReportsLoading">
+            <i class="report-spinner"></i><span>正在读取硬件差异报告…</span>
+          </div>
+          <div class="hw-reports-list" id="hwReportsList"></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-departments">
+        <article class="panel">
+          <div class="panel-head dept-head">
+            <div>
+              <p class="eyebrow">DEPARTMENT MASTER</p>
+              <h2>部门主数据</h2>
+              <p class="panel-desc">部门用于人员配对、机器筛选与报表分组；名称不可重复，有人员或设备引用的部门不能删除。</p>
+            </div>
+            <button class="primary-button" id="deptAddBtn">新增部门</button>
+          </div>
+          <div class="dept-toolbar">
+            <span class="dept-summary">共 <b id="deptCount">0</b> 个部门</span>
+            <span class="panel-note">排序号越小越靠前，新增部门默认排在末尾</span>
+          </div>
+          <div class="dept-error hidden" id="deptError">
+            <span id="deptErrorText">部门读取失败</span>
+            <button class="ghost-button" id="deptRetryBtn">重试</button>
+          </div>
+          <div class="table-wrap large">
+            <table class="wide-table dept-table">
+              <thead><tr><th>序号</th><th>部门名称</th><th>人员数</th><th>设备数</th><th>排序</th><th>操作</th></tr></thead>
+              <tbody id="deptRows"><tr><td colspan="6" class="empty-cell">正在读取部门…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-parts">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">PARTS CHANGES</p>
+              <h2>配件更换记录</h2>
+            </div>
+            <span class="panel-note" id="partsCount">共 0 条</span>
+          </div>
+          <div class="toolbar part-toolbar">
+            <div class="part-filters" id="partFilters">
+              <button class="part-filter active" data-part="">全部</button>
+              <button class="part-filter" data-part="CPU">CPU</button>
+              <button class="part-filter" data-part="主板">主板</button>
+              <button class="part-filter" data-part="内存">内存</button>
+              <button class="part-filter" data-part="显卡">显卡</button>
+              <button class="part-filter" data-part="显示器">显示器</button>
+              <button class="part-filter" data-part="硬盘">硬盘</button>
+              <button class="part-filter" data-part="整机">整机</button>
+            </div>
+            <div class="part-tools">
+              <div class="part-employee-picker" id="partEmployeePicker">
+                <span class="part-employee-label">使用人</span>
+                <div class="part-employee-box">
+                  <input type="text" id="partEmployeeInput" class="part-employee-input"
+                    placeholder="全部使用人" autocomplete="off" role="combobox"
+                    aria-autocomplete="list" aria-expanded="false" aria-controls="partEmployeeList"
+                    aria-label="按使用人筛选">
+                  <button type="button" class="part-employee-clear hidden" id="partEmployeeClear"
+                    aria-label="清空使用人">×</button>
+                  <span class="part-employee-caret" aria-hidden="true">▾</span>
+                </div>
+                <div class="part-employee-pop hidden" id="partEmployeePop" role="listbox" aria-label="员工列表">
+                  <div class="part-employee-list" id="partEmployeeList"></div>
+                  <div class="part-employee-hint hidden" id="partEmployeeHint"></div>
+                </div>
+              </div>
+              <div class="part-daterange" id="partDateRange">
+                <button type="button" class="part-daterange-trigger" id="partDateRangeTrigger"
+                  aria-haspopup="dialog" aria-expanded="false">
+                  <span class="part-daterange-icon" aria-hidden="true">▦</span>
+                  <span class="part-daterange-text" id="partDateRangeText">选择日期</span>
+                  <span class="part-daterange-caret" aria-hidden="true">▾</span>
+                </button>
+                <div class="part-daterange-pop hidden" id="partDateRangePop" role="dialog"
+                  aria-label="日期区间选择">
+                  <div class="part-daterange-shortcuts" id="partDateRangeShortcuts">
+                    <button type="button" data-range-shortcut="today">今日</button>
+                    <button type="button" data-range-shortcut="yesterday">昨日</button>
+                    <button type="button" data-range-shortcut="last3">最近 3 天</button>
+                    <button type="button" data-range-shortcut="last7">最近 7 天</button>
+                    <button type="button" data-range-shortcut="last45">最近 45 天</button>
+                  </div>
+                  <div class="part-daterange-body">
+                    <div class="part-daterange-nav">
+                      <button type="button" class="part-cal-nav" data-range-nav="prev-year" aria-label="上一年">«</button>
+                      <button type="button" class="part-cal-nav" data-range-nav="prev-month" aria-label="上一月">‹</button>
+                      <span class="part-daterange-title" id="partDateRangeTitle">—</span>
+                      <button type="button" class="part-cal-nav" data-range-nav="next-month" aria-label="下一月">›</button>
+                      <button type="button" class="part-cal-nav" data-range-nav="next-year" aria-label="下一年">»</button>
+                    </div>
+                    <div class="part-daterange-calendars" id="partDateRangeCalendars"></div>
+                  </div>
+                  <div class="part-daterange-foot">
+                    <button type="button" class="ghost-button part-daterange-clear" id="partDateRangeClear">清空</button>
+                    <span class="part-daterange-status" id="partDateRangeStatus">全部日期</span>
+                    <span class="part-daterange-foot-actions">
+                      <button type="button" class="ghost-button" id="partDateRangeCancel">取消</button>
+                      <button type="button" class="primary-button" id="partDateRangeApply">搜索</button>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button class="primary-button" id="partExportBtn">导出 Excel</button>
+              <button class="ghost-button" id="partRefreshBtn">刷新</button>
+            </div>
+          </div>
+          <div class="part-error hidden" id="partError">
+            <span id="partErrorText">配件更换记录读取失败</span>
+            <button class="ghost-button" id="partRetryBtn">重试</button>
+          </div>
+          <div class="part-loading hidden" id="partLoading">
+            <i class="report-spinner"></i><span>正在读取配件更换记录…</span>
+          </div>
+          <div class="table-wrap large">
+            <table class="wide-table table-parts">
+              <thead><tr><th>时间</th><th>设备</th><th>使用人</th><th>部门</th><th>配件</th><th>变更前</th><th>变更后</th><th>备注</th><th>操作</th></tr></thead>
+              <tbody id="partRows"><tr><td colspan="9" class="empty-cell">正在读取配件更换记录…</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-reports">
+        <article class="panel report-toolbar">
+          <div class="report-toolbar-main">
+            <label class="report-month">
+              <span>统计月份</span>
+              <input type="month" id="reportMonth">
+            </label>
+            <div class="month-chips" id="reportMonths"></div>
+          </div>
+          <div class="report-toolbar-meta">
+            <span class="report-meta" id="reportMeta">等待加载…</span>
+            <div class="report-toolbar-actions">
+              <button class="primary-button" id="reportRefreshBtn">刷新预览</button>
+              <button class="ghost-button" id="exportBtn">下载 Excel</button>
+            </div>
+          </div>
+        </article>
+
+        <div class="metrics report-kpis">
+          <article class="metric blue">
+            <span class="metric-label">部门数</span>
+            <strong id="reportKpiDepartments">—</strong>
+            <small>本月有采集的部门</small>
+          </article>
+          <article class="metric green">
+            <span class="metric-label">已采集设备</span>
+            <strong id="reportKpiDevices">—</strong>
+            <small>按机器去重</small>
+          </article>
+          <article class="metric amber">
+            <span class="metric-label">未采集</span>
+            <strong id="reportKpiMissing">—</strong>
+            <small>台账内未采集人员</small>
+          </article>
+          <article class="metric rose">
+            <span class="metric-label">异常设备</span>
+            <strong id="reportKpiAbnormal">—</strong>
+            <small>数据状态异常</small>
+          </article>
+          <article class="metric violet">
+            <span class="metric-label">台账外人员</span>
+            <strong id="reportKpiExtra">—</strong>
+            <small>未登记在人员台账</small>
+          </article>
+        </div>
+
+        <article class="panel report-panel">
+          <div class="report-tabs" id="reportTabs">
+            <button class="report-tab active" data-report-tab="summary">汇总</button>
+            <button class="report-tab" data-report-tab="departments">部门明细</button>
+            <button class="report-tab" data-report-tab="master">总表</button>
+            <button class="report-tab" data-report-tab="missing">未采集清单</button>
+            <button class="report-tab" data-report-tab="abnormal">异常设备</button>
+            <button class="report-tab" data-report-tab="extra">台账外人员</button>
+          </div>
+          <div class="report-body">
+            <div class="report-note hidden" id="reportNote"></div>
+            <div class="report-loading" id="reportLoading"><i class="report-spinner"></i><span>正在生成报表预览…</span></div>
+            <div class="report-error hidden" id="reportError">
+              <span id="reportErrorText">报表预览加载失败</span>
+              <button class="primary-button small" id="reportRetryBtn">重试</button>
+            </div>
+            <div class="report-section hidden" id="reportSection"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-deploy">
+        <div class="deploy-intro">
+          <p class="eyebrow">ONE COMMAND DEPLOY</p>
+          <h2>一条命令，装好员工端</h2>
+          <p>安装包会自动注册开机自启。首次启动填写姓名、部门、职务、入职时间（设备序列号自动读取）后，即进入每日自动采集。安装完成后，后续升级由托盘自动完成，无需再下载压缩包。</p>
+        </div>
+
+        <article class="panel deploy-update">
+          <div class="deploy-update-head">
+            <div>
+              <p class="eyebrow">AUTO UPDATE</p>
+              <h2>托盘已支持自动更新</h2>
+            </div>
+            <span class="release-version">当前发布版本 <b id="releaseVersion">—</b></span>
+          </div>
+          <p class="deploy-update-copy">
+            员工端与管理端托盘会在启动就绪后以及每 6 小时自动检查服务端发布版本，发现新版本后自动下载、
+            校验 SHA256 并重启托盘完成升级，无需手动下载或解压压缩包；下方下载按钮仅用于<strong>首次安装</strong>。
+          </p>
+          <div class="update-notes">
+            <div><b>每 6 小时自动检查</b><span>托盘启动就绪后立即检查一次，之后每 6 小时轮询服务端发布版本。</span></div>
+            <div><b>自动下载并校验</b><span>按发布清单下载安装包并校验大小与 SHA256，校验失败不会覆盖当前版本。</span></div>
+            <div><b>自动重启、配置保留</b><span>校验通过后覆盖安装目录并重启托盘，config.json / agent_seed.json 等配置保留。</span></div>
+          </div>
+        </article>
+
+        <div class="deploy-grid">
+          <article class="deploy-card client">
+            <span class="deploy-badge">员工机</span>
+            <h3>客户端托盘</h3>
+            <p>每日自动采集一次硬件、系统、IP/MAC 与网络信息，断网时本地排队补传。已支持自动更新，日常升级无需重新下载。</p>
+            <div class="command-box">
+              <code id="agentCommand">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm '<span></span>/api/source/install?target=agent' | iex"</code>
+              <button data-copy="agentCommand">复制</button>
+            </div>
+            <div class="deploy-downloads">
+              <a class="download-button oneclick" id="agentInstallerCmd"
+                href="/api/source/installer.cmd?target=agent" download>
+                <span class="download-icon" aria-hidden="true">⤓</span>下载一键安装 .cmd（双击即装）
+              </a>
+              <a class="download-button secondary" id="agentInstallerZip"
+                href="/api/source/download?target=agent" download>下载完整安装包（离线用）</a>
+            </div>
+          </article>
+
+          <article class="deploy-card admin">
+            <span class="deploy-badge">汇总机</span>
+            <h3>管理端托盘</h3>
+            <p>常驻查看在线、今日已采、异常与未配对数量，30 秒刷新，可一键打开看板和导出报表。已支持自动更新，日常升级无需重新下载。</p>
+            <div class="command-box">
+              <code id="adminCommand">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm '<span></span>/api/source/install?target=admin' | iex"</code>
+              <button data-copy="adminCommand">复制</button>
+            </div>
+            <div class="deploy-downloads">
+              <a class="download-button oneclick" id="adminInstallerCmd"
+                href="/api/source/installer.cmd?target=admin" download>
+                <span class="download-icon" aria-hidden="true">⤓</span>下载一键安装 .cmd（双击即装）
+              </a>
+              <a class="download-button secondary" id="adminInstallerZip"
+                href="/api/source/download?target=admin" download>下载完整安装包（离线用）</a>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel deploy-oneclick-hint" id="deployOneClickHint">
+          <span class="deploy-hint-icon" aria-hidden="true">i</span>
+          <div>
+            <b>一键安装说明</b>
+            <span>下载「一键安装 .cmd」后双击即可自动安装（按当前用户安装，无需管理员权限）。若被浏览器或 Windows SmartScreen 拦截，请右键文件 →「属性」→ 勾选「解除锁定」后重试，或直接使用上方「复制」命令。离线 / 内网环境请下载「完整安装包」。</span>
+          </div>
+        </article>
+
+        <article class="panel deploy-notes">
+          <div><b>无需 AIDA64</b><span>采集改用 Windows 原生 CIM/SMBIOS，无第三方运行依赖。</span></div>
+          <div><b>无需管理员权限</b><span>按当前用户安装到 LOCALAPPDATA，并写入 HKCU 开机启动。</span></div>
+          <div><b>数据范围透明</b><span>只采集硬件、系统、网络与本人姓名/部门/职务/入职时间，不采集文件或聊天内容。</span></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-settings">
+        <article class="panel settings-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">APPEARANCE</p>
+              <h2>外观 / 主题</h2>
+              <p class="panel-desc">切换暗色 / 亮色主题；选择保存在本浏览器（localStorage），下次打开自动沿用，不影响任何数据与接口。</p>
+            </div>
+            <span class="panel-note">与侧栏底部主题切换同步</span>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row">
+              <div class="settings-label">
+                <strong>主题模式</strong>
+                <small>暗色为默认主题；亮色适用于明亮办公环境。打印 / 导出 PDF 样式始终为白底黑字，不受主题影响。</small>
+              </div>
+              <div class="theme-switch theme-switch-settings" role="group" aria-label="外观主题">
+                <button type="button" class="theme-switch-btn" data-theme-value="dark" title="暗色主题" aria-pressed="true">
+                  <span class="theme-switch-icon">☾</span><span>暗色</span>
+                </button>
+                <button type="button" class="theme-switch-btn" data-theme-value="light" title="亮色主题" aria-pressed="false">
+                  <span class="theme-switch-icon">☀</span><span>亮色</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="panel settings-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">STARTUP EXPERIENCE</p>
+              <h2>启动动画</h2>
+              <p class="panel-desc">登录成功后、主界面数据就绪前播放的首屏过场动画；关闭后直接进入主界面，不影响任何接口与数据。</p>
+            </div>
+            <span class="panel-note">配置保存到服务端，对所有打开本系统的浏览器生效</span>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row">
+              <div class="settings-label">
+                <strong>启用启动动画</strong>
+                <small>关闭后，登录成功的首屏不再播放动画，直接显示运行概览。</small>
+              </div>
+              <label class="settings-switch">
+                <input type="checkbox" id="bootEnabledSwitch" aria-label="启用启动动画">
+                <span></span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">
+                <strong>显示模式</strong>
+                <small>每次会话：每个浏览器会话播放一次；每次打开：每次打开页面都播放；每天一次：同一账号每天只播放一次。</small>
+              </div>
+              <select id="bootModeSelect" class="settings-select" aria-label="显示模式">
+                <option value="session">每次会话</option>
+                <option value="always">每次打开</option>
+                <option value="daily">每天一次</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">
+                <strong>动画样式</strong>
+                <small>完整：五幕约 8.4s（身份→角色→资产→欢迎）；轻量：三幕约 2.5s，只保留身份核验与数据就绪，节奏更快。</small>
+              </div>
+              <select id="bootStyleSelect" class="settings-select" aria-label="动画样式">
+                <option value="full">完整</option>
+                <option value="light">轻量</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div class="settings-label">
+                <strong>允许跳过</strong>
+                <small>播放中可通过右上角「跳过 ESC」、Esc 键或点击画面提前进入主界面。</small>
+              </div>
+              <label class="settings-switch">
+                <input type="checkbox" id="bootAllowSkipSwitch" aria-label="允许跳过">
+                <span></span>
+              </label>
+            </div>
+            <div class="settings-actions">
+              <button class="primary-button" id="bootSaveBtn">保存设置</button>
+              <button class="ghost-button" id="bootPreviewBtn">立即预览</button>
+              <span class="settings-status" id="bootStatus"></span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <button class="modal-close" data-close-modal>×</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="deptModal">
+    <div class="modal dept-modal">
+      <button class="modal-close" data-close-dept-modal aria-label="关闭">×</button>
+      <h2 class="detail-title" id="deptModalTitle">新增部门</h2>
+      <p class="detail-sub" id="deptModalSub">部门名称将用于人员配对、设备筛选与报表分组</p>
+      <div class="dept-form">
+        <label class="dept-field">
+          <span>部门名称 <i>*</i></span>
+          <input id="deptNameInput" maxlength="32" autocomplete="off" placeholder="请输入部门名称（不超过 32 字）">
+        </label>
+        <label class="dept-field">
+          <span>排序号</span>
+          <input id="deptSortInput" type="number" min="0" step="10" autocomplete="off" placeholder="可选，数字越小越靠前">
+        </label>
+        <p class="dept-form-error hidden" id="deptFormError"></p>
+      </div>
+      <div class="dept-form-actions">
+        <button class="ghost-button" data-close-dept-modal>取消</button>
+        <button class="primary-button" id="deptSaveBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="timelineModal">
+    <div class="modal timeline-modal">
+      <button class="modal-close" data-close-timeline aria-label="关闭">×</button>
+      <div id="timelineContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="reportListModal">
+    <div class="modal report-list-modal">
+      <button class="modal-close" data-close-report-list aria-label="关闭">×</button>
+      <div id="reportListContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="hardwareReportModal">
+    <div class="modal hardware-report-modal">
+      <button class="modal-close" data-close-hardware-report aria-label="关闭">×</button>
+      <div id="hardwareReportContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="assetHistoryModal">
+    <div class="modal asset-history-modal">
+      <button class="modal-close" data-close-asset-history aria-label="关闭">×</button>
+      <div id="assetHistoryContent"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="partNoteModal">
+    <div class="modal part-note-modal">
+      <button class="modal-close" data-close-part-note aria-label="关闭">×</button>
+      <h2 class="detail-title">配件变更备注</h2>
+      <p class="detail-sub" id="partNoteSub">—</p>
+      <label class="part-note-label" for="partNoteInput">备注（不超过 500 字，可留空清除）</label>
+      <textarea id="partNoteInput" class="part-note-input" maxlength="500"
+        placeholder="可填写审计说明，如：公司允许更换 / 故障换新 / 已登记资产变更"></textarea>
+      <p class="part-note-meta" id="partNoteMeta"></p>
+      <div class="part-note-actions">
+        <button class="ghost-button" id="partNoteClearBtn">清空备注</button>
+        <button class="ghost-button" data-close-part-note>取消</button>
+        <button class="primary-button" id="partNoteSaveBtn">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4「离职资产签收单」打印层：屏幕上隐藏，点击「打印签收单」或打印时按 A4 版式输出 -->
+  <div id="hardwareSignoffSheet" class="hw-signoff-sheet" aria-hidden="true"></div>
+
+  <div class="login-layer hidden" id="permissionLayer">
+    <div class="login-card">
+      <div class="brand large">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><strong>HCC</strong><small>主机资产中心</small></div>
+      </div>
+      <h2>无访问权限</h2>
+      <p id="permissionText">当前企业门户账号未被分配 HCC 访问角色。</p>
+      <button type="button" class="primary-button large" id="backPortalBtn">返回企业门户</button>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=3.7.1"></script>
+</body>
+</html>

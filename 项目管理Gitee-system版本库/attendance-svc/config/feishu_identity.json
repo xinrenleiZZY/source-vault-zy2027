@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "company_api": {
+    "base_url": "http://192.168.40.194:16692",
+    "employees_path": "/api/feishu/identity/employees",
+    "method": "GET",
+    "timeout_seconds": 20,
+    "auth": {
+      "type": "HEADER",
+      "token_env": "COMPANY_IDENTITY_API_TOKEN",
+      "header_name": "X-API-Token",
+      "value_prefix": ""
+    },
+    "extra_headers": {},
+    "response": {
+      "items_path": "identities",
+      "employee_id_field": "employee_id",
+      "employee_no_field": "",
+      "open_id_field": "open_id",
+      "name_field": "employee_name",
+      "template_name_text_field": "template_name_text",
+      "name_lookup_source_field": "name_lookup_source",
+      "company_id_field": "",
+      "status_field": "status"
+    },
+    "active_statuses": [
+      "VERIFIED",
+      "ALREADY_VERIFIED",
+      "ACTIVE",
+      "active",
+      "在职",
+      "1"
+    ],
+    "allow_name_fallback": true,
+    "expected_open_id_prefixes": [
+      "ou_"
+    ]
+  },
+  "feishu_api": {
+    "enabled": true,
+    "base_url": "https://open.feishu.cn",
+    "app_id_env": "FEISHU_IDENTITY_APP_ID",
+    "app_secret_env": "FEISHU_IDENTITY_APP_SECRET",
+    "token_path": "/open-apis/auth/v3/tenant_access_token/internal",
+    "user_basic_batch_path": "/open-apis/contact/v3/users/basic_batch",
+    "timeout_seconds": 20,
+    "batch_size": 10,
+    "requests_per_second": 5
+  },
+  "attendance_people_path": "data/private/prototype/人员.json",
+  "identity_cache_path": "data/private/feishu_identity/员工身份缓存.json",
+  "report_path": "outputs/identity/姓名同步报告.json",
+  "update_template_uid_from_open_id": false
+}

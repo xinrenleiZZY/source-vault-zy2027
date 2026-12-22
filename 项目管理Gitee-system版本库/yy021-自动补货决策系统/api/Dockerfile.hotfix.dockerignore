@@ -1,0 +1,17 @@
+*
+!app/
+!app/**
+!api/
+!api/**
+!alembic/
+!alembic/**
+!alembic.ini
+!scripts/
+!scripts/**
+!scraper/
+!scraper/**
+!utils/
+!utils/**
+!browser_api/
+!browser_api/**
+!.mcp.json

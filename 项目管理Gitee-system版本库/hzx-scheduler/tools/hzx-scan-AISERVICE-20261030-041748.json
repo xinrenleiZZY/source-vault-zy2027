@@ -1,0 +1,211 @@
+﻿{
+    "type":  "result",
+    "tag":  "机房A-VM194",
+    "hostname":  "AISERVICE",
+    "started_at":  "2026-10-30 04:17:41",
+    "finished_at":  "2026-10-30 04:17:48",
+    "duration_sec":  7.8,
+    "os":  "Microsoft Windows 11 专业版",
+    "ips":  [
+                "172.27.128.1",
+                "192.168.40.194"
+            ],
+    "timezone":  "Pacific SA Standard Time",
+    "collector":  "http://192.168.40.194:6199/collect",
+    "hit_count":  4,
+    "collector_sent":  true,
+    "findings":  [
+                     {
+                         "severity":  "high",
+                         "kind":  "listening_port",
+                         "detail":  {
+                                        "address":  "::1",
+                                        "port":  6100,
+                                        "pid":  15244,
+                                        "process":  "wslrelay"
+                                    },
+                         "hit_count":  0,
+                         "time":  "2026-10-30 04:17:45"
+                     },
+                     {
+                         "severity":  "high",
+                         "kind":  "listening_port",
+                         "detail":  {
+                                        "address":  "0.0.0.0",
+                                        "port":  6111,
+                                        "pid":  4144,
+                                        "process":  "svchost"
+                                    },
+                         "hit_count":  1,
+                         "time":  "2026-10-30 04:17:45"
+                     },
+                     {
+                         "severity":  "critical",
+                         "kind":  "hzx_app_info",
+                         "detail":  {
+                                        "port":  6100,
+                                        "app_name":  "HZX-å®æ¶å¤é",
+                                        "version":  "V5.3.0",
+                                        "developer":  "IT-é",
+                                        "timezone":  "Asia/Shanghai",
+                                        "interval":  10
+                                    },
+                         "hit_count":  2,
+                         "time":  "2026-10-30 04:17:45"
+                     },
+                     {
+                         "severity":  "critical",
+                         "kind":  "hzx_app_info",
+                         "detail":  {
+                                        "port":  6111,
+                                        "app_name":  "HZX-å®æ¶å¤é",
+                                        "version":  "V5.3.0",
+                                        "developer":  "IT-é",
+                                        "timezone":  "Asia/Shanghai",
+                                        "interval":  10
+                                    },
+                         "hit_count":  3,
+                         "time":  "2026-10-30 04:17:45"
+                     }
+                 ],
+    "checks":  {
+                   "docker":  {
+                                  "available":  true,
+                                  "containers":  [
+                                                     {
+                                                         "name":  "xiaohui-bot",
+                                                         "image":  "portal-xiaohui-bot",
+                                                         "state":  "running",
+                                                         "status":  "Up About an hour",
+                                                         "ports":  ""
+                                                     }
+                                                 ],
+                                  "compose_projects":  [
+
+                                                       ],
+                                  "server_version":  "29.8.0"
+                              },
+                   "processes":  [
+
+                                 ],
+                   "listening":  [
+                                     {
+                                         "address":  "::1",
+                                         "port":  7500,
+                                         "pid":  15244,
+                                         "process":  "wslrelay"
+                                     },
+                                     {
+                                         "address":  "::1",
+                                         "port":  6100,
+                                         "pid":  15244,
+                                         "process":  "wslrelay"
+                                     },
+                                     {
+                                         "address":  "0.0.0.0",
+                                         "port":  6111,
+                                         "pid":  4144,
+                                         "process":  "svchost"
+                                     }
+                                 ],
+                   "http_probes":  [
+                                       {
+                                           "port":  6100,
+                                           "app_name":  "HZX-å®æ¶å¤é",
+                                           "version":  "V5.3.0",
+                                           "developer":  "IT-é",
+                                           "timezone":  "Asia/Shanghai",
+                                           "interval":  10
+                                       },
+                                       {
+                                           "port":  6111,
+                                           "app_name":  "HZX-å®æ¶å¤é",
+                                           "version":  "V5.3.0",
+                                           "developer":  "IT-é",
+                                           "timezone":  "Asia/Shanghai",
+                                           "interval":  10
+                                       }
+                                   ],
+                   "scheduled":  [
+                                     {
+                                         "name":  "Dnscache-Memory-Guard",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-29 05:00:00",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                                         "args":  "-NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\Administrator\\Documents\\Codex\\2026-10-15\\fen\\outputs\\dnscache-guard.ps1\" -Source task"
+                                     },
+                                     {
+                                         "name":  "DockerBootOrchestrator",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-25 13:59:59",
+                                         "last_result":  64,
+                                         "exec":  "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe",
+                                         "args":  "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"C:\\Users\\Administrator\\AppData\\Local\\HZX\\docker-port-watchdog\\DockerBootOrchestrator.ps1\" -Mode up -ConfigPath \"C:\\Users\\Administrator\\AppData\\Local\\HZX\\docker-port-watchdog\\watchdog.config.json\""
+                                     },
+                                     {
+                                         "name":  "DockerPortWatchdogPeriodic",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-30 03:54:54",
+                                         "last_result":  64,
+                                         "exec":  "C:\\Users\\Administrator\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe",
+                                         "args":  "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"C:\\Users\\Administrator\\AppData\\Local\\HZX\\docker-port-watchdog\\DockerPortWatchdog.ps1\" -Mode repair -ConfigPath \"C:\\Users\\Administrator\\AppData\\Local\\HZX\\docker-port-watchdog\\watchdog.config.json\""
+                                     },
+                                     {
+                                         "name":  "MicrosoftEdgeUpdateTaskMachineCore",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-29 20:24:24",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+                                         "args":  "/c"
+                                     },
+                                     {
+                                         "name":  "MicrosoftEdgeUpdateTaskMachineUA",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-30 03:54:54",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+                                         "args":  "/ua /installsource scheduler"
+                                     },
+                                     {
+                                         "name":  "nginx自启动",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-29 07:00:00",
+                                         "last_result":  1,
+                                         "exec":  "C:\\nginx-1.31.3\\nginx.exe",
+                                         "args":  ""
+                                     },
+                                     {
+                                         "name":  "WpsUpdateLogonTask_Administrator",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-25 14:13:13",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Users\\Administrator\\AppData\\Local\\Kingsoft\\WPS Office\\ksolaunch.exe",
+                                         "args":  "/wpsupdate -from=task -source=task"
+                                     },
+                                     {
+                                         "name":  "WpsUpdateTask_Administrator",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-30 04:16:16",
+                                         "last_result":  0,
+                                         "exec":  "C:\\Users\\Administrator\\AppData\\Local\\Kingsoft\\WPS Office\\ksolaunch.exe",
+                                         "args":  "/wpsupdate -from=task -source=task"
+                                     },
+                                     {
+                                         "name":  "WpsWakeWnsLogonTask",
+                                         "state":  "Ready",
+                                         "last_run":  "2026-10-25 13:58:58",
+                                         "last_result":  0,
+                                         "exec":  "\"C:\\Users\\Administrator\\AppData\\Local\\Kingsoft\\WPS Office\\\\ksolaunch.exe\"",
+                                         "args":  "Run addons/kpluginwrapper/kpluginwrapper.dll run_plugin -plugin_name=kmessagepushcenter -dll_name=kmessagepushcenter wake_wns"
+                                     }
+                                 ],
+                   "files":  [
+
+                             ],
+                   "databases":  [
+
+                                 ]
+               },
+    "primary_ip":  "192.168.40.194"
+}

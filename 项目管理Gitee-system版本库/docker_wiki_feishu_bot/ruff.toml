@@ -1,0 +1,30 @@
+target-version = "py312"
+line-length = 120
+
+exclude = [
+  ".git",
+  "db-migration-backups",
+  "monitor-data",
+  "log",
+  "jxspace-framework/backup",
+  "jxspace-framework/build",
+  "jxspace-framework/dist",
+  "jxspace-framework/logs",
+  "jxspace-framework/参考文件",
+  "jxspace-web/.next",
+  "jxspace-web/node_modules",
+  "services/feishu-listener/data",
+  "services/feishu-listener/listener-data",
+  "services/product-service/data",
+]
+
+[lint]
+select = ["E4", "E9", "F", "I", "B"]
+ignore = [
+  # FastAPI intentionally evaluates Depends() in function signatures.
+  "B008",
+  # Existing HTTP exception handlers are already explicit; chaining is a separate refactor.
+  "B904",
+  # Local scripts intentionally extend sys.path before importing project modules.
+  "E402",
+]

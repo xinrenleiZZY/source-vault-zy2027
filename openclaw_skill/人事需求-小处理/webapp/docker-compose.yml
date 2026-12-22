@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  hr-system:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hr-system
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/uploads:/app/data/uploads
+      - ./data/outputs:/app/data/outputs
+      - ./template_file:/app/template_file
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped

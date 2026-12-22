@@ -1,0 +1,3300 @@
+{
+  "asin": "B0DP2FLFKM",
+  "product_name": "沙滩球纸灯笼",
+  "classification_method": "搜索量百分位数",
+  "thresholds": {
+    "top_20_percent_threshold": 140,
+    "top_50_percent_threshold": 2043
+  },
+  "special_correction": "核心类目词可上调一级",
+  "core_category_keywords": [
+    "party decorations",
+    "paper lanterns",
+    "decorations",
+    "party decor",
+    "summer decorations",
+    "pool party decorations",
+    "beach decorations",
+    "birthday decorations",
+    "party supplies"
+  ],
+  "statistics": {
+    "流量大词": 67,
+    "次流量词": 97,
+    "长尾词": 163
+  },
+  "total_keywords": 327,
+  "keywords_with_data": 327,
+  "keyword_classification": [
+    {
+      "keyword": "summer decorations for home",
+      "search_volume": 45656,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "birthday decorations",
+      "search_volume": 274954,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "party decorations",
+      "search_volume": 112101,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "classroom decor",
+      "search_volume": 67810,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "coastal decor",
+      "search_volume": 59541,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decor",
+      "search_volume": 44974,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach house decor",
+      "search_volume": 9299,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tropical decor",
+      "search_volume": 8026,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian party decorations",
+      "search_volume": 50849,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "under the sea party decorations",
+      "search_volume": 44301,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "party decor",
+      "search_volume": 33433,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "ocean decor",
+      "search_volume": 29589,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "classroom decorations",
+      "search_volume": 14551,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer outdoor decor",
+      "search_volume": 7804,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor party decorations",
+      "search_volume": 3742,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decor for home",
+      "search_volume": 3177,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "coastal party decor",
+      "search_volume": 2770,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach decor",
+      "search_volume": 44159,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tropical party decorations",
+      "search_volume": 30565,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "ocean themed party decorations",
+      "search_volume": 19904,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau decorations",
+      "search_volume": 14160,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian themed party decorations",
+      "search_volume": 13046,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach decorations for home",
+      "search_volume": 12584,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach wall decor",
+      "search_volume": 11444,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian decorations for party",
+      "search_volume": 9961,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer home decor",
+      "search_volume": 9138,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "flamingo party decorations",
+      "search_volume": 9104,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian decorations",
+      "search_volume": 8731,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach themed room decor",
+      "search_volume": 8519,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "ocean room decor",
+      "search_volume": 7831,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "paper lanterns party decorations",
+      "search_volume": 6988,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beachy decor",
+      "search_volume": 5276,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decorations for home clearance",
+      "search_volume": 1130,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau party decorations",
+      "search_volume": 82719,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party decorations",
+      "search_volume": 82036,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "garden party decorations",
+      "search_volume": 24874,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool decor",
+      "search_volume": 18942,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "under the sea decorations",
+      "search_volume": 11529,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "amalfi coast party decorations",
+      "search_volume": 10970,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tiki bar decor",
+      "search_volume": 7531,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian decor",
+      "search_volume": 6331,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer room decor",
+      "search_volume": 5869,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "ocean party decorations",
+      "search_volume": 5576,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian party decor",
+      "search_volume": 4768,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tiki bar decorations",
+      "search_volume": 4754,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer office decor",
+      "search_volume": 4584,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summerween party decorations",
+      "search_volume": 4338,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer home decor indoor",
+      "search_volume": 4298,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tropical decorations",
+      "search_volume": 4094,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "ocean birthday decorations",
+      "search_volume": 3597,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tiki decorations",
+      "search_volume": 3592,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor birthday decorations",
+      "search_volume": 3369,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer mantel decor",
+      "search_volume": 2990,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer classroom decorations",
+      "search_volume": 2854,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tiki decorations outdoor",
+      "search_volume": 2814,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau decor",
+      "search_volume": 2786,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian luau party decorations",
+      "search_volume": 2588,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian backdrop for party",
+      "search_volume": 2399,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaii themed party decorations",
+      "search_volume": 2394,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach home decor",
+      "search_volume": 2377,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tropical party decor",
+      "search_volume": 2342,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "sea themed party decorations",
+      "search_volume": 2318,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hello summer decor",
+      "search_volume": 1687,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "party lanterns",
+      "search_volume": 1453,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach themed decor",
+      "search_volume": 884,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer classroom decor",
+      "search_volume": 254,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach party decorations",
+      "search_volume": 33927,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach theme party decorations",
+      "search_volume": 27971,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer party decorations",
+      "search_volume": 22765,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach birthday party decorations",
+      "search_volume": 14716,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decorations for office",
+      "search_volume": 13871,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau party supplies",
+      "search_volume": 9218,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau party",
+      "search_volume": 9020,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor pool decor",
+      "search_volume": 6675,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summerween decor",
+      "search_volume": 5385,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "colorful party decorations",
+      "search_volume": 5312,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer tree decorations",
+      "search_volume": 4894,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor summer decor",
+      "search_volume": 4600,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor party",
+      "search_volume": 4038,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer inflatables outdoor decorations",
+      "search_volume": 2910,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor beach decor",
+      "search_volume": 2594,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "garden birthday party decorations",
+      "search_volume": 2451,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "ocean decorations",
+      "search_volume": 2264,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "ocean themed decor",
+      "search_volume": 2261,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decorations for outside",
+      "search_volume": 2230,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "watermelon party decorations",
+      "search_volume": 2049,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer office decorations",
+      "search_volume": 1954,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "sea party decorations",
+      "search_volume": 1651,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian theme party decorations",
+      "search_volume": 1632,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian luau decorations",
+      "search_volume": 1583,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decorations for classroom",
+      "search_volume": 1554,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor party decor",
+      "search_volume": 1539,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer office decorations for work",
+      "search_volume": 1461,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaii birthday decorations",
+      "search_volume": 1457,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tropical birthday party decorations",
+      "search_volume": 1386,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach decor for home",
+      "search_volume": 1325,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau themed party decorations",
+      "search_volume": 1269,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party decorations for girls",
+      "search_volume": 1264,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decor for office",
+      "search_volume": 1254,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer patio decor",
+      "search_volume": 1230,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach themed birthday decorations",
+      "search_volume": 1160,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "sea birthday decorations",
+      "search_volume": 949,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "backyard party decor",
+      "search_volume": 826,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau party decor",
+      "search_volume": 750,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "lake decorations for summer home",
+      "search_volume": 689,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "ocean theme party decorations",
+      "search_volume": 671,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decor outdoor",
+      "search_volume": 461,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party",
+      "search_volume": 33961,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decorations",
+      "search_volume": 25386,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool decorations outdoor",
+      "search_volume": 16644,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party supplies",
+      "search_volume": 15060,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach party",
+      "search_volume": 13684,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tiki party decorations",
+      "search_volume": 7778,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer birthday party decorations",
+      "search_volume": 7688,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach party decor",
+      "search_volume": 7321,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party birthday decorations",
+      "search_volume": 6818,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach decorations for party",
+      "search_volume": 6799,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach themed party decorations",
+      "search_volume": 6278,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party decor",
+      "search_volume": 6149,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach birthday decorations",
+      "search_volume": 5422,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "aloha party decorations",
+      "search_volume": 4606,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer party decor",
+      "search_volume": 4343,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer themed party decorations",
+      "search_volume": 4103,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "splish splash party decorations",
+      "search_volume": 3421,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaii party decorations",
+      "search_volume": 3379,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool birthday party decorations",
+      "search_volume": 3126,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer birthday decorations",
+      "search_volume": 2780,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hanging party decorations",
+      "search_volume": 1999,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool signs and decor outdoor",
+      "search_volume": 1965,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "sun party decorations",
+      "search_volume": 1906,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summerween decorations",
+      "search_volume": 1813,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaii decor",
+      "search_volume": 1621,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "fruit themed party decorations",
+      "search_volume": 1542,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer indoor decor",
+      "search_volume": 1395,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer hanging decorations",
+      "search_volume": 1393,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer outdoor decorations",
+      "search_volume": 1303,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer outside decor",
+      "search_volume": 1263,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool area decorations outdoor",
+      "search_volume": 1172,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor summer decorations",
+      "search_volume": 1150,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tractor party decorations",
+      "search_volume": 1096,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "sun themed party decorations",
+      "search_volume": 974,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "indoor summer decor",
+      "search_volume": 931,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian pool party decorations",
+      "search_volume": 600,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tiki hut decorations",
+      "search_volume": 590,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach classroom decor",
+      "search_volume": 509,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach birthday decor",
+      "search_volume": 452,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool room decor",
+      "search_volume": 431,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer camp decor",
+      "search_volume": 373,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau pool party decorations",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau decorations outdoor",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian decorations outdoor",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tiki party decor",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer party",
+      "search_volume": 7773,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach decorations",
+      "search_volume": 7570,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 4,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool decorations",
+      "search_volume": 6265,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach theme party favors",
+      "search_volume": 3205,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach birthday",
+      "search_volume": 3150,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach theme decor",
+      "search_volume": 2952,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach party supplies",
+      "search_volume": 2704,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party balloons",
+      "search_volume": 2566,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "fruit decorations for party",
+      "search_volume": 2444,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party essentials",
+      "search_volume": 2253,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach themed party favors",
+      "search_volume": 2167,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool balloons for party decorations",
+      "search_volume": 1975,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool decorations for party",
+      "search_volume": 1959,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decorations for party",
+      "search_volume": 1720,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach theme birthday decorations",
+      "search_volume": 1612,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "birthday pool party decorations",
+      "search_volume": 1482,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian birthday decorations",
+      "search_volume": 1463,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hello summer party decorations",
+      "search_volume": 1425,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party decorations for adults",
+      "search_volume": 1389,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer pool party decorations",
+      "search_volume": 1346,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer camp decorations",
+      "search_volume": 1242,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "birthday beach decorations",
+      "search_volume": 1231,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "island party decorations",
+      "search_volume": 1215,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "surf party decorations",
+      "search_volume": 1145,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beachy birthday decorations",
+      "search_volume": 1101,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian home decor",
+      "search_volume": 986,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "caribbean party decorations",
+      "search_volume": 938,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor birthday party decorations",
+      "search_volume": 840,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "surf birthday party decorations",
+      "search_volume": 684,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tiki themed party decorations",
+      "search_volume": 683,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach theme party decor",
+      "search_volume": 662,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "sun party decor",
+      "search_volume": 631,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach birthday banner",
+      "search_volume": 626,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer indoor decorations",
+      "search_volume": 569,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer time decor",
+      "search_volume": 543,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "coastal beach decoration",
+      "search_volume": 534,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "party theme decorations",
+      "search_volume": 495,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hello summer decorations",
+      "search_volume": 329,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party banner",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer hanging decor",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "swimming pool decor",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hanging beach decor",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party backdrop",
+      "search_volume": 2039,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer party supplies",
+      "search_volume": 1916,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor party supplies",
+      "search_volume": 1681,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach theme party supplies",
+      "search_volume": 1542,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "last day pool party",
+      "search_volume": 1501,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach ball party favors",
+      "search_volume": 1479,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach theme decorations",
+      "search_volume": 1476,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summertime decorations",
+      "search_volume": 1467,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach ball decorations",
+      "search_volume": 1432,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach theme party",
+      "search_volume": 1401,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer pool party",
+      "search_volume": 1269,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach backdrop for party",
+      "search_volume": 1232,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party accessories",
+      "search_volume": 1202,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "fun in the sun party decorations",
+      "search_volume": 1158,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer decoration",
+      "search_volume": 863,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach birthday party",
+      "search_volume": 826,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer birthday",
+      "search_volume": 666,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party decorations for boys",
+      "search_volume": 594,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer theme party decorations",
+      "search_volume": 591,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach party decorations for adults",
+      "search_volume": 585,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach decor party",
+      "search_volume": 585,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "backyard party decorations",
+      "search_volume": 510,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach ball party decorations",
+      "search_volume": 509,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool themed party decorations",
+      "search_volume": 465,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party cake decorations",
+      "search_volume": 465,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "hawaiian table decor",
+      "search_volume": 398,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tiki decorations party",
+      "search_volume": 234,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "luau birthday decorations",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "tropical pool party decorations",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer bash party decorations",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "backyard birthday party decorations",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "inflatable summer decorations",
+      "search_volume": 639,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "party pool",
+      "search_volume": 635,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party stuff",
+      "search_volume": 594,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer party essentials",
+      "search_volume": 591,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool party birthday",
+      "search_volume": 572,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "underwater party decorations",
+      "search_volume": 566,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "water themed party decorations",
+      "search_volume": 541,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach themed decorations",
+      "search_volume": 537,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outside party decorations",
+      "search_volume": 522,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach decoration",
+      "search_volume": 509,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "swim party decorations",
+      "search_volume": 490,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "popsicle party decorations",
+      "search_volume": 465,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach ball decor",
+      "search_volume": 452,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "water party decorations",
+      "search_volume": 421,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outside birthday decorations",
+      "search_volume": 386,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "outdoor birthday party",
+      "search_volume": 386,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "summer birthday party",
+      "search_volume": 373,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "pool birthday party",
+      "search_volume": 292,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "one in the sun birthday decorations",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "beach party accessories",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "核心词"
+    },
+    {
+      "keyword": "decorations",
+      "search_volume": 21806,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "hanging decor",
+      "search_volume": 12178,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "party favors",
+      "search_volume": 199019,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "种子扩展"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "lantern decor",
+      "search_volume": 6381,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "summer",
+      "search_volume": 153799,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "summer garland",
+      "search_volume": 22026,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "sun decorations",
+      "search_volume": 3102,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "watermelon decorations",
+      "search_volume": 2927,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "paper lanterns",
+      "search_volume": 69860,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach supplies",
+      "search_volume": 14509,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "fish net decorations",
+      "search_volume": 12592,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "luau",
+      "search_volume": 12245,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "hanging lanterns",
+      "search_volume": 4708,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "lanterns",
+      "search_volume": 29449,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "paper lantern",
+      "search_volume": 21374,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach backdrop",
+      "search_volume": 10880,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "hanging lantern",
+      "search_volume": 8635,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "summer ornaments for tree",
+      "search_volume": 3620,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "fruit balloons decorations",
+      "search_volume": 3154,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "hawaiian balloons",
+      "search_volume": 2691,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach balls",
+      "search_volume": 99042,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach ball",
+      "search_volume": 67315,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach balls bulk",
+      "search_volume": 39302,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "summer backdrop",
+      "search_volume": 7018,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "paper lanterns with lights",
+      "search_volume": 6080,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "summer banner",
+      "search_volume": 4595,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "floating lanterns",
+      "search_volume": 4395,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "hanging paper lanterns",
+      "search_volume": 3064,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "light up beach balls",
+      "search_volume": 2960,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "summer balloons",
+      "search_volume": 2941,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "large paper lantern",
+      "search_volume": 2531,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "hello summer banner",
+      "search_volume": 2329,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach garland",
+      "search_volume": 2193,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "mini beach balls",
+      "search_volume": 27833,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "giant beach ball",
+      "search_volume": 19260,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "small beach balls",
+      "search_volume": 12497,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "bulk beach balls",
+      "search_volume": 9300,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "white paper lanterns",
+      "search_volume": 8354,
+      "traffic_level": "流量大词",
+      "traffic_potential_score": 5,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach balls for pool",
+      "search_volume": 3112,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "large beach ball",
+      "search_volume": 6880,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "mini beach balls bulk",
+      "search_volume": 6185,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "big beach ball",
+      "search_volume": 4941,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach ball bulk",
+      "search_volume": 4646,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "clear beach balls",
+      "search_volume": 3897,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "small beach ball",
+      "search_volume": 3659,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach theme",
+      "search_volume": 3332,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beachballs",
+      "search_volume": 3158,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "beach ball balloons",
+      "search_volume": 2606,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "glow in the dark beach balls",
+      "search_volume": 2496,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "hanging paper lamp",
+      "search_volume": 2387,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "large beach balls",
+      "search_volume": 2221,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "jellyfish lanterns",
+      "search_volume": 2043,
+      "traffic_level": "次流量词",
+      "traffic_potential_score": 3,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "场景词"
+    },
+    {
+      "keyword": "sunshine decorations",
+      "search_volume": 2022,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "water decorations",
+      "search_volume": 1341,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "decor balls",
+      "search_volume": 1260,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "paper ball decorations",
+      "search_volume": 840,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "paper decorations",
+      "search_volume": 712,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "outdoor paper lanterns",
+      "search_volume": 1188,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "summer banners for inside",
+      "search_volume": 1315,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "colorful paper lanterns",
+      "search_volume": 1276,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "decoracion de verano",
+      "search_volume": 725,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "beach theme balloons",
+      "search_volume": 1389,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "large paper lanterns",
+      "search_volume": 1370,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "lantern paper",
+      "search_volume": 1346,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "lanterns paper",
+      "search_volume": 1154,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "mini paper lanterns",
+      "search_volume": 749,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "float decorations",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "summer patio",
+      "search_volume": 974,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "colorful lanterns",
+      "search_volume": 660,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "paper hanging lanterns",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "summer decir",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "beachballs bulk",
+      "search_volume": 1360,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "mini inflatable beach balls",
+      "search_volume": 1341,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "paper lanterns bulk",
+      "search_volume": 1299,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "beach ball arch",
+      "search_volume": 1259,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "beach balls in bulk",
+      "search_volume": 1231,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "hanging paper lantern",
+      "search_volume": 1092,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "jellyfish paper lanterns",
+      "search_volume": 639,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "led beach balls",
+      "search_volume": 619,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "beach ball garland",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "custom beach ball",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "ASIN反查"
+      ],
+      "assigned_role": "测试词"
+    },
+    {
+      "keyword": "paper lantern hanging light",
+      "search_volume": 140,
+      "traffic_level": "长尾词",
+      "traffic_potential_score": 1,
+      "source": [
+        "种子扩展"
+      ],
+      "assigned_role": "测试词"
+    }
+  ]
+}

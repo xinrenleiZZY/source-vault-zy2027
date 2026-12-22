@@ -1,0 +1,329 @@
+{
+  "schema_version": "1.0",
+  "app_code": "attendance",
+  "app_name": "人事考勤系统",
+  "permissions": [
+    {
+      "code": "attendance:overview:read",
+      "name": "查看排班总览",
+      "type": "menu",
+      "resource": "overview",
+      "action": "read",
+      "description": "查看授权公司的智能排班总览",
+      "sort_order": 10
+    },
+    {
+      "code": "attendance:self-schedule:read",
+      "name": "查看我的排班",
+      "type": "menu",
+      "resource": "self-schedule",
+      "action": "read",
+      "description": "查看本人在授权期间内的未来排班",
+      "sort_order": 20
+    },
+    {
+      "code": "attendance:company:read",
+      "name": "查看公司租户",
+      "type": "menu",
+      "resource": "company",
+      "action": "read",
+      "description": "查看授权公司租户",
+      "sort_order": 100
+    },
+    {
+      "code": "attendance:company:manage",
+      "name": "管理公司租户",
+      "type": "api",
+      "resource": "company",
+      "action": "manage",
+      "description": "新增和修改本系统公司租户",
+      "http_method": "*",
+      "path_pattern": "/api/hr-attendance/companies*",
+      "sort_order": 110
+    },
+    {
+      "code": "attendance:connector:read",
+      "name": "查看飞书连接",
+      "type": "menu",
+      "resource": "connector",
+      "action": "read",
+      "description": "查看公司飞书机器人连接状态",
+      "sort_order": 120
+    },
+    {
+      "code": "attendance:connector:manage",
+      "name": "管理飞书连接",
+      "type": "api",
+      "resource": "connector",
+      "action": "manage",
+      "description": "新增和修改飞书连接配置，不返回 Secret",
+      "http_method": "*",
+      "path_pattern": "/api/hr-attendance/companies/*/connectors*",
+      "sort_order": 130
+    },
+    {
+      "code": "attendance:connector:sync",
+      "name": "同步飞书数据",
+      "type": "button",
+      "resource": "connector",
+      "action": "sync",
+      "description": "触发指定公司的飞书只读同步",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/companies/*/connectors/*/sync",
+      "sort_order": 140
+    },
+    {
+      "code": "attendance:group:read",
+      "name": "查看考勤组",
+      "type": "menu",
+      "resource": "group",
+      "action": "read",
+      "description": "查看飞书考勤组和成员快照",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/companies/*/attendance-groups",
+      "sort_order": 200
+    },
+    {
+      "code": "attendance:employee:read",
+      "name": "查看考勤人员",
+      "type": "menu",
+      "resource": "employee",
+      "action": "read",
+      "description": "查看授权范围内人员、部门和班次",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/companies/*/employees*",
+      "sort_order": 210
+    },
+    {
+      "code": "attendance:personnel-group:manage",
+      "name": "管理人员组别",
+      "type": "api",
+      "resource": "personnel-group",
+      "action": "manage",
+      "description": "维护人员组别和有效期",
+      "http_method": "*",
+      "path_pattern": "/api/hr-attendance/companies/*/employees/*",
+      "sort_order": 220
+    },
+    {
+      "code": "attendance:shift:read",
+      "name": "查看班次",
+      "type": "menu",
+      "resource": "shift",
+      "action": "read",
+      "description": "查看飞书班次和工作时间规则",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/companies/*/shifts",
+      "sort_order": 230
+    },
+    {
+      "code": "attendance:rule:read",
+      "name": "查看排班规则",
+      "type": "menu",
+      "resource": "rule",
+      "action": "read",
+      "description": "查看排班规则和绑定",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/companies/*/rules*",
+      "sort_order": 300
+    },
+    {
+      "code": "attendance:rule:create",
+      "name": "新增排班规则",
+      "type": "api",
+      "resource": "rule",
+      "action": "create",
+      "description": "新增本地排班规则",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/companies/*/rules",
+      "sort_order": 310
+    },
+    {
+      "code": "attendance:rule:update",
+      "name": "修改排班规则",
+      "type": "api",
+      "resource": "rule",
+      "action": "update",
+      "description": "修改本地排班规则",
+      "http_method": "PUT",
+      "path_pattern": "/api/hr-attendance/companies/*/rules/*",
+      "sort_order": 320
+    },
+    {
+      "code": "attendance:rule:delete",
+      "name": "删除排班规则",
+      "type": "api",
+      "resource": "rule",
+      "action": "delete",
+      "description": "停用或删除未被引用的排班规则",
+      "http_method": "DELETE",
+      "path_pattern": "/api/hr-attendance/companies/*/rules/*",
+      "sort_order": 330
+    },
+    {
+      "code": "attendance:rule:publish",
+      "name": "发布排班规则",
+      "type": "button",
+      "resource": "rule",
+      "action": "publish",
+      "description": "发布规则版本",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/companies/*/rules/*/publish",
+      "sort_order": 340
+    },
+    {
+      "code": "attendance:binding:read",
+      "name": "查看规则绑定",
+      "type": "menu",
+      "resource": "binding",
+      "action": "read",
+      "description": "查看考勤组、人员组别、班次和规则绑定",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/companies/*/rule-bindings",
+      "sort_order": 350
+    },
+    {
+      "code": "attendance:binding:manage",
+      "name": "管理规则绑定",
+      "type": "api",
+      "resource": "binding",
+      "action": "manage",
+      "description": "新增和修改规则绑定",
+      "http_method": "*",
+      "path_pattern": "/api/hr-attendance/companies/*/rule-bindings*",
+      "sort_order": 360
+    },
+    {
+      "code": "attendance:calendar:read",
+      "name": "查看节假日",
+      "type": "menu",
+      "resource": "calendar",
+      "action": "read",
+      "description": "查看节假日、补班日和公司特殊日期",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/companies/*/calendar",
+      "sort_order": 370
+    },
+    {
+      "code": "attendance:calendar:manage",
+      "name": "管理节假日",
+      "type": "api",
+      "resource": "calendar",
+      "action": "manage",
+      "description": "维护节假日、补班日和公司特殊日期",
+      "http_method": "*",
+      "path_pattern": "/api/hr-attendance/companies/*/calendar*",
+      "sort_order": 380
+    },
+    {
+      "code": "attendance:schedule:read",
+      "name": "查看排班",
+      "type": "menu",
+      "resource": "schedule",
+      "action": "read",
+      "description": "查看人员和日期排班",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/schedules",
+      "sort_order": 400
+    },
+    {
+      "code": "attendance:schedule:generate",
+      "name": "生成排班",
+      "type": "button",
+      "resource": "schedule",
+      "action": "generate",
+      "description": "按规则生成月度排班预览",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/schedules/generate",
+      "sort_order": 410
+    },
+    {
+      "code": "attendance:schedule:export",
+      "name": "导出排班",
+      "type": "api",
+      "resource": "schedule",
+      "action": "export",
+      "description": "导出月度排班和导入预览文件",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/schedules/export",
+      "sort_order": 420
+    },
+    {
+      "code": "attendance:adjustment:read",
+      "name": "查看人工调整",
+      "type": "menu",
+      "resource": "adjustment",
+      "action": "read",
+      "description": "查看排班人工调整",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/companies/*/adjustments*",
+      "sort_order": 430
+    },
+    {
+      "code": "attendance:adjustment:create",
+      "name": "发起人工调整",
+      "type": "button",
+      "resource": "adjustment",
+      "action": "create",
+      "description": "发起排班人工调整",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/companies/*/adjustments",
+      "sort_order": 440
+    },
+    {
+      "code": "attendance:adjustment:approve",
+      "name": "审批人工调整",
+      "type": "button",
+      "resource": "adjustment",
+      "action": "approve",
+      "description": "审批排班人工调整",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/companies/*/adjustments/*/approve",
+      "sort_order": 450
+    },
+    {
+      "code": "attendance:schedule-anomaly:read",
+      "name": "查看排班异常",
+      "type": "menu",
+      "resource": "schedule-anomaly",
+      "action": "read",
+      "description": "查看规则缺失、规则冲突、无效班次和生成失败",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/schedules/runs*",
+      "sort_order": 530
+    },
+    {
+      "code": "attendance:job:read",
+      "name": "查看同步任务",
+      "type": "menu",
+      "resource": "job",
+      "action": "read",
+      "description": "查看同步和排班任务状态",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/jobs",
+      "sort_order": 600
+    },
+    {
+      "code": "attendance:job:execute",
+      "name": "执行同步任务",
+      "type": "button",
+      "resource": "job",
+      "action": "execute",
+      "description": "手工触发受控同步或排班任务",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/jobs/*/execute",
+      "sort_order": 610
+    },
+    {
+      "code": "attendance:audit:read",
+      "name": "查看审计日志",
+      "type": "menu",
+      "resource": "audit",
+      "action": "read",
+      "description": "查看授权公司的操作和授权审计",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/audit-logs",
+      "sort_order": 700
+    }
+  ]
+}

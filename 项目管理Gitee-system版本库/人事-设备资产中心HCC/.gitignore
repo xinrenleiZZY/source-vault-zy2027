@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+server/data/
+server/artifacts/*.exe
+server/artifacts/self_check.txt
+share.txt
+settings.json

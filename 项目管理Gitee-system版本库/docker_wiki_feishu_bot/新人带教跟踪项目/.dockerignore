@@ -1,0 +1,9 @@
+data/
+tests/
+**/__pycache__/
+*.pyc
+run.env
+run.bare.env
+secret.txt
+tmp_*.txt
+*.zip
