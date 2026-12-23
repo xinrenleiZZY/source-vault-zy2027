@@ -28,6 +28,8 @@ interface Anomaly {
   employee_id: string;
   employee_name?: string;
   date: string;
+  end_date?: string;
+  date_count?: number;
   code: string;
   message: string;
   attendance_group_id?: string;
@@ -38,7 +40,42 @@ interface Anomaly {
   technical_detail?: string;
 }
 
-export default function Anomalies() {
+function mergeAnomalies(items: Anomaly[]) {
+  const merged = new Map<string, Anomaly>();
+  items.forEach((item) => {
+    const key = [
+      item.code,
+      item.employee_id,
+      item.attendance_group_id || "",
+      item.shift_id || "",
+      item.personnel_group_code || "",
+      item.technical_detail || "",
+      item.code === "RULE_CALCULATION_ERROR" ? item.message : "",
+    ].join("|");
+    const current = merged.get(key);
+    if (!current) {
+      merged.set(key, {
+        ...item,
+        end_date: item.end_date || item.date,
+        date_count: item.date_count || 1,
+      });
+      return;
+    }
+    const dates = [current.date, current.end_date || current.date, item.date, item.end_date || item.date]
+      .filter(Boolean)
+      .sort();
+    current.date = dates[0];
+    current.end_date = dates[dates.length - 1];
+    current.date_count = (current.date_count || 1) + (item.date_count || 1);
+  });
+  return [...merged.values()];
+}
+
+export default function Anomalies({
+  embedded = false,
+}: {
+  embedded?: boolean;
+} = {}) {
   const { companies, companyId, setCompanyId, loading: companyLoading } =
     useCompanies();
   const [month, setMonth] = useState(currentMonth);
@@ -83,7 +120,13 @@ export default function Anomalies() {
   }, [companyId, month]);
 
   const selected = runs.find((item) => item.run_id === selectedRunId) || runs[0];
-  const anomalies = (selected?.anomalies || []) as unknown as Anomaly[];
+  const anomalies = useMemo(
+    () =>
+      mergeAnomalies(
+        (selected?.anomalies || []) as unknown as Anomaly[],
+      ),
+    [selected],
+  );
   const employeeNames = useMemo(
     () =>
       Object.fromEntries(
@@ -140,14 +183,14 @@ export default function Anomalies() {
   }, [anomalies]);
 
   return (
-    <div className="page">
-      <section className="page-hero">
+    <div className={embedded ? "anomalies-embedded" : "page"}>
+      {!embedded ? <section className="page-hero">
         <p className="eyebrow">SCHEDULE ANOMALY</p>
         <h1>排班异常</h1>
         <p>
           异常会阻断对应人员当天的排班生成，常见原因包括规则缺失、重复绑定、规则过期和人工调整违反节假日约束。
         </p>
-      </section>
+      </section> : null}
       <div className="toolbar">
         <select
           className="select"
@@ -180,8 +223,8 @@ export default function Anomalies() {
         <button className="btn-secondary" onClick={load} disabled={busy}>
           刷新
         </button>
-        <Link className="btn" href="/schedules/generate">
-          去自动排班
+        <Link className="btn" href="/hr/attendance/scheduling/calendar?generate=1">
+          去一键生成排班
         </Link>
       </div>
       {error && <div className="card error">{error}</div>}
@@ -214,7 +257,7 @@ export default function Anomalies() {
           <p>
             {runs.length
               ? "所有参与人员均匹配到有效规则并成功计算。"
-              : "先前往自动排班页面生成排班结果。"}
+              : "请先在排班日历中点击“一键生成排班”。"}
           </p>
         </section>
       ) : (
@@ -255,7 +298,12 @@ export default function Anomalies() {
                 <tbody>
                   {anomalies.map((item, index) => (
                     <tr key={`${item.employee_id}-${item.date}-${item.code}-${index}`}>
-                      <td className="mono">{item.date}</td>
+                      <td className="mono">
+                        {item.date}
+                        {item.date_count && item.date_count > 1
+                          ? ` 至 ${item.end_date || item.date}（${item.date_count} 天）`
+                          : ""}
+                      </td>
                       <td>
                         <strong>
                           {item.employee_name ||

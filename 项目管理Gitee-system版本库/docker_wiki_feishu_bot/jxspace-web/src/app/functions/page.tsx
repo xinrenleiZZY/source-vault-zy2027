@@ -10,7 +10,6 @@ import {
   getCatalog,
   getModules,
 } from "@/lib/module-api";
-import { hasPermission } from "@/lib/permissions";
 
 const STATUS: Record<string, { label: string; color: string; bg: string }> = {
   ok: { label: "正常", color: "var(--accent-green)", bg: "rgba(63,185,80,0.15)" },
@@ -119,20 +118,12 @@ export default function FunctionsPage() {
   const [department, setDepartment] = useState("全部");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [permissions, setPermissions] = useState<string[]>([]);
 
   useEffect(() => {
-    Promise.all([
-      getCatalog(),
-      getModules(),
-      fetch("/api/auth/me", { cache: "no-store" }).then((response) =>
-        response.ok ? response.json() : { user: { permissions: [] } },
-      ),
-    ])
-      .then(([catalogData, runtimeData, sessionData]) => {
+    Promise.all([getCatalog(), getModules()])
+      .then(([catalogData, runtimeData]) => {
         setCatalog(catalogData);
         setRuntime(runtimeData);
-        setPermissions(sessionData.user?.permissions || []);
       })
       .catch((exc) => setError(exc instanceof Error ? exc.message : "加载应用中心失败"))
       .finally(() => setLoading(false));
@@ -143,15 +134,7 @@ export default function FunctionsPage() {
     [runtime],
   );
 
-  const departments = (catalog?.departments || []).map((group) => ({
-    ...group,
-    modules: group.modules.filter(
-      (module) =>
-        !module.external ||
-        !module.permission ||
-        hasPermission(permissions, module.permission),
-    ),
-  }));
+  const departments = catalog?.departments || [];
 
   return (
     <div className="space-y-6">

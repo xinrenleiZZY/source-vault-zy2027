@@ -51,7 +51,7 @@ export default async function ProfileCard() {
       <div className="mt-4 space-y-2 text-xs" style={{ color: "var(--text-secondary)" }}>
         <div className="flex items-center gap-2">
           <Icon name="shield" className="h-4 w-4" />
-          <span>已授权 {user?.permissions.length || 0} 个页面</span>
+          <span>所有应用对登录用户开放</span>
         </div>
       </div>
 

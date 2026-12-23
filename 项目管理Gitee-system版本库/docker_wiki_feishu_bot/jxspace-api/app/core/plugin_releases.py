@@ -353,12 +353,13 @@ class PluginReleaseService:
                     or [],
                     "author": manifest.get("author") or "",
                     "homepage": manifest.get("homepage") or "",
+                    "owner": manifest.get("owner") or "",
+                    "created_by": manifest.get("created_by") or {},
+                    "updated_by": manifest.get("updated_by") or {},
+                    "updated_at": manifest.get("updated_at") or "",
                     "version": manifest.get("version"),
                     "plugin_type": manifest.get("plugin_type") or "service",
-                    "permission": str(
-                        manifest.get("permission")
-                        or f"jxspace:plugin:{plugin_id}"
-                    ),
+                    "permission": str(manifest.get("permission") or ""),
                     "ui_mode": str((manifest.get("ui") or {}).get("mode") or "platform"),
                     "page_path": str(
                         (manifest.get("pages") or [{}])[0].get("path")
@@ -388,11 +389,21 @@ class PluginReleaseService:
             "releases": releases,
         }
 
-    def install_source_module(self, plugin_id: str) -> dict[str, Any]:
+    def install_source_module(
+        self,
+        plugin_id: str,
+        *,
+        actor: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """构建并启用一个候选版本，失败时保持原活动版本不变。"""
         with self._lock:
             source = self._source_dir(plugin_id)
             manifest = self._manifest(source)
+            manifest = self._record_ownership(
+                source=source,
+                manifest=manifest,
+                actor=actor,
+            )
             version = str(manifest.get("version") or "1.0.0")
             release_id = self._new_release_id(version)
             image_ref = f"jxspace-plugin-{plugin_id}:{release_id}"
@@ -445,6 +456,14 @@ class PluginReleaseService:
                 "superseded_at": "",
                 "retired_at": "",
                 "error": "",
+                "created_by": manifest.get("created_by") or {},
+                "published_by": actor or {},
+                "published_at": _utc_now(),
+                "last_action": {
+                    "type": "publish",
+                    "by": actor or {},
+                    "at": _utc_now(),
+                },
             }
             self._append_release(record)
             container_id = ""
@@ -554,7 +573,13 @@ class PluginReleaseService:
                     f"原活动版本保持不变: {exc}"
                 ) from exc
 
-    def rollback(self, plugin_id: str, release_id: str) -> dict[str, Any]:
+    def rollback(
+        self,
+        plugin_id: str,
+        release_id: str,
+        *,
+        actor: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """把活动指针切回已存在的不可变版本。"""
         with self._lock:
             self._validate_plugin_id(plugin_id)
@@ -658,6 +683,16 @@ class PluginReleaseService:
                 },
                 service_url=service_url,
             )
+            self._update_release(
+                plugin_id,
+                release_id,
+                rollback_by=actor or {},
+                last_action={
+                    "type": "rollback",
+                    "by": actor or {},
+                    "at": _utc_now(),
+                },
+            )
             self._retire_eligible(plugin_id, preserve=release_id)
             self._schedule_cleanup(plugin_id)
             return {
@@ -670,7 +705,12 @@ class PluginReleaseService:
                 "frontend_sync": frontend_sync,
             }
 
-    def uninstall_source_module(self, plugin_id: str) -> dict[str, Any]:
+    def uninstall_source_module(
+        self,
+        plugin_id: str,
+        *,
+        actor: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """停用并移除当前实例；镜像、版本记录、数据库和卷均保留。"""
         with self._lock:
             self._validate_plugin_id(plugin_id)
@@ -701,6 +741,12 @@ class PluginReleaseService:
                     if release.get("release_id") == active_id:
                         release["status"] = "disabled"
                         release["retired_at"] = _utc_now()
+                        release["disabled_by"] = actor or {}
+                        release["last_action"] = {
+                            "type": "disable",
+                            "by": actor or {},
+                            "at": _utc_now(),
+                        }
 
             mutate_registry_document(deactivate)
             return {
@@ -712,7 +758,13 @@ class PluginReleaseService:
                 "images_preserved": True,
             }
 
-    def retire_release(self, plugin_id: str, release_id: str) -> dict[str, Any]:
+    def retire_release(
+        self,
+        plugin_id: str,
+        release_id: str,
+        *,
+        actor: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """显式停止一个非活动版本的容器，保留发布记录和镜像。"""
         with self._lock:
             self._validate_plugin_id(plugin_id)
@@ -740,6 +792,11 @@ class PluginReleaseService:
                 status="retired",
                 retired_at=_utc_now(),
                 container_id="",
+                last_action={
+                    "type": "retire",
+                    "by": actor or {},
+                    "at": _utc_now(),
+                },
             )
             return {"ok": True, "container_removed": removed}
 
@@ -1098,6 +1155,63 @@ class PluginReleaseService:
         manifest["version"] = release.get("version")
         return manifest
 
+    def _record_ownership(
+        self,
+        *,
+        source: Path,
+        manifest: dict[str, Any],
+        actor: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        source_metadata = read_source_metadata(str(manifest.get("id") or ""))
+        source_creator = source_metadata.get("created_by")
+        if not isinstance(source_creator, dict):
+            source_creator = {}
+        previous_creator = next(
+            (
+                item.get("created_by")
+                for item in reversed(read_registry_document().get("releases", {}).get(
+                    str(manifest.get("id") or ""),
+                    [],
+                ))
+                if isinstance(item.get("created_by"), dict)
+                and item.get("created_by")
+            ),
+            {},
+        )
+        created_by = (
+            previous_creator
+            or source_creator
+            or manifest.get("created_by")
+            or actor
+            or {}
+        )
+        updated_by = actor or {}
+        manifest["created_by"] = created_by
+        manifest["updated_by"] = updated_by
+        manifest["updated_at"] = _utc_now()
+        owner_actor = source_creator or actor or created_by
+        if not previous_creator:
+            manifest["owner"] = str(
+                owner_actor.get("display_name")
+                or owner_actor.get("username")
+                or owner_actor.get("portal_uid")
+                or ""
+            )
+        elif not manifest.get("owner"):
+            manifest["owner"] = str(
+                created_by.get("display_name")
+                or created_by.get("username")
+                or ""
+            )
+        manifest_path = source / "module.json"
+        temp = manifest_path.with_suffix(".json.tmp")
+        temp.write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        temp.replace(manifest_path)
+        return manifest
+
     def _source_dir(self, plugin_id: str) -> Path:
         self._validate_plugin_id(plugin_id)
         root = self.source_root.resolve()
@@ -1281,6 +1395,12 @@ class PluginReleaseService:
             "superseded_at": release.get("superseded_at"),
             "retired_at": release.get("retired_at"),
             "error": release.get("error") or "",
+            "created_by": release.get("created_by") or {},
+            "published_by": release.get("published_by") or {},
+            "published_at": release.get("published_at") or "",
+            "rollback_by": release.get("rollback_by") or {},
+            "disabled_by": release.get("disabled_by") or {},
+            "last_action": release.get("last_action") or {},
         }
 
 

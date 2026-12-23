@@ -18,9 +18,19 @@ interface EditState {
   personnelGroup: string;
 }
 
-export default function Employees() {
-  const { companies, companyId, setCompanyId, loading: companyLoading } =
-    useCompanies();
+export default function Employees({
+  embedded = false,
+  sharedCompanyId,
+  onSharedCompanyChange,
+}: {
+  embedded?: boolean;
+  sharedCompanyId?: string;
+  onSharedCompanyChange?: (companyId: string) => void;
+} = {}) {
+  const companyState = useCompanies();
+  const { companies, loading: companyLoading } = companyState;
+  const companyId = sharedCompanyId || companyState.companyId;
+  const setCompanyId = onSharedCompanyChange || companyState.setCompanyId;
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [groups, setGroups] = useState<AttendanceGroup[]>([]);
   const [shifts, setShifts] = useState<Shift[]>([]);
@@ -190,14 +200,16 @@ export default function Employees() {
   ).length;
 
   return (
-    <div className="page">
-      <section className="page-hero">
-        <p className="eyebrow">EMPLOYEE ASSIGNMENT</p>
-        <h1>人员与组别</h1>
-        <p>
-          姓名、部门、考勤组和成员关系来自飞书只读快照；班次与规则分组是本地配置，必须形成可匹配规则的唯一组合。
-        </p>
-      </section>
+    <div className={embedded ? "employee-embedded" : "page"}>
+      {!embedded ? (
+        <section className="page-hero">
+          <p className="eyebrow">EMPLOYEE ASSIGNMENT</p>
+          <h1>人员与组别</h1>
+          <p>
+            姓名、部门、考勤组和成员关系来自飞书只读快照；班次与规则分组是本地配置，必须形成可匹配规则的唯一组合。
+          </p>
+        </section>
+      ) : null}
       <div className="toolbar">
         <select
           className="select"

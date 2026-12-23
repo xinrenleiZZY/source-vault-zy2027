@@ -8,7 +8,6 @@ interface LoadingCoverProps {
   displayName?: string;
   username?: string;
   roles?: string[];
-  permissionCount?: number;
 }
 
 const SHOWN_KEY = "jxspace.boot.shown.v2";
@@ -17,7 +16,7 @@ const SCENES = [
   { title: "JXSpace 管理中心", english: "JXSpace OPERATIONS CENTER" },
   { title: "正在建立安全会话", english: "ESTABLISHING SECURE SESSION" },
   { title: "门户身份已核验", english: "PORTAL IDENTITY VERIFIED" },
-  { title: "页面访问权限已载入", english: "PAGE ACCESS GRANTED" },
+  { title: "应用访问策略已就绪", english: "WORKSPACE ACCESS READY" },
   { title: "正在载入业务视图", english: "LOADING WORKSPACE" },
 ];
 
@@ -25,7 +24,6 @@ export default function LoadingCover({
   displayName,
   username,
   roles = [],
-  permissionCount = 0,
 }: LoadingCoverProps) {
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -188,7 +186,7 @@ export default function LoadingCover({
             <>
               <b>{roles.length ? roleText : "已载入业务视图"}</b>
               <i />
-              <span>{permissionCount} 个页面已授权</span>
+              <span>统一身份认证有效</span>
             </>
           ) : (
             <>
@@ -208,8 +206,8 @@ export default function LoadingCover({
         </p>
         <p className={scene >= 3 ? styles.on : ""}>
           <i />
-          <b>访问权限</b>
-          <span>{permissionCount} 个页面</span>
+          <b>访问策略</b>
+          <span>登录即用</span>
         </p>
         <p className={scene >= 4 ? styles.on : ""}>
           <i />

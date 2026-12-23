@@ -104,12 +104,11 @@ class CatalogTests(TestCase):
         with self.assertRaisesRegex(ValueError, "原生路由"):
             validate_external_manifest(manifest)
 
-    def test_registered_plugin_generates_page_and_api_permissions(self) -> None:
+    def test_registered_plugin_does_not_generate_permission_points(self) -> None:
         document = {
             "modules": [
                 {
                     "id": "warehouse-alert",
-                    "permission": "jxspace:plugin:warehouse-alert",
                     "pages": [{"path": "/warehouse-alert"}],
                     "ui": {"mode": "iframe"},
                 }
@@ -120,14 +119,7 @@ class CatalogTests(TestCase):
             return_value=document,
         ):
             rules = plugin_access_rules()
-        prefixes = {item["prefix"] for item in rules}
-        self.assertIn("/api/warehouse-alert", prefixes)
-        self.assertIn("/functions/warehouse-alert", prefixes)
-        self.assertIn("/warehouse-alert", prefixes)
-        self.assertEqual(
-            {item["permission"] for item in rules},
-            {"jxspace:plugin:warehouse-alert"},
-        )
+        self.assertEqual(rules, [])
 
     def test_registering_plugin_preserves_release_history(self) -> None:
         document = {

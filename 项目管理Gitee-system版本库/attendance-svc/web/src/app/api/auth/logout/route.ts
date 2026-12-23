@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   PORTAL_COOKIE,
   PORTAL_STATE_COOKIE,
+  forgetPortalSession,
 } from "@/lib/portal-auth";
 import { isCrossSiteRequest } from "@/lib/request-security";
 
@@ -15,6 +16,8 @@ export async function POST(request: NextRequest) {
       { status: 403 },
     );
   }
+  const token = request.cookies.get(PORTAL_COOKIE)?.value;
+  if (token) await forgetPortalSession(token);
   const response = NextResponse.json({
     ok: true,
     portal_logout_url: `${process.env.PORTAL_WEB_URL || "http://192.168.40.194:6690"}/logout`,

@@ -42,4 +42,4 @@ docker compose build jxspace-api jxspace-web plugin-agent
 
 发布链路的故障注入测试位于
 `jxspace-api/tests/test_plugin_releases.py`，覆盖升级、失败保留旧版、回滚和卸载数据
-保留。
+保留，同时验证创建人、发布人、回滚人和停用人的审计字段。

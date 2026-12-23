@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -204,6 +205,9 @@ def _update_registry_metadata(
                 "keywords",
                 "author",
                 "homepage",
+                "owner",
+                "created_by",
+                "updated_by",
             ):
                 if field in metadata:
                     module[field] = metadata[field]
@@ -215,6 +219,8 @@ def _update_registry_metadata(
 def update_plugin_metadata(
     plugin_id: str,
     payload: dict[str, Any],
+    *,
+    actor: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if not MODULE_ID_PATTERN.fullmatch(plugin_id):
         raise ValueError("插件 ID 不合法")
@@ -231,9 +237,29 @@ def update_plugin_metadata(
             if field == "tags":
                 manifest["keywords"] = value
                 metadata["keywords"] = value
+    actor_data = dict(actor or {})
     if source is None and not get_catalog_module(plugin_id):
         raise ValueError("插件不存在")
     if source is not None:
+        if not manifest.get("created_by"):
+            manifest["created_by"] = actor_data
+        if not manifest.get("owner"):
+            manifest["owner"] = str(
+                actor_data.get("display_name")
+                or actor_data.get("username")
+                or ""
+            )
+        manifest["updated_by"] = actor_data
+        manifest["updated_at"] = datetime.now(timezone.utc).isoformat(
+            timespec="seconds"
+        )
+        metadata.update(
+            {
+                "owner": manifest.get("owner", ""),
+                "created_by": manifest.get("created_by", {}),
+                "updated_by": actor_data,
+            }
+        )
         _write_manifest(source, manifest)
     _update_registry_metadata(plugin_id, metadata)
     return get_plugin_detail(plugin_id)

@@ -6,7 +6,6 @@ import { useEffect, useMemo, useState } from "react";
 
 import { Icon, type IconName } from "@/components/Icons";
 import type { ModulesResponse } from "@/lib/module-api";
-import { canAccessPath, hasPermission } from "@/lib/permissions";
 
 interface NavLink {
   type: "link";
@@ -23,7 +22,6 @@ interface NavGroup {
   label: string;
   icon: string;
   children: NavNode[];
-  permission?: string;
   keepEmpty?: boolean;
 }
 
@@ -77,7 +75,6 @@ const BASE_NAV: NavNode[] = [
     label: "应用中心",
     icon: "functions",
     children: [],
-    permission: "jxspace:functions:view",
     keepEmpty: true,
   },
   {
@@ -174,32 +171,10 @@ function normalizeRoutePath(pathname: string): string {
   return pathname.replace(/\/+$/, "");
 }
 
-function filterByPermission(
-  nodes: NavNode[],
-  permissions: string[],
-): NavNode[] {
-  return nodes.reduce<NavNode[]>((visible, node) => {
-    if (node.type === "link") {
-      if (canAccessPath(node.href, permissions)) visible.push(node);
-      return visible;
-    }
-    const children = filterByPermission(node.children, permissions);
-    if (
-      children.length ||
-      (node.keepEmpty && hasPermission(permissions, node.permission))
-    ) {
-      visible.push({ ...node, children });
-    }
-    return visible;
-  }, []);
-}
-
 export default function NavSidebar({
-  permissions,
   mobileOpen,
   onClose,
 }: {
-  permissions: string[];
   mobileOpen: boolean;
   onClose: () => void;
 }) {
@@ -221,13 +196,6 @@ export default function NavSidebar({
         if (cancelled) return;
         const departments = new Map<string, typeof data.modules>();
         for (const module of data.modules) {
-          if (
-            module.external &&
-            module.permission &&
-            !hasPermission(permissions, module.permission)
-          ) {
-            continue;
-          }
           if (!module.menu.length) continue;
           departments.set(module.department, [
             ...(departments.get(module.department) || []),
@@ -297,7 +265,6 @@ export default function NavSidebar({
             },
             ...departmentGroups,
           ],
-          permission: "jxspace:functions:view",
           keepEmpty: true,
         });
       })
@@ -307,16 +274,15 @@ export default function NavSidebar({
     return () => {
       cancelled = true;
     };
-  }, [permissions]);
+  }, []);
 
   const navigation = useMemo(() => {
-    const source = BASE_NAV.map((node) =>
+    return BASE_NAV.map((node) =>
       node.type === "group" && node.key === "functions" && dynamicFunctionCenter
         ? dynamicFunctionCenter
         : node,
     );
-    return filterByPermission(source, permissions);
-  }, [dynamicFunctionCenter, permissions]);
+  }, [dynamicFunctionCenter]);
 
   const activeNavigation = useMemo(
     () => findActiveNavigation(navigation, pathname, searchKey),
@@ -417,7 +383,7 @@ export default function NavSidebar({
           <ul className="portal-nav-children">
             {node.children.map((child) => renderNode(child, depth + 1))}
             {node.children.length === 0 ? (
-              <li className="portal-nav-empty">暂无已授权功能模块</li>
+              <li className="portal-nav-empty">暂无功能模块</li>
             ) : null}
           </ul>
         ) : null}

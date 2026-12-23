@@ -1,0 +1,14 @@
+.venv
+_work
+_work_*
+.pytest_cache
+__pycache__
+*.pyc
+tests
+tools
+jxspace-plugin-development-kit
+.git
+.env
+.env.*
+*.md
+!README.md

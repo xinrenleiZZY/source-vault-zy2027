@@ -1,0 +1,77 @@
+{
+  "schema": "product-category-v3/synonym-pairs",
+  "version": 1,
+  "updated": "2026-12-08",
+  "_note": "别名表只做词形归一（把 aliases 换成 standard 后重新走 L1），不做类目映射。standard 本身可以不是类目名（如「挂饰」是族核心词）。",
+
+  "pairs": [
+    {
+      "standard": "挂饰",
+      "aliases": ["挂件"],
+      "confirmed": true,
+      "evidence": "用户 2026-12-08 确认：挂件与挂饰是同一个东西，表里从未出现单独的「挂件」"
+    },
+    {
+      "standard": "枕套",
+      "aliases": ["枕头套"],
+      "confirmed": true,
+      "evidence": "方案早期已定的同义词对（R2 示例）"
+    }
+  ],
+
+  "rejected": [
+    {
+      "a": "挂绳钥匙链",
+      "b": "钥匙扣",
+      "reason": "不同主体（用户 2026-12-08 否定）",
+      "do_not_merge": true
+    },
+    {
+      "a": "笔套装",
+      "b": "笔袋",
+      "reason": "不同主体（用户 2026-12-08 否定）",
+      "do_not_merge": true
+    },
+    {
+      "a": "旗帜",
+      "b": "挂旗",
+      "reason": "不同主体（用户 2026-12-08 否定）",
+      "do_not_merge": true
+    }
+  ],
+  "_rejected_note": "已否定的组合要显式记录：既防止本地相似度规则又判成近义，也防止 LLM 再次提出合并。",
+
+  "pending": [
+    {
+      "a": "沙包",
+      "b": "丢沙包",
+      "reason": "相似度 0.80，但玩法维度差异待评估（用户 2026-12-08：暂定）",
+      "action": "只报警，不自动合并"
+    }
+  ],
+
+  "merge_confirmed": [
+    {
+      "keep": "灯盒子",
+      "drop": "纸灯盒子",
+      "reason": "G 列实质相同：纸灯盒子=「纸盒子、灯串」；灯盒子 > 长方体纸灯盒子=「纸盒，灯串」",
+      "confirmed": true
+    }
+  ],
+
+  "keep_both": [
+    {
+      "a": "卡片圆环挂饰",
+      "b": "DIY卡片圆环挂饰",
+      "reason": "有无 DIY 构成类目差异；且不要求给无 DIY 的那条补「纯」"
+    }
+  ],
+
+  "same_family_not_synonym": [
+    {
+      "core_word": "挂饰",
+      "members": ["圆环挂饰", "天花板挂饰", "木板挂饰", "刮纸挂饰"],
+      "reason": "同族但 qualifier 各不相同，是并行类目，不合并"
+    }
+  ]
+}

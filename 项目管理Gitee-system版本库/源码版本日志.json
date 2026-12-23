@@ -1,7 +1,7 @@
 {
     "logFile":  "\\\\192.168.40.3\\home\\40.194项目源码同步\\更新版本日志.json",
     "description":  "Docker Compose 项目源码每日同步日志（每天 10:00）；含每天 20:00 虚拟机源码 -\u003e Gitee 版本库 同步记录",
-    "updatedAt":  "2026-12-22 17:39:36",
+    "updatedAt":  "2026-12-23 20:01:12",
     "entries":  [
                     {
                         "runId":  "20261222-162410",
@@ -824,6 +824,213 @@
                                              "copiedBytes":  0,
                                              "failedFiles":  0,
                                              "durationSeconds":  4,
+                                             "error":  null
+                                         }
+                                     ],
+                        "errors":  [
+
+                                   ]
+                    },
+                    {
+                        "runId":  "20261223-200002",
+                        "startTime":  "2026-12-23 20:00:02",
+                        "endTime":  "2026-12-23 20:01:12",
+                        "durationSeconds":  69.4,
+                        "status":  "Success",
+                        "projectCount":  16,
+                        "totalCopiedFiles":  383,
+                        "totalCopiedBytes":  3923122,
+                        "projects":  [
+                                         {
+                                             "project":  "attendance-svc",
+                                             "source":  "\\\\192.168.40.3\\home\\0.193项目源码同步\\attendance-svc",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\attendance-svc",
+                                             "status":  "Success",
+                                             "exitCode":  3,
+                                             "copiedFiles":  134,
+                                             "copiedBytes":  1849533,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  6.3,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "人事-设备资产中心HCC",
+                                             "source":  "\\\\192.168.40.3\\home\\0.193项目源码同步\\人事-设备资产中心HCC",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\人事-设备资产中心HCC",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  0.9,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "人事考勤工时源码",
+                                             "source":  "\\\\192.168.40.3\\home\\0.193项目源码同步\\人事考勤工时源码",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\人事考勤工时源码",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  0.9,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "UPC使用情况实时库",
+                                             "source":  "\\\\192.168.40.3\\home\\40.34项目源码同步\\UPC使用情况实时库",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\UPC使用情况实时库",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  0.6,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "yy021-自动补货决策系统",
+                                             "source":  "\\\\192.168.40.3\\home\\40.34项目源码同步\\yy021-自动补货决策系统",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\yy021-自动补货决策系统",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  3.9,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "图片上传监控系统_20261202_135138",
+                                             "source":  "\\\\192.168.40.3\\home\\40.34项目源码同步\\图片上传监控系统_20261202_135138",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\图片上传监控系统_20261202_135138",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  0.4,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "物流追踪实时库",
+                                             "source":  "\\\\192.168.40.3\\home\\40.34项目源码同步\\物流追踪实时库",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\物流追踪实时库",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  2.2,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "群消息推送服务",
+                                             "source":  "\\\\192.168.40.3\\home\\40.34项目源码同步\\群消息推送服务",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\群消息推送服务",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  0.9,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "automatic-inquiry",
+                                             "source":  "\\\\192.168.40.3\\home\\40.194项目源码同步\\automatic-inquiry",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\automatic-inquiry",
+                                             "status":  "Success",
+                                             "exitCode":  3,
+                                             "copiedFiles":  9,
+                                             "copiedBytes":  356765,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  3.3,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "docker_wiki_feishu_bot",
+                                             "source":  "\\\\192.168.40.3\\home\\40.194项目源码同步\\docker_wiki_feishu_bot",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\docker_wiki_feishu_bot",
+                                             "status":  "Success",
+                                             "exitCode":  3,
+                                             "copiedFiles":  230,
+                                             "copiedBytes":  1388757,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  8.6,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "hzx-scheduler",
+                                             "source":  "\\\\192.168.40.3\\home\\40.194项目源码同步\\hzx-scheduler",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\hzx-scheduler",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  1.3,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "portal",
+                                             "source":  "\\\\192.168.40.3\\home\\40.194项目源码同步\\portal",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\portal",
+                                             "status":  "Success",
+                                             "exitCode":  1,
+                                             "copiedFiles":  4,
+                                             "copiedBytes":  286904,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  4.8,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "portal-v1-app",
+                                             "source":  "\\\\192.168.40.3\\home\\40.194项目源码同步\\portal-v1-app",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\portal-v1-app",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  0.2,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "portal-v1-infra",
+                                             "source":  "\\\\192.168.40.3\\home\\40.194项目源码同步\\portal-v1-infra",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\portal-v1-infra",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  0.2,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "proxy_service",
+                                             "source":  "\\\\192.168.40.3\\home\\40.194项目源码同步\\proxy_service",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\proxy_service",
+                                             "status":  "Success",
+                                             "exitCode":  1,
+                                             "copiedFiles":  6,
+                                             "copiedBytes":  41163,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  0.9,
+                                             "error":  null
+                                         },
+                                         {
+                                             "project":  "saas_jx_system",
+                                             "source":  "\\\\192.168.40.3\\home\\40.194项目源码同步\\saas_jx_system",
+                                             "destination":  "E:\\ZY2026\\项目管理Gitee-2027\\source-vault-zy2027\\项目管理Gitee-system版本库\\saas_jx_system",
+                                             "status":  "Success",
+                                             "exitCode":  0,
+                                             "copiedFiles":  0,
+                                             "copiedBytes":  0,
+                                             "failedFiles":  0,
+                                             "durationSeconds":  3.8,
                                              "error":  null
                                          }
                                      ],

@@ -1,0 +1,23 @@
+{
+  "plugin_id": "product-category-sync",
+  "created_by": {
+    "portal_uid": "6",
+    "username": "hemin",
+    "display_name": "何敏",
+    "tenant_id": "1",
+    "tenant_code": "hzxjt"
+  },
+  "updated_by": {
+    "portal_uid": "6",
+    "username": "hemin",
+    "display_name": "何敏",
+    "tenant_id": "1",
+    "tenant_code": "hzxjt"
+  },
+  "source_kind": "upload",
+  "source": "",
+  "git_ref": "",
+  "commit": "",
+  "sparse_paths": [],
+  "imported_at": "2026-12-22T08:57:27+00:00"
+}

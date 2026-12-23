@@ -3,6 +3,15 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAccountAdminToken } from "@/lib/use-account-admin-token";
+
+interface Actor {
+  portal_uid?: string;
+  username?: string;
+  display_name?: string;
+  tenant_id?: string;
+  tenant_code?: string;
+}
 
 interface Release {
   release_id: string;
@@ -12,6 +21,16 @@ interface Release {
   created_at?: string;
   container_id?: string;
   error?: string;
+  created_by?: Actor;
+  published_by?: Actor;
+  published_at?: string;
+  rollback_by?: Actor;
+  disabled_by?: Actor;
+  last_action?: {
+    type?: string;
+    by?: Actor;
+    at?: string;
+  };
 }
 
 interface DetailPayload {
@@ -19,6 +38,11 @@ interface DetailPayload {
   management_mode: "builtin" | "external" | "versioned" | "recognized";
   source_found: boolean;
   source_kind: string;
+  source_metadata?: {
+    source_kind?: string;
+    created_by?: Actor;
+    updated_by?: Actor;
+  };
   manifest: Record<string, unknown>;
   registered: Record<string, unknown> | null;
   page_sources: Array<{
@@ -43,6 +67,48 @@ function errorText(error: unknown, fallback: string) {
   return message || fallback;
 }
 
+function actorFrom(value: unknown): Actor | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const actor = value as Actor;
+  return actor.display_name || actor.username || actor.portal_uid ? actor : null;
+}
+
+function actorName(actor?: Actor | null, fallback = "未记录") {
+  return (
+    actor?.display_name ||
+    actor?.username ||
+    actor?.portal_uid ||
+    fallback
+  );
+}
+
+function formatTime(value?: string) {
+  if (!value) return "未记录";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+}
+
+function actionLabel(value?: string) {
+  return (
+    {
+      publish: "发布",
+      rollback: "回滚",
+      disable: "停用",
+      retire: "停止旧实例",
+    }[value || ""] ||
+    value ||
+    "操作"
+  );
+}
+
 async function jsonResponse(response: Response) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.detail || `HTTP ${response.status}`);
@@ -55,8 +121,8 @@ export default function PluginDetailPage() {
     () => decodeURIComponent(String(params.pluginId || "")),
     [params.pluginId],
   );
+  const [adminToken, setAdminToken] = useAccountAdminToken();
   const [detail, setDetail] = useState<DetailPayload | null>(null);
-  const [adminToken, setAdminToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -123,9 +189,10 @@ export default function PluginDetailPage() {
   }, [load]);
 
   function headers(json = false): HeadersInit {
+    const token = adminToken.trim();
     return {
       ...(json ? { "Content-Type": "application/json" } : {}),
-      ...(adminToken ? { "X-JXSpace-Admin-Token": adminToken } : {}),
+      ...(token ? { "X-JXSpace-Admin-Token": token } : {}),
     };
   }
 
@@ -152,7 +219,7 @@ export default function PluginDetailPage() {
         }),
       )) as DetailPayload;
       setDetail(payload);
-      setMessage("✅ 应用信息已保存。");
+      setMessage("✅ 应用信息已保存，更新人已记录为当前登录账号。");
       return true;
     } catch (exc) {
       setMessage("");
@@ -187,8 +254,8 @@ export default function PluginDetailPage() {
       const sync = payload.frontend_sync || {};
       setMessage(
         sync.rebuild_required
-          ? "✅ 新版本已发布，页面已同步。请重建 jxspace-web；重建完成前可能短暂 404。"
-          : "✅ 新版本已发布。",
+          ? "✅ 新版本已发布，发布人已记录为当前登录账号；页面已同步。请重建 jxspace-web；重建完成前可能短暂 404。"
+          : "✅ 新版本已发布，发布人已记录为当前登录账号。",
       );
       await load();
     } catch (exc) {
@@ -217,8 +284,8 @@ export default function PluginDetailPage() {
       );
       setMessage(
         payload.frontend_sync?.rebuild_required
-          ? "✅ 已回滚并恢复对应页面快照。请重建 jxspace-web。"
-          : "✅ 已回滚到目标版本。",
+          ? "✅ 已回滚并恢复对应页面快照，回滚操作人已记录。请重建 jxspace-web。"
+          : "✅ 已回滚到目标版本，回滚操作人已记录。",
       );
       await load();
     } catch (exc) {
@@ -239,7 +306,7 @@ export default function PluginDetailPage() {
           { method: "POST", headers: headers() },
         ),
       );
-      setMessage("✅ 旧实例已停止，镜像和历史仍保留。");
+      setMessage("✅ 旧实例已停止，操作人和操作时间已写入版本历史。");
       await load();
     } catch (exc) {
       setError(errorText(exc, "停止旧版本失败"));
@@ -261,7 +328,7 @@ export default function PluginDetailPage() {
           { method: "DELETE", headers: headers() },
         ),
       );
-      setMessage("✅ 应用已停用。");
+      setMessage("✅ 应用已停用，停用操作人已记录。");
       await load();
     } catch (exc) {
       setError(errorText(exc, "停用应用失败"));
@@ -272,6 +339,24 @@ export default function PluginDetailPage() {
 
   const releases = detail?.releases.releases || [];
   const activeRelease = detail?.releases.active_release_id;
+  const createdBy =
+    actorFrom(detail?.manifest.created_by) ||
+    detail?.source_metadata?.created_by ||
+    null;
+  const updatedBy =
+    actorFrom(detail?.manifest.updated_by) ||
+    detail?.source_metadata?.updated_by ||
+    null;
+  const creatorLabel =
+    actorName(createdBy, "") ||
+    String(detail?.manifest.owner || "") ||
+    (detail?.management_mode === "builtin" ? "系统内置" : "未记录");
+  const updaterLabel =
+    actorName(updatedBy, "") ||
+    (detail?.management_mode === "builtin" ? "系统内置" : "未记录");
+  const updatedAtLabel = formatTime(
+    String(detail?.manifest.updated_at || ""),
+  );
   const managementLabel: Record<string, string> = {
     builtin: "内置兼容应用",
     external: "外部注册应用",
@@ -334,6 +419,23 @@ export default function PluginDetailPage() {
               <p className="mt-1 text-xs" style={{ color: "var(--text-tertiary)" }}>
                 修改介绍、图标、分类和下一版本号，不会改变当前活动容器，直到点击“发布新版本”。
               </p>
+              <div
+                className="mt-3 grid grid-cols-1 gap-2 rounded-xl p-3 text-xs sm:grid-cols-2"
+                style={{ backgroundColor: "var(--bg-tertiary)" }}
+              >
+                <div className="flex justify-between gap-3">
+                  <span style={{ color: "var(--text-tertiary)" }}>创建人</span>
+                  <span style={{ color: "var(--text-secondary)" }}>{creatorLabel}</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span style={{ color: "var(--text-tertiary)" }}>最近更新人</span>
+                  <span style={{ color: "var(--text-secondary)" }}>{updaterLabel}</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span style={{ color: "var(--text-tertiary)" }}>最近更新时间</span>
+                  <span style={{ color: "var(--text-secondary)" }}>{updatedAtLabel}</span>
+                </div>
+              </div>
               {detail.management_mode === "builtin" && (
                 <p
                   className="mt-3 rounded-xl px-3 py-2.5 text-xs leading-5"
@@ -353,7 +455,7 @@ export default function PluginDetailPage() {
                 type="password"
                 value={adminToken}
                 onChange={(event) => setAdminToken(event.target.value)}
-                placeholder="修改或发布前填写"
+                placeholder="首次填写后按当前账号保存"
                 className="w-full rounded-xl px-3 py-2.5 font-mono text-sm outline-none"
                 style={{ color: "var(--text-primary)", backgroundColor: "var(--bg-tertiary)", border: "1px solid var(--border-color)" }}
               />
@@ -444,6 +546,14 @@ export default function PluginDetailPage() {
                   <span style={{ color: "var(--text-secondary)" }}>{detail.source_kind}</span>
                 </div>
                 <div className="flex justify-between gap-3">
+                  <span style={{ color: "var(--text-tertiary)" }}>创建人</span>
+                  <span style={{ color: "var(--text-secondary)" }}>{creatorLabel}</span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span style={{ color: "var(--text-tertiary)" }}>最近更新人</span>
+                  <span style={{ color: "var(--text-secondary)" }}>{updaterLabel}</span>
+                </div>
+                <div className="flex justify-between gap-3">
                   <span style={{ color: "var(--text-tertiary)" }}>当前活动版本</span>
                   <span className="font-mono" style={{ color: "var(--text-secondary)" }}>{activeRelease || "无"}</span>
                 </div>
@@ -495,6 +605,9 @@ export default function PluginDetailPage() {
                 )}
                 {releases.slice().reverse().map((release) => {
                   const active = release.release_id === activeRelease;
+                  const latestAction = release.last_action;
+                  const rollbackBy = actorFrom(release.rollback_by);
+                  const disabledBy = actorFrom(release.disabled_by);
                   return (
                     <div key={release.release_id} className="rounded-xl p-3" style={{ backgroundColor: "var(--bg-tertiary)" }}>
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -520,6 +633,32 @@ export default function PluginDetailPage() {
                       <p className="mt-1 truncate font-mono text-[10px]" style={{ color: "var(--text-tertiary)" }}>
                         {release.release_id}
                       </p>
+                      <div
+                        className="mt-2 grid grid-cols-1 gap-1 border-t pt-2 text-[10px] sm:grid-cols-2"
+                        style={{
+                          color: "var(--text-tertiary)",
+                          borderColor: "var(--border-color)",
+                        }}
+                      >
+                        <span>创建人：{actorName(actorFrom(release.created_by))}</span>
+                        <span>发布人：{actorName(actorFrom(release.published_by))}</span>
+                        <span>
+                          发布时间：{formatTime(release.published_at || release.created_at)}
+                        </span>
+                        {rollbackBy && (
+                          <span>回滚人：{actorName(rollbackBy)}</span>
+                        )}
+                        {disabledBy && (
+                          <span>停用人：{actorName(disabledBy)}</span>
+                        )}
+                        {latestAction?.type && (
+                          <span>
+                            最近操作：{actionLabel(latestAction.type)} ·{" "}
+                            {actorName(actorFrom(latestAction.by))} ·{" "}
+                            {formatTime(latestAction.at)}
+                          </span>
+                        )}
+                      </div>
                       {release.error && <p className="mt-1 text-[11px]" style={{ color: "var(--accent-red)" }}>{release.error}</p>}
                     </div>
                   );

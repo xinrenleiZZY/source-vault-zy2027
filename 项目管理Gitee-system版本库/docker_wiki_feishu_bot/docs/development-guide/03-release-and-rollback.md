@@ -9,8 +9,8 @@ active → superseded → retired
 active → disabled
 ```
 
-每个 release 记录不可变镜像摘要、容器实例、Manifest、创建时间和状态。活动版本由
-注册表中的活动指针决定。
+每个 release 记录不可变镜像摘要、容器实例、Manifest、创建/发布时间、状态和操作
+归属。活动版本由注册表中的活动指针决定。
 
 ## 发布流程
 
@@ -44,11 +44,24 @@ POST   /api/plugin-releases/{plugin_id}/cleanup
 ```
 
 管理写接口需要 `X-JXSpace-Admin-Token` 请求头和已配置的
-`JXSPACE_MODULE_ADMIN_TOKEN`。页面入口是“系统管理 → 应用·插件”。
+`JXSPACE_MODULE_ADMIN_TOKEN`。管理 Token 用于限制发布能力；具体操作人来自
+`jxspace-web` 验证登录会话后传递的门户账号，不能由浏览器直接伪造。
+页面入口是“系统管理 → 应用·插件”。
+
+版本记录字段：
+
+- `created_by`：应用创建人；后续版本继续保留原创建人；
+- `published_by` / `published_at`：该版本的发布人和发布时间；
+- `rollback_by`：最近一次回滚操作人；
+- `disabled_by`：停用操作人；
+- `last_action`：最近一次发布、回滚、停用或停止旧实例的操作人、动作和时间。
 
 在“应用·插件”中点击已发布应用右侧的“···”可进入插件详情页，维护：
 
 - 应用名称、介绍、图标、分类、标签、作者和主页；
 - 下一版本号；
 - 当前活动版本、页面源码映射和运行状态；
-- 版本历史、回滚、停止旧实例和停用应用。
+- 创建人、最近更新人；
+- 版本历史、发布人、回滚人、停用人、回滚、停止旧实例和停用应用。
+
+新应用不需要注册门户权限点。所有已登录用户进入 JXSpace 后都可以使用全部应用。

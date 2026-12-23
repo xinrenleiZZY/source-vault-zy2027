@@ -37,6 +37,7 @@ export interface PortalUser {
   tenantCode: string;
   username: string;
   displayName: string;
+  avatarUrl: string | null;
   roles: string[];
   permissions: string[];
   companyIds: string[];
@@ -68,6 +69,22 @@ const portalJwksUrl = (
 ).replace(/\/$/, "");
 const portalIssuer = process.env.PORTAL_ISSUER || "portal";
 const portalAudience = process.env.PORTAL_AUDIENCE || "portal";
+const portalPublicBaseUrl = (
+  process.env.PORTAL_PUBLIC_BASE_URL || "http://192.168.0.193:7800"
+).replace(/\/$/, "");
+
+function normalizePortalAvatarUrl(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim();
+  if (!value) return null;
+  try {
+    const url = new URL(value, `${portalApiUrl}/`);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
 
 interface JsonWebKeySet {
   keys?: Array<JsonWebKey & { kid?: string }>;
@@ -115,7 +132,10 @@ async function loadJwks(force = false) {
   return keys;
 }
 
-export async function verifyPortalToken(token: string): Promise<PortalClaims> {
+export async function verifyPortalToken(
+  token: string,
+  options: { allowExpired?: boolean } = {},
+): Promise<PortalClaims> {
   const parts = token.split(".");
   if (parts.length !== 3) throw new Error("门户 JWT 格式无效");
   const header = decodeJson<{ alg?: string; kid?: string }>(parts[0]);
@@ -150,7 +170,10 @@ export async function verifyPortalToken(token: string): Promise<PortalClaims> {
   if (missing.length) {
     throw new PortalAuthError(`门户 JWT 缺少必需声明：${missing.join(", ")}`);
   }
-  if (claims.exp <= now - PORTAL_CLOCK_TOLERANCE_SECONDS) {
+  if (
+    !options.allowExpired &&
+    claims.exp <= now - PORTAL_CLOCK_TOLERANCE_SECONDS
+  ) {
     throw new PortalAuthError("门户 JWT 已过期");
   }
   if (claims.iat > now + PORTAL_CLOCK_TOLERANCE_SECONDS) {
@@ -201,6 +224,7 @@ export function devUser(): PortalUser | null {
     tenantCode: "local",
     username: "local-hr",
     displayName: process.env.ATTENDANCE_DEV_NAME || "本地人事",
+    avatarUrl: null,
     roles: ["local-admin"],
     permissions: [process.env.ATTENDANCE_DEV_PERMISSIONS || "*"],
     companyIds: (
@@ -234,24 +258,32 @@ export async function loadPortalUser(
   token: string,
   verifiedClaims?: PortalClaims,
 ): Promise<PortalUser> {
-  const claims = verifiedClaims || (await verifyPortalToken(token));
+  let activeToken = token;
+  let claims: PortalClaims;
+  if (verifiedClaims) {
+    claims = verifiedClaims;
+  } else {
+    const resolved = await resolvePortalToken(token);
+    activeToken = resolved.token;
+    claims = resolved.claims;
+  }
   const mustChangePassword = claims.must_change_password === true;
   if (mustChangePassword) {
     throw new PortalAuthError("必须先修改门户初始密码", 428);
   }
   const [me, permissionPayload, dataScopePayload] = await Promise.all([
     portalJson(`${portalApiUrl}/api/v1/iam/auth/me`, {
-      headers: { authorization: `Bearer ${token}` },
+      headers: { authorization: `Bearer ${activeToken}` },
     }),
     portalJson(`${portalIamUrl}/api/v1/iam/auth/me/permissions`, {
-      headers: { authorization: `Bearer ${token}` },
+      headers: { authorization: `Bearer ${activeToken}` },
     }),
     portalJson(
       `${portalIamUrl}/api/v1/iam/auth/me/data-scope?resource_code=${encodeURIComponent(
         "attendance:schedule",
       )}`,
       {
-        headers: { authorization: `Bearer ${token}` },
+        headers: { authorization: `Bearer ${activeToken}` },
       },
     ),
   ]);
@@ -284,12 +316,13 @@ export async function loadPortalUser(
     permissions,
     dataScopePayload,
   );
-  return {
+  const user: PortalUser = {
     uid,
     tenantId,
     tenantCode,
     username: String(me.username || ""),
     displayName: String(me.display_name || me.username || ""),
+    avatarUrl: normalizePortalAvatarUrl(me.avatar_url),
     roles: Array.isArray(me.roles)
       ? me.roles
           .map((role) =>
@@ -309,12 +342,14 @@ export async function loadPortalUser(
         : [],
       includeSelf: Boolean(dataScopePayload.include_self),
     },
-    portalToken: token,
+    portalToken: activeToken,
     tokenExpiresAt: claims.exp,
     sessionId: claims.sid,
     permissionVersion: Number(claims.pv),
     mustChangePassword,
   };
+  registerPortalSession(activeToken, claims);
+  return user;
 }
 
 const renewalByToken = new Map<string, Promise<string>>();
@@ -329,7 +364,9 @@ export async function renewPortalToken(token: string): Promise<string> {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
       },
-      body: JSON.stringify({}),
+      body: JSON.stringify({
+        redirect: `${portalPublicBaseUrl}/api/auth/sso/callback`,
+      }),
     });
     const code = String(issued.sso_code || "");
     if (!code) throw new PortalAuthError("门户未返回续期 SSO code");
@@ -342,6 +379,160 @@ export async function renewPortalToken(token: string): Promise<string> {
     return await renewal;
   } finally {
     renewalByToken.delete(token);
+  }
+}
+
+const SESSION_RENEW_BEFORE_MS = Math.max(
+  60_000,
+  Math.min(
+    15 * 60_000,
+    (Number(process.env.PORTAL_SESSION_RENEW_BEFORE_SECONDS) || 300) * 1000,
+  ),
+);
+const BACKGROUND_TICK_MS = 10_000;
+
+interface StoredPortalSession {
+  token: string;
+  claims: PortalClaims;
+  renewAt: number;
+  retryAt: number;
+  failures: number;
+}
+
+interface PortalSessionRuntime {
+  sessions: Map<string, StoredPortalSession>;
+  timer: ReturnType<typeof setInterval> | null;
+}
+
+function portalSessionRuntime(): PortalSessionRuntime {
+  const host = globalThis as typeof globalThis & {
+    __attendancePortalSessionRuntime?: PortalSessionRuntime;
+  };
+  if (!host.__attendancePortalSessionRuntime) {
+    host.__attendancePortalSessionRuntime = {
+      sessions: new Map(),
+      timer: null,
+    };
+  }
+  return host.__attendancePortalSessionRuntime;
+}
+
+function renewAtFor(claims: PortalClaims) {
+  return claims.exp * 1000 - SESSION_RENEW_BEFORE_MS;
+}
+
+async function refreshStoredPortalSession(
+  runtime: PortalSessionRuntime,
+  sessionId: string,
+) {
+  const current = runtime.sessions.get(sessionId);
+  if (!current) return null;
+  try {
+    const renewedToken = await renewPortalToken(current.token);
+    const renewedClaims = await verifyPortalToken(renewedToken);
+    const replacement: StoredPortalSession = {
+      token: renewedToken,
+      claims: renewedClaims,
+      renewAt: renewAtFor(renewedClaims),
+      retryAt: 0,
+      failures: 0,
+    };
+    if (renewedClaims.sid !== sessionId) {
+      runtime.sessions.delete(sessionId);
+    }
+    runtime.sessions.set(renewedClaims.sid, replacement);
+    return replacement;
+  } catch {
+    current.failures += 1;
+    current.retryAt = Date.now() + 30_000;
+    if (Date.now() > current.claims.exp * 1000 + 120_000) {
+      runtime.sessions.delete(sessionId);
+    }
+    return null;
+  }
+}
+
+async function renewDuePortalSessions(runtime: PortalSessionRuntime) {
+  const now = Date.now();
+  const due = [...runtime.sessions.entries()].filter(
+    ([, session]) =>
+      now >= session.renewAt &&
+      now >= session.retryAt,
+  );
+  await Promise.all(due.map(([sessionId]) => refreshStoredPortalSession(runtime, sessionId)));
+}
+
+export function registerPortalSession(token: string, claims: PortalClaims) {
+  const runtime = portalSessionRuntime();
+  const existing = runtime.sessions.get(claims.sid);
+  if (existing && existing.claims.exp > claims.exp) return;
+  runtime.sessions.set(claims.sid, {
+    token,
+    claims,
+    renewAt: renewAtFor(claims),
+    retryAt: 0,
+    failures: 0,
+  });
+  if (!runtime.timer) {
+    runtime.timer = setInterval(() => {
+      void renewDuePortalSessions(runtime);
+    }, BACKGROUND_TICK_MS);
+    runtime.timer.unref?.();
+  }
+}
+
+export async function resolvePortalToken(token: string): Promise<{
+  token: string;
+  claims: PortalClaims;
+}> {
+  const runtime = portalSessionRuntime();
+  let claims: PortalClaims;
+  try {
+    claims = await verifyPortalToken(token);
+  } catch (error) {
+    let expiredClaims: PortalClaims;
+    try {
+      expiredClaims = await verifyPortalToken(token, { allowExpired: true });
+    } catch {
+      throw error;
+    }
+    const stored = runtime.sessions.get(expiredClaims.sid);
+    if (stored) {
+      try {
+        const storedClaims = await verifyPortalToken(stored.token);
+        return { token: stored.token, claims: storedClaims };
+      } catch {
+        // 后台续期尚未成功或也已过期，回退到重新进入 SSO。
+      }
+    }
+    throw error;
+  }
+
+  const stored = runtime.sessions.get(claims.sid);
+  if (stored && stored.claims.exp > claims.exp) {
+    try {
+      const storedClaims = await verifyPortalToken(stored.token);
+      registerPortalSession(stored.token, storedClaims);
+      return { token: stored.token, claims: storedClaims };
+    } catch {
+      runtime.sessions.delete(claims.sid);
+    }
+  }
+
+  registerPortalSession(token, claims);
+  const registered = runtime.sessions.get(claims.sid);
+  if (registered && Date.now() >= registered.renewAt) {
+    void refreshStoredPortalSession(runtime, claims.sid);
+  }
+  return { token, claims };
+}
+
+export async function forgetPortalSession(token: string) {
+  try {
+    const claims = await verifyPortalToken(token, { allowExpired: true });
+    portalSessionRuntime().sessions.delete(claims.sid);
+  } catch {
+    // 无法解码的会话不会进入后台续期集合。
   }
 }
 

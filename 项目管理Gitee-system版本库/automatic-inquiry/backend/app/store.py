@@ -286,6 +286,7 @@ CREATE TABLE IF NOT EXISTS campaign_task_counters (
 CREATE TABLE IF NOT EXISTS campaign_metadata (
     campaign_id       INTEGER PRIMARY KEY,
     task_no           TEXT NOT NULL UNIQUE,
+    template_id       INTEGER,
     created_by        TEXT DEFAULT '',
     created_by_name   TEXT DEFAULT '',
     launched_by       TEXT DEFAULT '',
@@ -530,6 +531,7 @@ def init_db() -> None:
         _migrate_ai_features(conn)
         _migrate_user_preferences(conn)
         _migrate_campaign_task_counters(conn)
+        _migrate_campaign_metadata(conn)
         _renumber_campaign_task_numbers(conn)
         now = int(time.time() * 1000)
         for k, v in DEFAULT_SETTINGS.items():
@@ -656,6 +658,18 @@ def _migrate_campaign_task_counters(conn: sqlite3.Connection) -> None:
             GROUP BY account_id;
         DROP TABLE campaign_task_counters_by_date;
     """)
+
+
+def _migrate_campaign_metadata(conn: sqlite3.Connection) -> None:
+    """老库补创建任务时保存的业务参数模板 ID。"""
+    cols = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(campaign_metadata)").fetchall()
+    }
+    if "template_id" not in cols:
+        conn.execute(
+            "ALTER TABLE campaign_metadata ADD COLUMN template_id INTEGER"
+        )
 
 
 def _renumber_campaign_task_numbers(conn: sqlite3.Connection) -> None:
@@ -2706,9 +2720,15 @@ def _task_date(created_at: Any = None) -> str:
 def _task_number_fields(row: dict[str, Any] | sqlite3.Row) -> dict[str, Any]:
     task_no = str(row["task_no"] or "") if row else ""
     tail = task_no.rsplit("_", 1)[-1] if task_no else ""
+    raw_template_id = row["template_id"] if row else None
     return {
         "task_no": task_no,
         "task_short_no": f"#{tail}" if tail else "",
+        "template_id": (
+            int(raw_template_id)
+            if raw_template_id not in (None, "")
+            else None
+        ),
         "created_by": str(row["created_by"] or "") if row else "",
         "created_by_name": str(row["created_by_name"] or "") if row else "",
         "launched_by": str(row["launched_by"] or "") if row else "",
@@ -2843,6 +2863,7 @@ def record_campaign_created(
     created_at: Any,
     username: str,
     display_name: str,
+    template_id: int | None = None,
 ) -> dict[str, Any]:
     """记录任务创建人（门户账户）；编号只在首次创建时分配。"""
     with _LOCK, _connect() as conn:
@@ -2850,11 +2871,13 @@ def record_campaign_created(
             conn, int(campaign_id), account_id, created_at
         )
         conn.execute(
-            "UPDATE campaign_metadata SET created_by=?, created_by_name=? "
+            "UPDATE campaign_metadata SET created_by=?, created_by_name=?, "
+            "template_id=? "
             "WHERE campaign_id=?",
             (
                 str(username or ""),
                 str(display_name or username or ""),
+                int(template_id) if template_id is not None else None,
                 int(campaign_id),
             ),
         )

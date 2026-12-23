@@ -216,6 +216,131 @@ class PluginReleaseTests(unittest.TestCase):
         self.assertEqual(history["releases"][0]["status"], "disabled")
         self.assertIsNone(catalog.get_catalog_module("demo-alert"))
 
+    def test_release_history_records_creator_publisher_rollback_and_disable(self) -> None:
+        creator = {
+            "portal_uid": "1001",
+            "username": "creator",
+            "display_name": "创建人",
+        }
+        publisher = {
+            "portal_uid": "1002",
+            "username": "publisher",
+            "display_name": "发布人",
+        }
+        rollback_actor = {
+            "portal_uid": "1003",
+            "username": "rollbacker",
+            "display_name": "回滚人",
+        }
+        disabler = {
+            "portal_uid": "1004",
+            "username": "disabler",
+            "display_name": "停用人",
+        }
+
+        first = self.manager.install_source_module(
+            "demo-alert",
+            actor=creator,
+        )
+        manifest = json.loads(
+            (self.source / "module.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(manifest["created_by"], creator)
+        self.assertEqual(manifest["updated_by"], creator)
+
+        manifest["version"] = "2.0.0"
+        manifest.pop("created_by", None)
+        manifest.pop("owner", None)
+        (self.source / "module.json").write_text(
+            json.dumps(manifest, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        second = self.manager.install_source_module(
+            "demo-alert",
+            actor=publisher,
+        )
+        history = self.manager.get_releases("demo-alert")
+        first_record = next(
+            item
+            for item in history["releases"]
+            if item["release_id"] == first["release_id"]
+        )
+        second_record = next(
+            item
+            for item in history["releases"]
+            if item["release_id"] == second["release_id"]
+        )
+        self.assertEqual(first_record["created_by"], creator)
+        self.assertEqual(first_record["published_by"], creator)
+        self.assertEqual(second_record["created_by"], creator)
+        self.assertEqual(second_record["published_by"], publisher)
+        self.assertEqual(second_record["last_action"]["by"], publisher)
+
+        self.manager.rollback(
+            "demo-alert",
+            first["release_id"],
+            actor=rollback_actor,
+        )
+        self.manager.uninstall_source_module("demo-alert", actor=disabler)
+        history = self.manager.get_releases("demo-alert")
+        first_record = next(
+            item
+            for item in history["releases"]
+            if item["release_id"] == first["release_id"]
+        )
+        self.assertEqual(first_record["rollback_by"], rollback_actor)
+        self.assertEqual(first_record["disabled_by"], disabler)
+        self.assertEqual(first_record["last_action"]["by"], disabler)
+
+    def test_import_actor_wins_over_stale_manifest_ownership(self) -> None:
+        uploader = {
+            "portal_uid": "2001",
+            "username": "uploader",
+            "display_name": "导入人",
+        }
+        stale_owner = {
+            "portal_uid": "9999",
+            "username": "stale",
+            "display_name": "旧作者",
+        }
+        manifest = json.loads(
+            (self.source / "module.json").read_text(encoding="utf-8")
+        )
+        manifest["created_by"] = stale_owner
+        manifest["updated_by"] = stale_owner
+        manifest["owner"] = stale_owner["display_name"]
+        (self.source / "module.json").write_text(
+            json.dumps(manifest, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+        with patch(
+            "app.core.plugin_releases.read_source_metadata",
+            return_value={
+                "source_kind": "upload",
+                "created_by": uploader,
+                "updated_by": uploader,
+            },
+        ):
+            installed = self.manager.install_source_module(
+                "demo-alert",
+                actor=uploader,
+            )
+
+        saved = json.loads(
+            (self.source / "module.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(saved["created_by"], uploader)
+        self.assertEqual(saved["updated_by"], uploader)
+        self.assertEqual(saved["owner"], uploader["display_name"])
+        history = self.manager.get_releases("demo-alert")
+        record = next(
+            item
+            for item in history["releases"]
+            if item["release_id"] == installed["release_id"]
+        )
+        self.assertEqual(record["created_by"], uploader)
+
     def test_platform_page_is_synced_and_restored_on_rollback(self) -> None:
         (self.source / "module.json").write_text(
             json.dumps(

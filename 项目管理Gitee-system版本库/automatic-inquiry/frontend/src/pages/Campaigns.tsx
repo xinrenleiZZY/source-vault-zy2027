@@ -72,7 +72,7 @@ const ACTIVE_CAMPAIGN_STATUSES = new Set(['running', 'collecting']);
 const ACTIVE_CAMPAIGN_POLL_MS = 15_000;
 const IDLE_CAMPAIGN_POLL_MS = 2 * 60_000;
 const STATUS_OPTIONS = [
-  { value: 'running', label: '进行中' },
+  { value: 'running', label: '任务已启用' },
   { value: 'paused', label: '已暂停' },
   { value: 'draft', label: '草稿' },
   { value: 'stopped', label: '已停止' },
@@ -116,6 +116,7 @@ export default function Campaigns() {
   const [autoMode, setAutoMode] = useState<'auto' | 'full'>('auto');
   const [autoSubmitting, setAutoSubmitting] = useState(false);
   const [feishuPushing, setFeishuPushing] = useState<number | null>(null);
+  const [refreshingList, setRefreshingList] = useState(false);
   const [autoForm] = Form.useForm();
   /* 任务列表默认隐藏已归档（归档 = 任务结束，只读留档）；勾上才显示 */
   const [showArchived, setShowArchived] = useState(false);
@@ -413,10 +414,20 @@ export default function Campaigns() {
 
   const openAuto = (c: Campaign, mode: 'auto' | 'full' = 'auto') => {
     const effective = c.params_effective || {};
+    const storedTemplateId = Number(c.template_id || 0) || undefined;
+    const matchedTemplateId = (pricingTemplates.data?.items || []).find((template) => (
+      template.send_mode === effective.send_mode
+      && Number(template.inquiry_count) === Number(effective.inquiry_count)
+      && Number(template.slice_per_round) === Number(effective.slice_per_round)
+      && Number(template.expected_price ?? 0) === Number(effective.expected_price ?? 0)
+      && Number(template.max_followups) === Number(effective.max_followups)
+      && Number(template.duration_sec) === Number(effective.duration_sec)
+      && Number(template.reply_timeout_sec) === Number(effective.reply_timeout_sec)
+    ))?.id;
     setAutoMode(mode);
     setAutoCampaign(c);
     autoForm.setFieldsValue({
-      template_id: Number(c.template_id || 0) || undefined,
+      template_id: storedTemplateId ?? matchedTemplateId,
       mode: undefined,
       duration_min: Math.round((Number(effective.duration_sec || 0) / 60) * 100) / 100,
       timeout_sec: Number(effective.reply_timeout_sec || 60),
@@ -716,6 +727,20 @@ export default function Campaigns() {
   const refreshPages = () =>
     doJob(() => post<{ job: Job }>('/api/flows/refresh', {}), '聊天页刷新');
 
+  const refreshCampaignList = async () => {
+    setRefreshingList(true);
+    try {
+      const result = await campaigns.refetch();
+      if (result.isError) {
+        message.error(detailOf(result.error) || '任务列表刷新失败');
+      } else {
+        message.success('任务列表已刷新');
+      }
+    } finally {
+      setRefreshingList(false);
+    }
+  };
+
   const renderCampaignActions = (r: Campaign, compact = false) => {
     /* 归档后是只读留档：只保留查看、复制和取消归档。 */
     const frozen = r.status === 'archived';
@@ -902,14 +927,11 @@ export default function Campaigns() {
     },
     {
       title: tf('任务 / 短语'),
-      width: 260,
+      width: 360,
       render: (_: unknown, r: Campaign) => (
         <div className="campaign-task-cell">
           <div className="campaign-task-title-line">
             <Typography.Text strong ellipsis={{ tooltip: r.name }}>{r.name}</Typography.Text>
-            <Typography.Text type="secondary" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
-              创建人 {portalOperatorName(r.created_by_name, r.created_by)}
-            </Typography.Text>
             {r.params_customized ? (
               <Tooltip title="该任务自定义了业务参数，未覆盖的项仍用全局默认">
                 <Tag color="purple" style={{ marginInlineEnd: 0 }}>
@@ -941,7 +963,7 @@ export default function Campaigns() {
       )
     },
     {
-      title: tf('创建人（门户账户）'),
+      title: tf('创建人'),
       width: 130,
       render: (_: unknown, r: Campaign) => (
         <Tooltip title={r.created_by ? `门户账户：${r.created_by}` : '历史任务未记录创建人'}>
@@ -952,7 +974,7 @@ export default function Campaigns() {
       )
     },
     {
-      title: tf('发起人（门户账户）'),
+      title: tf('发起人'),
       width: 130,
       render: (_: unknown, r: Campaign) => (
         <Tooltip title={r.launched_by ? `门户账户：${r.launched_by}` : '尚未启动'}>
@@ -1026,11 +1048,30 @@ export default function Campaigns() {
                 <Switch size="small" checked={showArchived} onChange={setShowArchived} />
               </Space>
             </Tooltip>
-            <Button icon={<ReloadOutlined />} onClick={refreshTabs}>
-              {tf('收敛标签页')}
-            </Button>
-            <Button icon={<ReloadOutlined />} onClick={refreshPages}>
-              {tf('刷新聊天页')}
+            <Popconfirm
+              title={tf('确认收敛标签页？')}
+              description={tf('仅保留当前任务需要的页面，可能关闭其他标签页，请确认是否继续。')}
+              okText={tf('确认收敛')}
+              cancelText={tf('取消')}
+              onConfirm={refreshTabs}
+            >
+              <Button icon={<ReloadOutlined />}>
+                {tf('收敛标签页')}
+              </Button>
+            </Popconfirm>
+            <Popconfirm
+              title={tf('确认刷新聊天页？')}
+              description={tf('聊天页会重新加载，页面上尚未保留的内容可能丢失，请确认是否继续。')}
+              okText={tf('确认刷新')}
+              cancelText={tf('取消')}
+              onConfirm={refreshPages}
+            >
+              <Button icon={<ReloadOutlined />}>
+                {tf('刷新聊天页')}
+              </Button>
+            </Popconfirm>
+            <Button icon={<ReloadOutlined />} loading={refreshingList} onClick={refreshCampaignList}>
+              {tf('刷新列表')}
             </Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={openNewTask}>
               {tf('新建任务')}
@@ -1173,7 +1214,7 @@ export default function Campaigns() {
             loading={campaigns.isLoading}
             dataSource={pagedCampaigns}
             columns={columns}
-            scroll={{ x: 1680 }}
+            scroll={{ x: 1780 }}
             tableLayout="fixed"
             pagination={false}
             locale={{ emptyText: hasFilters ? '没有符合筛选条件的任务' : '暂无任务' }}
@@ -1248,6 +1289,7 @@ export default function Campaigns() {
         onOk={() => form.submit()}
         okText="创建"
         width={640}
+        maskClosable={false}
       >
         {copySource ? (
           <Alert
@@ -1564,6 +1606,7 @@ export default function Campaigns() {
         okText={autoMode === 'full' ? '开始全自动比价' : '开始'}
         confirmLoading={autoSubmitting}
         width={700}
+        maskClosable={false}
       >
         <Form form={autoForm} layout="vertical" onFinish={submitAuto} requiredMark={false}>
           <Form.Item
@@ -1760,12 +1803,12 @@ export default function Campaigns() {
               <Descriptions.Item label="运行账户">
                 {campaignAccountLabel(detail)}
               </Descriptions.Item>
-              <Descriptions.Item label="任务创建人（门户账户）">
+              <Descriptions.Item label="创建人">
                 <Tooltip title={detail.created_by ? `用户名：${detail.created_by}` : undefined}>
                   {portalOperatorName(detail.created_by_name, detail.created_by)}
                 </Tooltip>
               </Descriptions.Item>
-              <Descriptions.Item label="启动发起人（门户账户）">
+              <Descriptions.Item label="发起人">
                 <Tooltip title={detail.launched_by ? `用户名：${detail.launched_by}` : '尚未启动'}>
                   {portalOperatorName(detail.launched_by_name, detail.launched_by)}
                 </Tooltip>

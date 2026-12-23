@@ -23,9 +23,21 @@ const statusLabels: Record<string, string> = {
   CANCELLED: "已撤销",
 };
 
-export default function Adjustments() {
-  const { companies, companyId, setCompanyId, loading: companyLoading } =
-    useCompanies();
+export default function Adjustments({
+  embedded = false,
+  sharedCompanyId,
+  onSharedCompanyChange,
+  createSignal = 0,
+}: {
+  embedded?: boolean;
+  sharedCompanyId?: string;
+  onSharedCompanyChange?: (companyId: string) => void;
+  createSignal?: number;
+} = {}) {
+  const companyState = useCompanies();
+  const { companies, loading: companyLoading } = companyState;
+  const companyId = sharedCompanyId || companyState.companyId;
+  const setCompanyId = onSharedCompanyChange || companyState.setCompanyId;
   const [items, setItems] = useState<Adjustment[]>([]);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [shifts, setShifts] = useState<Shift[]>([]);
@@ -71,6 +83,14 @@ export default function Adjustments() {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId]);
+
+  useEffect(() => {
+    if (createSignal > 0) {
+      setError("");
+      setMessage("");
+      setCreateOpen(true);
+    }
+  }, [createSignal]);
 
   const names = useMemo(
     () => ({
@@ -167,15 +187,15 @@ export default function Adjustments() {
   };
 
   return (
-    <div className="page">
-      <section className="page-hero">
+    <div className={embedded ? "adjustments-embedded" : "page"}>
+      {!embedded ? <section className="page-hero">
         <p className="eyebrow">MANUAL OVERRIDE</p>
         <h1>人工调整</h1>
         <p>
           人工调整是单人或指定日期范围内的临时例外，优先级最高。它不会修改长期周期规则，也不会打乱后续大小周。
         </p>
-      </section>
-      <div className="toolbar">
+      </section> : null}
+      {!embedded ? <div className="toolbar">
         <select
           className="select"
           value={companyId}
@@ -203,7 +223,7 @@ export default function Adjustments() {
         <button className="btn-secondary" onClick={load} disabled={busy}>
           刷新
         </button>
-      </div>
+      </div> : null}
       {(error || message) && (
         <div className={error ? "card error" : "card success-note"}>
           {error || message}

@@ -16,9 +16,27 @@ function category(shift: Shift) {
       : "正常班次";
 }
 
-export default function Shifts() {
-  const { companies, companyId, setCompanyId, loading: companyLoading } =
-    useCompanies();
+function firstRule(shift: Shift, key: string) {
+  const value = shift.rules?.[key];
+  if (!Array.isArray(value) || !value.length) return null;
+  return value[0] && typeof value[0] === "object"
+    ? (value[0] as Record<string, unknown>)
+    : null;
+}
+
+export default function Shifts({
+  embedded = false,
+  sharedCompanyId,
+  onSharedCompanyChange,
+}: {
+  embedded?: boolean;
+  sharedCompanyId?: string;
+  onSharedCompanyChange?: (companyId: string) => void;
+} = {}) {
+  const companyState = useCompanies();
+  const { companies, loading: companyLoading } = companyState;
+  const companyId = sharedCompanyId || companyState.companyId;
+  const setCompanyId = onSharedCompanyChange || companyState.setCompanyId;
   const [items, setItems] = useState<Shift[]>([]);
   const [selected, setSelected] = useState<Shift | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,14 +75,16 @@ export default function Shifts() {
   }, [items]);
 
   return (
-    <div className="page">
-      <section className="page-hero">
-        <p className="eyebrow">SHIFT CATALOG</p>
-        <h1>班次</h1>
-        <p>
-          班次负责上下班时间、午休和打卡备注；“哪天上班”由排班规则决定。当前班次为飞书只读快照。
-        </p>
-      </section>
+    <div className={embedded ? "shifts-embedded" : "page"}>
+      {!embedded ? (
+        <section className="page-hero">
+          <p className="eyebrow">SHIFT CATALOG</p>
+          <h1>班次信息</h1>
+          <p>
+            只读展示飞书同步的班次时间与规则摘要，不提供本地新增、编辑或删除。
+          </p>
+        </section>
+      ) : null}
       <div className="toolbar">
         <select
           className="select"
@@ -139,7 +159,7 @@ export default function Shifts() {
         </section>
         <section className="card detail-card">
           <div className="card-head">
-            <h2>班次规则详情</h2>
+          <h2>班次信息详情</h2>
             {selected && <span className="badge ok">{category(selected)}</span>}
           </div>
           {!selected ? (
@@ -157,27 +177,43 @@ export default function Shifts() {
               </div>
               <div className="detail-grid">
                 <div>
+                  <span>上班时间</span>
+                  <strong>{String(firstRule(selected, "punch_time_rule")?.on_time || "—")}</strong>
+                </div>
+                <div>
+                  <span>下班时间</span>
+                  <strong>{String(firstRule(selected, "punch_time_rule")?.off_time || "—")}</strong>
+                </div>
+                <div>
+                  <span>午休时间</span>
+                  <strong>
+                    {firstRule(selected, "rest_time_rule")
+                      ? `${String(firstRule(selected, "rest_time_rule")?.rest_begin_time || "—")} - ${String(firstRule(selected, "rest_time_rule")?.rest_end_time || "—")}`
+                      : "—"}
+                  </strong>
+                </div>
+                <div>
+                  <span>每日打卡次数</span>
+                  <strong>{String(selected.rules?.punch_times ?? "—")}</strong>
+                </div>
+                <div>
+                  <span>弹性班次</span>
+                  <strong>{selected.rules?.is_flexible ? `是 · ${String(selected.rules.flexible_minutes || 0)} 分钟` : "否"}</strong>
+                </div>
+                <div>
+                  <span>迟到/早退认定</span>
+                  <strong>
+                    迟到 {String(firstRule(selected, "punch_time_rule")?.late_minutes_as_late ?? "—")} 分钟 · 早退 {String(firstRule(selected, "punch_time_rule")?.early_minutes_as_early ?? "—")} 分钟
+                  </strong>
+                </div>
+                <div>
                   <span>班次分类</span>
                   <strong>{category(selected)}</strong>
                 </div>
                 <div>
                   <span>来源更新时间</span>
-                  <strong>
-                    {selected.source_updated_at
-                      ? new Date(selected.source_updated_at).toLocaleString("zh-CN")
-                      : "—"}
-                  </strong>
+                  <strong>{selected.source_updated_at ? new Date(selected.source_updated_at).toLocaleString("zh-CN") : "—"}</strong>
                 </div>
-                <div>
-                  <span>规则字段</span>
-                  <strong>{Object.keys(selected.rules || {}).length} 项</strong>
-                </div>
-              </div>
-              <div className="json-panel">
-                <div className="card-head compact-head">
-                  <h2>飞书班次原始规则</h2>
-                </div>
-                <pre>{JSON.stringify(selected.rules, null, 2)}</pre>
               </div>
             </>
           )}

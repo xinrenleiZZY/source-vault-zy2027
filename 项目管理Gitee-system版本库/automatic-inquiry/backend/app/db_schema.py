@@ -162,6 +162,7 @@ CREATE TABLE IF NOT EXISTS ops.campaign_task_counters (
 CREATE TABLE IF NOT EXISTS ops.campaign_metadata (
     campaign_id       BIGINT PRIMARY KEY,
     task_no           TEXT NOT NULL UNIQUE,
+    template_id       BIGINT,
     created_by        TEXT DEFAULT '',
     created_by_name   TEXT DEFAULT '',
     launched_by       TEXT DEFAULT '',
@@ -608,6 +609,10 @@ def ensure_system_schema(conn) -> None:
     conn.execute(
         "ALTER TABLE ops.notifications "
         "ADD COLUMN IF NOT EXISTS hidden_at BIGINT"
+    )
+    conn.execute(
+        "ALTER TABLE ops.campaign_metadata "
+        "ADD COLUMN IF NOT EXISTS template_id BIGINT"
     )
 
 

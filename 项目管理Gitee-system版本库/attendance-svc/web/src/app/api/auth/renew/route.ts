@@ -4,6 +4,7 @@ import {
   PortalAuthError,
   loadPortalUser,
   renewPortalToken,
+  resolvePortalToken,
   verifyPortalToken,
 } from "@/lib/portal-auth";
 import { isCrossSiteRequest } from "@/lib/request-security";
@@ -26,8 +27,8 @@ export async function POST(request: NextRequest) {
     );
   }
   try {
-    await verifyPortalToken(token);
-    const renewedToken = await renewPortalToken(token);
+    const resolved = await resolvePortalToken(token);
+    const renewedToken = await renewPortalToken(resolved.token);
     const claims = await verifyPortalToken(renewedToken);
     const user = await loadPortalUser(renewedToken, claims);
     const expiresAt = user.tokenExpiresAt || claims.exp;
@@ -40,6 +41,7 @@ export async function POST(request: NextRequest) {
         roles: user.roles,
         tenant_id: user.tenantId,
         display_name: user.displayName,
+        avatar_url: user.avatarUrl || null,
         permissions: user.permissions,
         company_ids: user.companyIds,
         data_scope: user.dataScope,

@@ -6,10 +6,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/Icons";
 import ThemeToggle from "@/components/ThemeToggle";
-import {
-  ALL_PAGE_ROUTES,
-  canAccessPath,
-} from "@/lib/permissions";
 import type { SessionUser } from "@/lib/portal-sso";
 
 const PAGE_NAMES: Array<[string, string]> = [
@@ -60,14 +56,17 @@ export default function PortalHeader({
     PAGE_NAMES.find(
       ([path]) => pathname === path || pathname.startsWith(`${path}/`),
     )?.[1] || "JXSpace 管理中心";
-  const firstPage =
-    ALL_PAGE_ROUTES.find((path) =>
-      canAccessPath(path, user?.permissions || []),
-    ) || "/forbidden";
-  const canOpenDeveloper = canAccessPath(
-    "/developer",
-    user?.permissions || [],
-  );
+  const firstPage = "/dashboard";
+  const canOpenDeveloper = true;
+
+  async function logoutLocal() {
+    setMenuOpen(false);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      window.location.replace("/login");
+    }
+  }
 
   return (
     <header className="portal-topbar">
@@ -130,7 +129,7 @@ export default function PortalHeader({
                 <b>{displayName}</b>
                 <small>
                   {user?.tenantCode ? `当前租户：${user.tenantCode} · ` : ""}
-                  已授权 {user?.permissions.length || 0} 个页面
+                  已通过统一身份认证
                 </small>
               </div>
               <div className="portal-account-menu-divider" />
@@ -144,9 +143,14 @@ export default function PortalHeader({
                   <span>系统信息</span>
                 </Link>
               ) : null}
+              <button type="button" onClick={() => void logoutLocal()}>
+                <Icon name="logout" />
+                <span>退出本系统</span>
+              </button>
+              <div className="portal-account-menu-divider" />
               <Link href="/logout/portal" className="is-logout">
                 <Icon name="external" />
-                <span>退出登录</span>
+                <span>退出企业门户</span>
               </Link>
             </div>
           ) : null}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>新品产品分类</title>
+<style>
+  body { font-family: system-ui, "Microsoft YaHei", sans-serif; margin: 0; color: #1f2937; background: #f7f8fa; }
+  main { max-width: 920px; margin: 0 auto; padding: 20px 24px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+  .sub { color: #6b7280; font-size: 13px; margin: 0 0 18px; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e5e7eb; color: #374151; }
+  .badge.ok { background: #dcfce7; color: #166534; }
+  .badge.bad { background: #fee2e2; color: #991b1b; }
+  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  button { font-size: 14px; padding: 6px 14px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .hint { color: #6b7280; font-size: 13px; }
+  section { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f1f2f4; vertical-align: top; }
+  th { color: #6b7280; font-weight: 500; width: 140px; }
+  .err { color: #991b1b; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>新品产品分类 <span id="badge" class="badge">加载中</span></h1>
+  <p class="sub">周一至周六 9:00–20:30，每半小时一轮（插件内调度）</p>
+
+  <div class="row">
+    <button id="run">立即运行一轮</button>
+    <button id="remind">立即提醒审核</button>
+    <button id="refresh">刷新</button>
+    <span id="hint" class="hint"></span>
+  </div>
+
+  <section>
+    <h2>调度与配置</h2>
+    <table id="sched"></table>
+  </section>
+
+  <section>
+    <h2>最近一轮</h2>
+    <table id="last"></table>
+  </section>
+
+  <section>
+    <h2>本轮建议</h2>
+    <table id="plans"></table>
+  </section>
+</main>
+<script>
+const API = "/api/product-category-sync-zzytest-platform";
+
+function cells(rows) {
+  return rows.map(([k, v]) => `<tr><th>${k}</th><td>${v ?? ""}</td></tr>`).join("");
+}
+function esc(text) {
+  return String(text ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+function fmt(ts) {
+  if (!ts) return "—";
+  return new Date(ts * 1000).toLocaleString("zh-CN", { hour12: false });
+}
+
+async function load() {
+  const hint = document.getElementById("hint");
+  try {
+    const data = await (await fetch(`${API}/status`)).json();
+    const runner = data.runner || {};
+    const cfg = data.config || {};
+    const missing = Object.entries(cfg).filter(([, ok]) => !ok).map(([k]) => k);
+    const detail = data.detail || {};
+    const last = data.last_run || {};
+    const rem = data.last_reminder || {};
+    const plans = detail.plans || [];
+
+    const badge = document.getElementById("badge");
+    badge.textContent = runner.running ? "运行中" : missing.length ? "配置缺失" : "就绪";
+    badge.className = "badge " + (runner.running || !missing.length ? "ok" : "bad");
+
+    document.getElementById("sched").innerHTML = cells([
+      ["下一轮", esc(data.next_run || "—")],
+      ["上一次开始", esc(fmt(runner.last_started))],
+      ["上一次结束", esc(fmt(runner.last_finished))],
+      ["配置缺失", esc(missing.join("、") || "无")],
+      ["最近错误", runner.last_error ? `<span class="err">${esc(runner.last_error)}</span>` : "无"],
+    ]);
+
+    document.getElementById("last").innerHTML = cells([
+      ["时间", esc(last.ts || detail.ts || "—")],
+      ["待分类", esc(last.pending ?? "—")],
+      ["建议", esc(last.plans ?? "—")],
+      ["未处理", esc(last.unprocessed ?? "—")],
+      ["缺采购表", esc(last.missing ?? "—")],
+      ["群提醒", last.notified ? "已发" : (last.silent ? "无新品，未发" : "未发")],
+      ["写回", detail.writeback ? `计划 ${detail.writeback.planned} 格，写入 ${detail.writeback.written} 格` : "—"],
+      ["上次审核提醒", rem.ts ? `${esc(rem.ts)}（待审 ${esc(rem.pending)} 个，${rem.notified ? "已发" : rem.silent ? "无待审未发" : "未发"}）` : "—"],
+    ]);
+
+    document.getElementById("plans").innerHTML = plans.length
+      ? `<tr><th>产品</th><td>${esc(plans[0].product || "")}</td></tr>` +
+        plans.map((p) => `<tr><th>${esc(p.product || "")}</th><td>${esc(p.category || "")}（${esc(p.source || "")}）<br/>${esc(p.bundle || "")}</td></tr>`).join("")
+      : "<tr><th>—</th><td>本轮没有建议</td></tr>";
+
+    document.getElementById("run").disabled = Boolean(runner.running);
+    document.getElementById("remind").disabled = Boolean((data.reminder || {}).running);
+    hint.textContent = "";
+  } catch (err) {
+    hint.textContent = "加载失败：" + err;
+  }
+}
+
+document.getElementById("refresh").addEventListener("click", load);
+document.getElementById("run").addEventListener("click", async () => {
+  document.getElementById("hint").textContent = "已提交，后台运行中…";
+  await fetch(`${API}/run`, { method: "POST" });
+  setTimeout(load, 1500);
+});
+document.getElementById("remind").addEventListener("click", async () => {
+  document.getElementById("hint").textContent = "审核提醒已提交…";
+  await fetch(`${API}/remind`, { method: "POST" });
+  setTimeout(load, 1500);
+});
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

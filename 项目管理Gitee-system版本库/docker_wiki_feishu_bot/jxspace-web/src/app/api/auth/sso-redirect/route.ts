@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { safeInternalPath } from "@/lib/permissions";
+import { safeInternalPath } from "@/lib/paths";
 import {
   buildPortalLoginUrl,
   buildStateCookie,

@@ -37,6 +37,7 @@ interface DateRangePickerProps {
   ariaLabel?: string;
   className?: string;
   disabled?: boolean;
+  combined?: boolean;
 }
 
 interface MonthPickerProps {
@@ -434,6 +435,7 @@ export function DateRangePicker({
   ariaLabel = "选择日期区间",
   className = "",
   disabled,
+  combined = true,
 }: DateRangePickerProps) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -489,7 +491,40 @@ export function DateRangePicker({
   };
 
   return (
-    <div className={`date-control date-range-control ${className}`} ref={anchorRef}>
+    <div
+      className={`date-control date-range-control ${
+        combined ? "is-combined" : ""
+      } ${className}`}
+      ref={anchorRef}
+    >
+      {combined ? (
+        <div className="range-combined-input">
+          <button
+            type="button"
+            className="date-range-combined-trigger"
+            aria-label={ariaLabel}
+            disabled={disabled}
+            onClick={() => {
+              setView(monthStart(normalized.start));
+              setPendingStart(
+                normalized.start && !normalized.end
+                  ? normalized.start
+                  : null,
+              );
+              setOpen((current) => !current);
+            }}
+          >
+            <span className="range-combined-text">
+              {normalized.start || "开始日期"}
+              {"~"}
+              {normalized.end || "结束日期"}
+            </span>
+            <span className="range-combined-icon">
+              <CalendarIcon />
+            </span>
+          </button>
+        </div>
+      ) : (
       <div className="date-control-input date-range-inputs">
         <input
           className="input"
@@ -542,6 +577,7 @@ export function DateRangePicker({
           <CalendarIcon />
         </button>
       </div>
+      )}
       <CalendarPopover
         open={open && !disabled}
         anchorRef={anchorRef}

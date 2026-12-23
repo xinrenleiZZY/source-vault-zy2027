@@ -19,6 +19,7 @@ function userPayload(
     roles: user.roles,
     tenant_id: user.tenantId,
     display_name: user.displayName,
+    avatar_url: user.avatarUrl || null,
     permissions: user.permissions,
     company_ids: user.companyIds,
     data_scope: user.dataScope,
@@ -57,9 +58,21 @@ export async function GET(request: NextRequest) {
   }
   try {
     const user = await loadPortalUser(token);
-    return NextResponse.json(userPayload(user, portalHomeUrl), {
+    const response = NextResponse.json(userPayload(user, portalHomeUrl), {
       headers: { "cache-control": "no-store" },
     });
+    if (user.portalToken && user.portalToken !== token) {
+      const expiresAt = user.tokenExpiresAt || Math.floor(Date.now() / 1000) + 60;
+      response.cookies.set(PORTAL_COOKIE, user.portalToken, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: secureCookie,
+        path: "/",
+        maxAge: Math.max(1, Math.floor(expiresAt - Date.now() / 1000)),
+        expires: new Date(expiresAt * 1000),
+      });
+    }
+    return response;
   } catch (exc) {
     const status = exc instanceof PortalAuthError ? exc.status : 401;
     const response = NextResponse.json(

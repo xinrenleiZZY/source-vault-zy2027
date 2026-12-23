@@ -10,28 +10,47 @@
 - 主站原生页面示例 `web/example-alert/page.tsx`
 
 `module.json` 是插件接入清单。`plugin_type` 支持 `service` 和 `task`；两种插件都
-以不可变 Docker 镜像独立发布。`permission` 决定门户页面和代理 API 的访问权限，
-默认值为 `jxspace:plugin:<id>`，需要由门户 IAM 授予对应用户。
+以不可变 Docker 镜像独立发布。安装后所有已登录用户都可以看到并使用该应用，
+不需要在门户 IAM 中新增插件权限点。
 
-## 复制并改名
+## 开始开发
+
+### 推荐：本地修改后通过页面上传
+
+从“下载模板与开发指南”取得工具包后，在本机解压并把 `template/` 复制一份作为
+插件工作目录。先不要复制到主系统或服务器目录。
+
+在本地副本中完成以下修改：
+
+1. `module.json` 的 `id` 改为新插件 ID，目录名也建议同步为 `<plugin-id>`。
+2. `app/main.py` 中的模块常量改为新模块信息。
+3. 业务路由改为 `/api/<plugin-id>/*`。
+4. 把 `web/example-alert/` 改名为 `web/<route>/`。
+5. 同步修改页面中的请求地址、中文名和 `module.json.pages[].path`。
+
+完成本地测试后，进入“系统管理 → 应用·插件 → Add”，选择“上传插件文件夹”或
+“上传插件压缩包（推荐 ZIP）”。压缩包支持 ZIP、RAR、7Z、TAR 和 TAR.GZ。
+上传文件和压缩包解压后的总大小上限均为 1GB。
+平台会自动查找 `module.json`，校验插件 ID，并复制到
+`services/<plugin-id>-service/`，无需手动复制主系统目录。
+
+上传只完成源码导入；导入成功后还要在应用列表中点击 `+` 执行构建、健康检查和
+安装。如果希望页面随插件版本独立发布，应使用 `ui.mode = "iframe"`，由插件容器
+提供页面；使用 `platform` 页面时，安装或更新后必须重建 `jxspace-web`。
+
+### 备选：在主仓库中直接开发
+
+如果当前已经在 JXSpace 主仓库中开发，可以在仓库内执行：
 
 ```powershell
 Copy-Item -Recurse .\services\_module-template `
   .\services\warehouse-alert-service
 ```
 
-然后完成以下修改：
+然后在“应用·插件 → Add → 重新扫描本地文件夹”中识别。
 
-1. `module.json` 的 `id` 改为 `warehouse-alert`。
-2. 同步修改 `permission`，例如 `jxspace:plugin:warehouse-alert`。
-3. `app/main.py` 中的模块常量改为新模块信息。
-4. 业务路由改为 `/api/warehouse-alert/*`。
-5. 把 `web/example-alert/` 改名为 `web/warehouse-alert/`。发布时平台会智能识别该
-   目录，并把 `page.tsx` 同步到 `jxspace-web/src/app/warehouse-alert/`。
-6. 同步修改页面中的请求地址、中文名和 `module.json.pages[].path`。
-
-如果希望页面随插件版本独立发布，应使用 `ui.mode = "iframe"`，由插件容器提供页面；
-需要改主站原生 Next.js 页面的插件仍必须随 `jxspace-web` 一起构建。
+使用 `platform` 页面时，发布会把页面源码同步到
+`jxspace-web/src/app/<route>/page.tsx`，因此仍需重建 `jxspace-web`。
 
 `platform` 页面安装或更新后必须执行：
 

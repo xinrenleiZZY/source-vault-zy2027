@@ -95,6 +95,17 @@
       "sort_order": 210
     },
     {
+      "code": "attendance:employee-attendance:read",
+      "name": "查看员工考勤表",
+      "type": "menu",
+      "resource": "employee-attendance",
+      "action": "read",
+      "description": "查看授权公司员工的日度考勤明细、状态标记与筛选结果",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/employee-attendance",
+      "sort_order": 215
+    },
+    {
       "code": "attendance:personnel-group:manage",
       "name": "管理人员组别",
       "type": "api",
@@ -282,6 +293,39 @@
       "sort_order": 450
     },
     {
+      "code": "attendance:worktime:view",
+      "name": "查看月度工时",
+      "type": "menu",
+      "resource": "worktime",
+      "action": "view",
+      "description": "查看月度工时、日度考勤、工时报表和计算日志",
+      "http_method": "GET",
+      "path_pattern": "/api/hr-attendance/worktime/*",
+      "sort_order": 500
+    },
+    {
+      "code": "attendance:worktime:run",
+      "name": "重新计算月度工时",
+      "type": "button",
+      "resource": "worktime",
+      "action": "run",
+      "description": "手工触发月度工时计算并生成新的结果批次",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/worktime/companies/*/preview",
+      "sort_order": 510
+    },
+    {
+      "code": "attendance:worktime:export",
+      "name": "导出月度工时",
+      "type": "api",
+      "resource": "worktime",
+      "action": "export",
+      "description": "单公司或多公司合并导出工时汇总及分表",
+      "http_method": "POST",
+      "path_pattern": "/api/hr-attendance/worktime/export",
+      "sort_order": 520
+    },
+    {
       "code": "attendance:schedule-anomaly:read",
       "name": "查看排班异常",
       "type": "menu",
@@ -313,6 +357,17 @@
       "http_method": "POST",
       "path_pattern": "/api/hr-attendance/jobs/*/execute",
       "sort_order": 610
+    },
+    {
+      "code": "attendance:settings:manage",
+      "name": "管理系统设置",
+      "type": "api",
+      "resource": "settings",
+      "action": "manage",
+      "description": "维护系统参数、授权范围和接口日志，并配置排班审批人",
+      "http_method": "*",
+      "path_pattern": "/api/hr-attendance/companies/*/schedule-approvers*",
+      "sort_order": 650
     },
     {
       "code": "attendance:audit:read",

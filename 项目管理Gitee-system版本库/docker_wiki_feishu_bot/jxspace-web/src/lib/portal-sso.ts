@@ -1,6 +1,7 @@
-import { safeInternalPath } from "@/lib/permissions";
+import { safeInternalPath } from "@/lib/paths";
 
 export const SESSION_COOKIE = "jxspace_session";
+export const IDENTITY_COOKIE = "jxspace_identity";
 export const STATE_COOKIE = "jxspace_sso_state";
 export const SUPPRESSED_COOKIE = "jxspace_sso_suppressed";
 
@@ -14,17 +15,21 @@ export interface PortalClaims {
   display_name?: string;
   avatar_url?: string | null;
   roles?: string[];
+  sid?: string;
+  pv?: number;
+  jti?: string;
+  must_change_password?: boolean;
   exp: number;
   iat?: number;
   nbf?: number;
 }
 
 export interface SessionUser {
+  portalUid: number | string | null;
   username: string;
   displayName: string;
   avatarUrl: string | null;
   roles: string[];
-  permissions: string[];
   tenantId: number | string | null;
   tenantCode: string | null;
   exp: number;
@@ -37,14 +42,12 @@ interface PortalMeResponse {
   display_name?: string | null;
   avatar_url?: string | null;
   roles?: Array<string | { role_code?: string; name?: string }>;
-  permissions?: string[];
   tenant_id?: number | string | null;
   tenant_code?: string | null;
 }
 
 interface SessionEnvelope {
-  v: 1;
-  token: string;
+  v: 2;
   user: SessionUser;
 }
 
@@ -56,6 +59,11 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 let jwksCache: { keys: JwkSet["keys"]; expiresAt: number } | null = null;
+const portalUserCache = new Map<
+  string,
+  { user: SessionUser; expiresAt: number }
+>();
+const PORTAL_USER_CACHE_MS = 30_000;
 
 export function portalConfig() {
   const publicBaseUrl = (
@@ -160,7 +168,6 @@ export async function fetchPortalMe(token: string): Promise<SessionUser & {
     displayName: me.display_name || me.username || "门户用户",
     avatarUrl: me.avatar_url || null,
     roles,
-    permissions: Array.isArray(me.permissions) ? me.permissions : [],
     tenantId: me.tenant_id ?? null,
     tenantCode: me.tenant_code ?? null,
     exp: 0,
@@ -202,11 +209,29 @@ export async function verifyPortalJwt(token: string): Promise<PortalClaims> {
   const config = portalConfig();
   const now = Math.floor(Date.now() / 1000);
   const audience = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  const requiredClaims: Array<[string, unknown]> = [
+    ["sub", claims.sub],
+    ["uid", claims.uid],
+    ["tid", claims.tid],
+    ["sid", claims.sid],
+    ["pv", claims.pv],
+    ["jti", claims.jti],
+    ["iat", claims.iat],
+    ["exp", claims.exp],
+  ];
+  const missing = requiredClaims
+    .filter(([, value]) => value === undefined || value === null || value === "")
+    .map(([name]) => name);
+  if (missing.length) {
+    throw new Error(`JWT 缺少必要声明: ${missing.join(", ")}`);
+  }
   if (
     claims.iss !== config.issuer ||
     !audience.includes(config.audience) ||
     !Number.isFinite(claims.exp) ||
-    claims.exp <= now ||
+    claims.exp <= now - 30 ||
+    !Number.isFinite(claims.iat) ||
+    (claims.iat || 0) > now + 30 ||
     (claims.nbf !== undefined && claims.nbf > now + 30)
   ) {
     throw new Error("JWT 声明无效或已过期");
@@ -237,8 +262,14 @@ export async function createSessionCookieValue(
   token: string,
   user: SessionUser,
 ): Promise<string> {
+  // 应用·插件统一对已登录用户开放，不再把页级权限列表写入浏览器 Cookie。
+  const compactUser: SessionUser = {
+    ...user,
+  };
   const payload = base64UrlEncode(
-    encoder.encode(JSON.stringify({ v: 1, token, user } satisfies SessionEnvelope)),
+    encoder.encode(
+      JSON.stringify({ v: 2, user: compactUser } satisfies SessionEnvelope),
+    ),
   );
   const signature = await signSessionPayload(payload, token);
   return `${payload}.${signature}`;
@@ -246,7 +277,11 @@ export async function createSessionCookieValue(
 
 export async function readSessionCookieValue(
   value: string | undefined,
-  options: { verifyIdentityToken?: boolean } = {},
+  options: {
+    identityToken?: string;
+    verifyIdentityToken?: boolean;
+    refreshPortalUser?: boolean;
+  } = {},
 ): Promise<{ token: string; user: SessionUser } | null> {
   if (!value) return null;
   const separator = value.lastIndexOf(".");
@@ -262,15 +297,14 @@ export async function readSessionCookieValue(
   } catch {
     return null;
   }
-  if (
-    envelope?.v !== 1 ||
-    typeof envelope.token !== "string" ||
-    !envelope.user
-  ) {
+  if (envelope?.v !== 2 || !envelope.user) {
     return null;
   }
 
-  const expected = await signSessionPayload(payload, envelope.token);
+  const token = String(options.identityToken || "");
+  if (typeof token !== "string" || !token) return null;
+
+  const expected = await signSessionPayload(payload, token);
   if (!constantTimeEqual(signature, expected)) return null;
 
   const now = Math.floor(Date.now() / 1000);
@@ -285,22 +319,65 @@ export async function readSessionCookieValue(
   // 会话和过期时间，避免门户短暂不可用导致每次点击链接都被误判为未登录。
   if (options.verifyIdentityToken) {
     try {
-      const claims = await verifyPortalJwt(envelope.token);
+      const claims = await verifyPortalJwt(token);
       if (!claims.exp || claims.exp !== envelope.user.exp) return null;
+      if (options.refreshPortalUser) {
+        const effectiveUser = await effectivePortalUser(
+          token,
+          envelope.user,
+        );
+        if (!effectiveUser) return null;
+        return { token, user: effectiveUser };
+      }
     } catch {
       return null;
     }
   }
 
-  return { token: envelope.token, user: envelope.user };
+  return { token, user: envelope.user };
 }
 
-function sessionCookieHeader(
+async function effectivePortalUser(
+  token: string,
+  identity: SessionUser,
+): Promise<SessionUser | null> {
+  const now = Date.now();
+  const cached = portalUserCache.get(token);
+  if (cached && cached.expiresAt > now) return cached.user;
+
+  try {
+    const profile = await fetchPortalMe(token);
+    const user: SessionUser = {
+      ...profile,
+      exp: identity.exp,
+    };
+    if (portalUserCache.size >= 200) {
+      const oldest = portalUserCache.keys().next().value;
+      if (oldest) portalUserCache.delete(oldest);
+    }
+    portalUserCache.set(token, {
+      user,
+      expiresAt: now + PORTAL_USER_CACHE_MS,
+    });
+    return user;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.includes(": 401") || message.includes(": 403")) {
+      portalUserCache.delete(token);
+      return null;
+    }
+    // 门户短暂不可用时允许继续使用最近一次有效权限，缓存过期后也必须重新验证。
+    return cached?.user || null;
+  }
+}
+
+function appCookieHeader(
+  name: string,
   value: string,
   maxAge: number,
   secure: boolean,
 ): string {
-  const base = `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
+  const base = `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
   return secure ? `${base}; Secure` : base;
 }
 
@@ -309,20 +386,32 @@ export function buildSessionCookie(
   maxAge: number,
   secure: boolean,
 ): string {
-  return sessionCookieHeader(value, maxAge, secure);
+  return appCookieHeader(SESSION_COOKIE, value, maxAge, secure);
+}
+
+export function buildIdentityCookie(
+  token: string,
+  maxAge: number,
+  secure: boolean,
+): string {
+  return appCookieHeader(IDENTITY_COOKIE, token, maxAge, secure);
 }
 
 export function buildStateCookie(
   value: string,
   secure: boolean,
-  maxAge = 600,
+  maxAge = 300,
 ): string {
   const base = `${STATE_COOKIE}=${value}; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
   return secure ? `${base}; Secure` : base;
 }
 
 export function clearSessionCookie(secure: boolean): string {
-  return sessionCookieHeader("", 0, secure);
+  return appCookieHeader(SESSION_COOKIE, "", 0, secure);
+}
+
+export function clearIdentityCookie(secure: boolean): string {
+  return appCookieHeader(IDENTITY_COOKIE, "", 0, secure);
 }
 
 export function clearStateCookie(secure: boolean): string {
@@ -336,27 +425,35 @@ export function clearSuppressedCookie(secure: boolean): string {
 
 async function findJwk(kid: string, forceRefresh: boolean): Promise<JsonWebKey | null> {
   const now = Date.now();
+  const cachedKey =
+    jwksCache?.keys.find((item) => item.kid === kid) || null;
   if (!forceRefresh && jwksCache && jwksCache.expiresAt > now) {
-    return jwksCache.keys.find((item) => item.kid === kid) || null;
+    return cachedKey;
   }
 
-  const response = await fetch(portalConfig().jwksUrl, {
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) throw new Error(`JWKS 请求失败: ${response.status}`);
-  const data = (await response.json()) as JwkSet;
-  if (!Array.isArray(data.keys)) throw new Error("JWKS 格式无效");
-  jwksCache = {
-    keys: data.keys.filter(
-      (item) =>
-        item.kty === "RSA" &&
-        (!item.alg || item.alg === "RS256") &&
-        (!item.use || item.use === "sig"),
-    ),
-    expiresAt: now + 5 * 60 * 1000,
-  };
-  return jwksCache.keys.find((item) => item.kid === kid) || null;
+  try {
+    const response = await fetch(portalConfig().jwksUrl, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error(`JWKS 请求失败: ${response.status}`);
+    const data = (await response.json()) as JwkSet;
+    if (!Array.isArray(data.keys)) throw new Error("JWKS 格式无效");
+    jwksCache = {
+      keys: data.keys.filter(
+        (item) =>
+          item.kty === "RSA" &&
+          (!item.alg || item.alg === "RS256") &&
+          (!item.use || item.use === "sig"),
+      ),
+      expiresAt: now + 5 * 60 * 1000,
+    };
+    return jwksCache.keys.find((item) => item.kid === kid) || null;
+  } catch (error) {
+    // 门户短暂不可用时继续使用已缓存的同 kid 公钥，避免正常导航掉登录。
+    if (cachedKey) return cachedKey;
+    throw error;
+  }
 }
 
 async function signSessionPayload(payload: string, token: string): Promise<string> {

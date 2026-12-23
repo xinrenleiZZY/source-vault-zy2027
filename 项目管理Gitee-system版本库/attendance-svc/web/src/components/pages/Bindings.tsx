@@ -43,9 +43,21 @@ const changeActionLabels: Record<string, string> = {
   "binding.delete": "删除绑定",
 };
 
-export default function Bindings() {
-  const { companies, companyId, setCompanyId, loading: companyLoading } =
-    useCompanies();
+export default function Bindings({
+  embedded = false,
+  sharedCompanyId,
+  onSharedCompanyChange,
+  createSignal = 0,
+}: {
+  embedded?: boolean;
+  sharedCompanyId?: string;
+  onSharedCompanyChange?: (companyId: string) => void;
+  createSignal?: number;
+} = {}) {
+  const companyState = useCompanies();
+  const { companies, loading: companyLoading } = companyState;
+  const companyId = sharedCompanyId || companyState.companyId;
+  const setCompanyId = onSharedCompanyChange || companyState.setCompanyId;
   const [bindings, setBindings] = useState<Binding[]>([]);
   const [groups, setGroups] = useState<AttendanceGroup[]>([]);
   const [groupShifts, setGroupShifts] = useState<GroupShiftOption[]>([]);
@@ -189,6 +201,11 @@ export default function Bindings() {
     setFormOpen(true);
   };
 
+  useEffect(() => {
+    if (createSignal > 0) openCreate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createSignal]);
+
   const openEdit = (item: Binding) => {
     setEditingBindingId(item.binding_id);
     setGroup(item.attendance_group_id);
@@ -308,15 +325,15 @@ export default function Bindings() {
   };
 
   return (
-    <div className="page">
-      <section className="page-hero">
+    <div className={embedded ? "bindings-embedded" : "page"}>
+      {!embedded ? <section className="page-hero">
         <p className="eyebrow">RULE BINDING</p>
         <h1>规则绑定</h1>
         <p>
           绑定采用“考勤组 + 班次 + 规则分组编码”三元组。选择考勤组后，班次会按飞书同步结果过滤；新增绑定会自动配对匹配该考勤组和班次的 UNASSIGNED/AUTO 人员。
         </p>
-      </section>
-      <div className="toolbar">
+      </section> : null}
+      {!embedded ? <div className="toolbar">
         <select
           className="select"
           value={companyId}
@@ -336,7 +353,7 @@ export default function Bindings() {
         <button className="btn-secondary" onClick={load} disabled={busy}>
           刷新
         </button>
-      </div>
+      </div> : null}
       {(error || message) && (
         <div className={error ? "card error" : "card success-note"}>
           {error || message}

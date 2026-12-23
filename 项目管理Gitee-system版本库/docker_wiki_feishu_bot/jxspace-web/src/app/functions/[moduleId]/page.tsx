@@ -104,7 +104,7 @@ export default function ModuleHostPage() {
   const moduleQuery = activePage?.id
     ? `?page=${encodeURIComponent(activePage.id)}`
     : "";
-  const src = `/module-ui/${encodeURIComponent(module.id)}/${moduleQuery}`;
+  const src = `/api/module-ui/${encodeURIComponent(module.id)}/${moduleQuery}`;
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">

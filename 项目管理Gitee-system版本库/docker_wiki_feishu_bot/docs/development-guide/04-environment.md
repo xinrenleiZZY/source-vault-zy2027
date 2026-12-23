@@ -25,8 +25,9 @@ JXSPACE_PLUGIN_AGENT_TOKEN=
 ## 兼容标识
 
 - 现有物理库名保持 `hzx_*`，避免无迁移改坏数据。
-- 现有 IAM 授权保持 `hzx:*` 时仍可使用；新权限目录使用 `jxspace:*`。
 - 新插件数据库必须使用 `jxspace_*`。
+- 系统不再兼容旧 `hzx:*` 权限别名，也不会为新插件生成 `jxspace:plugin:*`
+  权限点。门户应用授权只控制能否进入 JXSpace，应用·插件内部对所有登录用户开放。
 
 ## Compose
 

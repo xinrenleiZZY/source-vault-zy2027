@@ -32,6 +32,10 @@ const token = await signJwt(
     uid: 1001,
     tid: 1,
     roles: ["admin"],
+    sid: "auth-smoke-session",
+    pv: 1,
+    jti: "auth-smoke-token",
+    must_change_password: false,
     exp: now + 600,
     iat: now,
   },
@@ -61,13 +65,6 @@ const portal = http.createServer((request, response) => {
         username: "smoke-user",
         display_name: "联调用户",
         roles: [{ role_code: "admin", name: "管理员" }],
-        permissions: [
-          "jxspace:dashboard:view",
-          "jxspace:functions:view",
-          "jxspace:monitor:view",
-          "jxspace:product:view",
-          "jxspace:settings:view",
-        ],
         tenant_id: 1,
         tenant_code: "JXSpace",
       }),
@@ -202,54 +199,55 @@ try {
   assert.equal(callback.status, 302);
   assert.equal(callback.headers.get("location"), `${webBase}/dashboard`);
   const sessionCookie = cookiePair(callback, "jxspace_session");
+  const identityCookie = cookiePair(callback, "jxspace_identity");
   assert.ok(sessionCookie);
+  assert.ok(identityCookie);
+  assert.ok(sessionCookie.length < 4096, "session cookie must fit browser limit");
+  assert.ok(identityCookie.length < 4096, "identity cookie must fit browser limit");
+  const authCookies = `${sessionCookie}; ${identityCookie}`;
+
+  const legacyCookie = legacySessionCookie(token);
+  const legacySession = await request(`${webBase}/api/auth/me`, {
+    headers: { Cookie: legacyCookie },
+  });
+  assert.equal(legacySession.status, 401);
 
   const dashboard = await request(`${webBase}/dashboard`, {
-    headers: { Cookie: sessionCookie },
+    headers: { Cookie: authCookies },
   });
   assert.equal(dashboard.status, 200);
 
-  const deniedPage = await request(`${webBase}/logs/files`, {
-    headers: { Cookie: sessionCookie },
+  const unrestrictedPage = await request(`${webBase}/logs/files`, {
+    headers: { Cookie: authCookies },
   });
-  assert.equal(deniedPage.status, 307);
-  assert.match(
-    deniedPage.headers.get("location") || "",
-    /\/forbidden\?path=%2Flogs%2Ffiles/,
-  );
+  assert.equal(unrestrictedPage.status, 200);
 
   const me = await request(`${webBase}/api/auth/me`, {
-    headers: { Cookie: sessionCookie },
+    headers: { Cookie: authCookies },
   });
   assert.equal(me.status, 200);
   const meBody = await me.json();
   assert.equal(meBody.user.displayName, "联调用户");
-  assert.deepEqual(meBody.user.permissions, [
-    "jxspace:dashboard:view",
-    "jxspace:functions:view",
-    "jxspace:monitor:view",
-    "jxspace:product:view",
-    "jxspace:settings:view",
-  ]);
+  assert.equal("permissions" in meBody.user, false);
 
   const allowedApi = await request(`${webBase}/api/stats`, {
-    headers: { Cookie: sessionCookie },
+    headers: { Cookie: authCookies },
   });
   assert.notEqual(allowedApi.status, 401);
 
   if (process.argv.includes("--capture")) {
-    await captureUi(webBase, sessionCookie);
+    await captureUi(webBase, authCookies);
   }
 
   const tampered = `${sessionCookie.slice(0, -1)}${sessionCookie.endsWith("A") ? "B" : "A"}`;
   const tamperedMe = await request(`${webBase}/api/auth/me`, {
-    headers: { Cookie: tampered },
+    headers: { Cookie: `${tampered}; ${identityCookie}` },
   });
   assert.equal(tamperedMe.status, 401);
 
   const logout = await request(`${webBase}/api/auth/logout`, {
     method: "POST",
-    headers: { Cookie: sessionCookie },
+    headers: { Cookie: authCookies },
   });
   assert.equal(logout.status, 200);
   const suppressed = cookiePair(logout, "jxspace_sso_suppressed");
@@ -270,10 +268,12 @@ try {
   assert.equal(invalidCallback.status, 302);
   assert.match(
     invalidCallback.headers.get("location") || "",
-    /\/auth-error\?error=invalid_state/,
+    /\/api\/auth\/sso-redirect\?path=%2Fdashboard/,
   );
 
-  console.log("auth smoke passed: redirect, JWKS, callback, RBAC, tamper, logout");
+  console.log(
+    "auth smoke passed: redirect, JWKS, callback, unrestricted apps, tamper, logout",
+  );
 } finally {
   web.kill();
   await new Promise((resolve) => portal.close(resolve));
@@ -303,6 +303,31 @@ function cookiePair(response, name) {
     .map((item) => item.split(";", 1)[0])
     .find((item) => item.startsWith(`${name}=`));
   return match || null;
+}
+
+function legacySessionCookie(token) {
+  const payload = base64Url(
+    JSON.stringify({
+      v: 1,
+      token,
+      user: {
+        username: "smoke-user",
+        displayName: "联调用户",
+        avatarUrl: null,
+        roles: ["admin"],
+        permissions: ["jxspace:dashboard:view"],
+        tenantId: 1,
+        tenantCode: "JXSpace",
+        exp: now + 600,
+      },
+    }),
+  );
+  const digest = crypto.createHash("sha256").update(token).digest();
+  const signature = crypto
+    .createHmac("sha256", digest)
+    .update(payload)
+    .digest("base64url");
+  return `jxspace_session=${payload}.${signature}`;
 }
 
 function request(url, options = {}) {
@@ -344,7 +369,7 @@ async function waitForWeb(base) {
   throw lastError || new Error("JXSpace web did not start in time");
 }
 
-async function captureUi(webBase, sessionCookie) {
+async function captureUi(webBase, authCookies) {
   const chromePath =
     process.env.CHROME_PATH ||
     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
@@ -405,14 +430,18 @@ async function captureUi(webBase, sessionCookie) {
 
     await send("Network.enable");
     await send("Page.enable");
-    await send("Network.setCookie", {
-      name: "jxspace_session",
-      value: sessionCookie.slice("jxspace_session=".length),
-      url: webBase,
-      path: "/",
-      httpOnly: true,
-      sameSite: "Lax",
-    });
+    for (const cookie of authCookies.split("; ")) {
+      const separator = cookie.indexOf("=");
+      assert.ok(separator > 0, "invalid smoke cookie");
+      await send("Network.setCookie", {
+        name: cookie.slice(0, separator),
+        value: cookie.slice(separator + 1),
+        url: webBase,
+        path: "/",
+        httpOnly: true,
+        sameSite: "Lax",
+      });
+    }
 
     await send("Page.navigate", { url: `${webBase}/dashboard?boot=1` });
     await sleep(1500);

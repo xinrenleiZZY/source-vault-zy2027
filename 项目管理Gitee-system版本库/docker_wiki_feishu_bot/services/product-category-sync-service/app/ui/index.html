@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>新品产品分类</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, "Microsoft YaHei", sans-serif; margin: 0; color: #1f2937; background: #f4f5f9; }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px 24px 48px; }
+  .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+  .sub { color: #6b7280; font-size: 13px; margin: 0; }
+  .head-actions { display: flex; gap: 8px; }
+  .btn { font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid #dcdfe6; background: #fff; cursor: pointer; color: #374151; }
+  .btn:hover { border-color: #6366f1; color: #4f46e5; }
+  .btn.simulate { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+  .btn.real { background: #ef4444; border-color: #ef4444; color: #fff; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .stat { background: #fff; border-radius: 14px; padding: 14px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+  .stat .k { color: #6b7280; font-size: 12px; margin-bottom: 8px; }
+  .stat .v { font-size: 22px; font-weight: 600; }
+  .v.ok { color: #16a34a; } .v.warn { color: #dc2626; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { padding: 8px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; color: #4b5563; border: 1px solid transparent; background: transparent; }
+  .tab.active { background: #fff; color: #4f46e5; border-color: #e0e7ff; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 1px 2px rgba(16,24,40,.06); margin-bottom: 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; }
+  .chip.blue { background: #e0e7ff; color: #3730a3; }
+  .muted { color: #6b7280; font-size: 13px; margin: 4px 0; }
+  .card .actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+  .task-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #f1f2f4; vertical-align: top; }
+  thead th { color: #6b7280; font-weight: 500; }
+  pre { background: #0b1020; color: #d1e0ff; padding: 12px; border-radius: 10px; font-size: 12px; line-height: 1.5; overflow: auto; max-height: 380px; white-space: pre-wrap; word-break: break-all; margin: 0; }
+  .hint { color: #6b7280; font-size: 13px; }
+  .err { color: #b91c1c; white-space: pre-wrap; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <div>
+      <h1>🏷️ 新品产品分类</h1>
+      <p class="sub">开发部 · 定时读分类表待分类新品 → 视觉识别与判定 → 试算/写回 → 飞书群提醒；17:30 审核提醒</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn" id="refresh">刷新</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">任务数量</div><div class="v" id="st-tasks">—</div></div>
+    <div class="stat"><div class="k">自带调度</div><div class="v" id="st-sched">—</div></div>
+    <div class="stat"><div class="k">安全模式</div><div class="v" id="st-mode">—</div></div>
+    <div class="stat"><div class="k">运行窗口</div><div class="v" id="st-week">周一至周六</div></div>
+  </div>
+
+  <div class="hint" id="toast"></div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tasks">任务面板</button>
+    <button class="tab" data-tab="config">配置中心</button>
+    <button class="tab" data-tab="schedule">调度设置</button>
+    <button class="tab" data-tab="logs">运行日志</button>
+  </div>
+
+  <section class="panel active" id="panel-tasks">
+    <div class="task-grid" id="task-grid"></div>
+    <div class="card">
+      <h2>最近一轮新品分类 <span class="chip blue" id="last-ts">—</span></h2>
+      <div id="last-summary" class="muted">—</div>
+      <div id="last-plans"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-config">
+    <div class="card">
+      <h2>配置中心 <span class="hint">密钥类只写不读；不填则沿用平台环境变量 / .env</span></h2>
+      <div id="cfg-form"></div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn simulate" id="cfg-save">保存配置</button>
+        <span class="hint" id="cfg-hint"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-schedule">
+    <div class="card">
+      <h2>调度设置 <span class="hint">只读；改 cron 需改镜像里的 app/timetable.py 重新发版</span></h2>
+      <div id="sched-table"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-logs">
+    <div class="card">
+      <h2>运行日志
+        <select id="log-task" class="btn">
+          <option value="run_once">新品分类</option>
+          <option value="remind">审核提醒</option>
+        </select>
+        <span class="hint" id="log-src"></span>
+      </h2>
+      <pre id="log-text">加载中…</pre>
+    </div>
+  </section>
+</main>
+<script>
+const API = "/api/product-category-sync";
+let STATE = { meta: {}, status: {}, schedules: {} };
+
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtTs = (sec) => (sec ? new Date(sec * 1000).toLocaleString("zh-CN", { hour12: false }) : "—");
+
+function renderStats() {
+  const meta = STATE.meta;
+  document.getElementById("st-tasks").textContent = (meta.tasks || []).length || "—";
+  const sched = document.getElementById("st-sched");
+  const enabled = Boolean(meta.scheduler && meta.scheduler.enabled);
+  sched.textContent = enabled ? "运行中" : "已停止";
+  sched.className = "v " + (enabled ? "ok" : "warn");
+  const mode = document.getElementById("st-mode");
+  mode.textContent = meta.dry_run ? "只试算" : "真实执行";
+  mode.className = "v " + (meta.dry_run ? "ok" : "warn");
+  document.getElementById("st-week").textContent = meta.weekdays || "周一至周六";
+}
+
+function renderTasks() {
+  const runners = { run_once: STATE.status.runner || {}, remind: STATE.status.reminder || {} };
+  const tasks = STATE.meta.tasks || [];
+  document.getElementById("task-grid").innerHTML = tasks.map((t) => {
+    const st = runners[t.id] || {};
+    const busy = Boolean(st.running);
+    const last = st.last_outcome || {};
+    const lastKeys = Object.keys(last);
+    const lastTxt = lastKeys.length ? lastKeys.map((k) => `${k}=${last[k]}`).join(", ") : "";
+    return `<div class="card">
+      <h2>${esc(t.title)} <span class="chip">${esc(t.id)}</span></h2>
+      <div class="muted">${esc(t.description)}</div>
+      <div class="muted">默认 cron：<code>${esc(t.default_cron)}</code>　·　模拟执行：${esc(t.dry_run_meaning)}</div>
+      <div class="muted">副作用：${esc(t.effects)}</div>
+      <div class="actions">
+        <button class="btn simulate" data-task="${esc(t.id)}" data-mode="sim" ${busy ? "disabled" : ""}>模拟执行</button>
+        <button class="btn real" data-task="${esc(t.id)}" data-mode="real" ${busy ? "disabled" : ""}>真实执行</button>
+        <span class="hint">${busy ? "运行中…" : (st.last_finished ? "上次：" + fmtTs(st.last_finished) : "尚未运行")}</span>
+      </div>
+      ${st.last_error ? `<div class="err">最近错误：${esc(st.last_error)}</div>` : ""}
+      ${lastTxt ? `<div class="muted">上次结果：<code>${esc(lastTxt)}</code></div>` : ""}
+    </div>`;
+  }).join("");
+  document.querySelectorAll("#task-grid button[data-task]").forEach((btn) => {
+    btn.addEventListener("click", () => triggerTask(btn.dataset.task, btn.dataset.mode === "sim"));
+  });
+}
+
+function renderLast() {
+  const st = STATE.status;
+  const last = st.last_run || {};
+  const detail = st.detail || {};
+  const rem = st.last_reminder || {};
+  document.getElementById("last-ts").textContent = last.ts || detail.ts || "—";
+  const parts = [
+    `待分类 ${last.pending ?? "—"}`, `建议 ${last.plans ?? "—"}`, `未处理 ${last.unprocessed ?? "—"}`,
+    `缺采购表 ${last.missing ?? "—"}`,
+    `群提醒：${last.notified ? "已发" : (last.silent ? "无新品，未发" : "未发")}`,
+    detail.writeback ? `写回：计划 ${detail.writeback.planned} 格 / 写入 ${detail.writeback.written} 格（dry_run=${detail.writeback.dry_run}）` : "",
+    rem.ts ? `上次审核提醒：${rem.ts}（待审 ${rem.pending} 个，${rem.notified ? "已发" : (rem.dry_run ? "预览未发" : (rem.silent ? "无待审" : "未发"))}）` : "",
+  ].filter(Boolean);
+  document.getElementById("last-summary").innerHTML = parts.map(esc).join("　·　");
+  const plans = detail.plans || [];
+  document.getElementById("last-plans").innerHTML = plans.length
+    ? `<table><thead><tr><th>产品</th><th>建议类目</th><th>来源</th><th>固定搭配</th></tr></thead><tbody>` +
+      plans.map((p) => `<tr><td>${esc(p.product)}</td><td>${esc(p.category)}</td><td>${esc(p.source)}</td><td>${esc(p.bundle)}</td></tr>`).join("") +
+      "</tbody></table>"
+    : `<div class="muted">本轮无建议</div>`;
+}
+
+function renderConfig() {
+  const fields = (STATE.settings && STATE.settings.fields) || [];
+  const inputStyle = "width:100%;padding:6px 8px;border:1px solid #dcdfe6;border-radius:6px;font-size:13px";
+  document.getElementById("cfg-form").innerHTML =
+    `<table><thead><tr><th style="width:250px">配置项</th><th style="width:150px">当前状态</th><th>填入新值</th></tr></thead><tbody>` +
+    fields.map((f) => {
+      const badge = f.configured ? `已配置（${esc(f.source)}）` : "未配置";
+      const inputId = `cfg-${f.key}`;
+      let input;
+      if (f.key === "DRY_RUN") {
+        input = `<select id="${inputId}" class="btn"><option value="">不修改</option>` +
+          `<option value="true">true（只试算）</option><option value="false">false（真实写回）</option></select>`;
+      } else if (f.secret) {
+        input = `<input id="${inputId}" type="password" autocomplete="new-password" style="${inputStyle}" ` +
+          `placeholder="${f.configured ? "已配置（留空不修改）" : "未配置，请填写"}" />`;
+      } else {
+        input = `<input id="${inputId}" type="text" style="${inputStyle}" value="${esc(f.value || "")}" />`;
+      }
+      return `<tr><td><code>${esc(f.key)}</code>${f.required ? ' <span class="chip">必填</span>' : ""}<div class="muted">${esc(f.label)}</div></td>` +
+        `<td>${badge}</td><td>${input}</td></tr>`;
+    }).join("") + "</tbody></table>";
+}
+
+async function saveConfig() {
+  const fields = (STATE.settings && STATE.settings.fields) || [];
+  const payload = {};
+  fields.forEach((f) => {
+    const el = document.getElementById(`cfg-${f.key}`);
+    if (!el) return;
+    const value = (el.value || "").trim();
+    if (value) payload[f.key] = value;
+  });
+  const hint = document.getElementById("cfg-hint");
+  if (!Object.keys(payload).length) {
+    hint.textContent = "没有填写任何新值";
+    return;
+  }
+  try {
+    const resp = await fetch(`${API}/settings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      hint.textContent = `保存失败：${data.detail || resp.status}`;
+      return;
+    }
+    STATE.settings = data;
+    renderConfig();
+    hint.textContent = "已保存，下一轮执行生效（密钥不回显）";
+    load();
+  } catch (err) {
+    hint.textContent = "保存失败：" + err;
+  }
+}
+
+function renderSchedules() {
+  const rows = STATE.schedules.rows || [];
+  document.getElementById("sched-table").innerHTML =
+    `<table><thead><tr><th>任务</th><th>job</th><th>cron</th><th>下次触发</th></tr></thead><tbody>` +
+    rows.map((r) => `<tr><td>${esc(r.title)}</td><td><code>${esc(r.job)}</code></td><td><code>${esc(r.cron)}</code></td><td>${esc(r.next_run || "—")}</td></tr>`).join("") +
+    "</tbody></table>";
+}
+
+async function loadLog() {
+  const task = document.getElementById("log-task").value;
+  const data = await (await fetch(`${API}/tasks/${task}/log?lines=200`)).json();
+  document.getElementById("log-text").textContent = data.text || "（暂无日志）";
+  document.getElementById("log-src").textContent = data.file ? `来源：${data.file}` : (data.ts ? `时间：${data.ts}` : "");
+}
+
+async function triggerTask(task, simulate) {
+  const toast = document.getElementById("toast");
+  toast.textContent = `${simulate ? "模拟执行" : "真实执行"} 已提交（${task}）…`;
+  try {
+    const resp = await fetch(`${API}/tasks/${task}/run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dry_run: simulate }),
+    });
+    const data = await resp.json();
+    toast.textContent = data.status === "started" ? "已开始，稍后自动刷新…" : (data.detail || data.status || "未知结果");
+  } catch (err) {
+    toast.textContent = "提交失败：" + err;
+  }
+  setTimeout(load, 1500);
+}
+
+async function load() {
+  try {
+    const [meta, status, schedules, settings] = await Promise.all([
+      fetch(`${API}/meta`).then((r) => r.json()),
+      fetch(`${API}/status`).then((r) => r.json()),
+      fetch(`${API}/schedules`).then((r) => r.json()),
+      fetch(`${API}/settings`).then((r) => r.json()),
+    ]);
+    STATE = { meta, status, schedules, settings };
+    renderStats();
+    renderTasks();
+    renderLast();
+    renderConfig();
+    renderSchedules();
+    if (document.getElementById("panel-logs").classList.contains("active")) {
+      await loadLog();
+    }
+  } catch (err) {
+    document.getElementById("toast").textContent = "加载失败：" + err;
+  }
+}
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", async () => {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tab.dataset.tab));
+    if (tab.dataset.tab === "logs") {
+      await loadLog();
+    }
+  });
+});
+document.getElementById("log-task").addEventListener("change", loadLog);
+document.getElementById("refresh").addEventListener("click", load);
+document.getElementById("cfg-save").addEventListener("click", saveConfig);
+
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

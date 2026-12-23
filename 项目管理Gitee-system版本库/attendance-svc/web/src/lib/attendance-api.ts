@@ -15,12 +15,71 @@ export interface Employee {
   department_id?: string | null;
   department_name?: string | null;
   employee_no?: string | null;
+  job_title?: string | null;
   attendance_user_id?: string | null;
   attendance_group_id?: string | null;
   in_attendance: boolean;
   shift_id: string;
   personnel_group_code: string;
   status: string;
+  effective_from?: string | null;
+  effective_to?: string | null;
+  source_updated_at?: string | null;
+}
+
+export interface EmployeeDetail {
+  employee: Employee & {
+    job_title?: string | null;
+    effective_from?: string | null;
+    effective_to?: string | null;
+    source_updated_at?: string | null;
+  };
+  attendance: {
+    in_attendance: boolean;
+    attendance_group_id?: string | null;
+    attendance_group_name: string;
+    shift_id: string;
+    shift_name: string;
+    shift_rules: Record<string, unknown>;
+    personnel_group_code: string;
+    rule?: {
+      binding_id: string;
+      priority: number;
+      effective_from: string;
+      effective_to?: string | null;
+      rule_id: string;
+      rule_name: string;
+      version: number;
+      status: string;
+    } | null;
+  };
+  worktime?: {
+    run_id: string;
+    period: { start_date: string; end_date: string };
+    status: string;
+    warnings: string[];
+    metrics: Record<string, unknown>;
+    daily_columns: string[];
+    daily_rows: Array<Array<string | number | null>>;
+  } | null;
+}
+
+export interface EmployeeAttendanceTableRow {
+  company_id: string;
+  company_name: string;
+  employee_no: string;
+  values: Array<string | number | null>;
+}
+
+export interface EmployeeAttendanceTable {
+  company_id: string;
+  company_name: string;
+  start_date: string;
+  end_date: string;
+  columns: string[];
+  rows: EmployeeAttendanceTableRow[];
+  total: number;
+  source_runs: string[];
 }
 
 export interface AttendanceGroup {
@@ -208,6 +267,18 @@ export interface Connector {
   last_sync_at?: string | null;
   last_error?: string | null;
   created_at?: string;
+}
+
+export interface ConnectorSyncStatus {
+  company_id: string;
+  status: "IDLE" | "RUNNING" | "SUCCESS" | "FAILED";
+  running: boolean;
+  job_id?: string | null;
+  connector_id?: string | null;
+  started_at?: string | null;
+  finished_at?: string | null;
+  summary: Record<string, unknown>;
+  error?: string | null;
 }
 
 export interface ScheduleApprover {
@@ -451,6 +522,29 @@ export const api = {
         inAttendanceOnly ? "?in_attendance_only=true" : ""
       }`,
     ),
+  employeeDetail: (
+    companyId: string,
+    employeeId: string,
+    range?: { start: string; end: string },
+  ) =>
+    jsonRequest<EmployeeDetail>(
+      `/companies/${encodeURIComponent(companyId)}/employees/${encodeURIComponent(employeeId)}${
+        range?.start && range?.end
+          ? `?start_date=${encodeURIComponent(range.start)}&end_date=${encodeURIComponent(range.end)}`
+          : ""
+      }`,
+    ),
+  employeeAttendanceTable: (
+    companyId: string,
+    range: { start: string; end: string },
+  ) =>
+    jsonRequest<EmployeeAttendanceTable>(
+      `/employee-attendance?company_id=${encodeURIComponent(
+        companyId,
+      )}&start_date=${encodeURIComponent(
+        range.start,
+      )}&end_date=${encodeURIComponent(range.end)}`,
+    ),
   upsertEmployees: (companyId: string, items: Employee[]) =>
     jsonRequest<{ upserted: number }>(
       `/companies/${encodeURIComponent(companyId)}/employees`,
@@ -523,6 +617,10 @@ export const api = {
     jsonRequest<Record<string, unknown>>(
       `/companies/${encodeURIComponent(companyId)}/connectors/${encodeURIComponent(connectorId)}/sync`,
       { method: "POST", body: "{}" },
+    ),
+  connectorSyncStatus: (companyId: string) =>
+    jsonRequest<ConnectorSyncStatus>(
+      `/companies/${encodeURIComponent(companyId)}/connector-sync/status`,
     ),
   scheduleApprovers: (companyId: string) =>
     jsonRequest<ScheduleApprover[]>(

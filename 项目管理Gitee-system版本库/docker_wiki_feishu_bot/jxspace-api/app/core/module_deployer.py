@@ -26,24 +26,34 @@ def list_source_modules() -> list[dict]:
     return plugin_releases.list_source_modules()
 
 
-def install_source_module(module_id: str) -> dict:
-    return plugin_releases.install_source_module(module_id)
+def install_source_module(module_id: str, *, actor: dict | None = None) -> dict:
+    return plugin_releases.install_source_module(module_id, actor=actor)
 
 
-def uninstall_source_module(module_id: str) -> dict:
-    return plugin_releases.uninstall_source_module(module_id)
+def uninstall_source_module(module_id: str, *, actor: dict | None = None) -> dict:
+    return plugin_releases.uninstall_source_module(module_id, actor=actor)
 
 
 def list_releases(module_id: str) -> dict:
     return plugin_releases.get_releases(module_id)
 
 
-def rollback_release(module_id: str, release_id: str) -> dict:
-    return plugin_releases.rollback(module_id, release_id)
+def rollback_release(
+    module_id: str,
+    release_id: str,
+    *,
+    actor: dict | None = None,
+) -> dict:
+    return plugin_releases.rollback(module_id, release_id, actor=actor)
 
 
-def retire_release(module_id: str, release_id: str) -> dict:
-    return plugin_releases.retire_release(module_id, release_id)
+def retire_release(
+    module_id: str,
+    release_id: str,
+    *,
+    actor: dict | None = None,
+) -> dict:
+    return plugin_releases.retire_release(module_id, release_id, actor=actor)
 
 
 def cleanup_releases(module_id: str) -> dict:

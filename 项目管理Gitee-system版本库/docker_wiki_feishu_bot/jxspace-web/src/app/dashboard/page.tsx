@@ -6,8 +6,6 @@ import SenderRecord from "@/components/SenderRecord";
 import RunLogFeed from "@/components/RunLogFeed";
 import MonitorSummaryCard from "@/components/MonitorSummaryCard";
 import WatermarkBanner from "@/components/WatermarkBanner";
-import { canAccessPath } from "@/lib/permissions";
-import { getServerSession } from "@/lib/session.server";
 
 function CardFallback() {
   return (
@@ -19,7 +17,6 @@ function CardFallback() {
 }
 
 export default async function DashboardPage() {
-  const session = await getServerSession();
   const quickLinks = [
     { href: "/dashboard/search", label: "搜索中心", icon: "🔎" },
     { href: "/functions", label: "应用中心", icon: "🧩" },
@@ -27,9 +24,7 @@ export default async function DashboardPage() {
     { href: "/monitor", label: "群监控", icon: "📡" },
     { href: "/settings", label: "系统设置", icon: "⚙️" },
     { href: "/settings/email", label: "邮箱反馈", icon: "✉️" },
-  ].filter((item) =>
-    canAccessPath(item.href, session?.user.permissions || []),
-  );
+  ];
 
   return (
     <div className="space-y-6">

@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { safeInternalPath } from "@/lib/paths";
 import {
-  canAccessPath,
-  firstAllowedPath,
-  safeInternalPath,
-} from "@/lib/permissions";
-import {
+  buildIdentityCookie,
   buildSessionCookie,
+  clearIdentityCookie,
   clearStateCookie,
   clearSuppressedCookie,
   constantTimeEqual,
@@ -31,15 +29,15 @@ export async function GET(request: NextRequest) {
   const expectedState = request.cookies.get(STATE_COOKIE)?.value || "";
   const requestedPath = safeInternalPath(url.searchParams.get("path"));
 
-  const failure = (error: string) => {
-    const errorPage = new URL("/auth-error", publicOrigin(request));
-    errorPage.searchParams.set("error", error);
+  const failure = (_error: string) => {
+    const retry = new URL("/api/auth/sso-redirect", publicOrigin(request));
     if (requestedPath !== "/") {
-      errorPage.searchParams.set("path", requestedPath);
+      retry.searchParams.set("path", requestedPath);
     }
-    const response = NextResponse.redirect(errorPage, 302);
+    const response = NextResponse.redirect(retry, 302);
     response.headers.set("Cache-Control", "no-store");
     response.headers.append("Set-Cookie", clearStateCookie(secure));
+    response.headers.append("Set-Cookie", clearIdentityCookie(secure));
     response.headers.append(
       "Set-Cookie",
       suppressedCookie(secure),
@@ -62,28 +60,51 @@ export async function GET(request: NextRequest) {
         signal: AbortSignal.timeout(8000),
       },
     );
-    if (!exchange.ok) return failure("exchange_failed");
+    if (!exchange.ok) {
+      console.warn("[auth.sso] exchange_failed", {
+        status: exchange.status,
+      });
+      return failure("exchange_failed");
+    }
     const result = (await exchange.json()) as { access_token?: string };
-    if (!result.access_token) return failure("missing_token");
+    if (!result.access_token) {
+      console.warn("[auth.sso] missing_token");
+      return failure("missing_token");
+    }
 
-    const claims = await verifyPortalJwt(result.access_token);
-    const profile = await fetchPortalMe(result.access_token);
+    let claims: Awaited<ReturnType<typeof verifyPortalJwt>>;
+    try {
+      claims = await verifyPortalJwt(result.access_token);
+    } catch (error) {
+      console.warn("[auth.sso] jwt_verification_failed", {
+        reason: error instanceof Error ? error.message : "unknown",
+      });
+      return failure("verification_failed");
+    }
+    let profile: Awaited<ReturnType<typeof fetchPortalMe>>;
+    try {
+      profile = await fetchPortalMe(result.access_token);
+    } catch (error) {
+      console.warn("[auth.sso] profile_fetch_failed", {
+        reason: error instanceof Error ? error.message : "unknown",
+      });
+      return failure("verification_failed");
+    }
     const user: SessionUser = {
+      portalUid: profile.portalUid ?? claims.uid ?? null,
       username: profile.username || claims.sub || "",
       displayName:
         profile.displayName || claims.display_name || claims.sub || "门户用户",
       avatarUrl: profile.avatarUrl || claims.avatar_url || null,
       roles: profile.roles.length ? profile.roles : claims.roles || [],
-      permissions: profile.permissions,
       tenantId: profile.tenantId ?? claims.tid ?? null,
       tenantCode: profile.tenantCode,
       exp: claims.exp,
     };
     const maxAge = Math.max(1, claims.exp - Math.floor(Date.now() / 1000));
     const session = await createSessionCookieValue(result.access_token, user);
-    const destination = canAccessPath(requestedPath, user.permissions)
-      ? requestedPath
-      : firstAllowedPath(user.permissions) || "/forbidden";
+    const destination =
+      requestedPath === "/" ? "/dashboard" : requestedPath;
 
     const response = NextResponse.redirect(
       new URL(destination, publicOrigin(request)),
@@ -93,6 +114,10 @@ export async function GET(request: NextRequest) {
     response.headers.append(
       "Set-Cookie",
       buildSessionCookie(session, maxAge, secure),
+    );
+    response.headers.append(
+      "Set-Cookie",
+      buildIdentityCookie(result.access_token, maxAge, secure),
     );
     response.headers.append("Set-Cookie", clearStateCookie(secure));
     response.headers.append("Set-Cookie", clearSuppressedCookie(secure));

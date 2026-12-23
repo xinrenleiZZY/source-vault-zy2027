@@ -14,6 +14,19 @@ const FIXED_TEXT: Record<string, Translation> = {
   '显示已归档': { en: 'Show archived', ja: 'アーカイブを表示' },
   '收敛标签页': { en: 'Consolidate tabs', ja: 'タブを整理' },
   '刷新聊天页': { en: 'Refresh chat page', ja: 'チャットページを更新' },
+  '刷新列表': { en: 'Refresh list', ja: 'リストを更新' },
+  '确认收敛标签页？': { en: 'Consolidate browser tabs?', ja: 'タブを整理しますか？' },
+  '仅保留当前任务需要的页面，可能关闭其他标签页，请确认是否继续。': {
+    en: 'Only pages needed by the current task will remain. Other tabs may be closed. Continue?',
+    ja: '現在のタスクに必要なページだけを残します。他のタブが閉じられる場合があります。続行しますか？'
+  },
+  '确认收敛': { en: 'Consolidate', ja: '整理する' },
+  '确认刷新聊天页？': { en: 'Refresh the chat page?', ja: 'チャットページを更新しますか？' },
+  '聊天页会重新加载，页面上尚未保留的内容可能丢失，请确认是否继续。': {
+    en: 'The chat page will reload. Unsaved content on the page may be lost. Continue?',
+    ja: 'チャットページを再読み込みします。保存されていない内容は失われる可能性があります。続行しますか？'
+  },
+  '确认刷新': { en: 'Refresh', ja: '更新する' },
   '新建任务': { en: 'New task', ja: '新規タスク' },
   '搜索任务名称、短语文本或 imageId': { en: 'Search task name, phrase text, or imageId', ja: 'タスク名、フレーズ、imageId を検索' },
   '全部状态': { en: 'All statuses', ja: 'すべての状態' },

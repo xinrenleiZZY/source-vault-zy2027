@@ -7,6 +7,7 @@ from sqlalchemy import pool
 
 from alembic import context
 from hr_attendance_service import models  # noqa: F401
+from hr_attendance_service.worktime import db_models  # noqa: F401
 from hr_attendance_service.db import Base
 
 # this is the Alembic Config object, which provides

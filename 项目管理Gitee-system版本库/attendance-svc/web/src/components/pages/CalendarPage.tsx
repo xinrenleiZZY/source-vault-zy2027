@@ -601,12 +601,17 @@ export default function CalendarPage() {
         setMessage("公司日历覆盖项已更新，重新生成排班后生效。");
       } else {
         const dates = datesBetween(editor.start, editor.end);
-        await api.createCalendar(
+        const result = await api.createCalendar(
           companyId,
           dates.map((work_date) => ({ work_date, ...payload })),
         );
+        const warnings = Array.isArray(result?.warnings)
+          ? result.warnings as Array<{ message?: string }>
+          : [];
         setMessage(
-          `${editor.start} 至 ${editor.end} 的 ${dates.length} 天已保存，重新生成排班后生效。`,
+          warnings.length
+            ? `${editor.start} 至 ${editor.end} 的 ${dates.length} 天已保存。提醒：${warnings.map((item) => item.message).filter(Boolean).join("；")}`
+            : `${editor.start} 至 ${editor.end} 的 ${dates.length} 天已保存，重新生成排班后生效。`,
         );
       }
       setEditor(null);
@@ -894,7 +899,7 @@ export default function CalendarPage() {
           </button>
         )}
         <button className="btn" onClick={openCreate} disabled={!companyId}>
-          ＋ 新增覆盖日期
+          ＋ 新增假日规则
         </button>
         <button
           className="btn-secondary"
@@ -1067,9 +1072,9 @@ export default function CalendarPage() {
 
       <Modal
         open={Boolean(editor)}
-        title={editor?.mode === "edit" ? "编辑日期覆盖" : "新增日期覆盖"}
+        title={editor?.mode === "edit" ? "编辑假日规则" : "新增假日规则"}
         eyebrow="CALENDAR OVERRIDE"
-        description="公司全局覆盖所有人；指定范围只影响选中的考勤组与班次组合。"
+        description="同一天可以保存多个班次或考勤组方案；同一员工当天命中多个方案时，以最后修改的方案为准。"
         size="lg"
         onClose={() => setEditor(null)}
       >

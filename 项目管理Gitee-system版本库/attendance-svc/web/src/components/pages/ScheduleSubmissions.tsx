@@ -36,7 +36,11 @@ function formatTime(value: string) {
   }).format(new Date(value));
 }
 
-export default function ScheduleSubmissions() {
+export default function ScheduleSubmissions({
+  embedded = false,
+}: {
+  embedded?: boolean;
+} = {}) {
   const {
     companies,
     companyId,
@@ -94,15 +98,17 @@ export default function ScheduleSubmissions() {
       : "全部日期";
 
   return (
-    <div className="page">
-      <section className="page-hero">
-        <p className="eyebrow">FEISHU PUBLISH AUDIT</p>
-        <h1>排班提交记录</h1>
-        <p>
-          记录每次提交前检查、飞书写入结果、成功与失败数量及可读错误原因；
-          写入权限关闭时仅保存预演记录。
-        </p>
-      </section>
+    <div className={embedded ? "schedule-submissions-embedded" : "page"}>
+      {!embedded ? (
+        <section className="page-hero">
+          <p className="eyebrow">FEISHU PUBLISH AUDIT</p>
+          <h1>排班提交记录</h1>
+          <p>
+            记录每次提交前检查、飞书写入结果、成功与失败数量及可读错误原因；
+            写入权限关闭时仅保存预演记录。
+          </p>
+        </section>
+      ) : null}
 
       <div className="toolbar">
         <select

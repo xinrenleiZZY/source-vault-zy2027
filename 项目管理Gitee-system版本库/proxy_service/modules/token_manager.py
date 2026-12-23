@@ -260,40 +260,81 @@ def find_credentials_for_account(username: str) -> Optional[dict]:
 
     多账号快照会为每个账号保存混淆后的 _pw，不能只依赖 lx:cred:{user_id}；
     后者只能表示该代理用户“当前选中”的一个账号，不适合全量登录态恢复。
+    也不能只遍历 lx:user_index：历史上直接创建的领星账号代理用户或系统用户
+    可能没有写入该索引，但对应快照和凭据仍然存在于 Redis。
     """
     username = (username or "").strip()
     if not username:
         return None
 
     from . import browser_auth
-    for user_id in storage.get_list("lx:user_index") or []:
-        account_keys = storage.get_list(_ACCT_INDEX_KEY.format(user_id=user_id)) or []
-        for acct_key in account_keys:
-            acct = storage.get_json(
-                _ACCT_KEY.format(user_id=user_id, acct_key=acct_key)
-            ) or {}
-            if acct.get("username") == username and acct.get("_pw"):
-                password = browser_auth._deobfuscate(acct.get("_pw", ""))
-                if password:
-                    return {
-                        "user_id": user_id,
-                        "username": username,
-                        "password": password,
-                        "source": "account_snapshot",
-                    }
 
-        # 兼容旧数据：没有账号快照 _pw 时回退到单账号 lx:cred。
+    snapshot_candidates = []
+    try:
+        account_keys = storage.scan_keys("lx:acct:*") or []
+    except Exception:
+        account_keys = []
+    for key in account_keys:
+        acct = storage.get_json(key) or {}
+        if acct.get("username") != username or not acct.get("_pw"):
+            continue
+        try:
+            password = browser_auth._deobfuscate(acct.get("_pw", ""))
+        except Exception:
+            password = ""
+        if not password:
+            continue
+        user_id = str(acct.get("user_id") or "")
+        if not user_id:
+            parts = str(key).split(":", 3)
+            user_id = parts[2] if len(parts) > 2 else ""
+        snapshot_candidates.append({
+            "user_id": user_id,
+            "username": username,
+            "password": password,
+            "source": "account_snapshot",
+            "bound_at": str(acct.get("bound_at") or ""),
+            "acct_key": str(acct.get("acct_key") or ""),
+        })
+    if snapshot_candidates:
+        snapshot_candidates.sort(
+            key=lambda item: (
+                item.get("bound_at", ""),
+                1 if item.get("user_id") == username else 0,
+                1 if item.get("acct_key") == username else 0,
+            ),
+            reverse=True,
+        )
+        chosen = dict(snapshot_candidates[0])
+        chosen.pop("bound_at", None)
+        chosen.pop("acct_key", None)
+        return chosen
+
+    # 兼容旧数据：没有任何带 _pw 的账号快照时，再回退单账号 lx:cred。
+    try:
+        credential_keys = storage.scan_keys("lx:cred:*") or []
+    except Exception:
+        credential_keys = []
+    legacy_candidates = []
+    for key in credential_keys:
+        user_id = str(key).split("lx:cred:", 1)[-1]
         try:
             cred = browser_auth.get_credentials(user_id)
         except Exception:
             cred = None
         if cred and cred.get("username") == username and cred.get("password"):
-            return {
+            legacy_candidates.append({
                 "user_id": user_id,
                 "username": username,
                 "password": cred["password"],
                 "source": "legacy_credential",
-            }
+            })
+    if legacy_candidates:
+        legacy_candidates.sort(
+            key=lambda item: 1 if item.get("user_id") == username else 0,
+            reverse=True,
+        )
+        return legacy_candidates[0]
     return None
 
 

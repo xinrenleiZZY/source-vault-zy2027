@@ -16,6 +16,7 @@ import { hasPermission } from "@/lib/auth";
 import { usePortalAuth } from "@/components/PortalAuthProvider";
 import type { MeResponse, Role } from "@/lib/types";
 import SearchInput from "@/components/SearchInput";
+import ResponsiveRoleTags from "@/components/ResponsiveRoleTags";
 
 interface Organization {
   id: number;
@@ -665,34 +666,41 @@ function OrgMembersModal({
   return (
     <div className="modal-mask" onClick={() => !saving && onClose()}>
       <div
-        className="modal-body !max-w-[1080px]"
-        style={{
-          height: "min(86vh, 860px)",
-          display: "flex",
-          flexDirection: "column",
-        }}
+        className="modal-body org-member-modal"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <h3 className="text-lg font-semibold">组织成员 · {org.name}</h3>
-            <div className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
+        <div className="org-member-head">
+          <span className="org-member-head-icon">
+            <Users />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3>组织成员 · {org.name}</h3>
+            <p>
               勾选表示加入该组织；主组织决定“本人/本部门/本部门及下级”的起点。
               主管还需要对应的管理权限，且目标用户必须位于其管理范围内。
-            </div>
+            </p>
           </div>
-          <button className="btn-ghost !p-2" onClick={onClose} disabled={saving}><X className="w-4 h-4" /></button>
+          <button
+            type="button"
+            className="btn-ghost !p-2"
+            onClick={onClose}
+            disabled={saving}
+            aria-label="关闭组织成员弹窗"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <div className="flex flex-col md:flex-row md:items-center gap-2 mb-3">
+
+        <div className="org-member-toolbar">
           <SearchInput
-            containerClassName="flex-1"
+            containerClassName="org-member-search"
             value={keyword}
             onValueChange={setKeyword}
             placeholder="搜索姓名、用户名或邮箱"
             aria-label="搜索组织成员"
           />
           <select
-            className="input md:!w-64"
+            className="input org-member-role-filter"
             value={roleId}
             onChange={(event) =>
               setRoleId(
@@ -710,7 +718,7 @@ function OrgMembersModal({
           </select>
           <button
             type="button"
-            className="btn-ghost whitespace-nowrap"
+            className="btn-ghost org-member-select-all"
             disabled={!canManage || filtered.length === 0}
             onClick={toggleAllFiltered}
             title="只作用于当前搜索和角色筛选结果"
@@ -718,71 +726,91 @@ function OrgMembersModal({
             {allFilteredSelected ? "取消全选" : "全选筛选结果"}
           </button>
           <span
-            className="whitespace-nowrap text-xs"
-            style={{ color: "var(--text-muted)" }}
+            className="org-member-count"
           >
-            当前已选 {includedInFiltered}/{filtered.length}
+            当前已选 <b>{includedInFiltered}</b> / {filtered.length}
           </span>
         </div>
-        {error ? <div className="mb-3 text-sm" style={{ color: "var(--accent-danger)" }}>{error}</div> : null}
-        <div className="flex-1 min-h-0 overflow-auto rounded-xl border" style={{ borderColor: "var(--border-color)" }}>
+
+        {error ? (
+          <div className="org-member-error">{error}</div>
+        ) : null}
+
+        <div className="org-member-list">
           {loading ? (
-            <div className="p-10 text-center" style={{ color: "var(--text-muted)" }}>
-              <Loader2 className="w-5 h-5 animate-spin inline mr-2" />正在加载…
+            <div className="org-member-empty">
+              <Loader2 className="w-5 h-5 animate-spin" />
+              <span>正在加载组织成员…</span>
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="org-member-empty">
+              <Users className="w-7 h-7 opacity-45" />
+              <strong>没有匹配的成员</strong>
+              <span>请调整姓名搜索或角色筛选条件。</span>
             </div>
           ) : filtered.map((user) => {
             const value = assignments[user.user_id] || { org_ids: [], primary_org_id: null };
             const included = value.org_ids.includes(org.id);
+            const name = user.display_name || user.username;
+            const initial = Array.from(name.trim())[0]?.toUpperCase() || "U";
             return (
-              <div key={user.user_id} className="flex items-center gap-3 px-4 py-3 border-b last:border-b-0" style={{ borderColor: "var(--border-color)" }}>
-                <input type="checkbox" disabled={!canManage} checked={included} onChange={() => toggle(user.user_id)} />
-                <div className="flex-1">
-                  <span className="flex flex-wrap items-center gap-1.5">
-                    <strong>{user.display_name || user.username}</strong>
+              <div
+                key={user.user_id}
+                className={`org-member-row ${included ? "is-selected" : ""}`}
+              >
+                <label className="org-member-check">
+                  <input
+                    type="checkbox"
+                    disabled={!canManage}
+                    checked={included}
+                    onChange={() => toggle(user.user_id)}
+                    aria-label={`选择 ${name}`}
+                  />
+                </label>
+                <span className="org-member-avatar">{initial}</span>
+                <div className="org-member-identity">
+                  <span className="org-member-name">
+                    <strong>{name}</strong>
                     {user.status && user.status !== "active" ? (
                       <span className="badge warn">账号已停用</span>
                     ) : null}
                   </span>
-                  <span className="block text-xs opacity-60">
+                  <span className="org-member-account">
                     @{user.username}
-                    {user.email ? ` · ${user.email}` : ""}
+                    {user.email ? <b>{user.email}</b> : null}
                   </span>
-                  {(user.roles || []).length > 0 ? (
-                    <span className="mt-1 flex flex-wrap gap-1">
-                      {(user.roles || []).slice(0, 3).map((role) => (
-                        <span key={role.id} className="badge text-[10px]">
-                          {role.name}
-                        </span>
-                      ))}
-                      {(user.roles || []).length > 3 ? (
-                        <span
-                          className="badge text-[10px]"
-                          title={(user.roles || [])
-                            .slice(3)
-                            .map((role) => role.name)
-                            .join("、")}
-                        >
-                          +{(user.roles || []).length - 3}
-                        </span>
-                      ) : null}
-                    </span>
-                  ) : null}
+                </div>
+                <div className="org-member-roles">
+                  <ResponsiveRoleTags
+                    roles={user.roles || []}
+                    emptyLabel="无角色"
+                  />
                 </div>
                 {included ? (
-                  <button type="button" className={`badge ${value.primary_org_id === org.id ? "success" : ""}`}
-                    disabled={!canManage} onClick={() => setPrimary(user.user_id)}>
+                  <button
+                    type="button"
+                    className={`org-member-primary ${value.primary_org_id === org.id ? "is-primary" : ""}`}
+                    disabled={!canManage}
+                    onClick={() => setPrimary(user.user_id)}
+                  >
                     {value.primary_org_id === org.id ? "主组织" : "设为主组织"}
                   </button>
-                ) : null}
+                ) : (
+                  <span className="org-member-primary-placeholder" />
+                )}
               </div>
             );
           })}
         </div>
-        <div className="flex justify-end gap-2 pt-4 shrink-0">
-          <button className="btn-ghost" onClick={onClose} disabled={saving}>取消</button>
-          {canManage ? <button className="btn-primary" disabled={saving || loading} onClick={() => void save()}>
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}保存成员
-          </button> : null}
+
+        <div className="org-member-footer">
+          <span>当前筛选结果已选择 {includedInFiltered} 名成员</span>
+          <div>
+            <button className="btn-ghost" onClick={onClose} disabled={saving}>取消</button>
+            {canManage ? <button className="btn-primary" disabled={saving || loading} onClick={() => void save()}>
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}保存成员
+            </button> : null}
+          </div>
         </div>
       </div>
     </div>

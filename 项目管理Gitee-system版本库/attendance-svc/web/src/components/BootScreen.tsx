@@ -6,6 +6,7 @@ export interface BootIdentity {
   uid: string;
   username?: string;
   display_name: string;
+  avatar_url?: string | null;
   roles?: string[];
   permissions?: string[];
 }

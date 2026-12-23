@@ -1,0 +1,81 @@
+{
+  "id": "product-category-sync-zzytest-platform",
+  "name": "新品产品分类（zzytest平台）",
+  "department": "开发部",
+  "description": "定时读取分类表待分类新品 → 下载采购对接表 → 视觉识别与判定 → 试算/写回 C/D/E/G → 飞书群提醒。",
+  "icon": "🏷️",
+  "category": "开发自动化",
+  "tags": [
+    "产品分类",
+    "定时任务",
+    "飞书"
+  ],
+  "author": "开发部",
+  "homepage": "",
+  "version": "1.0.2",
+  "api_version": "v1",
+  "plugin_type": "task",
+  "container_port": 8000,
+  "token_env": "MODULE_SERVICE_TOKEN",
+  "keywords": [
+    "产品分类",
+    "定时任务",
+    "飞书"
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "label": "新品产品分类（zzytest平台）",
+      "path": "/product-category-sync-zzytest-platform",
+      "icon": "🏷️",
+      "description": "调度状态与最近一轮结果",
+      "keywords": [
+        "产品分类"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "product-category-sync-zzytest-platform",
+      "name": "跑一轮新品分类",
+      "trigger_type": "cron",
+      "cron": "0,30 9-20 * * 1-6",
+      "description": "周一至周六 9:00-20:30 每半小时一轮；由插件内置调度器执行。",
+      "page_path": "/product-category-sync-zzytest-platform"
+    },
+    {
+      "id": "product-category-sync-zzytest-platform-review-reminder",
+      "name": "待审核产品提醒",
+      "trigger_type": "cron",
+      "cron": "30 17 * * 1-6",
+      "description": "周一至周六 17:30，分类表里有审核状态为空且其余列填完的行时 @孙玥 审核。",
+      "page_path": "/product-category-sync-zzytest-platform"
+    }
+  ],
+  "ui": {
+    "mode": "platform"
+  },
+  "database": {
+    "enabled": false,
+    "name": "jxspace_product_category_sync_zzytest_platform",
+    "fallback_local": true,
+    "local_volume": "jxspace-product-category-sync-zzytest-platform-data",
+    "local_mount": "/app/data"
+  },
+  "created_by": {
+    "portal_uid": "9",
+    "username": "zzy",
+    "display_name": "Zenyth · 钟元",
+    "tenant_id": "1",
+    "tenant_code": "hzxjt"
+  },
+  "updated_by": {
+    "portal_uid": "6",
+    "username": "hemin",
+    "display_name": "何敏",
+    "tenant_id": "1",
+    "tenant_code": "hzxjt"
+  },
+  "updated_at": "2026-12-22T08:44:54+00:00",
+  "owner": "Zenyth · 钟元"
+}

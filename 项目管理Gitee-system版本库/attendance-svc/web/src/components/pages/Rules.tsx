@@ -62,10 +62,22 @@ function currentMonday() {
   )}-${String(value.getDate()).padStart(2, "0")}`;
 }
 
-export default function Rules() {
+export default function Rules({
+  embedded = false,
+  sharedCompanyId,
+  onSharedCompanyChange,
+  createSignal = 0,
+}: {
+  embedded?: boolean;
+  sharedCompanyId?: string;
+  onSharedCompanyChange?: (companyId: string) => void;
+  createSignal?: number;
+} = {}) {
   const router = useRouter();
-  const { companies, companyId, setCompanyId, loading: companyLoading } =
-    useCompanies();
+  const companyState = useCompanies();
+  const { companies, loading: companyLoading } = companyState;
+  const companyId = sharedCompanyId || companyState.companyId;
+  const setCompanyId = onSharedCompanyChange || companyState.setCompanyId;
   const [items, setItems] = useState<Rule[]>([]);
   const [busy, setBusy] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
@@ -137,6 +149,11 @@ export default function Rules() {
     setMessage("");
     setCreateOpen(true);
   };
+
+  useEffect(() => {
+    if (createSignal > 0) openCreate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createSignal]);
 
   const openEdit = (item: Rule) => {
     const definition = item.definition;
@@ -217,7 +234,7 @@ export default function Rules() {
         setMessage("排班规则已创建。");
         if (continueAfterBinding.current) {
           router.push(
-            `/rules/bindings?create=1&rule_id=${encodeURIComponent(id)}`,
+            `/hr/attendance/settings/schedule?tab=bindings&create=1&rule_id=${encodeURIComponent(id)}`,
           );
           return;
         }
@@ -273,15 +290,15 @@ export default function Rules() {
   };
 
   return (
-    <div className="page">
-      <section className="page-hero">
+    <div className={embedded ? "rules-embedded" : "page"}>
+      {!embedded ? <section className="page-hero">
         <p className="eyebrow">RULE CENTER</p>
         <h1>排班规则</h1>
         <p>
           规则只描述“哪一天上班、哪一天休息”，班次时间由飞书班次负责。规则通过后续绑定与考勤组、班次和规则分组编码组合。
         </p>
-      </section>
-      <div className="toolbar">
+      </section> : null}
+      {!embedded ? <div className="toolbar">
         <select
           className="select"
           value={companyId}
@@ -305,7 +322,7 @@ export default function Rules() {
         <button className="btn-secondary" onClick={load} disabled={busy}>
           刷新
         </button>
-      </div>
+      </div> : null}
       {(error || message) && (
         <div className={error ? "card error" : "card success-note"}>
           {error || message}

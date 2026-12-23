@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import hmac
 import json
+import logging
 import os
 import re
+import socket
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -16,6 +18,7 @@ CONTAINER_NAME_PATTERN = re.compile(r"^jxspace-plugin-[a-z0-9-]+$")
 CONTAINER_ID_PATTERN = re.compile(r"^[a-f0-9]{12,64}$")
 VOLUME_NAME_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{1,127}$")
 IMAGE_ID_PATTERN = re.compile(r"^sha256:[a-f0-9]{64}$")
+BUILD_LOGGER = logging.getLogger("uvicorn.error")
 
 AGENT_TOKEN = os.getenv("JXSPACE_PLUGIN_AGENT_TOKEN", "").strip()
 SOURCE_ROOT = Path(
@@ -86,6 +89,88 @@ def health() -> dict[str, Any]:
     }
 
 
+def _compose_project(client: Any) -> str:
+    configured = os.getenv("JXSPACE_COMPOSE_PROJECT", "").strip()
+    if configured:
+        return configured
+    try:
+        current = client.containers.get(socket.gethostname())
+        return str(
+            current.labels.get("com.docker.compose.project") or ""
+        ).strip()
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def _log_build_line(plugin_id: str, release_id: str, line: str) -> None:
+    clean = re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
+    if clean:
+        BUILD_LOGGER.info(
+            "[plugin-build plugin=%s release=%s] %s",
+            plugin_id,
+            release_id,
+            clean,
+        )
+
+
+@app.get(
+    "/system-logs",
+    dependencies=[Depends(require_agent_token)],
+)
+def system_logs(tail: int = 250) -> dict[str, Any]:
+    """只读返回当前 Compose 项目的容器标准输出。"""
+    safe_tail = max(1, min(int(tail), 500))
+    client = docker_client()
+    project = _compose_project(client)
+    filters = (
+        {"label": [f"com.docker.compose.project={project}"]}
+        if project
+        else {}
+    )
+    containers = client.containers.list(all=True, filters=filters)
+    seen_ids = {container.id for container in containers}
+    for plugin_container in client.containers.list(
+        all=True,
+        filters={"name": ["jxspace-plugin-"]},
+    ):
+        if plugin_container.id not in seen_ids:
+            containers.append(plugin_container)
+            seen_ids.add(plugin_container.id)
+    payload: list[dict[str, str]] = []
+    for container in sorted(containers, key=lambda item: item.name):
+        if container.status not in {"running", "restarting"}:
+            continue
+        container.reload()
+        error = ""
+        try:
+            logs = container.logs(
+                timestamps=True,
+                tail=safe_tail,
+            ).decode("utf-8", errors="replace")
+        except Exception as exc:  # noqa: BLE001
+            logs = ""
+            error = str(exc)
+        config = container.attrs.get("Config") if container.attrs else {}
+        image = str((config or {}).get("Image") or "")
+        payload.append(
+            {
+                "name": container.name,
+                "service": str(
+                    container.labels.get("com.docker.compose.service")
+                    or container.name
+                ),
+                "status": container.status,
+                "image": image,
+                "logs": logs,
+                "error": error,
+            }
+        )
+    return {
+        "project": project,
+        "containers": payload,
+    }
+
+
 @app.post("/build", dependencies=[Depends(require_agent_token)])
 def build(payload: dict[str, Any]) -> dict[str, str]:
     plugin_id = str(payload.get("plugin_id") or "")
@@ -95,6 +180,7 @@ def build(payload: dict[str, Any]) -> dict[str, str]:
     if image_ref != expected_ref:
         raise HTTPException(status_code=400, detail="镜像标签与发布标识不匹配")
     source = source_directory(plugin_id)
+    _log_build_line(plugin_id, release_id, "开始构建镜像")
     try:
         image, build_logs = docker_client().images.build(
             path=str(source),
@@ -107,9 +193,17 @@ def build(payload: dict[str, Any]) -> dict[str, str]:
         )
         for chunk in build_logs:
             if isinstance(chunk, dict) and chunk.get("error"):
-                raise RuntimeError(str(chunk["error"]))
+                error = str(chunk["error"])
+                _log_build_line(plugin_id, release_id, f"构建失败：{error}")
+                raise RuntimeError(error)
+            if isinstance(chunk, dict):
+                stream = str(chunk.get("stream") or "")
+                for line in stream.splitlines():
+                    _log_build_line(plugin_id, release_id, line)
     except Exception as exc:  # noqa: BLE001
+        _log_build_line(plugin_id, release_id, f"异常终止：{exc}")
         raise HTTPException(status_code=500, detail=f"插件镜像构建失败: {exc}") from exc
+    _log_build_line(plugin_id, release_id, f"构建完成 image={image.id}")
     return {"image_ref": image_ref, "image_id": image.id}
 
 

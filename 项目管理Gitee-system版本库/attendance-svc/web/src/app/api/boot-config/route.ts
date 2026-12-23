@@ -36,6 +36,7 @@ async function currentUser(request: NextRequest): Promise<PortalUser | null> {
 function canManage(user: PortalUser) {
   return (
     user.permissions.includes("*") ||
+    user.permissions.includes("attendance:settings:manage") ||
     user.roles.some((role) => role.toLowerCase().includes("admin"))
   );
 }

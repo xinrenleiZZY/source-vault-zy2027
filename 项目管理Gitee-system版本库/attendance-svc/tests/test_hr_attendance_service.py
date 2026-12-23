@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import threading
 from io import BytesIO
 from types import SimpleNamespace
 
@@ -868,7 +870,7 @@ def test_missing_binding_creates_anomaly_without_schedules():
     body = response.json()
     assert body["status"] == "COMPLETED_WITH_ANOMALIES"
     assert body["schedule_count"] == 0
-    assert body["anomaly_count"] == 31
+    assert body["anomaly_count"] == 1
     anomaly = body["anomalies"][0]
     assert anomaly["code"] == "BINDING_NOT_FOUND"
     assert anomaly["employee_name"] == "测试员工"
@@ -876,8 +878,49 @@ def test_missing_binding_creates_anomaly_without_schedules():
     assert anomaly["shift_name"] == "A班"
     assert anomaly["personnel_group_code"] == "DEV_A"
     assert anomaly["technical_detail"] == "office/DEV_A/A"
+    assert anomaly["date"] == "2026-12-01"
+    assert anomaly["end_date"] == "2026-12-31"
+    assert anomaly["date_count"] == 31
     assert "未找到匹配的规则绑定" in anomaly["message"]
     assert "规则绑定" in anomaly["message"]
+
+
+def test_generation_warns_for_rest_shift_9_and_unassigned_but_skips_schedules():
+    client = build_client()
+    seed_company(client)
+    client.post(
+        "/api/hr-attendance/companies/C1/employees",
+        headers=headers(),
+        json={
+            "items": [
+                {
+                    "attendance_employee_id": "emp-9",
+                    "employee_name": "休息码员工",
+                    "attendance_group_id": "office",
+                    "shift_id": "9",
+                    "personnel_group_code": "UNASSIGNED",
+                },
+                {
+                    "attendance_employee_id": "emp-unassigned",
+                    "employee_name": "未分配员工",
+                    "attendance_group_id": "office",
+                    "shift_id": "UNASSIGNED",
+                    "personnel_group_code": "UNASSIGNED",
+                },
+            ]
+        },
+    )
+    response = client.post(
+        "/api/hr-attendance/schedules/generate",
+        headers=headers(),
+        json={"company_id": "C1", "month": "2026-12"},
+    )
+    assert response.status_code == 201
+    body = response.json()
+    assert body["schedule_count"] == 0
+    assert body["anomaly_count"] == 2
+    assert {item["shift_id"] for item in body["anomalies"]} == {"9", "UNASSIGNED"}
+    assert all(item["date_count"] == 31 for item in body["anomalies"])
 
 
 def test_connector_sync_endpoint_returns_sync_summary(monkeypatch):
@@ -925,6 +968,79 @@ def test_connector_sync_endpoint_returns_sync_summary(monkeypatch):
         "inferred_personnel_groups": 0,
         "warnings": [],
     }
+    status_response = client.get(
+        "/api/hr-attendance/companies/C1/connector-sync/status",
+        headers=headers(),
+    )
+    assert status_response.status_code == 200
+    assert status_response.json()["status"] == "SUCCESS"
+    assert status_response.json()["running"] is False
+
+
+def test_connector_sync_status_blocks_duplicate_and_survives_reopen(monkeypatch):
+    started = threading.Event()
+    release = threading.Event()
+
+    class BlockingSyncService:
+        def __init__(self, session, connector):
+            pass
+
+        def sync(self):
+            started.set()
+            assert release.wait(5)
+            return SyncResult(groups=2, employees=10, shifts=3)
+
+    monkeypatch.setattr(
+        attendance_api,
+        "FeishuSyncService",
+        BlockingSyncService,
+    )
+    client = build_client()
+    seed_company(client)
+    assert client.post(
+        "/api/hr-attendance/companies/C1/connectors",
+        headers=headers(),
+        json={
+            "connector_id": "connector-lock",
+            "connector_name": "并发测试机器人",
+            "app_id": "cli_lock",
+            "secret_env": "TEST_FEISHU_SECRET",
+        },
+    ).status_code == 201
+
+    first_response: list[int] = []
+    worker = threading.Thread(
+        target=lambda: first_response.append(
+            client.post(
+                "/api/hr-attendance/companies/C1/connectors/connector-lock/sync",
+                headers=headers(),
+            ).status_code
+        )
+    )
+    worker.start()
+    assert started.wait(5)
+
+    status = client.get(
+        "/api/hr-attendance/companies/C1/connector-sync/status",
+        headers=headers(),
+    )
+    assert status.status_code == 200
+    assert status.json()["status"] == "RUNNING"
+    assert status.json()["running"] is True
+
+    duplicate = client.post(
+        "/api/hr-attendance/companies/C1/connectors/connector-lock/sync",
+        headers=headers(),
+    )
+    assert duplicate.status_code == 409
+    release.set()
+    worker.join(timeout=5)
+    assert first_response == [200]
+    finished = client.get(
+        "/api/hr-attendance/companies/C1/connector-sync/status",
+        headers=headers(),
+    )
+    assert finished.json()["status"] == "SUCCESS"
 
 
 def test_rule_and_binding_crud_filters_group_shifts_and_assigns_employee():
@@ -1146,8 +1262,12 @@ def test_rule_name_is_unique_within_company_but_reusable_across_companies():
     assert same_name_other_company.status_code == 201
 
 
-def test_connector_crud_and_default_robot_selection(monkeypatch):
+def test_connector_crud_and_default_robot_selection(monkeypatch, tmp_path):
     monkeypatch.setenv("TEST_SECRET_ONE", "secret-one")
+    monkeypatch.setenv(
+        "ATTENDANCE_CONNECTOR_SECRET_STORE",
+        str(tmp_path / "connector-secrets.json"),
+    )
     client = build_client()
     seed_company(client)
     first = client.post(
@@ -1192,12 +1312,39 @@ def test_connector_crud_and_default_robot_selection(monkeypatch):
     assert listed.json()[0]["connector_id"] == "connector-two"
     assert sum(item["is_default"] for item in listed.json()) == 1
 
+    blocked_delete = client.delete(
+        "/api/hr-attendance/companies/C1/connectors/connector-two",
+        headers=headers(),
+    )
+    assert blocked_delete.status_code == 409
+
+    credential_updated = client.patch(
+        "/api/hr-attendance/companies/C1/connectors/connector-two",
+        headers=headers(),
+        json={
+            "connector_name": "机器人二",
+            "app_id": "cli_two_new",
+            "secret": "secret-two-new",
+        },
+    )
+    assert credential_updated.status_code == 200
+    assert credential_updated.json()["secret_available"] is True
+    assert "secret-two-new" not in credential_updated.text
+    assert "secret" not in credential_updated.json()
+    assert os.getenv("TEST_SECRET_TWO") == "secret-two-new"
+
+    switched = client.patch(
+        "/api/hr-attendance/companies/C1/connectors/connector-one",
+        headers=headers(),
+        json={"is_default": True},
+    )
+    assert switched.status_code == 200
     deleted = client.delete(
         "/api/hr-attendance/companies/C1/connectors/connector-two",
         headers=headers(),
     )
     assert deleted.status_code == 200
-    assert deleted.json()["default_connector_id"] == "connector-one"
+    assert deleted.json()["connector_id"] == "connector-two"
 
 
 def test_schedule_approver_sync_and_selection(monkeypatch):
@@ -1812,3 +1959,91 @@ def test_schedule_task_runs_multi_company_month_range():
     )
     assert listed.status_code == 200
     assert listed.json()[0]["task_id"] == task_id
+
+
+def test_calendar_allows_multiple_shift_rules_on_same_date_and_warns_on_overlap():
+    client = build_client()
+    seed_company(client)
+    client.post(
+        "/api/hr-attendance/companies/C1/attendance-groups",
+        headers=headers(),
+        json={"items": [{"attendance_group_id": "office", "group_name": "办公室"}]},
+    )
+    client.post(
+        "/api/hr-attendance/companies/C1/shifts",
+        headers=headers(),
+        json={
+            "items": [
+                {"shift_id": "A", "shift_name": "A班"},
+                {"shift_id": "B", "shift_name": "B班"},
+            ]
+        },
+    )
+    client.post(
+        "/api/hr-attendance/companies/C1/employees",
+        headers=headers(),
+        json={
+            "items": [
+                {
+                    "attendance_employee_id": "emp-a",
+                    "employee_name": "甲",
+                    "attendance_group_id": "office",
+                    "shift_id": "A",
+                    "personnel_group_code": "A",
+                },
+                {
+                    "attendance_employee_id": "emp-b",
+                    "employee_name": "乙",
+                    "attendance_group_id": "office",
+                    "shift_id": "B",
+                    "personnel_group_code": "B",
+                },
+            ]
+        },
+    )
+
+    def create(
+        day_type: str,
+        name: str,
+        shift_id: str | None,
+        scope_type: str = "GROUP_SHIFT",
+    ):
+        return client.post(
+            "/api/hr-attendance/companies/C1/calendar",
+            headers=headers(),
+            json={
+                "items": [
+                    {
+                        "work_date": "2026-01-03",
+                        "day_type": day_type,
+                        "name": name,
+                        "scope_type": scope_type,
+                        "scopes": (
+                            [{"attendance_group_id": "office", "shift_id": shift_id}]
+                            if shift_id
+                            else []
+                        ),
+                    }
+                ]
+            },
+        )
+
+    assert create("STATUTORY_HOLIDAY", "元旦A", "A").status_code == 200
+    assert create("MAKEUP_WORKDAY", "元旦B2", "B").status_code == 200
+    rows = client.get(
+        "/api/hr-attendance/companies/C1/calendar",
+        headers=headers(),
+    ).json()
+    assert {row["name"] for row in rows} == {"元旦A", "元旦B2"}
+
+    assert create("STATUTORY_HOLIDAY", "元旦A-最终", "A").status_code == 200
+    rows = client.get(
+        "/api/hr-attendance/companies/C1/calendar",
+        headers=headers(),
+    ).json()
+    assert len(rows) == 2
+    assert "元旦A-最终" in {row["name"] for row in rows}
+
+    overlap = create("STATUTORY_HOLIDAY", "全公司元旦", None, "COMPANY")
+    assert overlap.status_code == 200
+    assert overlap.json()["warnings"][0]["overlapping_employee_count"] == 2

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import {
+  clearIdentityCookie,
   clearSessionCookie,
   cookieSecure,
   SUPPRESSED_COOKIE,
@@ -16,6 +17,7 @@ export async function POST(request: NextRequest) {
     { headers: { "Cache-Control": "no-store" } },
   );
   response.headers.append("Set-Cookie", clearSessionCookie(secure));
+  response.headers.append("Set-Cookie", clearIdentityCookie(secure));
   response.headers.append(
     "Set-Cookie",
     secure ? `${suppressed}; Secure` : suppressed,

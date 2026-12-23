@@ -72,18 +72,34 @@ function isActiveStatus(status: string) {
   return status === "QUEUED" || status === "RUNNING";
 }
 
-export default function AutoScheduleTasks() {
+export default function AutoScheduleTasks({
+  modal = false,
+  recordsOnly = false,
+  initialCompanyId,
+  initialMonth,
+  onCreated,
+  onCancel,
+}: {
+  modal?: boolean;
+  recordsOnly?: boolean;
+  initialCompanyId?: string;
+  initialMonth?: string;
+  onCreated?: (task: ScheduleTask) => void;
+  onCancel?: () => void;
+} = {}) {
   const {
     companies,
     companyId,
     loading: companyLoading,
     error: companyError,
   } = useCompanies();
-  const [selectedCompanyIds, setSelectedCompanyIds] = useState<string[]>([]);
+  const [selectedCompanyIds, setSelectedCompanyIds] = useState<string[]>(
+    initialCompanyId ? [initialCompanyId] : [],
+  );
   const companySelectorRef = useRef<HTMLDivElement>(null);
   const [companySelectorOpen, setCompanySelectorOpen] = useState(false);
   const [monthRange, setMonthRange] = useState<MonthRangeValue>(() => {
-    const value = currentMonth();
+    const value = initialMonth || currentMonth();
     return { start: value, end: value };
   });
   const [generationMode, setGenerationMode] = useState<
@@ -341,6 +357,7 @@ export default function AutoScheduleTasks() {
       setMessage(
         `排班任务已创建，共 ${task.total_items} 个公司与月份子任务。`,
       );
+      onCreated?.(task);
     } catch (exc) {
       setError(exc instanceof Error ? exc.message : "排班任务创建失败");
     } finally {
@@ -392,23 +409,69 @@ export default function AutoScheduleTasks() {
     }
   };
 
-  const itemAnomalies = (item: ScheduleTaskItem) =>
-    (item.anomalies || []).map((anomaly) => ({
-      code: String(anomaly.code || "ANOMALY"),
-      message: String(anomaly.message || "未提供异常说明"),
-    }));
+  const itemAnomalies = (item: ScheduleTaskItem) => {
+    const merged = new Map<
+      string,
+      {
+        code: string;
+        message: string;
+        date: string;
+        endDate: string;
+        dateCount: number;
+      }
+    >();
+    (item.anomalies || []).forEach((anomaly) => {
+      const code = String(anomaly.code || "ANOMALY");
+      const message = String(anomaly.message || "未提供异常说明");
+      const key = [
+        code,
+        String(anomaly.employee_id || ""),
+        String(anomaly.attendance_group_id || ""),
+        String(anomaly.shift_id || ""),
+        String(anomaly.personnel_group_code || ""),
+        String(anomaly.technical_detail || ""),
+        code === "RULE_CALCULATION_ERROR" ? message : "",
+      ].join("|");
+      const date = String(anomaly.date || "");
+      const endDate = String(anomaly.end_date || date);
+      const count = Number(anomaly.date_count || 1);
+      const current = merged.get(key);
+      if (!current) {
+        merged.set(key, { code, message, date, endDate, dateCount: count });
+      } else {
+        const dates = [current.date, current.endDate, date, endDate]
+          .filter(Boolean)
+          .sort();
+        current.date = dates[0];
+        current.endDate = dates[dates.length - 1];
+        current.dateCount += count;
+      }
+    });
+    return [...merged.values()];
+  };
 
   return (
-    <div className="page auto-schedule-page">
-      <section className="page-hero">
-        <p className="eyebrow">AUTOMATIC SCHEDULE</p>
-        <h1>自动排班</h1>
-        <p>
-          选择公司、月份区间和人员范围后一键生成。多公司任务按“公司 + 月份”拆分执行，单项失败不会中断其他任务。
-        </p>
-      </section>
+    <div
+      className={
+        modal
+          ? "schedule-task-modal"
+          : recordsOnly
+            ? "schedule-task-records"
+            : "page auto-schedule-page"
+      }
+    >
+      {!modal && !recordsOnly ? (
+        <section className="page-hero">
+          <p className="eyebrow">AUTOMATIC SCHEDULE</p>
+          <h1>自动排班</h1>
+          <p>
+            选择公司、月份区间和人员范围后一键生成。多公司任务按“公司 + 月份”拆分执行，单项失败不会中断其他任务。
+          </p>
+        </section>
+      ) : null}
 
-      <section className="card schedule-task-creator">
+      {!recordsOnly ? (
+        <section className="card schedule-task-creator">
         <div className="schedule-task-form">
           <div className="multi-select-control" ref={companySelectorRef}>
             <button
@@ -519,7 +582,19 @@ export default function AutoScheduleTasks() {
           <span>任务会自动检查人员、规则绑定、节假日和考勤组状态。</span>
           <span>生成结果仅保存在本地，不自动发布到飞书。</span>
         </div>
-      </section>
+          {modal ? (
+            <div className="schedule-task-modal-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={onCancel}
+              >
+                取消
+              </button>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {(companyError || message) && (
         <div className={companyError ? "card error" : "card success-note"}>
@@ -528,6 +603,8 @@ export default function AutoScheduleTasks() {
       )}
       {error && <div className="card error">{error}</div>}
 
+      {!modal ? (
+        <>
       <div className="metrics">
         <article className="metric">
           <span>任务总数</span>
@@ -641,7 +718,10 @@ export default function AutoScheduleTasks() {
           </div>
         )}
       </section>
+        </>
+      ) : null}
 
+      {!recordsOnly ? (
       <Modal
         open={scopeOpen}
         title="指定排班范围"
@@ -774,7 +854,9 @@ export default function AutoScheduleTasks() {
           </div>
         </div>
       </Modal>
+      ) : null}
 
+      {!modal ? (
       <Modal
         open={Boolean(detail)}
         title={`排班任务详情 · ${detail?.task_id.slice(0, 8) || ""}`}
@@ -879,6 +961,12 @@ export default function AutoScheduleTasks() {
                       </span>
                     </div>
                     <p>{anomaly.message}</p>
+                    {anomaly.dateCount > 1 ? (
+                      <small>
+                        覆盖日期：{anomaly.date} 至 {anomaly.endDate}，共{" "}
+                        {anomaly.dateCount} 天
+                      </small>
+                    ) : null}
                   </article>
                 )),
               )}
@@ -895,7 +983,7 @@ export default function AutoScheduleTasks() {
                     {taskBusy ? "处理中…" : "只重试失败项"}
                   </button>
                 )}
-                <Link className="text-link" href="/schedules/anomalies">
+                <Link className="text-link" href="/hr/attendance/scheduling/anomalies">
                   查看排班异常
                 </Link>
               </div>
@@ -922,6 +1010,7 @@ export default function AutoScheduleTasks() {
           </div>
         )}
       </Modal>
+      ) : null}
     </div>
   );
 }

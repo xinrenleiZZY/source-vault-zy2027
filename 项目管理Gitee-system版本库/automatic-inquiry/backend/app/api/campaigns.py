@@ -274,6 +274,7 @@ async def create_campaign(body: CampaignCreate, user: dict = Depends(get_current
         created.get("created_at"),
         username,
         display_name,
+        body.template_id,
     ))
     store.add_audit(user.get("username", ""), "campaign.create", body.model_dump(), str(created))
     ov, eff = store.effective_campaign_params(int(created["id"]))

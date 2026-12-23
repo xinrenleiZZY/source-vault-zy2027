@@ -21,7 +21,7 @@
 | 群组 | 37 | `feishu_api/chat_endpoints.py` |
 | 飞书 aPaaS | 37 | `feishu_api/apaas_endpoints.py` |
 | 消息 | 34 | `feishu_api/im_endpoints.py` |
-| 审批 | 31 | `feishu_api/approval_endpoints.py` |
+| 审批 | 31 | `feishu_api/approval_endpoints.py`（全量，含增删改）+ `feishu_api/approval_read_endpoints.py`（只读便捷层，11 个查询/读取接口） |
 | 应用信息 | 29 | `feishu_api/app_info_endpoints.py` |
 | AI 能力 | 23 | `feishu_api/ai_endpoints.py` |
 | 飞书 Aily | 21 | `feishu_api/aily_endpoints.py` |
@@ -1001,6 +1001,28 @@
 | [重新提交审批任务](https://open.feishu.cn/document/server-docs/approval-v4/task/resubmit.md) | POST | `/open-apis/approval/v4/tasks/resubmit` | approval:approval<br>approval:approval:readonly<br>approval:task |
 | [查询任务列表](https://open.feishu.cn/document/server-docs/approval-v4/approval-search/search.md) | POST | `/open-apis/approval/v4/tasks/search` | approval:approval.list:readonly<br>approval:approval:readonly |
 | [转交审批任务](https://open.feishu.cn/document/server-docs/approval-v4/task/transfer.md) | POST | `/open-apis/approval/v4/tasks/transfer` | approval:approval<br>approval:approval:readonly<br>approval:task |
+
+### 只读便捷层（不碰增删改）
+
+在全量端点之上提供人工便捷层 `feishu_api/approval_read_endpoints.py`，**仅封装查询 / 读取接口**：默认 `client=None` 时 dry-run 返回 `ApprovalRequest`（不联网），传入 `FeishuClient` 时真实调用并返回响应体的 `data`。**不含**创建 / 更新 / 删除 / 撤回 / 同意 / 拒绝 / 转交 / 加签 / 退回 / 抄送 / 订阅等写操作（写操作请使用全量层 `approval_endpoints.py`）。
+
+注册入口：`from feishu_api.endpoints import get_group; ep = get_group("approval_read")`。
+
+| 便捷层方法 | 接口 | 方法 | 路径 | 权限（满足任一） |
+| --- | --- | --- | --- | --- |
+| `get_approval` | 查看指定审批定义 | GET | `/open-apis/approval/v4/approvals/:approval_code` | approval:approval / approval:approval:readonly / approval:definition |
+| `list_instance_codes` | 批量获取审批实例 ID | GET | `/open-apis/approval/v4/instances` | approval:approval / approval:approval:readonly / approval:instance |
+| `get_instance` | 获取单个审批实例详情 | GET | `/open-apis/approval/v4/instances/:instance_id` | approval:approval / approval:approval:readonly / approval:instance |
+| `list_comments` | 获取评论 | GET | `/open-apis/approval/v4/instances/:instance_id/comments` | approval:approval / approval:approval:readonly / approval:instance.comment |
+| `query_instances` | 查询实例列表 | POST | `/open-apis/approval/v4/instances/query` | approval:approval.list:readonly |
+| `search_cc` | 查询抄送列表 | POST | `/open-apis/approval/v4/instances/search_cc` | approval:approval.list:readonly |
+| `preview_instance` | 预览审批流程 | POST | `/open-apis/approval/v4/instances/preview` | approval:approval:readonly |
+| `query_user_tasks` | 查询用户的任务列表 | GET | `/open-apis/approval/v4/tasks/query` | approval:approval:readonly |
+| `search_tasks` | 查询任务列表 | POST | `/open-apis/approval/v4/tasks/search` | approval:approval.list:readonly / approval:approval:readonly |
+| `get_external_approval` | 查看指定三方审批定义 | GET | `/open-apis/approval/v4/external_approvals/:approval_code` | approval:approval / approval:external_approval |
+| `list_external_tasks` | 获取三方审批任务状态 | GET | `/open-apis/approval/v4/external_tasks` | approval:approval / approval:approval:readonly / approval:external_task |
+
+> 说明：`instances/query`、`tasks/search`、`instances/search_cc`、`instances/preview` 虽为 POST，但语义仅为查询或预览，不产生数据变更，故纳入只读层。
 
 ## 应用信息（29）
 

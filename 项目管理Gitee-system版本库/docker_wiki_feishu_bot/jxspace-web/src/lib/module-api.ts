@@ -28,6 +28,14 @@ export interface ModuleUi {
   external_url?: string;
 }
 
+export interface ModuleActor {
+  portal_uid?: string;
+  username?: string;
+  display_name?: string;
+  tenant_id?: string;
+  tenant_code?: string;
+}
+
 export interface ModuleInfo {
   id: string;
   name: string;
@@ -43,7 +51,10 @@ export interface ModuleInfo {
   ui?: ModuleUi;
   kind?: string;
   plugin_type?: "service" | "task";
-  permission?: string;
+  owner?: string;
+  created_by?: ModuleActor;
+  updated_by?: ModuleActor;
+  updated_at?: string;
   release_id?: string;
   artifact_digest?: string;
   external?: boolean;

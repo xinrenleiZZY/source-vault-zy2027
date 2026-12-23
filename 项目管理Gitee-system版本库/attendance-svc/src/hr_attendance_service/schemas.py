@@ -37,6 +37,7 @@ class ConnectorUpdate(StrictModel):
     connector_name: str | None = None
     app_id: str | None = None
     secret_env: str | None = None
+    secret: str | None = None
     capabilities: list[str] | None = None
     status: Literal["ACTIVE", "DISABLED", "ERROR"] | None = None
     is_default: bool | None = None
@@ -67,6 +68,7 @@ class EmployeeUpsert(StrictModel):
     department_id: str | None = None
     department_name: str | None = None
     employee_no: str | None = None
+    job_title: str | None = None
     attendance_user_id: str | None = None
     attendance_group_id: str | None = None
     in_attendance: bool = True

@@ -7,6 +7,11 @@ from uuid import uuid4
 from sqlalchemy import select
 
 from .db import Database
+from .connector_sync_jobs import (
+    SyncAlreadyRunningError,
+    claim_sync_job,
+    finish_sync_job,
+)
 from .feishu_sync import FeishuSyncService
 from .models import AttendanceCompany, AuditEvent, FeishuConnector
 
@@ -40,7 +45,31 @@ def run_connector_sync(database: Database) -> dict[str, int]:
                 skipped += 1
                 continue
             try:
+                job = claim_sync_job(
+                    session,
+                    company_id=company.company_id,
+                    connector_id=connector.connector_id,
+                    created_by="system-connector-sync",
+                )
+            except SyncAlreadyRunningError:
+                skipped += 1
+                continue
+            try:
                 result = FeishuSyncService(session, connector).sync()
+                summary = {
+                    "groups": result.groups,
+                    "employees": result.employees,
+                    "shifts": result.shifts,
+                    "tenant_key": result.tenant_key,
+                    "inferred_shift_employees": result.inferred_shift_employees,
+                    "warnings": result.warnings,
+                }
+                finish_sync_job(
+                    session,
+                    job.job_id,
+                    status="SUCCESS",
+                    summary=summary,
+                )
                 session.add(
                     AuditEvent(
                         audit_id=str(uuid4()),
@@ -52,23 +81,19 @@ def run_connector_sync(database: Database) -> dict[str, int]:
                         event_kind="BUSINESS",
                         object_type="feishu_connector",
                         object_id=connector.connector_id,
-                        detail={
-                            "groups": result.groups,
-                            "employees": result.employees,
-                            "shifts": result.shifts,
-                            "tenant_key": result.tenant_key,
-                            "inferred_shift_employees": (
-                                result.inferred_shift_employees
-                            ),
-                            "warnings": result.warnings,
-                        },
+                        detail=summary,
                         request_id="connector-auto-sync",
                     )
                 )
                 session.commit()
                 synced += 1
-            except Exception:
-                session.rollback()
+            except Exception as exc:
+                finish_sync_job(
+                    session,
+                    job.job_id,
+                    status="FAILED",
+                    error=str(exc),
+                )
                 failed += 1
                 logger.exception(
                     "automatic connector sync failed: company=%s connector=%s",

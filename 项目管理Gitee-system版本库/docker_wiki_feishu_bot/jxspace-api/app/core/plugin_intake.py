@@ -12,7 +12,7 @@ import threading
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, BinaryIO
 
 from .catalog import MODULE_ID_PATTERN
 
@@ -24,11 +24,17 @@ DATA_ROOT = Path(
     os.getenv("JXSPACE_DATA_DIR", PROJECT_ROOT / "jxspace-framework")
 )
 MAX_IMPORT_BYTES = int(
-    os.getenv("JXSPACE_PLUGIN_IMPORT_MAX_BYTES", str(50 * 1024 * 1024))
+    os.getenv("JXSPACE_PLUGIN_IMPORT_MAX_BYTES", str(1024 * 1024 * 1024))
 )
 MAX_IMPORT_FILES = int(
     os.getenv("JXSPACE_PLUGIN_IMPORT_MAX_FILES", "2000")
 )
+MAX_ARCHIVE_LIST_BYTES = 16 * 1024 * 1024
+ARCHIVE_TIMEOUT_SECONDS = int(
+    os.getenv("JXSPACE_PLUGIN_ARCHIVE_TIMEOUT_SECONDS", "900")
+)
+STREAM_CHUNK_BYTES = 1024 * 1024
+SUPPORTED_ARCHIVE_SUFFIXES = (".tar.gz", ".tgz", ".zip", ".rar", ".7z", ".tar")
 MARKETPLACE_FILE = "plugin_marketplaces.json"
 SOURCE_META_DIR = ".jxspace-source"
 _CONFIG_LOCK = threading.RLock()
@@ -38,16 +44,53 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _stream_size(source: BinaryIO) -> int:
+    source.seek(0, io.SEEK_END)
+    size = source.tell()
+    source.seek(0)
+    return size
+
+
+def _copy_stream_limited(
+    source: BinaryIO,
+    destination: BinaryIO,
+    *,
+    limit: int,
+    error_message: str,
+) -> int:
+    source.seek(0)
+    copied = 0
+    while True:
+        chunk = source.read(STREAM_CHUNK_BYTES)
+        if not chunk:
+            return copied
+        copied += len(chunk)
+        if copied > limit:
+            raise ValueError(error_message)
+        destination.write(chunk)
+
+
 def _safe_relative(raw: str) -> Path:
     normalized = raw.replace("\\", "/").strip()
     while normalized.startswith("./"):
         normalized = normalized[2:]
     if not normalized:
         raise ValueError("导入文件缺少相对路径")
+    if re.match(r"^[A-Za-z]:", normalized):
+        raise ValueError(f"导入路径越界: {raw}")
     path = PurePosixPath(normalized)
     if path.is_absolute() or ".." in path.parts:
         raise ValueError(f"导入路径越界: {raw}")
     return Path(*path.parts)
+
+
+def is_supported_archive(filename: str) -> bool:
+    clean = filename.strip().lower()
+    return any(clean.endswith(suffix) for suffix in SUPPORTED_ARCHIVE_SUFFIXES)
+
+
+def _zip_member_is_directory(member: zipfile.ZipInfo) -> bool:
+    return member.orig_filename.replace("\\", "/").endswith("/")
 
 
 def _should_copy(relative: Path) -> bool:
@@ -82,6 +125,61 @@ def _manifest_for(directory: Path) -> dict[str, Any]:
     return manifest
 
 
+def _normalize_wheel_file(path: Path) -> None:
+    """修复 Windows 打包工具写入反斜杠路径的 vendored wheel。"""
+    normalized_path: Path | None = None
+    try:
+        with zipfile.ZipFile(path, "r") as source:
+            entries = source.infolist()
+            if not any("\\" in entry.orig_filename for entry in entries):
+                return
+
+            fd, temp_name = tempfile.mkstemp(
+                prefix=f".{path.name}.",
+                suffix=".tmp",
+                dir=path.parent,
+            )
+            os.close(fd)
+            normalized_path = Path(temp_name)
+            with zipfile.ZipFile(normalized_path, "w") as target:
+                target.comment = source.comment
+                for original in entries:
+                    raw_name = original.orig_filename.replace("\\", "/")
+                    wheel_path = PurePosixPath(raw_name)
+                    if (
+                        not raw_name
+                        or wheel_path.is_absolute()
+                        or ".." in wheel_path.parts
+                    ):
+                        raise ValueError(
+                            f"插件内置 wheel 包含越界路径: {path.name}"
+                        )
+                    info = zipfile.ZipInfo(
+                        raw_name,
+                        date_time=original.date_time,
+                    )
+                    info.compress_type = original.compress_type
+                    info.comment = original.comment
+                    info.create_system = original.create_system
+                    info.external_attr = original.external_attr
+                    info.internal_attr = original.internal_attr
+                    content = (
+                        b""
+                        if raw_name.endswith("/")
+                        else source.read(original)
+                    )
+                    if raw_name.lower().endswith("/record"):
+                        content = content.replace(b"\\", b"/")
+                    target.writestr(info, content)
+        os.replace(normalized_path, path)
+    except zipfile.BadZipFile:
+        # 非有效 ZIP 的 wheel 保持原样，由后续 pip 构建报告确切错误。
+        return
+    finally:
+        if normalized_path is not None:
+            normalized_path.unlink(missing_ok=True)
+
+
 def _copy_plugin_tree(source: Path, target: Path) -> None:
     target.mkdir(parents=True, exist_ok=True)
     for file in sorted(source.rglob("*")):
@@ -93,11 +191,14 @@ def _copy_plugin_tree(source: Path, target: Path) -> None:
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(file, destination)
+        if destination.suffix.lower() == ".whl":
+            _normalize_wheel_file(destination)
 
 
 def _write_source_metadata(
     plugin_id: str,
     *,
+    actor: dict[str, Any] | None = None,
     kind: str,
     source: str = "",
     ref: str = "",
@@ -106,8 +207,12 @@ def _write_source_metadata(
 ) -> None:
     metadata_dir = SOURCE_ROOT / SOURCE_META_DIR
     metadata_dir.mkdir(parents=True, exist_ok=True)
+    existing = read_source_metadata(plugin_id)
+    actor_data = dict(actor or {})
     payload = {
         "plugin_id": plugin_id,
+        "created_by": existing.get("created_by") or actor_data,
+        "updated_by": actor_data,
         "source_kind": kind,
         "source": source,
         "git_ref": ref,
@@ -135,6 +240,7 @@ def read_source_metadata(plugin_id: str) -> dict[str, Any]:
 def _import_roots(
     roots: list[Path],
     *,
+    actor: dict[str, Any] | None = None,
     overwrite: bool,
     source_kind: str,
     source: str = "",
@@ -156,6 +262,7 @@ def _import_roots(
         _copy_plugin_tree(root, destination)
         _write_source_metadata(
             plugin_id,
+            actor=actor,
             kind=source_kind,
             source=source,
             ref=ref,
@@ -177,15 +284,32 @@ def _import_roots(
 def import_zip(
     data: bytes,
     *,
+    actor: dict[str, Any] | None = None,
     overwrite: bool = False,
 ) -> list[dict[str, Any]]:
-    if not data or len(data) > MAX_IMPORT_BYTES:
+    return _import_zip_stream(
+        io.BytesIO(data),
+        input_size=len(data),
+        actor=actor,
+        overwrite=overwrite,
+    )
+
+
+def _import_zip_stream(
+    source: BinaryIO,
+    *,
+    input_size: int,
+    actor: dict[str, Any] | None = None,
+    overwrite: bool = False,
+) -> list[dict[str, Any]]:
+    if not input_size or input_size > MAX_IMPORT_BYTES:
         raise ValueError("插件压缩包为空或超过大小限制")
     # 使用显式 ZipFile，避免盲解压路径和超大压缩炸弹。
     with tempfile.TemporaryDirectory(prefix="jxspace-plugin-zip-") as temp_name:
         temp = Path(temp_name)
         try:
-            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            source.seek(0)
+            with zipfile.ZipFile(source) as archive:
                 members = archive.infolist()
                 if len(members) > MAX_IMPORT_FILES:
                     raise ValueError("插件压缩包文件数量超过限制")
@@ -193,7 +317,7 @@ def import_zip(
                 if total > MAX_IMPORT_BYTES:
                     raise ValueError("插件压缩包解压后超过大小限制")
                 for member in members:
-                    if member.is_dir():
+                    if _zip_member_is_directory(member):
                         continue
                     relative = _safe_relative(member.filename)
                     if not _should_copy(relative):
@@ -206,8 +330,190 @@ def import_zip(
                         shutil.copyfileobj(source, destination)
         except zipfile.BadZipFile as exc:
             raise ValueError("上传文件不是有效的 ZIP 压缩包") from exc
+        except NotADirectoryError as exc:
+            raise ValueError("ZIP 内存在同名的文件与目录，无法安全解压") from exc
         return _import_roots(
             _find_manifest_directories(temp),
+            actor=actor,
+            overwrite=overwrite,
+            source_kind="upload",
+        )
+
+
+def _find_bsdtar() -> str:
+    configured = os.getenv("JXSPACE_ARCHIVE_TOOL", "").strip()
+    candidates = [configured] if configured else ["bsdtar", "tar"]
+    for candidate in candidates:
+        resolved = shutil.which(candidate)
+        if not resolved:
+            continue
+        try:
+            probe = subprocess.run(
+                [resolved, "--version"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                timeout=10,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if b"bsdtar" in probe.stdout.lower():
+            return resolved
+    raise RuntimeError(
+        "服务器缺少 bsdtar/libarchive，无法导入 RAR、7Z 或 TAR 压缩包"
+    )
+
+
+def _run_bsdtar(args: list[str], *, max_stdout: int | None = None) -> bytes:
+    tool = _find_bsdtar()
+    try:
+        completed = subprocess.run(
+            [tool, *args],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=ARCHIVE_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("读取压缩包超时") from exc
+    except OSError as exc:
+        raise RuntimeError("无法启动压缩包解析工具") from exc
+    if completed.returncode != 0:
+        raise ValueError("上传文件不是有效的压缩包或压缩包已损坏")
+    if max_stdout is not None and len(completed.stdout) > max_stdout:
+        raise ValueError("压缩包目录信息超过大小限制")
+    return completed.stdout
+
+
+def _decode_archive_names(raw: bytes) -> list[str]:
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("压缩包中的文件名必须使用 UTF-8 编码") from exc
+    return text.splitlines()
+
+
+def _validate_archive_entries(names: list[str], details_raw: bytes) -> None:
+    if len(names) > MAX_IMPORT_FILES:
+        raise ValueError("压缩包文件数量超过限制")
+    # 详情中的本地化日期不参与解析；文件名以单独的 -tf 列表为准。
+    detail_lines = details_raw.decode("utf-8", errors="replace").splitlines()
+    if len(detail_lines) != len(names):
+        raise ValueError("压缩包目录结构无法安全识别")
+
+    total = 0
+    detail_pattern = re.compile(
+        r"^(?P<kind>\S)\S*\s+\d+\s+\S+\s+\S+\s+(?P<size>\d+)\s+\S+\s+\S+\s+\S+\s+.+$"
+    )
+    for name, detail in zip(names, detail_lines, strict=True):
+        relative = _safe_relative(name)
+        if relative == Path("."):
+            continue
+        match = detail_pattern.fullmatch(detail)
+        if not match:
+            raise ValueError("压缩包目录结构无法安全识别")
+        kind = match.group("kind")
+        if kind not in {"-", "d"}:
+            raise ValueError("压缩包不能包含符号链接或特殊设备文件")
+        if kind == "-":
+            total += int(match.group("size"))
+            if total > MAX_IMPORT_BYTES:
+                raise ValueError("压缩包解压后超过大小限制")
+
+
+def _validate_extracted_tree(root: Path) -> None:
+    count = 0
+    total = 0
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("压缩包不能包含符号链接")
+        count += 1
+        if count > MAX_IMPORT_FILES:
+            raise ValueError("压缩包文件数量超过限制")
+        if path.is_file():
+            total += path.stat().st_size
+            if total > MAX_IMPORT_BYTES:
+                raise ValueError("压缩包解压后超过大小限制")
+
+
+def import_archive(
+    data: bytes,
+    filename: str,
+    *,
+    actor: dict[str, Any] | None = None,
+    overwrite: bool = False,
+) -> list[dict[str, Any]]:
+    return import_archive_stream(
+        io.BytesIO(data),
+        filename,
+        input_size=len(data),
+        actor=actor,
+        overwrite=overwrite,
+    )
+
+
+def import_archive_stream(
+    source: BinaryIO,
+    filename: str,
+    *,
+    input_size: int | None = None,
+    actor: dict[str, Any] | None = None,
+    overwrite: bool = False,
+) -> list[dict[str, Any]]:
+    clean_name = filename.strip().lower()
+    if not is_supported_archive(clean_name):
+        raise ValueError("仅支持 ZIP、RAR、7Z、TAR 和 TAR.GZ 压缩包")
+    size = _stream_size(source) if input_size is None else input_size
+    if not size or size > MAX_IMPORT_BYTES:
+        raise ValueError("插件压缩包为空或超过大小限制")
+    if clean_name.endswith(".zip"):
+        return _import_zip_stream(
+            source,
+            input_size=size,
+            actor=actor,
+            overwrite=overwrite,
+        )
+
+    with tempfile.TemporaryDirectory(prefix="jxspace-plugin-archive-") as temp_name:
+        temp = Path(temp_name)
+        archive_path = temp / "upload.archive"
+        with archive_path.open("wb") as destination:
+            _copy_stream_limited(
+                source,
+                destination,
+                limit=MAX_IMPORT_BYTES,
+                error_message="插件压缩包为空或超过大小限制",
+            )
+
+        raw_names = _run_bsdtar(
+            ["-tf", str(archive_path)],
+            max_stdout=MAX_ARCHIVE_LIST_BYTES,
+        )
+        names = _decode_archive_names(raw_names)
+        raw_details = _run_bsdtar(
+            ["--numeric-owner", "-tvf", str(archive_path)],
+            max_stdout=MAX_ARCHIVE_LIST_BYTES,
+        )
+        _validate_archive_entries(names, raw_details)
+
+        output = temp / "extracted"
+        output.mkdir()
+        _run_bsdtar(
+            [
+                "-xf",
+                str(archive_path),
+                "-C",
+                str(output),
+                "--no-same-owner",
+            ],
+            max_stdout=MAX_ARCHIVE_LIST_BYTES,
+        )
+        _validate_extracted_tree(output)
+        return _import_roots(
+            _find_manifest_directories(output),
+            actor=actor,
             overwrite=overwrite,
             source_kind="upload",
         )
@@ -216,26 +522,45 @@ def import_zip(
 def import_file_map(
     files: list[tuple[str, bytes]],
     *,
+    actor: dict[str, Any] | None = None,
+    overwrite: bool = False,
+) -> list[dict[str, Any]]:
+    return import_file_streams(
+        [(raw_path, io.BytesIO(content)) for raw_path, content in files],
+        actor=actor,
+        overwrite=overwrite,
+    )
+
+
+def import_file_streams(
+    files: list[tuple[str, BinaryIO]],
+    *,
+    actor: dict[str, Any] | None = None,
     overwrite: bool = False,
 ) -> list[dict[str, Any]]:
     if not files:
         raise ValueError("没有收到插件文件")
     if len(files) > MAX_IMPORT_FILES:
         raise ValueError("插件文件数量超过限制")
-    total = sum(len(content) for _, content in files)
-    if total > MAX_IMPORT_BYTES:
-        raise ValueError("插件文件夹超过大小限制")
     with tempfile.TemporaryDirectory(prefix="jxspace-plugin-files-") as temp_name:
         temp = Path(temp_name)
-        for raw_path, content in files:
+        total = 0
+        for raw_path, source in files:
             relative = _safe_relative(raw_path)
             if not _should_copy(relative):
                 continue
             target = temp / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(content)
+            with target.open("wb") as destination:
+                total += _copy_stream_limited(
+                    source,
+                    destination,
+                    limit=MAX_IMPORT_BYTES - total,
+                    error_message="插件文件夹超过大小限制",
+                )
         return _import_roots(
             _find_manifest_directories(temp),
+            actor=actor,
             overwrite=overwrite,
             source_kind="upload",
         )
@@ -310,6 +635,7 @@ def _run_git(arguments: list[str], *, cwd: Path | None = None) -> str:
 
 def import_git(
     *,
+    actor: dict[str, Any] | None = None,
     source: str,
     git_ref: str = "main",
     sparse_paths: str | list[str] = "",
@@ -346,6 +672,7 @@ def import_git(
         manifest_roots = sorted(set(manifest_roots))
         imported = _import_roots(
             manifest_roots,
+            actor=actor,
             overwrite=overwrite,
             source_kind="git",
             source=repository,

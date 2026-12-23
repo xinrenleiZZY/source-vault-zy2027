@@ -14,184 +14,21 @@ import {
   saveCompanyPreference,
 } from "@/lib/company-preference";
 import { redirectToPortalLogin } from "@/lib/session-navigation";
+import {
+  EMPTY_NAVIGATION,
+  activeGroupId,
+  navIcon,
+  navGroupLinks,
+  navigationPageTitle,
+  type HrNavigation,
+  type HrNavGroup,
+  type HrNavLink,
+} from "@/lib/hr-navigation-runtime";
 import BootScreen, { type BootIdentity } from "./BootScreen";
+import GlobalToastBridge from "./GlobalToastBridge";
 import Modal from "./Modal";
 
-interface NavLink {
-  href: string;
-  label: string;
-  icon: string;
-  permission: string;
-}
-
-interface NavGroup {
-  id: string;
-  label: string;
-  icon: string;
-  links: NavLink[];
-}
-
-const directLinks: NavLink[] = [];
-
-const utilityLinks: NavLink[] = [];
-
-const navGroups: NavGroup[] = [
-  {
-    id: "overview",
-    label: "概览导航",
-    icon: "⌂",
-    links: [
-      {
-        href: "/",
-        label: "仪表盘",
-        icon: "◫",
-        permission: "attendance:overview:read",
-      },
-      {
-        href: "/overview/search",
-        label: "搜索中心",
-        icon: "⌕",
-        permission: "attendance:overview:read",
-      },
-      {
-        href: "/overview/schedules",
-        label: "排班总览",
-        icon: "▦",
-        permission: "attendance:overview:read",
-      },
-    ],
-  },
-  {
-    id: "schedules",
-    label: "排班中心",
-    icon: "◫",
-    links: [
-      {
-        href: "/schedules",
-        label: "月度排班",
-        icon: "▦",
-        permission: "attendance:schedule:read",
-      },
-      {
-        href: "/schedules/generate",
-        label: "自动排班",
-        icon: "✦",
-        permission: "attendance:schedule:generate",
-      },
-      {
-        href: "/schedules/import-preview",
-        label: "导入包预览",
-        icon: "⇩",
-        permission: "attendance:schedule:read",
-      },
-      {
-        href: "/schedules/adjustments",
-        label: "人工调整",
-        icon: "✎",
-        permission: "attendance:adjustment:read",
-      },
-      {
-        href: "/schedules/anomalies",
-        label: "排班异常",
-        icon: "!",
-        permission: "attendance:schedule-anomaly:read",
-      },
-      {
-        href: "/schedules/submissions",
-        label: "排班提交记录",
-        icon: "⇧",
-        permission: "attendance:schedule:read",
-      },
-    ],
-  },
-  {
-    id: "rules",
-    label: "规则与日历",
-    icon: "◇",
-    links: [
-      {
-        href: "/rules",
-        label: "排班规则",
-        icon: "◎",
-        permission: "attendance:rule:read",
-      },
-      {
-        href: "/rules/bindings",
-        label: "规则绑定",
-        icon: "⌁",
-        permission: "attendance:binding:read",
-      },
-      {
-        href: "/rules/calendar",
-        label: "节假日与特殊日期",
-        icon: "▣",
-        permission: "attendance:calendar:read",
-      },
-    ],
-  },
-  {
-    id: "organization",
-    label: "组织与考勤",
-    icon: "◎",
-    links: [
-      {
-        href: "/organization",
-        label: "组织概览",
-        icon: "⌘",
-        permission: "attendance:company:read",
-      },
-      {
-        href: "/organization/companies",
-        label: "公司租户",
-        icon: "▥",
-        permission: "attendance:company:read",
-      },
-      {
-        href: "/organization/connectors",
-        label: "飞书连接",
-        icon: "↻",
-        permission: "attendance:connector:read",
-      },
-      {
-        href: "/organization/employees",
-        label: "人员与组别",
-        icon: "♙",
-        permission: "attendance:employee:read",
-      },
-      {
-        href: "/organization/shifts",
-        label: "班次",
-        icon: "◷",
-        permission: "attendance:shift:read",
-      },
-    ],
-  },
-  {
-    id: "system",
-    label: "系统管理",
-    icon: "⚙",
-    links: [
-      {
-        href: "/system/config",
-        label: "系统配置",
-        icon: "⌘",
-        permission: "attendance:settings:manage",
-      },
-      {
-        href: "/system/audit",
-        label: "审计日志",
-        icon: "▤",
-        permission: "attendance:audit:read",
-      },
-      {
-        href: "/system/settings",
-        label: "系统设置",
-        icon: "⚙",
-        permission: "attendance:settings:manage",
-      },
-    ],
-  },
-];
+const utilityLinks: HrNavLink[] = [];
 
 interface Me extends BootIdentity {
   tenant_id?: string;
@@ -212,25 +49,6 @@ function isActive(pathname: string, href: string) {
   return href !== "/schedules" && pathname.startsWith(`${href}/`);
 }
 
-function activeGroupId(pathname: string) {
-  return navGroups.find((group) =>
-    group.links.some((link) => isActive(pathname, link.href)),
-  )?.id;
-}
-
-function currentPage(pathname: string) {
-  const links = [
-    ...directLinks,
-    ...navGroups.flatMap((group) => group.links),
-    ...utilityLinks,
-  ];
-  return (
-    links
-      .filter((link) => isActive(pathname, link.href))
-      .sort((a, b) => b.href.length - a.href.length)[0]?.label || "人事考勤"
-  );
-}
-
 function isAdminUser(user: Me | null) {
   return Boolean(
     user?.permissions?.includes("*") ||
@@ -238,15 +56,38 @@ function isAdminUser(user: Me | null) {
   );
 }
 
-function canSeeLink(user: Me | null, permission: string) {
-  if (permission === "attendance:settings:manage") {
-    return isAdminUser(user);
-  }
-  if (permission === "attendance:audit:read") {
-    return isAdminUser(user) || Boolean(user?.permissions?.includes(permission));
-  }
-  return Boolean(
-    user?.permissions?.includes("*") || user?.permissions?.includes(permission),
+function AccountAvatar({
+  src,
+  name,
+  className,
+  showPresence = false,
+}: {
+  src?: string | null;
+  name: string;
+  className: string;
+  showPresence?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+  const imageSrc = src && !failed ? src : "";
+  return (
+    <span className={`${className}${imageSrc ? " has-image" : ""}`}>
+      {imageSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageSrc}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        (name || "?").slice(0, 1).toUpperCase()
+      )}
+      {showPresence ? <i /> : null}
+    </span>
   );
 }
 
@@ -369,6 +210,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/docs" || pathname.startsWith("/docs/") ||
     pathname === "/help" || pathname.startsWith("/help/");
   const [me, setMe] = useState<Me | null>(null);
+  const [navigation, setNavigation] = useState<HrNavigation>(EMPTY_NAVIGATION);
   const [authError, setAuthError] = useState("");
   const [sessionEnded, setSessionEnded] = useState(false);
   const [bootVisible, setBootVisible] = useState(!standaloneDocs);
@@ -389,30 +231,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [bindingSaving, setBindingSaving] = useState(false);
   const [profileMessage, setProfileMessage] = useState("");
   const [profileError, setProfileError] = useState("");
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
-    const active = activeGroupId(pathname);
-    return active ? { [active]: true } : {};
-  });
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
   const accountAnchor = useRef<HTMLDivElement>(null);
   const bootStarted = useRef(false);
   const bootForced = useRef(false);
-  const renewing = useRef(false);
 
-  const pageTitle = useMemo(() => currentPage(pathname), [pathname]);
-  const visibleDirectLinks = directLinks.filter((link) =>
-    canSeeLink(me, link.permission),
+  const pageTitle = useMemo(
+    () => navigationPageTitle(navigation, pathname) || "人事系统",
+    [navigation, pathname],
   );
-  const visibleUtilityLinks = utilityLinks.filter((link) =>
-    canSeeLink(me, link.permission),
-  );
-  const visibleGroups = navGroups
-    .map((group) => ({
-      ...group,
-      links: group.links.filter((link) =>
-        canSeeLink(me, link.permission),
-      ),
-    }))
-    .filter((group) => group.links.length);
+  const visibleDirectLinks = navigation.direct_links;
+  const visibleUtilityLinks = utilityLinks;
+  const visibleGroups = navigation.groups;
 
   useEffect(() => {
     let stored = "light";
@@ -425,6 +255,52 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     setTheme(next);
     document.documentElement.dataset.theme = next;
   }, []);
+
+  useEffect(() => {
+    if (!me) return;
+    let cancelled = false;
+    fetch("/api/hr/v1/navigation", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(payload?.detail || "导航加载失败");
+        return payload as HrNavigation;
+      })
+      .then((payload) => {
+        if (!cancelled) {
+          setNavigation({
+            direct_links: payload.direct_links || [],
+            groups: payload.groups || [],
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setNavigation(EMPTY_NAVIGATION);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [me]);
+
+  useEffect(() => {
+    if (!me || !pathname.startsWith("/hr") || pageTitle === "人事系统") return;
+    try {
+      const key = "hr-system.recent-pages";
+      const stored = JSON.parse(localStorage.getItem(key) || "[]");
+      const items = Array.isArray(stored) ? stored : [];
+      const next = [
+        { label: pageTitle, href: pathname, visited_at: new Date().toISOString() },
+        ...items.filter(
+          (item: { href?: string }) => item?.href !== pathname,
+        ),
+      ].slice(0, 6);
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      // 本地存储不可用时不影响业务页面。
+    }
+  }, [me, pathname, pageTitle]);
 
   useEffect(() => {
     let cancelled = false;
@@ -462,15 +338,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const active = activeGroupId(pathname);
-    if (active) {
-      setOpenGroups((current) =>
-        current[active] ? current : { ...current, [active]: true },
-      );
-    }
+    const active = activeGroupId(visibleGroups, pathname);
+    if (active) setOpenGroupId(active);
     setMobileOpen(false);
     setPanel(null);
-  }, [pathname]);
+  }, [pathname, visibleGroups]);
 
   useEffect(() => {
     if (!me) {
@@ -563,48 +435,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     setBootPlaybackStarted(true);
     setBootVisible(true);
   }, [bootConfig, bootConfigReady, me, standaloneDocs]);
-
-  useEffect(() => {
-    if (!me?.expires_at || me.dev_mode) return;
-    const expiresAtMs = me.expires_at * 1000;
-    const now = Date.now();
-    const remaining = expiresAtMs - now;
-    if (remaining <= 0) {
-      redirectToPortalLogin({ reauth: true });
-      return;
-    }
-    const lead = Math.min(5 * 60 * 1000, Math.max(60 * 1000, remaining / 5));
-    const timer = window.setTimeout(async () => {
-      if (renewing.current) return;
-      renewing.current = true;
-      try {
-        const response = await fetch("/api/auth/renew", {
-          method: "POST",
-          cache: "no-store",
-          signal: AbortSignal.timeout(15000),
-        });
-        if (response.status === 401) {
-          redirectToPortalLogin({ reauth: true });
-          return;
-        }
-        const payload = await response.json().catch(() => null);
-        if (!response.ok) {
-          if (response.status === 428) {
-            setAuthError(payload?.detail || "必须先修改门户初始密码");
-            return;
-          }
-          redirectToPortalLogin({ reauth: true });
-          return;
-        }
-        if (payload?.user) setMe(payload.user as Me);
-      } catch {
-        redirectToPortalLogin({ reauth: true });
-      } finally {
-        renewing.current = false;
-      }
-    }, Math.max(1000, remaining - lead));
-    return () => window.clearTimeout(timer);
-  }, [me]);
 
   useEffect(() => {
     if (!panel) return;
@@ -805,14 +635,45 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   const admin = isAdminUser(me);
   const displayName = me?.display_name || me?.username || "正在验证";
+  const avatarUrl = me?.avatar_url || null;
   const roleLabel = admin ? "考勤管理员" : "企业门户用户";
   const portalHome = me?.portal_home_url || "http://192.168.40.194:6690";
   const boundCompany = profileCompanies.find(
     (item) => item.company_id === boundCompanyId,
   );
+  const renderNavLink = (link: HrNavLink, className: string) => {
+    const content = (
+      <>
+        <span className="nav-icon">{navIcon(link.icon)}</span>
+        <span className="nav-label">{link.label}</span>
+        {link.disabled ? <span className="nav-reserved">预留</span> : null}
+      </>
+    );
+    if (link.disabled) {
+      return (
+        <span
+          className={`${className} is-disabled`}
+          aria-disabled="true"
+          title={`${link.label}（预留）`}
+        >
+          {content}
+        </span>
+      );
+    }
+    return (
+      <Link
+        href={link.href}
+        className={`${className} ${isActive(pathname, link.href) ? "is-active" : ""}`}
+        onClick={() => setMobileOpen(false)}
+      >
+        {content}
+      </Link>
+    );
+  };
 
   return (
     <>
+      <GlobalToastBridge />
       {bootVisible && (
         <BootScreen
           identity={me}
@@ -832,11 +693,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           aria-label="主导航"
         >
           <div className="sidebar-brand">
-            <Link href="/" className="sidebar-brand-link">
+            <Link href="/hr/workbench" className="sidebar-brand-link">
               <span className="sidebar-brand-mark">A</span>
               <span>
-                <strong>人事考勤</strong>
-                <small>v1.0.0</small>
+                <strong>人事系统</strong>
+                <small>V1.0.3</small>
               </span>
             </Link>
           </div>
@@ -845,24 +706,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <ul className="nav-list">
               {visibleDirectLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className={`nav-item ${
-                      isActive(pathname, link.href) ? "is-active" : ""
-                    }`}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <span className="nav-icon">{link.icon}</span>
-                    <span className="nav-label">{link.label}</span>
-                  </Link>
+                  {renderNavLink(link, "nav-item")}
                 </li>
               ))}
 
               {visibleGroups.map((group) => {
-                const groupActive = group.links.some((link) =>
+                const groupActive = navGroupLinks(group).some((link) =>
                   isActive(pathname, link.href),
                 );
-                const expanded = Boolean(openGroups[group.id]);
+                const expanded = openGroupId === group.id;
                 return (
                   <li key={group.id}>
                     <button
@@ -873,13 +725,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       aria-expanded={expanded}
                       aria-controls={`nav-group-${group.id}`}
                       onClick={() =>
-                        setOpenGroups((current) => ({
-                          ...current,
-                          [group.id]: !current[group.id],
-                        }))
+                        setOpenGroupId((current) =>
+                          current === group.id ? null : group.id,
+                        )
                       }
                     >
-                      <span className="nav-icon">{group.icon}</span>
+                      <span className="nav-icon">{navIcon(group.icon)}</span>
                       <span className="nav-label">{group.label}</span>
                       <Icon
                         name="chevron"
@@ -893,18 +744,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       }`}
                     >
                       <ul className="nav-children">
-                        {group.links.map((link) => (
+                        {(group.links || []).map((link) => (
                           <li key={link.href}>
-                            <Link
-                              href={link.href}
-                              className={`nav-item nav-child ${
-                                isActive(pathname, link.href) ? "is-active" : ""
-                              }`}
-                              onClick={() => setMobileOpen(false)}
-                            >
-                              <span className="nav-icon">{link.icon}</span>
-                              <span className="nav-label">{link.label}</span>
-                            </Link>
+                            {renderNavLink(link, "nav-item nav-child")}
+                          </li>
+                        ))}
+                        {(group.sections || []).map((section) => (
+                          <li key={section.id} className="nav-section-item">
+                            <span className="nav-section-label">
+                              {section.label}
+                            </span>
+                            <ul className="nav-grandchildren">
+                              {section.links.map((link) => (
+                                <li key={link.href}>
+                                  {renderNavLink(
+                                    link,
+                                    "nav-item nav-grandchild",
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
                           </li>
                         ))}
                       </ul>
@@ -937,10 +796,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {panel === "account" && (
               <div className="account-popover" role="dialog" aria-label="账号菜单">
                 <div className="account-summary">
-                  <span className="account-avatar large">
-                    {displayName.slice(0, 1).toUpperCase()}
-                    <i />
-                  </span>
+                  <AccountAvatar
+                    src={avatarUrl}
+                    name={displayName}
+                    className="account-avatar large"
+                    showPresence
+                  />
                   <div className="account-summary-copy">
                     <strong>{displayName}</strong>
                     <span>
@@ -1087,9 +948,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   )
                 }
               >
-                <span className="account-avatar">
-                  {displayName.slice(0, 1).toUpperCase()}
-                </span>
+                <AccountAvatar
+                  src={avatarUrl}
+                  name={displayName}
+                  className="account-avatar"
+                />
                 <span className="account-text">
                   <strong>{displayName}</strong>
                   <span>
@@ -1143,7 +1006,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               ☰
             </button>
             <div className="topbar-title">
-              <small>HR ATTENDANCE PLATFORM</small>
+              <small>人事管理系统</small>
               <strong>{pageTitle}</strong>
             </div>
             <div className="topbar-state">
@@ -1175,10 +1038,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="personal-card-corner top-left" />
                 <span className="personal-card-corner bottom-right" />
                 <div className="personal-info-head">
-                  <span className="personal-avatar">
-                    {displayName.slice(0, 1).toUpperCase()}
-                    <i />
-                  </span>
+                  <AccountAvatar
+                    src={avatarUrl}
+                    name={displayName}
+                    className="personal-avatar"
+                    showPresence
+                  />
                   <div className="personal-identity">
                     <strong>{displayName}</strong>
                     <small>

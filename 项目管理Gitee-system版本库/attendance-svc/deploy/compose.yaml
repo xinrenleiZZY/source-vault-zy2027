@@ -55,6 +55,8 @@ services:
     depends_on:
       attendance-db:
         condition: service_healthy
+    volumes:
+      - attendance-api-data:/app/data
     healthcheck:
       test:
         [
@@ -190,6 +192,8 @@ volumes:
     name: attendance-db-data
   attendance-web-data:
     name: attendance-web-data
+  attendance-api-data:
+    name: attendance-api-data
 
 networks:
   attendance-network:

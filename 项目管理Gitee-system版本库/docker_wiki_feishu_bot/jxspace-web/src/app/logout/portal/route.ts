@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import {
+  clearIdentityCookie,
   clearSessionCookie,
   cookieSecure,
   portalConfig,
@@ -15,6 +16,7 @@ export async function GET(request: NextRequest) {
   const suppressed = `${SUPPRESSED_COOKIE}=1; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200`;
   response.headers.set("Cache-Control", "no-store");
   response.headers.append("Set-Cookie", clearSessionCookie(secure));
+  response.headers.append("Set-Cookie", clearIdentityCookie(secure));
   response.headers.append(
     "Set-Cookie",
     secure ? `${suppressed}; Secure` : suppressed,

@@ -451,44 +451,8 @@ def all_modules() -> list[dict[str, Any]]:
 
 
 def plugin_access_rules() -> list[dict[str, str]]:
-    """由已注册插件生成路径权限，避免门户维护第二份静态路由表。"""
-    rules: list[dict[str, str]] = []
-    for module in _external_modules():
-        plugin_id = str(module.get("id") or "")
-        permission = str(
-            module.get("permission") or f"jxspace:plugin:{plugin_id}"
-        )
-        prefix = f"/api/{plugin_id}"
-        rules.append(
-            {
-                "prefix": prefix,
-                "permission": permission,
-                "kind": "api",
-                "plugin_id": plugin_id,
-            }
-        )
-        if (module.get("ui") or {}).get("mode") == "iframe":
-            rules.append(
-                {
-                    "prefix": f"/functions/{plugin_id}",
-                    "permission": permission,
-                    "kind": "page",
-                    "plugin_id": plugin_id,
-                }
-            )
-        for page in module.get("pages") or []:
-            path = str(page.get("path") or "").strip()
-            if not path.startswith("/"):
-                continue
-            rules.append(
-                {
-                    "prefix": path.rstrip("/") or "/",
-                    "permission": permission,
-                    "kind": "page",
-                    "plugin_id": plugin_id,
-                }
-            )
-    return sorted(rules, key=lambda item: len(item["prefix"]), reverse=True)
+    """兼容旧调用方；应用·插件统一对已登录用户开放，不再生成权限点。"""
+    return []
 
 
 def resolve_module_id(module_id: str) -> str:
@@ -520,10 +484,7 @@ def grouped_catalog() -> dict[str, Any]:
                 "api_version": module.get("api_version"),
                 "kind": module.get("kind", ""),
                 "plugin_type": module.get("plugin_type", "service"),
-                "permission": module.get(
-                    "permission",
-                    f"jxspace:plugin:{module.get('id')}",
-                ),
+                "permission": module.get("permission") or "",
                 "release_id": module.get("release_id"),
                 "artifact_digest": module.get("artifact_digest"),
                 "keywords": module.get("keywords", []),
@@ -803,6 +764,18 @@ def validate_external_manifest(
         ],
         "author": str(manifest.get("author") or ""),
         "homepage": str(manifest.get("homepage") or ""),
+        "owner": str(manifest.get("owner") or ""),
+        "created_by": (
+            manifest.get("created_by")
+            if isinstance(manifest.get("created_by"), dict)
+            else {}
+        ),
+        "updated_by": (
+            manifest.get("updated_by")
+            if isinstance(manifest.get("updated_by"), dict)
+            else {}
+        ),
+        "updated_at": str(manifest.get("updated_at") or ""),
         "version": str(manifest.get("version") or "1.0.0"),
         "api_version": str(manifest.get("api_version") or "v1"),
         "service_url": service_url,
@@ -825,9 +798,7 @@ def validate_external_manifest(
         "ui": ui,
         "capabilities": [str(item) for item in manifest.get("capabilities") or []],
         "plugin_type": str(manifest.get("plugin_type") or "service"),
-        "permission": str(
-            manifest.get("permission") or f"jxspace:plugin:{module_id}"
-        ),
+        "permission": str(manifest.get("permission") or ""),
         "external": True,
     }
     return normalized

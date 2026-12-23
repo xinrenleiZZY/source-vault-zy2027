@@ -26,6 +26,7 @@ from .minutes_endpoints import MinutesEndpoints
 from .security_endpoints import SecurityEndpoints
 from .identity_endpoints import IdentityEndpoints
 from .approval_endpoints import ApprovalEndpoints
+from .approval_read_endpoints import ApprovalReadEndpoints  # 手工：只读便捷层（仅查询/读取）
 from .workplace_endpoints import WorkplaceEndpoints
 from .blocks_endpoints import BlocksEndpoints
 from .app_info_endpoints import AppInfoEndpoints
@@ -71,6 +72,7 @@ GROUPS: dict[str, type] = {
     "security": SecurityEndpoints,
     "identity": IdentityEndpoints,
     "approval": ApprovalEndpoints,
+    "approval_read": ApprovalReadEndpoints,  # 手工：只读便捷层（仅查询/读取，不碰增删改）
     "workplace": WorkplaceEndpoints,
     "blocks": BlocksEndpoints,
     "app_info": AppInfoEndpoints,

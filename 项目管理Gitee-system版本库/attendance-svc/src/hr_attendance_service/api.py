@@ -24,6 +24,14 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from .auth import Principal, get_principal, require_company, require_permission
+from .connector_secrets import inject_connector_secret
+from .connector_sync_jobs import (
+    SyncAlreadyRunningError,
+    claim_sync_job,
+    finish_sync_job,
+    latest_sync_job,
+    sync_job_dict,
+)
 from .approver_sync import ScheduleApproverSyncService
 from .feishu_export import build_feishu_general_workbook
 from .feishu_sync import FeishuSyncService
@@ -501,6 +509,7 @@ def update_connector(
     if not connector or connector.company_id != company_id:
         raise HTTPException(status_code=404, detail="connector not found")
     values = payload.model_dump(exclude_none=True)
+    secret = values.pop("secret", None)
     if "app_id" in values:
         duplicate = session.scalar(
             select(FeishuConnector).where(
@@ -514,14 +523,22 @@ def update_connector(
                 status_code=409,
                 detail="this app_id is already registered for the company",
             )
+    if secret:
+        try:
+            inject_connector_secret(
+                str(values.get("secret_env") or connector.secret_env),
+                str(secret),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
     make_default = values.pop("is_default", None)
     for key, value in values.items():
         setattr(connector, key, value)
     if make_default:
-        if connector.status != "ACTIVE":
+        if connector.status == "DISABLED":
             raise HTTPException(
                 status_code=409,
-                detail="only active connectors can be selected as default",
+                detail="disabled connectors cannot be selected as default",
             )
         for item in session.scalars(
             select(FeishuConnector).where(
@@ -557,6 +574,11 @@ def delete_connector(
     connector = session.get(FeishuConnector, connector_id)
     if not connector or connector.company_id != company_id:
         raise HTTPException(status_code=404, detail="connector not found")
+    if connector.is_default:
+        raise HTTPException(
+            status_code=409,
+            detail="the selected default connector cannot be deleted",
+        )
     was_default = connector.is_default
     session.delete(connector)
     session.flush()
@@ -726,11 +748,51 @@ def sync_connector(
     if connector.status == "DISABLED":
         raise HTTPException(status_code=409, detail="connector is disabled")
     try:
+        job = claim_sync_job(
+            session,
+            company_id=company_id,
+            connector_id=connector_id,
+            created_by=principal.portal_uid,
+        )
+    except SyncAlreadyRunningError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="当前公司已有飞书同步任务正在执行，请稍后刷新状态。",
+        ) from exc
+    try:
         result = FeishuSyncService(session, connector).sync()
     except ValueError as exc:
+        finish_sync_job(
+            session,
+            job.job_id,
+            status="FAILED",
+            error=str(exc),
+        )
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
+        finish_sync_job(
+            session,
+            job.job_id,
+            status="FAILED",
+            error=str(exc),
+        )
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+    summary = {
+        "groups": result.groups,
+        "employees": result.employees,
+        "shifts": result.shifts,
+        "deactivated_employees": result.deactivated_employees,
+        "out_of_attendance_employees": result.out_of_attendance_employees,
+        "inferred_shift_employees": result.inferred_shift_employees,
+        "inferred_personnel_groups": result.inferred_personnel_groups,
+        "warnings": result.warnings,
+    }
+    finish_sync_job(
+        session,
+        job.job_id,
+        status="SUCCESS",
+        summary=summary,
+    )
     _audit(
         session,
         principal,
@@ -763,6 +825,22 @@ def sync_connector(
         "inferred_shift_employees": result.inferred_shift_employees,
         "inferred_personnel_groups": result.inferred_personnel_groups,
         "warnings": result.warnings,
+    }
+
+
+@router.get("/companies/{company_id}/connector-sync/status")
+def connector_sync_status(
+    company_id: str,
+    session: SessionDep,
+    principal: PrincipalDep,
+) -> dict:
+    require_permission(principal, "attendance:connector:read")
+    require_company(principal, company_id)
+    _company(session, company_id)
+    job = latest_sync_job(session, company_id)
+    return {
+        "company_id": company_id,
+        **sync_job_dict(job),
     }
 
 
@@ -922,6 +1000,7 @@ def list_employees(
             "department_id": item.department_id,
             "department_name": item.department_name,
             "employee_no": item.employee_no,
+            "job_title": item.job_title or "",
             "attendance_user_id": item.attendance_user_id,
             "attendance_group_id": item.attendance_group_id,
             "in_attendance": item.in_attendance,
@@ -931,6 +1010,200 @@ def list_employees(
         }
         for item in rows
     ]
+
+
+@router.get("/companies/{company_id}/employees/{employee_id}")
+def employee_detail(
+    company_id: str,
+    employee_id: str,
+    session: SessionDep,
+    principal: PrincipalDep,
+    month: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}$"),
+    start_date: date | None = Query(default=None),
+    end_date: date | None = Query(default=None),
+) -> dict:
+    require_permission(principal, "attendance:employee:read")
+    require_company(principal, company_id)
+    employee = session.scalar(
+        select(EmployeeSnapshot).where(
+            EmployeeSnapshot.company_id == company_id,
+            EmployeeSnapshot.attendance_employee_id == employee_id,
+        )
+    )
+    if not employee:
+        raise HTTPException(status_code=404, detail="employee not found")
+    group = (
+        session.scalar(
+            select(AttendanceGroupSnapshot).where(
+                AttendanceGroupSnapshot.company_id == company_id,
+                AttendanceGroupSnapshot.attendance_group_id
+                == employee.attendance_group_id,
+            )
+        )
+        if employee.attendance_group_id
+        else None
+    )
+    shift = (
+        session.scalar(
+            select(ShiftSnapshot).where(
+                ShiftSnapshot.company_id == company_id,
+                ShiftSnapshot.shift_id == employee.shift_id,
+            )
+        )
+        if employee.shift_id
+        else None
+    )
+    today = date.today()
+    binding = session.scalar(
+        select(RuleBinding)
+        .where(
+            RuleBinding.company_id == company_id,
+            RuleBinding.status == "ACTIVE",
+            RuleBinding.attendance_group_id == employee.attendance_group_id,
+            RuleBinding.personnel_group_code == employee.personnel_group_code,
+            RuleBinding.shift_id == employee.shift_id,
+            RuleBinding.effective_from <= today,
+            or_(RuleBinding.effective_to.is_(None), RuleBinding.effective_to >= today),
+        )
+        .order_by(RuleBinding.priority.desc())
+        .limit(1)
+    )
+    rule = session.get(ScheduleRule, binding.rule_id) if binding else None
+
+    from .worktime.db_models import (
+        WorktimeCalculationRun,
+        WorktimePersonResult,
+        WorktimeResultSheet,
+    )
+
+    if start_date and end_date:
+        if end_date < start_date:
+            raise HTTPException(
+                status_code=400,
+                detail="end_date must not be earlier than start_date",
+            )
+        range_start, range_end = start_date, end_date
+    else:
+        selected_month = month or today.strftime("%Y-%m")
+        year, month_number = (int(part) for part in selected_month.split("-"))
+        range_start = date(year, month_number, 1)
+        next_month = (
+            date(year + 1, 1, 1)
+            if month_number == 12
+            else date(year, month_number + 1, 1)
+        )
+        range_end = date.fromordinal(next_month.toordinal() - 1)
+    run = session.scalar(
+        select(WorktimeCalculationRun)
+        .join(
+            WorktimeResultSheet,
+            WorktimeResultSheet.run_id == WorktimeCalculationRun.run_id,
+        )
+        .where(
+            WorktimeCalculationRun.company_id == company_id,
+            WorktimeCalculationRun.status.in_(("COMPLETED", "PARTIAL")),
+            WorktimeCalculationRun.period_end >= range_start,
+            WorktimeCalculationRun.period_start <= range_end,
+        )
+        .order_by(WorktimeCalculationRun.created_at.desc())
+        .limit(1)
+    )
+    person_ids = {employee.attendance_employee_id}
+    if employee.attendance_user_id:
+        person_ids.add(employee.attendance_user_id)
+    person_result = (
+        session.scalar(
+            select(WorktimePersonResult).where(
+                WorktimePersonResult.run_id == run.run_id,
+                WorktimePersonResult.employee_id.in_(person_ids),
+            )
+        )
+        if run
+        else None
+    )
+    worktime = None
+    if run:
+        daily_sheet = session.scalar(
+            select(WorktimeResultSheet).where(
+                WorktimeResultSheet.run_id == run.run_id,
+                WorktimeResultSheet.sheet_key == "daily",
+            )
+        )
+        daily_columns = list(daily_sheet.columns) if daily_sheet else []
+        daily_rows: list[list[Any]] = []
+        if daily_sheet:
+            for row in daily_sheet.rows or []:
+                name = str(row[0] or "") if len(row) > 0 else ""
+                if not (
+                    name == employee.employee_name
+                    or name.startswith(f"{employee.employee_name}-")
+                ):
+                    continue
+                row_date = str(row[2] or "") if len(row) > 2 else ""
+                if row_date and not (
+                    range_start.isoformat() <= row_date <= range_end.isoformat()
+                ):
+                    continue
+                daily_rows.append(row)
+        worktime = {
+            "run_id": run.run_id,
+            "period": {
+                "start_date": run.period_start.isoformat(),
+                "end_date": run.period_end.isoformat(),
+            },
+            "status": run.status,
+            "warnings": list(run.warnings or []),
+            "metrics": person_result.metrics if person_result else {},
+            "daily_columns": daily_columns,
+            "daily_rows": daily_rows,
+        }
+
+    return {
+        "employee": {
+            "attendance_employee_id": employee.attendance_employee_id,
+            "employee_name": employee.employee_name,
+            "department_id": employee.department_id,
+            "department_name": employee.department_name,
+            "employee_no": employee.employee_no,
+            "job_title": employee.job_title
+            or (person_result.job_title if person_result else ""),
+            "attendance_user_id": employee.attendance_user_id,
+            "status": employee.status,
+            "effective_from": employee.effective_from.isoformat()
+            if employee.effective_from
+            else None,
+            "effective_to": employee.effective_to.isoformat()
+            if employee.effective_to
+            else None,
+            "source_updated_at": employee.source_updated_at.isoformat()
+            if employee.source_updated_at
+            else None,
+        },
+        "attendance": {
+            "in_attendance": employee.in_attendance,
+            "attendance_group_id": employee.attendance_group_id,
+            "attendance_group_name": group.group_name if group else "",
+            "shift_id": employee.shift_id,
+            "shift_name": shift.shift_name if shift else "",
+            "shift_rules": shift.rules if shift else {},
+            "personnel_group_code": employee.personnel_group_code,
+            "rule": {
+                "binding_id": binding.binding_id,
+                "priority": binding.priority,
+                "effective_from": binding.effective_from.isoformat(),
+                "effective_to": binding.effective_to.isoformat()
+                if binding.effective_to
+                else None,
+                "rule_id": rule.rule_id,
+                "rule_name": rule.rule_name,
+                "version": rule.version,
+                "status": rule.status,
+            }
+            if binding and rule
+            else None,
+        },
+        "worktime": worktime,
+    }
 
 
 @router.patch("/companies/{company_id}/employees/{employee_id}")
@@ -1714,6 +1987,81 @@ def _apply_calendar_payload(
     row.updated_at = utc_now()
 
 
+def _calendar_scope_key(
+    scope_type: str,
+    scopes: list[dict[str, Any]],
+) -> str:
+    if scope_type == "COMPANY" or not scopes:
+        return "COMPANY"
+    pairs = sorted(
+        {
+            f"{scope.get('attendance_group_id', '')}::{scope.get('shift_id', '')}"
+            for scope in scopes
+        }
+    )
+    return "|".join(pairs)
+
+
+def _calendar_applies_to_employee(
+    row: CompanyCalendarDate,
+    employee: EmployeeSnapshot,
+) -> bool:
+    if row.scope_type == "COMPANY":
+        return True
+    return any(
+        scope.get("attendance_group_id") == employee.attendance_group_id
+        and scope.get("shift_id") == employee.shift_id
+        for scope in (row.scopes or [])
+    )
+
+
+def _calendar_overlap_warning(
+    session: Session,
+    company_id: str,
+    work_date: date,
+    scope_type: str,
+    scopes: list[dict[str, Any]],
+    existing_rows: list[CompanyCalendarDate],
+    *,
+    exclude_id: int | None = None,
+) -> dict[str, Any] | None:
+    incoming = CompanyCalendarDate(
+        company_id=company_id,
+        work_date=work_date,
+        day_type="STATUTORY_HOLIDAY",
+        name="",
+        scope_type=scope_type,
+        scopes=scopes,
+    )
+    rows = [
+        row
+        for row in existing_rows
+        if row.work_date == work_date and row.id != exclude_id
+    ]
+    if not rows:
+        return None
+    employees = session.scalars(
+        select(EmployeeSnapshot).where(
+            EmployeeSnapshot.company_id == company_id,
+            EmployeeSnapshot.in_attendance.is_(True),
+        )
+    ).all()
+    overlaps = [
+        employee.employee_name
+        for employee in employees
+        if _calendar_applies_to_employee(incoming, employee)
+        and any(_calendar_applies_to_employee(row, employee) for row in rows)
+    ]
+    if not overlaps:
+        return None
+    return {
+        "work_date": work_date.isoformat(),
+        "overlapping_employee_count": len(overlaps),
+        "employee_names": overlaps[:10],
+        "message": f"{work_date.isoformat()} 已有 {len(overlaps)} 名员工命中其他假日方案；保存后以最后一次修改为准。",
+    }
+
+
 def _holiday_update_preview(
     session: Session,
     company_id: str,
@@ -1730,6 +2078,7 @@ def _holiday_update_preview(
             select(CompanyCalendarDate).where(
                 CompanyCalendarDate.company_id == company_id,
                 CompanyCalendarDate.work_date.in_(dates),
+                CompanyCalendarDate.scope_type == "COMPANY",
             )
         ).all()
     }
@@ -1815,6 +2164,7 @@ def apply_holiday_update(
                         for item in preview["items"]
                     ]
                 ),
+                CompanyCalendarDate.scope_type == "COMPANY",
             )
         ).all()
     }
@@ -1876,21 +2226,43 @@ def upsert_calendar(
     require_permission(principal, "attendance:calendar:manage")
     require_company(principal, company_id)
     _company(session, company_id)
-    existing = {
-        item.work_date: item
-        for item in session.scalars(
+    existing_rows = list(
+        session.scalars(
             select(CompanyCalendarDate).where(
                 CompanyCalendarDate.company_id == company_id
             )
         ).all()
-    }
+    )
+    warnings: list[dict[str, Any]] = []
     for item in payload.items:
         scope_values = [scope.model_dump() for scope in item.scopes]
         _validate_calendar_scopes(session, company_id, scope_values)
-        row = existing.get(item.work_date)
+        scope_key = _calendar_scope_key(item.scope_type, scope_values)
+        row = next(
+            (
+                current
+                for current in existing_rows
+                if current.work_date == item.work_date
+                and _calendar_scope_key(
+                    current.scope_type, current.scopes or []
+                )
+                == scope_key
+            ),
+            None,
+        )
         if row:
             _apply_calendar_payload(row, item)
         else:
+            warning = _calendar_overlap_warning(
+                session,
+                company_id,
+                item.work_date,
+                item.scope_type,
+                scope_values,
+                existing_rows,
+            )
+            if warning:
+                warnings.append(warning)
             row = CompanyCalendarDate(
                 company_id=company_id,
                 work_date=item.work_date,
@@ -1899,8 +2271,9 @@ def upsert_calendar(
             )
             _apply_calendar_payload(row, item)
             session.add(row)
+            existing_rows.append(row)
     session.commit()
-    return {"upserted": len(payload.items)}
+    return {"upserted": len(payload.items), "warnings": warnings}
 
 
 @router.put("/companies/{company_id}/calendar/{calendar_id}")
@@ -1921,18 +2294,40 @@ def update_calendar(
         company_id,
         [scope.model_dump() for scope in payload.scopes],
     )
-    duplicate = session.scalar(
-        select(CompanyCalendarDate).where(
-            CompanyCalendarDate.company_id == company_id,
-            CompanyCalendarDate.work_date == payload.work_date,
-            CompanyCalendarDate.id != row.id,
-        )
+    scope_values = [scope.model_dump() for scope in payload.scopes]
+    target_key = _calendar_scope_key(payload.scope_type, scope_values)
+    same_date_rows = list(
+        session.scalars(
+            select(CompanyCalendarDate).where(
+                CompanyCalendarDate.company_id == company_id,
+                CompanyCalendarDate.work_date == payload.work_date,
+                CompanyCalendarDate.id != row.id,
+            )
+        ).all()
+    )
+    duplicate = next(
+        (
+            item
+            for item in same_date_rows
+            if _calendar_scope_key(item.scope_type, item.scopes or [])
+            == target_key
+        ),
+        None,
     )
     if duplicate:
         raise HTTPException(
             status_code=409,
-            detail="a calendar event already exists for this date",
+            detail="same scope already has a holiday rule on this date",
         )
+    warning = _calendar_overlap_warning(
+        session,
+        company_id,
+        payload.work_date,
+        payload.scope_type,
+        scope_values,
+        same_date_rows,
+        exclude_id=row.id,
+    )
     row.work_date = payload.work_date
     _apply_calendar_payload(row, payload)
     _audit(
@@ -1953,6 +2348,7 @@ def update_calendar(
         "scope_type": row.scope_type,
         "scopes": row.scopes or [],
         "updated_at": row.updated_at,
+        "warnings": [warning] if warning else [],
     }
 
 
@@ -2044,11 +2440,13 @@ def _calendar_sync_plan(
             ).all()
         }
         for source in source_rows:
-            existing = session.scalar(
-                select(CompanyCalendarDate).where(
-                    CompanyCalendarDate.company_id == target_company_id,
-                    CompanyCalendarDate.work_date == source.work_date,
-                )
+            existing_rows = list(
+                session.scalars(
+                    select(CompanyCalendarDate).where(
+                        CompanyCalendarDate.company_id == target_company_id,
+                        CompanyCalendarDate.work_date == source.work_date,
+                    )
+                ).all()
             )
             target_scopes: list[dict[str, str]] = []
             reasons: list[str] = []
@@ -2072,6 +2470,16 @@ def _calendar_sync_plan(
                                 "shift_id": target_shift_id,
                             }
                         )
+            target_key = _calendar_scope_key(source.scope_type, target_scopes)
+            existing = next(
+                (
+                    row
+                    for row in existing_rows
+                    if _calendar_scope_key(row.scope_type, row.scopes or [])
+                    == target_key
+                ),
+                None,
+            )
             plan.append(
                 {
                     "calendar_id": source.id,
@@ -2132,11 +2540,23 @@ def sync_calendar(
             item["status"] = "SKIPPED"
             continue
         source = session.get(CompanyCalendarDate, item["calendar_id"])
-        target = session.scalar(
-            select(CompanyCalendarDate).where(
-                CompanyCalendarDate.company_id == item["target_company_id"],
-                CompanyCalendarDate.work_date == source.work_date,
-            )
+        target_key = _calendar_scope_key(source.scope_type, item["target_scopes"])
+        target_rows = list(
+            session.scalars(
+                select(CompanyCalendarDate).where(
+                    CompanyCalendarDate.company_id == item["target_company_id"],
+                    CompanyCalendarDate.work_date == source.work_date,
+                )
+            ).all()
+        )
+        target = next(
+            (
+                row
+                for row in target_rows
+                if _calendar_scope_key(row.scope_type, row.scopes or [])
+                == target_key
+            ),
+            None,
         )
         if target is None:
             target = CompanyCalendarDate(
@@ -2413,12 +2833,35 @@ def _calendar_item_for_employee(
         return None
     matching.sort(
         key=lambda row: (
-            row.scope_type == "COMPANY",
             -(row.updated_at.timestamp() if row.updated_at else 0),
+            row.scope_type == "COMPANY",
         )
     )
     selected = matching[0]
     return selected.day_type, selected.name
+
+
+def _merge_schedule_anomalies(
+    anomalies: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    merged: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for item in anomalies:
+        key = (
+            item.get("code"),
+            item.get("employee_id"),
+            item.get("technical_detail"),
+            item.get("message") if item.get("code") == "RULE_CALCULATION_ERROR" else "",
+        )
+        current = merged.get(key)
+        if current is None:
+            entry = dict(item)
+            entry["end_date"] = item.get("date")
+            entry["date_count"] = 1
+            merged[key] = entry
+            continue
+        current["end_date"] = item.get("date") or current["end_date"]
+        current["date_count"] = int(current.get("date_count", 1)) + 1
+    return list(merged.values())
 
 
 @router.post("/schedules/generate", status_code=201)
@@ -2514,6 +2957,38 @@ def generate_schedules(
                 continue
             if employee.effective_to and work_date > employee.effective_to:
                 continue
+            if employee.shift_id in {"9", "UNASSIGNED"}:
+                attendance_group_name = group_names.get(
+                    employee.attendance_group_id,
+                    employee.attendance_group_id,
+                )
+                shift_name = shift_names.get(
+                    employee.shift_id,
+                    employee.shift_id,
+                )
+                anomalies.append(
+                    {
+                        "employee_id": employee.attendance_employee_id,
+                        "employee_name": employee.employee_name,
+                        "date": work_date.isoformat(),
+                        "code": "BINDING_NOT_FOUND",
+                        "attendance_group_id": employee.attendance_group_id,
+                        "attendance_group_name": attendance_group_name,
+                        "shift_id": employee.shift_id,
+                        "shift_name": shift_name,
+                        "personnel_group_code": employee.personnel_group_code,
+                        "message": (
+                            f"员工「{employee.employee_name}」的班次为无效占位值「{shift_name}」，"
+                            "本次不会生成排班。请在“考勤与班次 → 人员分配”确认实际工作班次"
+                            "并配置对应规则绑定后重新生成。"
+                        ),
+                        "technical_detail": (
+                            f"{employee.attendance_group_id}/"
+                            f"{employee.personnel_group_code}/{employee.shift_id}"
+                        ),
+                    }
+                )
+                continue
             try:
                 binding = _applicable_binding(bindings, employee, work_date)
             except ValueError as exc:
@@ -2593,7 +3068,7 @@ def generate_schedules(
                         "rule_name": rule.rule_name if rule else binding.rule_id,
                         "message": (
                             f"规则「{rule.rule_name if rule else binding.rule_id}」"
-                            f"在 {work_date.isoformat()} 未生效或状态不是 ACTIVE。"
+                            "在所选日期未生效或状态不是 ACTIVE。"
                             "请检查规则状态和生效日期后重新生成排班。"
                         ),
                         "technical_detail": binding.rule_id,
@@ -2663,6 +3138,7 @@ def generate_schedules(
             )
             schedule_count += 1
 
+    anomalies = _merge_schedule_anomalies(anomalies)
     run.schedule_count = schedule_count
     run.anomaly_count = len(anomalies)
     run.anomalies = anomalies

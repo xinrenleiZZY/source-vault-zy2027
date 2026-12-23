@@ -109,12 +109,11 @@ function Start-NativeProxy {
         Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
     }
 
-    $profileRoot = (Join-Path $root "browser_profiles").ToLowerInvariant()
     $dedicatedChrome = @(
         $processes | Where-Object {
             $_.Name -match '^(chrome|chromium)(\.exe)?$' -and
             $_.CommandLine -match '--remote-debugging-port=' -and
-            $_.CommandLine.ToLowerInvariant().Contains($profileRoot)
+            $_.CommandLine -match '(?i)--user-data-dir=.*browser_profiles([\\/]|$)'
         }
     )
     foreach ($process in $dedicatedChrome) {

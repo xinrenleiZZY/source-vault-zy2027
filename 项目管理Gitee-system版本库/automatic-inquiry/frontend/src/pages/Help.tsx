@@ -205,7 +205,7 @@ const pageRows = [
 
 const taskStatus = [
   { name: '草稿', value: 'draft', meaning: '任务已创建，尚未开始执行。' },
-  { name: '进行中', value: 'running', meaning: '允许调度、采集和自动流程继续推进。' },
+  { name: '任务已启用', value: 'running', meaning: '允许调度、采集和自动流程继续推进。' },
   { name: '已暂停', value: 'paused', meaning: '停止后续调度和追问；已联系、已采集和报价数据继续保留，恢复后不会自动重跑历史步骤。' },
   { name: '已停止', value: 'stopped', meaning: '任务流程停止，可按实际情况恢复或归档。' },
   { name: '已完成', value: 'done', meaning: '业务阶段完成，但仍可查看数据或补发飞书。' },
@@ -241,7 +241,7 @@ const troubleshootingRows = [
     action: '通常会在数秒内出现首个子作业；若长时间没有作业，检查队列深度和状态监控。'
   },
   {
-    symptom: '任务显示“进行中”，但当前流程是“已取消”',
+    symptom: '任务显示“任务已启用”，但当前流程是“已取消”',
     check: '任务中心的流程下拉、创建时间',
     action: '你可能正在查看旧流程。选择列表中最新的流程号，再核对最新步骤和子作业。'
   },
@@ -289,8 +289,8 @@ const faqs = [
   {
     key: 'faq-idle',
     category: '启动与队列',
-    keywords: '进行中 没有消息 报价 采集 推进 补发',
-    label: '任务显示进行中，但一直没有新消息或报价',
+    keywords: '任务已启用 进行中 没有消息 报价 采集 推进 补发',
+    label: '任务显示“任务已启用”，但一直没有新消息或报价',
     children: (
       <Paragraph>
         先检查状态监控中的常驻监听和串行队列，再到任务中心确认最新全自动流程是否仍在执行。
@@ -314,14 +314,14 @@ const faqs = [
   {
     key: 'faq-task-flow',
     category: '启动与队列',
-    keywords: '进行中 没有流程 流程未启动 当前流程 旧流程 已取消',
-    label: '任务显示进行中，但看不到正在跑的流程',
+    keywords: '任务已启用 进行中 没有流程 流程未启动 当前流程 旧流程 已取消',
+    label: '任务显示“任务已启用”，但看不到正在跑的流程',
     children: (
       <Paragraph>
         进入
         <Link to="/task-center"> 任务中心 </Link>
         ，先刷新任务和流程列表，再选择创建时间最新的流程。旧流程即使已取消也会保留在历史记录里；
-        选中旧流程不代表当前任务仍在执行。任务“进行中”只表示允许调度，还需要存在活跃流程和子作业才会操作浏览器。
+        选中旧流程不代表当前任务仍在执行。“任务已启用”只表示允许调度，还需要存在活跃流程和子作业才会操作浏览器。
       </Paragraph>
     )
   },
@@ -612,7 +612,7 @@ export default function Help() {
               type="success"
               showIcon
               message="新手最容易忽略的三件事"
-              description="① 先看当前账户是否已登录，而不是只看调试端口；② 队列第 1 位不等于已经开始操作浏览器；③ 任务“进行中”不一定代表当前查看的是最新流程，务必核对流程号和创建时间。"
+              description="① 先看当前账户是否已登录，而不是只看调试端口；② 队列第 1 位不等于已经开始操作浏览器；③ 任务状态为“任务已启用”不一定代表当前查看的是最新流程，务必核对流程号和创建时间。"
             />
           </Space>
         </Card>
@@ -656,7 +656,7 @@ export default function Help() {
                   },
                   {
                     title: <span className="help-step-title">在任务中心核对最新流程</span>,
-                    description: '确认流程号的创建时间是最新的，并查看当前步骤、子作业和进度。任务“进行中”只表示允许调度；真正是否在工作，要看最新流程和子作业是否为“执行中”。'
+                    description: '确认流程号的创建时间是最新的，并查看当前步骤、子作业和进度。“任务已启用”只表示允许调度；真正是否在工作，要看最新流程和子作业是否为“执行中”。'
                   },
                   {
                     title: <span className="help-step-title">核对结果并归档</span>,

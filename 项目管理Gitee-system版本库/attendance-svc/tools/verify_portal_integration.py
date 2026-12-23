@@ -152,10 +152,30 @@ def main() -> None:
         for item in permissions_response.json()
         if str(item.get("code", "")).startswith("attendance:")
     ]
-    if len(attendance_permissions) < 30:
+    if len(attendance_permissions) < 35:
         raise RuntimeError("门户 attendance 权限点未完整导入")
+    attendance_codes = {
+        str(item.get("code", "")) for item in attendance_permissions
+    }
+    required_new_permissions = {
+        "attendance:employee-attendance:read",
+        "attendance:worktime:view",
+        "attendance:worktime:run",
+        "attendance:worktime:export",
+        "attendance:settings:manage",
+    }
+    missing_permissions = required_new_permissions - attendance_codes
+    if missing_permissions:
+        raise RuntimeError(
+            "门户缺少新增 attendance 权限点："
+            + ", ".join(sorted(missing_permissions))
+        )
     attendance_permission_ids = {
         int(item["id"]) for item in attendance_permissions
+    }
+    permission_codes_by_id = {
+        int(item["id"]): str(item.get("code", ""))
+        for item in permissions_response.json()
     }
     role_permissions_response = portal.get(
         f"{PORTAL_API}/api/v1/iam/roles/69/permissions",
@@ -189,13 +209,26 @@ def main() -> None:
             timeout=20,
         )
         read_only_permissions.raise_for_status()
-        if len(
-            attendance_permission_ids.intersection(
-                int(item) for item in read_only_permissions.json()
-            )
-        ) < 14:
+        read_only_ids = {
+            int(item) for item in read_only_permissions.json()
+        }
+        read_only_attendance_ids = attendance_permission_ids.intersection(
+            read_only_ids
+        )
+        if len(read_only_attendance_ids) < 16:
             raise RuntimeError(
                 f"只读角色 {read_only_role_id} 缺少考勤权限"
+            )
+        read_only_codes = {
+            permission_codes_by_id.get(permission_id, "")
+            for permission_id in read_only_ids
+        }
+        if not {
+            "attendance:employee-attendance:read",
+            "attendance:worktime:view",
+        }.issubset(read_only_codes):
+            raise RuntimeError(
+                f"只读角色 {read_only_role_id} 缺少新增考勤只读权限"
             )
         read_only_scopes = portal.get(
             f"{PORTAL_API}/api/v1/iam/roles/{read_only_role_id}/data-scopes",
@@ -263,7 +296,11 @@ def main() -> None:
         headers={"Origin": ATTENDANCE_BASE},
         timeout=30,
     )
-    renew_response.raise_for_status()
+    if not renew_response.ok:
+        raise RuntimeError(
+            f"登录续期失败：HTTP {renew_response.status_code} "
+            f"{renew_response.text[:500]}"
+        )
     renewed = renew_response.json()
     new_app_token = app.cookies.get("attendance_portal_token")
     if not renewed.get("ok") or not new_app_token:

@@ -4,9 +4,14 @@ import "./docs.css";
 import AppShell from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: "人事考勤系统",
-  description: "多公司智能考勤排班系统",
-  icons: { icon: "/favicon.svg" },
+  title: "人事系统",
+  description: "企业人事、排班与工时管理系统",
+  icons: {
+    icon: {
+      url: "/favicon.svg?v=20261219",
+      type: "image/svg+xml",
+    },
+  },
 };
 
 export const viewport: Viewport = {

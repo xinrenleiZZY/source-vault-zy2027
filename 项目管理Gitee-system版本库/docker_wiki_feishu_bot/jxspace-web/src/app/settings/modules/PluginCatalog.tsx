@@ -3,6 +3,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ModuleInfo, ModulesResponse } from "@/lib/module-api";
+import { useAccountAdminToken } from "@/lib/use-account-admin-token";
+
+interface Actor {
+  portal_uid?: string;
+  username?: string;
+  display_name?: string;
+  tenant_id?: string;
+  tenant_code?: string;
+}
 
 interface PluginSource {
   id: string;
@@ -16,7 +25,9 @@ interface PluginSource {
   homepage?: string;
   version?: string;
   plugin_type?: "service" | "task";
-  permission?: string;
+  owner?: string;
+  created_by?: Actor;
+  updated_by?: Actor;
   ui_mode?: "platform" | "iframe" | "external";
   page_path?: string;
   container_status?: string;
@@ -24,7 +35,11 @@ interface PluginSource {
   active_release_id?: string | null;
   release_count?: number;
   source_kind?: string;
-  source_metadata?: { source_kind?: string };
+  source_metadata?: {
+    source_kind?: string;
+    created_by?: Actor;
+    updated_by?: Actor;
+  };
   error?: string;
 }
 
@@ -35,7 +50,6 @@ interface RegisteredPlugin {
   description?: string;
   icon?: string;
   version?: string;
-  permission?: string;
   pages?: Array<{ path?: string; label?: string }>;
   ui?: { mode?: string };
 }
@@ -68,6 +82,15 @@ function messageFor(error: unknown, fallback: string) {
     return "服务端尚未配置 JXSPACE_MODULE_ADMIN_TOKEN。";
   }
   return message || fallback;
+}
+
+function actorName(actor?: Actor | null, fallback = "") {
+  return (
+    actor?.display_name ||
+    actor?.username ||
+    actor?.portal_uid ||
+    fallback
+  );
 }
 
 async function readJson(response: Response) {
@@ -117,6 +140,7 @@ function statusLabel(value?: string) {
 }
 
 export default function PluginCatalog() {
+  const [adminToken, setAdminToken] = useAccountAdminToken();
   const [modules, setModules] = useState<ModuleInfo[]>([]);
   const [sources, setSources] = useState<PluginSource[]>([]);
   const [registry, setRegistry] = useState<RegisteredPlugin[]>([]);
@@ -126,7 +150,7 @@ export default function PluginCatalog() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
-  const [adminToken, setAdminToken] = useState("");
+  const [uploadOverwrite, setUploadOverwrite] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [marketOpen, setMarketOpen] = useState(false);
   const [proxyOpen, setProxyOpen] = useState(false);
@@ -234,6 +258,9 @@ export default function PluginCatalog() {
       module.department,
       module.id,
       source?.author,
+      source?.owner,
+      actorName(source?.created_by),
+      actorName(source?.updated_by),
       ...(source?.tags || []),
     ]
       .filter(Boolean)
@@ -243,9 +270,10 @@ export default function PluginCatalog() {
   });
 
   function adminHeaders(json = false): HeadersInit {
+    const token = adminToken.trim();
     return {
       ...(json ? { "Content-Type": "application/json" } : {}),
-      ...(adminToken ? { "X-JXSpace-Admin-Token": adminToken } : {}),
+      ...(token ? { "X-JXSpace-Admin-Token": token } : {}),
     };
   }
 
@@ -284,11 +312,11 @@ export default function PluginCatalog() {
       const copied = Array.isArray(sync.copied) ? sync.copied : [];
       if (sync.rebuild_required) {
         setNotice(
-          `✅ 应用已安装${copied.length ? `，页面已同步到 src/app/${copied.join(", src/app/")}` : ""}。请重建 jxspace-web：docker compose up -d --build jxspace-web；重建完成前页面可能短暂 404。${warnings.length ? ` ${warnings.join("；")}` : ""}`,
+          `✅ 应用已安装${copied.length ? `，页面已同步到 src/app/${copied.join(", src/app/")}` : ""}。本次操作人和发布人已记录为当前登录账号，后续更新会保留原创建人。请重建 jxspace-web：docker compose up -d --build jxspace-web；重建完成前页面可能短暂 404。${warnings.length ? ` ${warnings.join("；")}` : ""}`,
         );
       } else {
         setNotice(
-          `✅ ${payload.module?.name || source.name || source.id} 已安装。${warnings.join("；")}`,
+          `✅ ${payload.module?.name || source.name || source.id} 已安装；本次操作人和发布人已记录为当前登录账号，后续更新会保留原创建人。${warnings.join("；")}`,
         );
       }
       await load();
@@ -316,12 +344,12 @@ export default function PluginCatalog() {
         form.append("paths", relative);
       }
     }
-    form.append("overwrite", "false");
+    form.append("overwrite", uploadOverwrite ? "true" : "false");
     setBusy(true);
     setError("");
     setNotice(
       mode === "zip"
-        ? "正在上传并识别 ZIP 插件包..."
+        ? "正在上传并识别插件压缩包（推荐 ZIP）..."
         : "正在上传并识别插件文件夹...",
     );
     try {
@@ -342,6 +370,7 @@ export default function PluginCatalog() {
       setError(messageFor(exc, "上传插件失败"));
     } finally {
       setBusy(false);
+      setUploadOverwrite(false);
       if (zipRef.current) zipRef.current.value = "";
       if (folderRef.current) folderRef.current.value = "";
     }
@@ -444,7 +473,7 @@ export default function PluginCatalog() {
             应用·插件
           </h1>
           <p className="mt-2 text-sm" style={{ color: "var(--text-secondary)" }}>
-            发现、安装和更新 JXSpace 独立应用。平台会识别源码、页面、图标、权限和版本信息。
+            发现、安装和更新 JXSpace 独立应用。所有登录用户均可使用，系统自动识别源码、页面、图标、归属和版本信息。
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -496,9 +525,10 @@ export default function PluginCatalog() {
                   {[
                     ["Git 仓库 / Marketplace", () => { setAddOpen(false); setMarketOpen(true); }],
                     ["Git 代理设置", () => { setAddOpen(false); setProxyOpen(true); }],
-                    ["上传插件 ZIP", () => { setAddOpen(false); zipRef.current?.click(); }],
+                    ["上传插件压缩包（推荐 ZIP）", () => { setAddOpen(false); zipRef.current?.click(); }],
                     ["上传插件文件夹", () => { setAddOpen(false); folderRef.current?.click(); }],
                     ["重新扫描本地文件夹", () => { setAddOpen(false); void load(); }],
+                    ["下载模板与开发指南", () => { setAddOpen(false); window.location.assign("/api/plugin-development-kit"); }],
                   ].map(([label, action]) => (
                     <button
                       type="button"
@@ -534,7 +564,7 @@ export default function PluginCatalog() {
             type="password"
             value={adminToken}
             onChange={(event) => setAdminToken(event.target.value)}
-            placeholder="安装、更新、同步 Git 或发布前填写"
+            placeholder="首次填写后按当前账号保存"
             className="w-full rounded-xl px-3 py-2.5 font-mono text-sm outline-none"
             style={{
               color: "var(--text-primary)",
@@ -543,15 +573,32 @@ export default function PluginCatalog() {
             }}
           />
         </label>
-        <span
-          className="rounded-full px-3 py-1.5 text-xs"
-          style={{
-            color: adminToken ? "var(--accent-green)" : "var(--accent-orange)",
-            backgroundColor: adminToken ? "rgba(63,185,80,0.12)" : "rgba(210,153,34,0.12)",
-          }}
-        >
-          {adminToken ? "凭证已填写" : "等待填写凭证"}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <label
+            className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs"
+            style={{
+              color: "var(--text-secondary)",
+              backgroundColor: "var(--bg-tertiary)",
+              border: "1px solid var(--border-color)",
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={uploadOverwrite}
+              onChange={(event) => setUploadOverwrite(event.target.checked)}
+            />
+            上传时覆盖同 ID 插件
+          </label>
+          <span
+            className="rounded-full px-3 py-1.5 text-xs"
+            style={{
+              color: adminToken ? "var(--accent-green)" : "var(--accent-orange)",
+              backgroundColor: adminToken ? "rgba(63,185,80,0.12)" : "rgba(210,153,34,0.12)",
+            }}
+          >
+            {adminToken ? "当前账号已保存" : "等待填写凭证"}
+          </span>
+        </div>
       </div>
 
       {(error || notice) && (
@@ -595,6 +642,12 @@ export default function PluginCatalog() {
               const source = sourceById.get(module.id);
               const icon = source?.icon || module.menu[0]?.icon || "🧩";
               const description = source?.description || module.description || "暂无应用介绍";
+              const creator =
+                actorName(source?.source_metadata?.created_by) ||
+                actorName(source?.created_by || module.created_by) ||
+                source?.owner ||
+                module.owner ||
+                "未记录";
               return (
                 <article
                   key={module.id}
@@ -617,6 +670,7 @@ export default function PluginCatalog() {
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px]" style={{ color: "var(--text-tertiary)" }}>
                       <span>{module.department}</span>
                       <span>v{source?.version || module.version || "1.0.0"}</span>
+                      <span>创建人 {creator}</span>
                       <span>{statusLabel(module.status)}</span>
                     </div>
                   </div>
@@ -686,6 +740,22 @@ export default function PluginCatalog() {
                     <p className="mt-1 text-xs leading-5" style={{ color: "var(--text-secondary)" }}>
                       {source.description || "已识别到 module.json，等待构建安装。"}
                     </p>
+                    <p className="mt-1 text-[11px]" style={{ color: "var(--text-tertiary)" }}>
+                      {(() => {
+                        const creator =
+                          actorName(source.source_metadata?.created_by) ||
+                          actorName(source.created_by) ||
+                          source.owner ||
+                          "";
+                        const importer =
+                          actorName(source.source_metadata?.updated_by) ||
+                          actorName(source.updated_by) ||
+                          creator;
+                        return creator
+                          ? `创建人 ${creator} · 最近导入 ${importer}`
+                          : "首次安装时，系统会把创建人记录为当前登录账号。";
+                      })()}
+                    </p>
                     {source.error && <p className="mt-1 text-xs" style={{ color: "var(--accent-red)" }}>{source.error}</p>}
                   </div>
                   {!source.error && (
@@ -706,7 +776,7 @@ export default function PluginCatalog() {
           </div>
         ) : (
           <div className="rounded-2xl px-5 py-8 text-center text-sm" style={{ color: "var(--text-tertiary)", backgroundColor: "var(--bg-secondary)", border: "1px dashed var(--border-color)" }}>
-            没有等待安装的插件。可通过右上角 Add 导入 Git 仓库、ZIP 或文件夹。
+            没有等待安装的插件。可通过右上角 Add 导入 Git 仓库、压缩包（推荐 ZIP）或文件夹。
           </div>
         )}
       </section>
@@ -731,7 +801,7 @@ export default function PluginCatalog() {
       <input
         ref={zipRef}
         type="file"
-        accept=".zip"
+        accept=".zip,.rar,.7z,.tar,.tar.gz,.tgz,application/zip,application/x-rar-compressed,application/x-7z-compressed,application/x-tar,application/gzip"
         className="hidden"
         onChange={(event) => void uploadFiles(event.target.files, "zip")}
       />

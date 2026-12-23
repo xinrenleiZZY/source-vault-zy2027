@@ -128,6 +128,13 @@ class PluginAgentRuntime:
         )
         return str(payload.get("logs") or "")
 
+    def system_logs(self, *, tail: int = 250) -> dict[str, Any]:
+        return self._request(
+            "GET",
+            f"/system-logs?tail={max(1, min(int(tail), 500))}",
+            timeout=60,
+        )
+
     def stop_and_remove(self, container_id: str) -> bool:
         payload = self._request(
             "DELETE",

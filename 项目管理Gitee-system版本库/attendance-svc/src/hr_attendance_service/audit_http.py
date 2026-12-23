@@ -14,10 +14,13 @@ from .models import AuditEvent
 
 logger = logging.getLogger(__name__)
 
-API_PREFIX = "/api/hr-attendance"
+API_PREFIXES = ("/api/hr-attendance", "/api/hr/v1")
 IGNORED_PATHS = {
-    f"{API_PREFIX}/health",
-    f"{API_PREFIX}/meta",
+    "/api/hr-attendance/health",
+    "/api/hr-attendance/meta",
+    "/api/hr/v1/navigation",
+    "/api/hr/v1/meta/modules",
+    "/api/hr/v1/attendance/worktime/sheet-definitions",
 }
 
 
@@ -43,9 +46,13 @@ def request_company_id(request: Request) -> str:
     return "GLOBAL"
 
 
-def request_action(method: str, status_code: int) -> str:
+def request_action(method: str, status_code: int, path: str = "") -> str:
     if status_code >= 400:
         return "api.failed"
+    if "/attendance/worktime/" in path and path.endswith("/preview"):
+        return "worktime.calculate"
+    if "/attendance/worktime/" in path and path.endswith("/export"):
+        return "worktime.export"
     return {
         "GET": "api.read",
         "POST": "api.create",
@@ -97,7 +104,7 @@ def _persist(
 
 async def audit_http_request(request: Request, call_next):
     path = request.url.path
-    if not path.startswith(API_PREFIX) or path in IGNORED_PATHS:
+    if not any(path.startswith(prefix) for prefix in API_PREFIXES) or path in IGNORED_PATHS:
         return await call_next(request)
 
     started = perf_counter()
@@ -138,7 +145,7 @@ async def audit_http_request(request: Request, call_next):
                 portal_tenant_id=portal_tenant_id,
                 portal_uid=portal_uid,
                 operator_name=operator_name,
-                action=request_action(request.method, status_code),
+                action=request_action(request.method, status_code, path),
                 method=request.method,
                 path=path,
                 status_code=status_code,

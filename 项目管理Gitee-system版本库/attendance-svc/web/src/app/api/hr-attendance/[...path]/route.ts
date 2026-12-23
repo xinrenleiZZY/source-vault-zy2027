@@ -59,6 +59,8 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   if (realIp) headers["x-real-ip"] = realIp;
   const userAgent = request.headers.get("user-agent");
   if (userAgent) headers["user-agent"] = userAgent;
+  let refreshedPortalToken: string | null = null;
+  let refreshedPortalExpiresAt: number | null = null;
   if (endpoint !== "health") {
     const token = request.cookies.get(PORTAL_COOKIE)?.value;
     let user;
@@ -73,6 +75,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     if (!user) {
       return authFailure(401, "未登录或登录已过期");
     }
+    if (user.portalToken && user.portalToken !== token) {
+      refreshedPortalToken = user.portalToken;
+      refreshedPortalExpiresAt = user.tokenExpiresAt || null;
+    }
     headers["x-portal-uid"] = user.uid;
     headers["x-portal-tenant-id"] = user.tenantId;
     headers["x-portal-name"] = encodeURIComponent(user.displayName);
@@ -86,22 +92,43 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   if (contentType) headers["content-type"] = contentType;
 
   const hasBody = !["GET", "HEAD"].includes(request.method);
-  const upstream = await fetch(target, {
-    method: request.method,
-    headers,
-    body: hasBody ? await request.arrayBuffer() : undefined,
-    cache: "no-store",
-    redirect: "manual",
-  });
+  let upstream: Response;
+  try {
+    upstream = await fetch(target, {
+      method: request.method,
+      headers,
+      body: hasBody ? await request.arrayBuffer() : undefined,
+      cache: "no-store",
+      redirect: "manual",
+    });
+  } catch {
+    return NextResponse.json(
+      { detail: "考勤服务暂时不可用，请稍后重试。" },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
   const responseHeaders = new Headers();
   for (const name of ["content-type", "content-disposition"]) {
     const value = upstream.headers.get(name);
     if (value) responseHeaders.set(name, value);
   }
-  return new NextResponse(await upstream.arrayBuffer(), {
+  const response = new NextResponse(await upstream.arrayBuffer(), {
     status: upstream.status,
     headers: responseHeaders,
   });
+  if (refreshedPortalToken) {
+    const expiresAt =
+      refreshedPortalExpiresAt || Math.floor(Date.now() / 1000) + 60;
+    response.cookies.set(PORTAL_COOKIE, refreshedPortalToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: secureCookie,
+      path: "/",
+      maxAge: Math.max(1, Math.floor(expiresAt - Date.now() / 1000)),
+      expires: new Date(expiresAt * 1000),
+    });
+  }
+  return response;
 }
 
 export {

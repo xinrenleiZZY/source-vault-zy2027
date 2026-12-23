@@ -14,6 +14,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -67,6 +68,38 @@ class FeishuConnector(Base):
 
     __table_args__ = (
         UniqueConstraint("company_id", "app_id", name="uq_connector_company_app"),
+    )
+
+
+class FeishuSyncJob(Base):
+    __tablename__ = "feishu_sync_job"
+
+    job_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    company_id: Mapped[str] = mapped_column(String(64), index=True)
+    connector_id: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(24), index=True)
+    created_by: Mapped[str | None] = mapped_column(String(128))
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utc_now,
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    summary: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    error: Mapped[str | None] = mapped_column(Text)
+
+    __table_args__ = (
+        Index(
+            "uq_feishu_sync_running_company",
+            "company_id",
+            unique=True,
+            postgresql_where=text("status = 'RUNNING'"),
+            sqlite_where=text("status = 'RUNNING'"),
+        ),
+        Index(
+            "ix_feishu_sync_company_started",
+            "company_id",
+            "started_at",
+        ),
     )
 
 
@@ -141,6 +174,7 @@ class EmployeeSnapshot(Base):
     department_id: Mapped[str | None] = mapped_column(String(128))
     department_name: Mapped[str | None] = mapped_column(String(200))
     employee_no: Mapped[str | None] = mapped_column(String(128))
+    job_title: Mapped[str | None] = mapped_column(String(200))
     attendance_user_id: Mapped[str | None] = mapped_column(String(128))
     attendance_group_id: Mapped[str | None] = mapped_column(
         String(128),
@@ -262,11 +296,7 @@ class CompanyCalendarDate(Base):
     )
 
     __table_args__ = (
-        UniqueConstraint(
-            "company_id",
-            "work_date",
-            name="uq_company_calendar_date",
-        ),
+        Index("ix_calendar_company_date", "company_id", "work_date"),
     )
 
 

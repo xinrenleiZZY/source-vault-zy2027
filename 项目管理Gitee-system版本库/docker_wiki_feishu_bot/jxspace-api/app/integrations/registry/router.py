@@ -20,6 +20,7 @@ from fastapi import (
     UploadFile,
 )
 from starlette.concurrency import run_in_threadpool
+from starlette.responses import StreamingResponse
 
 from app.core.catalog import (
     all_modules,
@@ -46,19 +47,40 @@ from app.core.module_deployer import (
     uninstall_source_module,
 )
 from app.core.plugin_intake import (
-    MAX_IMPORT_BYTES,
-    import_file_map,
+    import_archive_stream,
+    import_file_streams,
     import_git,
-    import_zip,
+    is_supported_archive,
     list_marketplaces,
 )
+from app.core.plugin_kit import build_plugin_kit_archive
 from app.core.plugin_metadata import (
     get_plugin_detail,
     update_plugin_metadata,
 )
+from app.core.request_actor import actor_label, request_actor
+from app.core.system_logs import collect_system_logs, record_system_event
 
 router = APIRouter(tags=["功能目录与第三方模块"])
 METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]
+
+
+@router.get("/api/logs/system")
+def system_logs(
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+    category: str = Query(default="all", max_length=40),
+    source: str = Query(default="", max_length=120),
+    search: str = Query(default="", max_length=200),
+):
+    """当前 Compose 容器日志、平台事件和插件发布状态统一视图。"""
+    return collect_system_logs(
+        limit=limit,
+        offset=offset,
+        category=category,
+        source=source,
+        search=search,
+    )
 
 
 def require_module_admin(x_jxspace_admin_token: str | None = Header(default=None)) -> None:
@@ -79,7 +101,7 @@ def catalog():
 
 @router.get("/api/plugin-access-map")
 def plugin_access_map():
-    """返回已注册插件的页面/API 权限规则，供门户鉴权中间件缓存。"""
+    """兼容旧调用方；全部已登录应用统一开放，不再返回插件权限规则。"""
     return {"rules": plugin_access_rules()}
 
 
@@ -137,10 +159,15 @@ def plugin_details(module_id: str):
 def patch_plugin_details(
     module_id: str,
     payload: dict[str, Any],
+    request: Request,
     _: None = Depends(require_module_admin),
 ):
     try:
-        return update_plugin_metadata(module_id, payload)
+        return update_plugin_metadata(
+            module_id,
+            payload,
+            actor=request_actor(request),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -148,6 +175,25 @@ def patch_plugin_details(
 @router.get("/api/plugin-marketplaces")
 def plugin_marketplaces():
     return {"marketplaces": list_marketplaces()}
+
+
+@router.get("/api/plugin-development-kit")
+def download_plugin_development_kit():
+    """下载当前版本的插件模板与开发指南压缩包。"""
+    try:
+        archive = build_plugin_kit_archive()
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return StreamingResponse(
+        iter([archive]),
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": (
+                'attachment; filename="jxspace-plugin-development-kit.zip"'
+            ),
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.get("/api/plugin-git-proxy")
@@ -171,10 +217,12 @@ def save_plugin_git_proxy(
 @router.post("/api/plugin-intake/git")
 def install_plugin_from_git(
     payload: dict[str, Any],
+    request: Request,
     _: None = Depends(require_module_admin),
 ):
     try:
         return import_git(
+            actor=request_actor(request),
             source=str(payload.get("source") or ""),
             git_ref=str(payload.get("git_ref") or "main"),
             sparse_paths=payload.get("sparse_paths") or "",
@@ -189,45 +237,87 @@ def install_plugin_from_git(
 
 @router.post("/api/plugin-intake/upload")
 async def upload_plugin_source(
+    request: Request,
     files: list[UploadFile] = File(...),
     paths: list[str] = Form(default=[]),
     overwrite: bool = Form(default=False),
     _: None = Depends(require_module_admin),
 ):
     if not files:
-        raise HTTPException(status_code=400, detail="请选择插件 ZIP 或文件夹")
+        raise HTTPException(status_code=400, detail="请选择插件压缩包或文件夹")
     first_name = files[0].filename or ""
+    actor = request_actor(request)
+    upload_size = sum(int(upload.size or 0) for upload in files)
+    record_system_event(
+        "upload",
+        "info",
+        f"开始上传插件源码：{first_name}",
+        source="jxspace-api",
+        actor=actor_label(actor),
+        filename=first_name,
+        size_bytes=upload_size,
+        overwrite=overwrite,
+    )
     try:
-        if len(files) == 1 and first_name.lower().endswith(".zip"):
-            content = await files[0].read(MAX_IMPORT_BYTES + 1)
+        if len(files) == 1 and is_supported_archive(first_name):
             imported = await run_in_threadpool(
-                import_zip,
-                content,
+                import_archive_stream,
+                files[0].file,
+                first_name,
+                actor=actor,
                 overwrite=overwrite,
             )
         else:
-            entries: list[tuple[str, bytes]] = []
-            total = 0
+            entries: list[tuple[str, Any]] = []
             for index, upload in enumerate(files):
-                content = await upload.read(MAX_IMPORT_BYTES + 1)
-                total += len(content)
-                if total > MAX_IMPORT_BYTES:
-                    raise ValueError("插件文件夹超过大小限制")
                 relative = (
                     paths[index]
                     if index < len(paths) and paths[index]
                     else upload.filename or ""
                 )
-                entries.append((relative, content))
+                entries.append((relative, upload.file))
             imported = await run_in_threadpool(
-                import_file_map,
+                import_file_streams,
                 entries,
+                actor=actor,
                 overwrite=overwrite,
             )
+        plugin_ids = [str(item.get("id") or "") for item in imported]
+        record_system_event(
+            "upload",
+            "info",
+            f"插件上传导入成功：{'、'.join(plugin_ids)}",
+            source="jxspace-api",
+            actor=actor_label(actor),
+            filename=first_name,
+            size_bytes=upload_size,
+            overwrite=overwrite,
+            plugin_ids=plugin_ids,
+        )
         return {"ok": True, "imported": imported}
     except ValueError as exc:
+        record_system_event(
+            "upload",
+            "error",
+            f"插件上传失败：{exc}",
+            source="jxspace-api",
+            actor=actor_label(actor),
+            filename=first_name,
+            size_bytes=upload_size,
+            overwrite=overwrite,
+        )
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except RuntimeError as exc:
+        record_system_event(
+            "upload",
+            "error",
+            f"插件上传失败：{exc}",
+            source="jxspace-api",
+            actor=actor_label(actor),
+            filename=first_name,
+            size_bytes=upload_size,
+            overwrite=overwrite,
+        )
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     finally:
         for upload in files:
@@ -237,11 +327,15 @@ async def upload_plugin_source(
 @router.post("/api/plugin-sources/{module_id}/install")
 def install_plugin_source(
     module_id: str,
+    request: Request,
     _: None = Depends(require_module_admin),
 ):
     """从源码构建、启动并热注册一个模块。"""
     try:
-        return install_source_module(module_id)
+        return install_source_module(
+            module_id,
+            actor=request_actor(request),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
@@ -251,11 +345,15 @@ def install_plugin_source(
 @router.delete("/api/plugin-sources/{module_id}")
 def uninstall_plugin_source(
     module_id: str,
+    request: Request,
     _: None = Depends(require_module_admin),
 ):
     """停止并删除模块容器，同时撤销注册；默认保留数据库。"""
     try:
-        return uninstall_source_module(module_id)
+        return uninstall_source_module(
+            module_id,
+            actor=request_actor(request),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -264,6 +362,7 @@ def uninstall_plugin_source(
 def rollback_plugin_release(
     module_id: str,
     payload: dict[str, Any],
+    request: Request,
     _: None = Depends(require_module_admin),
 ):
     """将活动指针切回一个已有的不可变版本，不重新构建镜像。"""
@@ -271,7 +370,11 @@ def rollback_plugin_release(
     if not release_id:
         raise HTTPException(status_code=400, detail="release_id 不能为空")
     try:
-        return rollback_release(module_id, release_id)
+        return rollback_release(
+            module_id,
+            release_id,
+            actor=request_actor(request),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
@@ -294,11 +397,16 @@ def cleanup_plugin_releases(
 def retire_plugin_release(
     module_id: str,
     release_id: str,
+    request: Request,
     _: None = Depends(require_module_admin),
 ):
     """停止一个非活动版本容器，保留版本记录和镜像。"""
     try:
-        return retire_release(module_id, release_id)
+        return retire_release(
+            module_id,
+            release_id,
+            actor=request_actor(request),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -366,50 +474,15 @@ def _token(module: dict[str, Any]) -> str:
 
 
 @router.api_route(
-    "/api/{module_id}/{path:path}",
+    "/api/module-ui/{module_id}",
     methods=METHODS,
     include_in_schema=False,
 )
-async def proxy_plugin_api(module_id: str, path: str, request: Request):
-    """通用第三方 API 代理，仅允许已注册的 Docker 内网模块。"""
-    module = _plugin(module_id)
-    target = f"{module['service_url']}/api/{module_id}/{path.lstrip('/')}"
-    headers = {"X-Request-ID": uuid.uuid4().hex}
-    token = _token(module)
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    for name in ("accept", "content-type"):
-        value = request.headers.get(name)
-        if value:
-            headers[name.title()] = value
-    body = await request.body()
-    try:
-        upstream = await run_in_threadpool(
-            requests.request,
-            request.method,
-            target,
-            headers=headers,
-            params=list(request.query_params.multi_items()),
-            data=body or None,
-            timeout=float(os.getenv("PLUGIN_PROXY_TIMEOUT", "120")),
-            allow_redirects=False,
-        )
-    except requests.Timeout as exc:
-        raise HTTPException(status_code=504, detail="第三方模块响应超时") from exc
-    except requests.RequestException as exc:
-        raise HTTPException(status_code=502, detail=f"第三方模块不可用: {exc}") from exc
-    response_headers = {}
-    for name in ("content-type", "content-disposition", "cache-control"):
-        value = upstream.headers.get(name)
-        if value:
-            response_headers[name] = value
-    return Response(
-        content=upstream.content,
-        status_code=upstream.status_code,
-        headers=response_headers,
-    )
-
-
+@router.api_route(
+    "/api/module-ui/{module_id}/{path:path}",
+    methods=METHODS,
+    include_in_schema=False,
+)
 @router.api_route(
     "/module-ui/{module_id}",
     methods=METHODS,
@@ -453,6 +526,52 @@ async def proxy_plugin_ui(module_id: str, request: Request, path: str = ""):
         raise HTTPException(status_code=502, detail=f"第三方模块 UI 不可用: {exc}") from exc
     response_headers = {}
     for name in ("content-type", "content-disposition", "cache-control", "etag"):
+        value = upstream.headers.get(name)
+        if value:
+            response_headers[name] = value
+    return Response(
+        content=upstream.content,
+        status_code=upstream.status_code,
+        headers=response_headers,
+    )
+
+
+# 通用模块 API 兜底必须注册在专用的 module-ui 路由之后。
+@router.api_route(
+    "/api/{module_id}/{path:path}",
+    methods=METHODS,
+    include_in_schema=False,
+)
+async def proxy_plugin_api(module_id: str, path: str, request: Request):
+    """通用第三方 API 代理，仅允许已注册的 Docker 内网模块。"""
+    module = _plugin(module_id)
+    target = f"{module['service_url']}/api/{module_id}/{path.lstrip('/')}"
+    headers = {"X-Request-ID": uuid.uuid4().hex}
+    token = _token(module)
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    for name in ("accept", "content-type"):
+        value = request.headers.get(name)
+        if value:
+            headers[name.title()] = value
+    body = await request.body()
+    try:
+        upstream = await run_in_threadpool(
+            requests.request,
+            request.method,
+            target,
+            headers=headers,
+            params=list(request.query_params.multi_items()),
+            data=body or None,
+            timeout=float(os.getenv("PLUGIN_PROXY_TIMEOUT", "120")),
+            allow_redirects=False,
+        )
+    except requests.Timeout as exc:
+        raise HTTPException(status_code=504, detail="第三方模块响应超时") from exc
+    except requests.RequestException as exc:
+        raise HTTPException(status_code=502, detail=f"第三方模块不可用: {exc}") from exc
+    response_headers = {}
+    for name in ("content-type", "content-disposition", "cache-control"):
         value = upstream.headers.get(name)
         if value:
             response_headers[name] = value

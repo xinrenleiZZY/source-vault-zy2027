@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { safeInternalPath } from "@/lib/permissions";
+import { safeInternalPath } from "@/lib/paths";
 
 export const dynamic = "force-dynamic";
 

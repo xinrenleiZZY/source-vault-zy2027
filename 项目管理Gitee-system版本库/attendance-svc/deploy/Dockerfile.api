@@ -19,7 +19,8 @@ COPY alembic /app/alembic
 RUN groupadd --gid 10001 attendance \
     && useradd --uid 10001 --gid attendance --no-create-home \
        --shell /usr/sbin/nologin attendance \
-    && chown -R attendance:attendance /app/.venv
+    && mkdir -p /app/data \
+    && chown -R attendance:attendance /app/.venv /app/data
 
 COPY --chown=attendance:attendance src /app/src
 COPY --chown=attendance:attendance config /app/config

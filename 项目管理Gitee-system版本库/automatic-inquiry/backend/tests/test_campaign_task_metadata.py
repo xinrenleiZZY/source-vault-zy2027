@@ -2,8 +2,12 @@
 
 import sqlite3
 from datetime import datetime, timezone
+from types import SimpleNamespace
+
+import pytest
 
 from app import TASK_NO_VERSION_CODE, config, store
+from app.api import campaigns
 
 
 def _ms(year: int, month: int, day: int, hour: int) -> int:
@@ -43,9 +47,19 @@ def test_task_number_and_portal_operators(tmp_path, monkeypatch):
         _ms(2026, 11, 7, 1),
         "portal.user",
         "门户用户",
+        42,
     )
     assert created["created_by"] == "portal.user"
     assert created["created_by_name"] == "门户用户"
+    assert created["template_id"] == 42
+
+    listed = [{
+        "id": 101,
+        "account_id": "no2",
+        "created_at": _ms(2026, 11, 7, 1),
+    }]
+    store.attach_campaign_metadata(listed)
+    assert listed[0]["template_id"] == 42
 
     launched = store.record_campaign_launched(
         101,
@@ -161,3 +175,73 @@ def test_existing_task_numbers_are_renumbered_per_account(tmp_path, monkeypatch)
         "A112_NO1_20261107_inquiry003",
     ]
     assert counter == 3
+
+
+@pytest.mark.asyncio
+async def test_create_campaign_persists_selected_template(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(config, "API_DB", tmp_path / "create-api.db")
+    monkeypatch.setattr(config, "DATABASE_URL", "")
+    store.init_db()
+
+    account = SimpleNamespace(
+        id="no1", name="账户 NO1", cdp_port=6901
+    )
+    template = {
+        "id": 42,
+        "name": "长线方案",
+        "search_mode": "image_keyword",
+        "send_mode": "send",
+        "inquiry_count": 30,
+        "slice_per_round": 2,
+        "expected_price": None,
+        "expected_price_note": "",
+        "max_followups": 5,
+        "duration_sec": 0,
+        "reply_timeout_sec": 60,
+        "feishu_app_id": "",
+        "feishu_chat_id": "",
+    }
+
+    monkeypatch.setattr(
+        campaigns.accounts, "get_account", lambda _account_id: account
+    )
+    monkeypatch.setattr(
+        campaigns.store, "get_pricing_template",
+        lambda template_id: template if template_id == 42 else None,
+    )
+    monkeypatch.setattr(
+        campaigns.rbac, "require_library_owner", lambda *_args: None
+    )
+
+    async def fake_bridge_call(
+        _account_id: str, cmd: str, args: dict, timeout: int = 0
+    ) -> dict:
+        assert cmd == "campaign.create"
+        return {
+            "id": 901,
+            "name": args["name"],
+            "created_at": _ms(2026, 12, 22, 1),
+        }
+
+    monkeypatch.setattr(campaigns.bridge, "call_for", fake_bridge_call)
+
+    result = await campaigns.create_campaign(
+        campaigns.CampaignCreate(
+            name="模板持久化测试",
+            account_id="no1",
+            image="image/rose.png",
+            template_id=42,
+        ),
+        {"username": "tester", "display_name": "测试员"},
+    )
+
+    assert result["campaign"]["template_id"] == 42
+    listed = [{
+        "id": 901,
+        "account_id": "no1",
+        "created_at": _ms(2026, 12, 22, 1),
+    }]
+    store.attach_campaign_metadata(listed)
+    assert listed[0]["template_id"] == 42

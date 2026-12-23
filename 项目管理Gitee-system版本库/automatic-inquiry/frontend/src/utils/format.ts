@@ -89,7 +89,7 @@ export const basisLabel = (b?: string | null): string =>
   ] || (b || '-');
 
 export const statusLabel = (s?: string | null): string =>
-  ({ running: '进行中', paused: '已暂停', done: '已完成', archived: '已归档', draft: '草稿', stopped: '已停止' } as Record<
+  ({ running: '任务已启用', paused: '已暂停', done: '已完成', archived: '已归档', draft: '草稿', stopped: '已停止' } as Record<
     string,
     string
   >)[String(s || '')] || (s || '-');

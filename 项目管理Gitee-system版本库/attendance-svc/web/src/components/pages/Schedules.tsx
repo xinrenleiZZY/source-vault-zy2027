@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useCompanies } from "@/components/useCompanies";
 import {
   MonthPicker,
@@ -10,6 +10,8 @@ import {
 } from "@/components/CalendarControls";
 import Modal from "@/components/Modal";
 import BatchSubmissionModal from "@/components/pages/BatchSubmissionModal";
+import AutoScheduleTasks from "@/components/pages/AutoScheduleTasks";
+import FeishuUpdateModal from "@/components/pages/FeishuUpdateModal";
 import {
   api,
   type Adjustment,
@@ -214,8 +216,10 @@ function EmployeeFilter({
 
 export default function Schedules({
   mode = "view",
+  embedded = false,
 }: {
   mode?: "view" | "generate" | "preview";
+  embedded?: boolean;
 }) {
   const {
     companies,
@@ -236,7 +240,8 @@ export default function Schedules({
   const [adjustments, setAdjustments] = useState<Adjustment[]>([]);
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState("");
+  const noticeTimer = useRef<number | null>(null);
   const [customExportOpen, setCustomExportOpen] = useState(false);
   const [exportMonthRange, setExportMonthRange] = useState<MonthRangeValue>({
     start: month,
@@ -251,9 +256,13 @@ export default function Schedules({
   const [exportSearch, setExportSearch] = useState("");
   const [submissionOpen, setSubmissionOpen] = useState(false);
   const [batchSubmissionOpen, setBatchSubmissionOpen] = useState(false);
+  const [generateOpen, setGenerateOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [feishuUpdateOpen, setFeishuUpdateOpen] = useState(false);
   const [submission, setSubmission] = useState<ScheduleSubmission | null>(null);
   const [submissionBusy, setSubmissionBusy] = useState(false);
   const [feishuWriteEnabled, setFeishuWriteEnabled] = useState(false);
+  const loadSequence = useRef(0);
 
   const days = useMemo(() => monthDays(month), [month]);
   const exportMonths = useMemo(
@@ -262,8 +271,9 @@ export default function Schedules({
   );
   const latestRun = runs[0];
 
-  const load = async () => {
+  const load = async (retry = false) => {
     if (!companyId) return;
+    const sequence = ++loadSequence.current;
     setBusy(true);
     setError("");
     try {
@@ -284,6 +294,7 @@ export default function Schedules({
         calendarDateItems,
       ] =
         await Promise.all(requests);
+      if (sequence !== loadSequence.current) return;
       setEmployees(employeeItems);
       setGroups(groupItems);
       setShifts(shiftItems);
@@ -295,6 +306,7 @@ export default function Schedules({
           api.scheduleSubmissions(companyId, { month }),
           api.adjustments(companyId),
         ]);
+        if (sequence !== loadSequence.current) return;
         setSubmissions(submissionItems);
         setAdjustments(adjustmentItems);
       }
@@ -304,16 +316,40 @@ export default function Schedules({
         ),
       );
     } catch (exc) {
-      setError(exc instanceof Error ? exc.message : "排班加载失败");
+      if (sequence !== loadSequence.current) return;
+      const fetchFailed =
+        exc instanceof TypeError ||
+        (exc instanceof Error && /fetch failed|failed to fetch/i.test(exc.message));
+      if (fetchFailed && !retry) {
+        window.setTimeout(() => {
+          if (sequence === loadSequence.current) void load(true);
+        }, 350);
+        return;
+      }
+      setError(
+        fetchFailed
+          ? "考勤服务连接中断，已自动重试，请稍后再点一次刷新。"
+          : exc instanceof Error
+            ? exc.message
+            : "排班加载失败",
+      );
     } finally {
-      setBusy(false);
+      if (sequence === loadSequence.current) setBusy(false);
     }
   };
 
   useEffect(() => {
-    if (companyId) void load();
+    if (!companyId) return;
+    const timer = window.setTimeout(() => void load(), 180);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId, month, mode]);
+
+  useEffect(() => {
+    if (mode !== "view") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("generate") === "1") setGenerateOpen(true);
+  }, [mode]);
 
   useEffect(() => {
     void api
@@ -325,6 +361,24 @@ export default function Schedules({
       )
       .catch(() => setFeishuWriteEnabled(false));
   }, []);
+
+  useEffect(
+    () => () => {
+      if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
+    },
+    [],
+  );
+
+  function showNotice(text: string) {
+    if (!text.trim()) return;
+    if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
+    const duration = Math.min(10000, Math.max(5000, text.length * 100));
+    setNotice(text);
+    noticeTimer.current = window.setTimeout(() => {
+      setNotice("");
+      noticeTimer.current = null;
+    }, duration);
+  }
 
   const visibleEmployees = useMemo(
     () =>
@@ -459,10 +513,9 @@ export default function Schedules({
     if (!companyId) return;
     setBusy(true);
     setError("");
-    setMessage("");
     try {
       const run = await api.generate(companyId, month);
-      setMessage(
+      showNotice(
         `已生成 ${run.schedule_count} 条排班，${run.anomaly_count} 条异常。`,
       );
       await load();
@@ -477,7 +530,6 @@ export default function Schedules({
     if (!companyId) return;
     setBusy(true);
     setError("");
-    setMessage("");
     try {
       await api.exportSchedule(companyId, {
         months: [month],
@@ -487,7 +539,7 @@ export default function Schedules({
           mode === "preview" ? "FEISHU_GENERAL" : "SYSTEM_INTERNAL",
         includeRest: true,
       });
-      setMessage(
+      showNotice(
         mode === "preview"
           ? `${month} 飞书通用排班文件已导出。`
           : `${month} 系统内部排班已导出。`,
@@ -517,7 +569,6 @@ export default function Schedules({
     if (!companyId || !exportMonths.length || !exportEmployees.length) return;
     setBusy(true);
     setError("");
-    setMessage("");
     try {
       await api.exportSchedule(companyId, {
         months: exportMonths,
@@ -527,7 +578,7 @@ export default function Schedules({
         includeRest,
       });
       setCustomExportOpen(false);
-      setMessage(
+      showNotice(
         `已导出${
           exportType === "FEISHU_GENERAL" ? "飞书通用" : "系统内部"
         }排班：${exportMonths.length} 个月，${exportEmployees.length} 人。`,
@@ -570,7 +621,6 @@ export default function Schedules({
     if (!companyId || !submission) return;
     setSubmissionBusy(true);
     setError("");
-    setMessage("");
     try {
       const result = await api.submitScheduleSubmission(
         companyId,
@@ -590,7 +640,7 @@ export default function Schedules({
             "飞书排班创建失败",
         );
       } else {
-        setMessage("飞书排班创建成功。");
+        showNotice("飞书排班创建成功。");
       }
     } catch (exc) {
       setError(exc instanceof Error ? exc.message : "飞书排班创建失败");
@@ -619,19 +669,20 @@ export default function Schedules({
   );
 
   return (
-    <div className="page schedules-page">
-      <section className="page-hero">
-        <p className="eyebrow">SCHEDULE CENTER</p>
-        <h1>{title}</h1>
-        <p>{subtitle}</p>
-      </section>
+    <div className={embedded ? "employee-embedded schedules-page" : "page schedules-page"}>
+      {!embedded ? (
+        <section className="page-hero">
+          <p className="eyebrow">SCHEDULE CENTER</p>
+          <h1>{title}</h1>
+          <p>{subtitle}</p>
+        </section>
+      ) : null}
 
       <div className="toolbar schedule-toolbar">
         <select
           className="select"
           value={companyId}
           onChange={(event) => {
-            setMessage("");
             setSelectedEmployees([]);
             setCompanyId(event.target.value);
           }}
@@ -678,6 +729,21 @@ export default function Schedules({
             >
               创建飞书排班
             </button>
+            <button
+              className="btn-secondary"
+              onClick={() => setGenerateOpen(true)}
+              disabled={!companyId}
+            >
+              一键生成排班
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setFeishuUpdateOpen(true)}
+              disabled={!companies.length}
+            >
+              飞书更新
+            </button>
           </>
         )}
         {mode === "generate" && (
@@ -700,13 +766,30 @@ export default function Schedules({
         )}
       </div>
 
-      {(companyError || message) && (
-        <div className={companyError ? "card error" : "card success-note"}>
-          {companyError || message}
+      {companyError && (
+        <div className="card error">
+          {companyError}
         </div>
       )}
+      {notice ? (
+        <div className="top-toast" role="status" aria-live="polite">
+          <span className="top-toast-icon">✓</span>
+          <span>{notice}</span>
+          <button
+            type="button"
+            aria-label="关闭提示"
+            onClick={() => {
+              if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
+              noticeTimer.current = null;
+              setNotice("");
+            }}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
 
-      <div className="metrics">
+      <div className={`metrics ${mode === "view" ? "schedule-metrics-collapsed" : ""}`}>
         <article className="metric">
           <span>{mode === "generate" ? "参与考勤人数" : "当前显示人员"}</span>
           <strong>{visibleEmployees.length}</strong>
@@ -831,6 +914,12 @@ export default function Schedules({
               )}
             </div>
             <div className="card-head-actions">
+              <div className="schedule-inline-summary">
+                <span>人员 <b>{visibleEmployees.length}</b></span>
+                <span>排班 <b>{filteredSchedules.length}</b></span>
+                <span>异常 <b>{submission?.preview.blocked_count || 0}</b></span>
+                <button type="button" className="text-button" onClick={() => setStatsOpen(true)}>查看统计</button>
+              </div>
               <span className="badge">
                 {selectedEmployees.length
                   ? `筛选 ${visibleEmployees.length} 人`
@@ -1158,8 +1247,63 @@ export default function Schedules({
         initialMonth={month}
         writeEnabled={feishuWriteEnabled}
         onClose={() => setBatchSubmissionOpen(false)}
-        onCompleted={load}
+        onCompleted={() => void load()}
       />
+
+      <Modal
+        open={generateOpen}
+        title="一键生成排班"
+        eyebrow="ONE-CLICK SCHEDULE"
+        description="选择公司、月份和人员范围后创建排班生成任务；结果只保存到本系统，不自动提交飞书。"
+        size="xl"
+        onClose={() => setGenerateOpen(false)}
+      >
+        {generateOpen ? (
+          <AutoScheduleTasks
+            modal
+            initialCompanyId={companyId}
+            initialMonth={month}
+            onCancel={() => setGenerateOpen(false)}
+            onCreated={(task) => {
+              setGenerateOpen(false);
+              showNotice(
+                `排班任务已创建：${task.task_id.slice(0, 8)}，可在“考勤日志”查看结果。`,
+              );
+              void load();
+            }}
+          />
+        ) : null}
+      </Modal>
+
+      <FeishuUpdateModal
+        open={feishuUpdateOpen}
+        companies={companies}
+        initialCompanyId={companyId}
+        onClose={() => setFeishuUpdateOpen(false)}
+        onCompleted={() => {
+          showNotice("飞书更新已完成，当前公司数据已重新读取。");
+          void load();
+        }}
+      />
+
+      <Modal
+        open={statsOpen}
+        title="排班统计"
+        eyebrow="SCHEDULE STATISTICS"
+        description={`${month} 当前显示范围与飞书提交状态统计`}
+        size="md"
+        onClose={() => setStatsOpen(false)}
+      >
+        <div className="metrics schedule-stats-modal">
+          <article className="metric"><span>当前显示人员</span><strong>{visibleEmployees.length}</strong><small>共 {employees.length} 名考勤成员</small></article>
+          <article className="metric"><span>排班记录</span><strong>{filteredSchedules.length}</strong><small>{month}</small></article>
+          <article className="metric"><span>提交状态</span><strong className="metric-text">{submissionStatusLabels[monthlyStatus] || monthlyStatus}</strong><small>飞书排班生命周期</small></article>
+          <article className="metric"><span>异常 / 阻断</span><strong>{submission?.preview.blocked_count || 0}</strong><small>最近一次预演</small></article>
+        </div>
+        <div className="modal-footer">
+          <button type="button" className="btn-secondary" onClick={() => setStatsOpen(false)}>关闭</button>
+        </div>
+      </Modal>
 
       <Modal
         open={submissionOpen}

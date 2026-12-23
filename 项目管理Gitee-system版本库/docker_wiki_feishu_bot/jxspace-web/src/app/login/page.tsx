@@ -1,8 +1,6 @@
 import { redirect } from "next/navigation";
 
-import {
-  safeInternalPath,
-} from "@/lib/permissions";
+import { safeInternalPath } from "@/lib/paths";
 
 export const dynamic = "force-dynamic";
 
