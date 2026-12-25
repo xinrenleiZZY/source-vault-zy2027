@@ -17,13 +17,20 @@ from utils.logger import log_info, log_error, log_warn
 
 
 def _close_system_dialog():
-    """先点 Chrome 窗口获取焦点，再 ESC 关系统弹窗"""
-    pyautogui.moveTo(960, 400, duration=0.1)
-    time.sleep(0.1)
-    pyautogui.click()
-    time.sleep(0.2)
-    pyautogui.press("escape")
-    time.sleep(0.3)
+    """尝试关闭系统文件弹窗；无人值守/无交互桌面时跳过，不影响后续发布"""
+    try:
+        if pyautogui.position() == (0, 0):
+            log_warn("  当前会话无可交互桌面，跳过关闭系统弹窗")
+            return
+        pyautogui.FAILSAFE = False
+        pyautogui.moveTo(960, 400, duration=0.1)
+        time.sleep(0.1)
+        pyautogui.click()
+        time.sleep(0.2)
+        pyautogui.press("escape")
+        time.sleep(0.3)
+    except Exception as e:
+        log_warn(f"  关闭系统弹窗失败（跳过，不影响发布）: {e}")
 
 
 class EditPageUploader:
@@ -141,9 +148,9 @@ class EditPageUploader:
             self.page.keyboard.press("Enter")
             time.sleep(1.5)
 
-        # 全部完成后关闭系统弹窗
+        # 全部完成后尝试关闭系统弹窗（无交互桌面时自动跳过）
         _close_system_dialog()
-        log_info("  上传完成，系统弹窗已关闭")
+        log_info("  上传完成")
         return True
 
     # ========== 发布 ==========
