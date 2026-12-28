@@ -10,6 +10,12 @@ export interface DateRangeValue {
   max?: string;
 }
 
+export interface DateRangePreset {
+  label: string;
+  start: number;
+  end: number;
+}
+
 interface DateRangeFilterProps {
   /** 当前草稿区间，形如 { min: "2026-08-04", max: "2026-09-17" } */
   value: DateRangeValue;
@@ -24,12 +30,14 @@ interface DateRangeFilterProps {
   /** 与其它筛选控件保持一致的按钮样式 */
   style?: CSSProperties;
   disabled?: boolean;
+  /** 可选快捷区间；默认沿用产品列表页配置 */
+  presets?: DateRangePreset[];
 }
 
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
 /** 快捷区间：相对今天的起止偏移天数（0 为今天） */
-const PRESETS: { label: string; start: number; end: number }[] = [
+const DEFAULT_PRESETS: DateRangePreset[] = [
   { label: "今日", start: 0, end: 0 },
   { label: "昨日", start: -1, end: -1 },
   { label: "最近3天", start: -2, end: 0 },
@@ -76,6 +84,7 @@ function monthCells(year: number, month: number): (Date | null)[] {
  */
 export default function DateRangeFilter({
   value, onChange, onSearch, onCancel, pending, style, disabled,
+  presets = DEFAULT_PRESETS,
 }: DateRangeFilterProps) {
   const panel = useClampedPanel<HTMLDivElement>({ width: 620, minHeight: 320 });
   const { open, closePanel, openPanel, style: panelStyle } = panel;
@@ -252,7 +261,7 @@ export default function DateRangeFilter({
           <div className="flex">
             {/* 快捷区间 */}
             <div className="flex flex-col gap-1 p-2 border-r shrink-0" style={{ borderColor: "var(--border-color)" }}>
-              {PRESETS.map(p => (
+              {presets.map(p => (
                 <button
                   key={p.label}
                   type="button"

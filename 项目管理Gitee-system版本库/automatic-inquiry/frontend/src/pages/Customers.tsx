@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Alert, Button, Card, DatePicker, Descriptions, Drawer, Empty, Image, Input, Select, Space, Table, Tag, Tooltip, Typography, message } from 'antd';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs, { type Dayjs } from 'dayjs';
+import { useSearchParams } from 'react-router-dom';
 
 import { detailOf, get, post } from '../api/client';
 import type { Campaign, ChatMessage, Customer } from '../api/types';
@@ -48,9 +49,11 @@ export default function Customers() {
   const tf = useFixedText();
   const qc = useQueryClient();
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryCampaignId = Number(searchParams.get('campaign_id') || 0) || undefined;
   const [keyword, setKeyword] = useState('');
   const [keywordInput, setKeywordInput] = useState('');
-  const [campaignId, setCampaignId] = useState<number | undefined>(undefined);
+  const [campaignId, setCampaignId] = useState<number | undefined>(queryCampaignId);
   const [creatorFilter, setCreatorFilter] = useState<string | undefined>();
   /* 时间筛选：按"该会话最后一条消息的时间"（台账里「最近消息」那列）过滤 */
   const [range, setRange] = useState<[Dayjs | null, Dayjs | null] | null>(null);
@@ -113,6 +116,20 @@ export default function Customers() {
   );
   const visibleCustomers = list.data?.items || [];
   const customerTotal = list.data?.total || 0;
+
+  const setCampaignFilter = (value?: number) => {
+    setCampaignId(value);
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      if (value) next.set('campaign_id', String(value));
+      else next.delete('campaign_id');
+      return next;
+    }, { replace: true });
+  };
+
+  useEffect(() => {
+    setCampaignId(queryCampaignId);
+  }, [queryCampaignId]);
 
   useEffect(() => {
     setPage(1);
@@ -314,7 +331,7 @@ export default function Customers() {
               style={{ width: 210 }}
               loading={campaigns.isLoading}
               value={campaignId}
-              onChange={(v) => setCampaignId(v as number | undefined)}
+              onChange={(v) => setCampaignFilter(v as number | undefined)}
               filterOption={(input, option) => {
                 const campaign = visibleCampaigns.find((item) => item.id === option?.value);
                 return campaignMatchesSearch(campaign, input);
@@ -359,7 +376,7 @@ export default function Customers() {
                 onClick={() => {
                   setKeyword('');
                   setKeywordInput('');
-                  setCampaignId(undefined);
+                  setCampaignFilter(undefined);
                   setCreatorFilter(undefined);
                   setRange(null);
                   setResultFilter(undefined);
@@ -448,10 +465,19 @@ export default function Customers() {
                     : 'info';
               return (
                 <Alert
+                  className="customer-result-alert"
                   type={alertType}
                   showIcon
-                  message={active.result_label || info.text}
-                  description={active.result_detail || active.result_reason || '暂无结果说明'}
+                  message={(
+                    <div className="customer-result-alert-content">
+                      <span className="customer-result-alert-label">
+                        {active.result_label || info.text}
+                      </span>
+                      <span className="customer-result-alert-detail">
+                        {active.result_detail || active.result_reason || '暂无结果说明'}
+                      </span>
+                    </div>
+                  )}
                 />
               );
             })()}

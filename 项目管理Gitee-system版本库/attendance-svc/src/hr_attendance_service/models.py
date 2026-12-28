@@ -175,6 +175,13 @@ class EmployeeSnapshot(Base):
     department_name: Mapped[str | None] = mapped_column(String(200))
     employee_no: Mapped[str | None] = mapped_column(String(128))
     job_title: Mapped[str | None] = mapped_column(String(200))
+    gender: Mapped[str | None] = mapped_column(String(16))
+    open_id: Mapped[str | None] = mapped_column(String(128))
+    union_id: Mapped[str | None] = mapped_column(String(128))
+    open_id_app_id: Mapped[str | None] = mapped_column(String(120))
+    identity_synced_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )
     attendance_user_id: Mapped[str | None] = mapped_column(String(128))
     attendance_group_id: Mapped[str | None] = mapped_column(
         String(128),

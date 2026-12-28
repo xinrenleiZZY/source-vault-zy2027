@@ -57,6 +57,9 @@ const ACTION_DESCRIPTIONS: Record<string, string> = {
   "portal.binding_status": "查询飞书账号绑定状态",
   "portal.connect_vm": "尝试连接虚拟机",
   "portal.disconnect_vm": "结束虚拟机会话",
+  "portal.employee_profile_confirm": "确认员工档案资料",
+  "portal.employee_profile_refresh": "刷新员工档案资料",
+  "portal.employee_profile_unbind": "解绑员工档案资料",
   "portal.portal_dashboard": "加载门户仪表盘",
   "portal.presence": "用户在线状态心跳",
   "portal.vm_create": "新增虚拟机",
@@ -146,6 +149,7 @@ export function auditActionDescription(module: string, action: string): string {
 const RESOURCE_LABELS: Record<string, string> = {
   app: "应用",
   api_request: "API 请求",
+  employee_profile_binding: "员工档案资料",
   iam_user: "用户",
   iam_role: "角色",
   iam_org: "组织",

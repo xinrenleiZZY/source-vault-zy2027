@@ -7,7 +7,7 @@ from typing import Optional
 from zoneinfo import ZoneInfo
 
 import requests
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -24,6 +24,7 @@ from ..models import (
 from ..services.bots import get_bot_by_app_id
 from ..services.design_checks import (
     ensure_design_batch,
+    deliver_design_receipt,
     finalize_design_check,
     get_design_check_stats,
     record_design_response,
@@ -290,8 +291,11 @@ def schedule_finalize(batch_id: int, run_at: str):
 
 
 @router.post("/responses")
-def create_response(data: DesignResponseCreate):
-    return record_design_response(
+def create_response(
+    data: DesignResponseCreate,
+    background_tasks: BackgroundTasks,
+):
+    result = record_design_response(
         open_id=data.open_id,
         answer=data.answer,
         source=data.source,
@@ -301,6 +305,13 @@ def create_response(data: DesignResponseCreate):
         root_message_id=data.root_message_id,
         raw_text=data.raw_text,
     )
+    if result.get("status") == "accepted":
+        background_tasks.add_task(
+            deliver_design_receipt,
+            batch_id=result["batch_id"],
+            recipient_id=result["recipient_id"],
+        )
+    return result
 
 
 @router.get("/stats")

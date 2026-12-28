@@ -15,13 +15,6 @@ const secureCookie =
 
 function authFailure(status: number, detail: string) {
   const response = NextResponse.json({ detail }, { status });
-  response.cookies.set(PORTAL_COOKIE, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: secureCookie,
-    path: "/",
-    maxAge: 0,
-  });
   response.headers.set("Cache-Control", "no-store");
   return response;
 }
@@ -46,6 +39,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   request.nextUrl.searchParams.forEach((value, key) =>
     target.searchParams.append(key, value),
   );
+  const employeeLookupByToken =
+    request.method === "GET" &&
+    /^companies\/[^/]+\/employees\/[^/]+$/.test(endpoint) &&
+    Boolean(request.nextUrl.searchParams.get("token")?.trim());
 
   const headers: Record<string, string> = {
     "x-request-id":
@@ -61,7 +58,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   if (userAgent) headers["user-agent"] = userAgent;
   let refreshedPortalToken: string | null = null;
   let refreshedPortalExpiresAt: number | null = null;
-  if (endpoint !== "health") {
+  if (endpoint !== "health" && !employeeLookupByToken) {
     const token = request.cookies.get(PORTAL_COOKIE)?.value;
     let user;
     try {

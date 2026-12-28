@@ -62,6 +62,7 @@ async def save_calc_job(job: dict) -> None:
             row.status = job.get("status") or row.status
             row.kind = job.get("kind") or row.kind
             row.operator = job.get("operator") or row.operator
+            row.created_by = job.get("created_by") or row.created_by
             if job.get("params") is not None:
                 row.params_json = _dumps(job.get("params"))
             row.result_json = _dumps(job.get("stats"))
@@ -70,6 +71,13 @@ async def save_calc_job(job: dict) -> None:
             if job.get("finished_at"):
                 row.completed_at = datetime.fromtimestamp(job["finished_at"])
             await s.commit()
+        status = str(job.get("status") or "")
+        if status in ("done", "failed", "cancelled", "interrupted"):
+            from app.services.audit_service import update_operation_for_job
+
+            await update_operation_for_job(
+                job_id, status, str(job.get("error")) if job.get("error") else None
+            )
     except Exception as e:  # noqa: BLE001
         logger.warning("任务持久化失败 job_id=%s: %s", job_id, e)
 
@@ -103,6 +111,7 @@ async def save_task_hall_single(task: dict) -> None:
                 "with_image": task.get("with_image"),
             })
             row.operator = task.get("operator") or row.operator
+            row.created_by = task.get("created_by") or row.created_by
             row.result_json = _dumps(task.get("stats"))
             row.progress_json = _dumps(task.get("progress"))
             row.error_message = (str(task.get("error"))[:2000] if task.get("error") else None)
@@ -114,6 +123,13 @@ async def save_task_hall_single(task: dict) -> None:
                     except ValueError:
                         pass
             await s.commit()
+        status = str(task.get("status") or "")
+        if status in ("done", "failed", "cancelled", "interrupted"):
+            from app.services.audit_service import update_operation_for_job
+
+            await update_operation_for_job(
+                job_id, status, str(task.get("error")) if task.get("error") else None
+            )
     except Exception as e:  # noqa: BLE001
         logger.warning("任务大厅任务持久化失败 task_id=%s: %s", job_id, e)
 
@@ -132,6 +148,7 @@ async def create_job_record(
     status: str,
     params: dict | None = None,
     operator: str | None = None,
+    created_by: str | None = None,
     progress: dict | None = None,
 ) -> None:
     """创建一条尚未执行的任务记录（例如方案定时任务）。"""
@@ -144,6 +161,7 @@ async def create_job_record(
         row.kind = kind
         row.status = status
         row.operator = operator
+        row.created_by = (created_by or "").strip() or row.created_by
         row.params_json = _dumps(params)
         row.progress_json = _dumps(progress)
         await s.commit()
@@ -160,6 +178,9 @@ async def mark_cancelled(job_id: str) -> None:
                 .values(status="cancelled", completed_at=datetime.now(), error_message="用户取消/删除")
             )
             await s.commit()
+        from app.services.audit_service import update_operation_for_job
+
+        await update_operation_for_job(job_id, "cancelled", "用户取消/删除")
     except Exception as e:  # noqa: BLE001
         logger.warning("任务取消留痕失败 job_id=%s: %s", job_id, e)
 
@@ -174,6 +195,7 @@ async def fetch_job(job_id: str) -> dict | None:
         "job_id": row.job_id,
         "kind": row.kind,
         "status": row.status,
+        "created_by": row.created_by,
         "started_at": _epoch(row.started_at),
         "finished_at": _epoch(row.completed_at),
         "stats": _loads(row.result_json),
@@ -202,6 +224,7 @@ async def list_jobs(
     return [
         {
             "job_id": r.job_id, "kind": r.kind, "status": r.status, "operator": r.operator,
+            "created_by": r.created_by,
             "created_at": r.created_at.isoformat() if r.created_at else None,
             "started_at": r.started_at.isoformat() if r.started_at else None,
             "completed_at": r.completed_at.isoformat() if r.completed_at else None,
@@ -284,7 +307,7 @@ async def pending_scheduled_singles() -> list[dict]:
         params = _loads(r.params_json) or {}
         out.append({"task_id": r.job_id, "asin": params.get("asin"), "run_at": params.get("run_at"),
                     "with_report": params.get("with_report"), "with_image": params.get("with_image"),
-                    "operator": r.operator})
+                    "operator": r.operator, "created_by": r.created_by})
     return out
 
 
@@ -312,5 +335,6 @@ async def pending_scheduled_plan_jobs() -> list[dict]:
             "with_report": params.get("with_report"),
             "with_image": params.get("with_image"),
             "operator": r.operator,
+            "created_by": r.created_by,
         })
     return out

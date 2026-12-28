@@ -37,10 +37,13 @@ def test_keys_order_and_uniqueness():
     assert len({s.key for s in steps}) == len(steps)
     full_keys = [s.key for s in seq.full_sync_steps()]
     assert "acos" not in full_keys       # 广告任务内部已回填 ACOS，不再重复
-    assert len(full_keys) == 16
+    assert len(full_keys) == 15        # monthly_lingxing 已停用并移出一键全量
+    assert "monthly_lingxing" not in full_keys
     recurring = {s.key: s for s in seq.scheduled_steps()}
-    assert "ad_campaign" not in recurring
-    assert "base_analysis" not in recurring
+    assert "ad_campaign" in recurring
+    assert recurring["ad_campaign"].interval_minutes == 60
+    assert "base_analysis" in recurring
+    assert recurring["base_analysis"].interval_minutes == 30
     assert recurring["product"].interval_minutes == 5
 
 
@@ -109,7 +112,7 @@ def test_step_by_key_and_describe():
     desc = seq.describe_steps()
     assert [d["key"] for d in desc] == EXPECTED_KEYS
     assert next(d for d in desc if d["key"] == "product")["schedule"] == "每 5 分钟"
-    assert next(d for d in desc if d["key"] == "ad_campaign")["auto_enabled"] is False
+    assert next(d for d in desc if d["key"] == "ad_campaign")["auto_enabled"] is True
     assert next(d for d in desc if d["key"] == "acos")["in_daily_full"] is False
     assert all(d["label"].strip() and d["note"].strip() for d in desc)
 

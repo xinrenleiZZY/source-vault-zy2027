@@ -62,6 +62,7 @@ const navStructure: NavEntry[] = [
       { href: "/operators", label: "运营人员", icon: "👥", permission: "page.operators" },
       { href: "/parameters", label: "参数设置", icon: "🎛️", permission: "page.parameters" },
       { href: "/permissions", label: "权限管理", icon: "🔐", permission: "page.permissions" },
+      { href: "/audit", label: "审计日志", icon: "🛡️", permission: "page.audit" },
       { href: "/settings", label: "设置", icon: "⚙️", permission: "page.settings" },
     ],
   },

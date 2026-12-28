@@ -206,9 +206,8 @@ async def sync_inventory():
             await session.commit()
 
         from scripts.sync_fba_stock_web import sync_fba_stock_web
-        from scripts.sync_fba_stock import sync_fba_stock
 
-        # 1) showOnline 优先（鉴权失败抛异常也按"拉取不到"处理，继续 MCP 兜底）
+        # 1) showOnline 优先。MCP 旧直调工具已下线，失败后只重试网页接口。
         count = 0
         source = "无"
         try:
@@ -216,14 +215,7 @@ async def sync_inventory():
             source = "showOnline"
         except Exception as e:
             logger.warning(f"FBA库存 showOnline 通道失败({e})")
-        # 2) 拉取不到 → MCP 兜底
-        if count <= 0:
-            try:
-                count = await sync_fba_stock(create_missing=False)
-                source = "MCP"
-            except Exception as e:
-                logger.warning(f"FBA库存 MCP 通道失败({e})")
-        # 3) 仍失败 → 重试 showOnline（最多3次）
+        # 2) 仍失败 → 重试 showOnline（最多3次）
         retries = 0
         while count <= 0 and retries < 3:
             retries += 1
@@ -234,7 +226,7 @@ async def sync_inventory():
             except Exception as e:
                 logger.warning(f"FBA库存 showOnline 重试{retries}失败({e})")
         if count <= 0:
-            raise RuntimeError("FBA库存同步全部通道失败（showOnline×1+MCP+showOnline×3）")
+            raise RuntimeError("FBA库存同步失败（showOnline×4）")
 
         async with session:
             _finalize(log, session, {"total": count, "written": count, "source": source},

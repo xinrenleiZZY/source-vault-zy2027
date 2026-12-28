@@ -6,7 +6,16 @@ from calendar import monthrange
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
 from fastapi.responses import JSONResponse
 from sqlalchemy import case, delete, false, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -120,8 +129,23 @@ from app.services.flow_service import (
     select_permission_approver,
     submit_permission_import_approval,
 )
-from app.schemas.notification import AnnouncementSendRequest
-from app.services.announcements import list_sent_announcements, send_announcement
+from app.schemas.notification import (
+    AnnouncementArchiveResponse,
+    AnnouncementDraftItem,
+    AnnouncementDraftListResponse,
+    AnnouncementDraftRequest,
+    AnnouncementSendResponse,
+    AnnouncementSendRequest,
+    AnnouncementSentListResponse,
+)
+from app.services.announcements import (
+    archive_announcement,
+    list_announcement_drafts,
+    list_sent_announcements,
+    save_announcement_draft,
+    send_announcement,
+)
+from app.services.employee_refresh import refresh_employee_after_login
 from app.models.role import Role
 from app.models.app import App
 from app.models.vm import VirtualMachine
@@ -305,6 +329,7 @@ async def login(
     req: LoginRequest,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     try:
@@ -314,6 +339,18 @@ async def login(
         raise AssertionError("unreachable")
     if result.get("refresh_token"):
         set_auth_cookies(response, str(result["refresh_token"]))
+    if result.get("access_token") and result.get("tenant_id"):
+        user_payload = result.get("user") or {}
+        background_tasks.add_task(
+            refresh_employee_after_login,
+            tenant_id=int(result["tenant_id"]),
+            legacy_user_id=int(
+                user_payload.get("legacy_user_id")
+                or user_payload.get("id")
+                or 0
+            ),
+            access_token=str(result["access_token"]),
+        )
     return _public_result(result)
 
 
@@ -322,6 +359,7 @@ async def select_tenant(
     req: SelectTenantRequest,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
     try:
@@ -331,6 +369,18 @@ async def select_tenant(
         raise AssertionError("unreachable")
     if result.get("refresh_token"):
         set_auth_cookies(response, str(result["refresh_token"]))
+    if result.get("access_token") and result.get("tenant_id"):
+        user_payload = result.get("user") or {}
+        background_tasks.add_task(
+            refresh_employee_after_login,
+            tenant_id=int(result["tenant_id"]),
+            legacy_user_id=int(
+                user_payload.get("legacy_user_id")
+                or user_payload.get("id")
+                or 0
+            ),
+            access_token=str(result["access_token"]),
+        )
     return _public_result(result)
 
 
@@ -2143,18 +2193,42 @@ async def delete_object_grant(
     return {"ok": True}
 
 
-@router.post("/notifications/send", status_code=201)
+@router.post(
+    "/notifications/send",
+    status_code=201,
+    response_model=AnnouncementSendResponse,
+    summary="发送租户公告",
+    description=(
+        "先写入站内通知；sync_feishu=true 时发送飞书交互卡片，优先使用"
+        "飞书通知绑定，缺失时回退到员工信息中的公司考勤机器人，再没有才跳过。"
+        "指定账号可传 IAM user_uids；第三方系统可传 user_names，或直接传人事系统的"
+        " employee_name（字符串或数组），由门户精确解析并持久化姓名映射。"
+        "重复提交已发送草稿会幂等返回 already_sent=true，"
+        "不会再次发送站内通知或飞书卡片。"
+    ),
+)
 async def send_tenant_announcement(
     req: AnnouncementSendRequest,
+    authorization: str | None = Header(default=None),
     principal: Principal = Depends(
         require_permission("portal:notification:send")
     ),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, Any]:
-    return await send_announcement(db, principal, req)
+    return await send_announcement(
+        db,
+        principal,
+        req,
+        authorization=authorization,
+    )
 
 
-@router.get("/notifications/sent")
+@router.get(
+    "/notifications/sent",
+    response_model=AnnouncementSentListResponse,
+    summary="查询最近发送公告",
+    description="返回当前租户未归档的已发送公告，包含站内人数和飞书成功、跳过、失败统计。",
+)
 async def sent_tenant_announcements(
     limit: int = Query(100, ge=1, le=200),
     principal: Principal = Depends(
@@ -2164,6 +2238,75 @@ async def sent_tenant_announcements(
 ) -> dict[str, Any]:
     items = await list_sent_announcements(db, principal, limit)
     return {"items": items, "total": len(items)}
+
+
+@router.post(
+    "/notifications/sent/{announcement_id}/archive",
+    response_model=AnnouncementArchiveResponse,
+    summary="归档已发送公告",
+    description="将已发送公告标记为 archived，归档后不再出现在最近发送记录中。",
+)
+async def archive_sent_tenant_announcement(
+    announcement_id: int,
+    principal: Principal = Depends(
+        require_permission("portal:notification:send")
+    ),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    return await archive_announcement(db, principal, announcement_id)
+
+
+@router.get(
+    "/notifications/drafts",
+    response_model=AnnouncementDraftListResponse,
+    summary="查询公告草稿箱",
+    description="返回当前管理员本人保存的未发送公告草稿。",
+)
+async def announcement_drafts(
+    limit: int = Query(100, ge=1, le=200),
+    principal: Principal = Depends(
+        require_permission("portal:notification:send")
+    ),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    items = await list_announcement_drafts(db, principal, limit)
+    return {"items": items, "total": len(items)}
+
+
+@router.post(
+    "/notifications/drafts",
+    status_code=201,
+    response_model=AnnouncementDraftItem,
+    summary="保存公告草稿",
+    description="保存标题、正文、类型、链接、投递范围及是否同步飞书的草稿。",
+)
+async def create_announcement_draft(
+    req: AnnouncementDraftRequest,
+    principal: Principal = Depends(
+        require_permission("portal:notification:send")
+    ),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    return await save_announcement_draft(db, principal, req)
+
+
+@router.put(
+    "/notifications/drafts/{draft_id}",
+    response_model=AnnouncementDraftItem,
+    summary="更新公告草稿",
+    description=(
+        "更新未发送草稿；若浏览器仍持有已发送草稿 ID，则自动创建一份新草稿。"
+    ),
+)
+async def update_announcement_draft(
+    draft_id: int,
+    req: AnnouncementDraftRequest,
+    principal: Principal = Depends(
+        require_permission("portal:notification:send")
+    ),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    return await save_announcement_draft(db, principal, req, draft_id)
 
 
 async def _account_upgrade_approvers(
@@ -3932,6 +4075,11 @@ async def audit_logs(
                 "resource_id": row.resource_id,
                 "result": row.result,
                 "username": row.username,
+                "http_status": row.http_status,
+                "error_msg": row.error_msg,
+                "before_data": row.before_data,
+                "after_data": row.after_data,
+                "extra": row.extra,
             }
             for row in rows
         ],

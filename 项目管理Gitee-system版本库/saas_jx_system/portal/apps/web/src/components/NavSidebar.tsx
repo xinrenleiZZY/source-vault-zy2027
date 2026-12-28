@@ -112,8 +112,19 @@ export default function NavSidebar() {
       apps.filter((app) => app.app_code).map((app) => [app.app_code, app])
     );
     const top: NavItem[] = [];
+    const dashboard: NavItem[] = [
+      {
+        label: "工作台首页",
+        icon: <Home className="w-4 h-4" />,
+        href: "/dashboard/home",
+      },
+    ];
     if (hasPermission(permissions, "portal:analytics:read")) {
-      top.push({ label: "仪表盘", icon: <LayoutDashboard className="w-4 h-4" />, href: "/dashboard" });
+      dashboard.push({
+        label: "可视化大屏",
+        icon: <LayoutDashboard className="w-4 h-4" />,
+        href: "/dashboard/screen",
+      });
     }
 
     const appCenter: NavItem[] = [];
@@ -342,6 +353,12 @@ export default function NavSidebar() {
     }
 
     const sections: NavItem[] = [];
+    sections.push({
+      id: "dashboard",
+      label: "仪表盘",
+      icon: <LayoutDashboard className="w-[18px] h-[18px]" />,
+      children: dashboard,
+    });
     if (skillCenterItems.length) {
       appCenter.push({
         id: "skill-center",

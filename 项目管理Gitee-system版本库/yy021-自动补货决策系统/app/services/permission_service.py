@@ -42,6 +42,9 @@ _ADMIN_ONLY_PERMISSIONS = {"page.permissions", "func.permissions.manage"}
 # 新权限点尚未完成门户目录导入前，按已确认的角色范围保证可见。
 _ROLE_PERMISSION_FALLBACKS: dict[str, frozenset[str]] = {
     "page.advance_add_manage": frozenset({"admin", "viewer", "operator"}),
+    # 审计为系统管理能力，默认仅管理员可见；门户目录导入后可按角色继续授权。
+    "page.audit": frozenset({"admin"}),
+    "func.audit.export": frozenset({"admin"}),
 }
 
 
@@ -591,6 +594,12 @@ def required_api_permissions(path: str, method: str) -> set[str] | None:
 
     if path == "/api/v1/app-info":
         return None
+    if path == "/api/v1/audit/page-view":
+        return None
+    if path.startswith("/api/v1/audit"):
+        if path.startswith("/api/v1/audit/export"):
+            return {"func.audit.export"}
+        return {"page.audit"}
     if path.startswith("/api/v1/permissions"):
         return {"func.permissions.manage"}
 
@@ -725,6 +734,11 @@ def required_api_permissions(path: str, method: str) -> set[str] | None:
             return {"page.calculation", "page.products", "page.daily_report"}
         return {"func.ai.evaluate"}
 
+    if path == "/api/v1/ops/inventory-status":
+        return {
+            "page.dashboard", "page.board", "page.products", "page.calculation",
+            "page.inventory", "page.advance_add", "page.daily_report", "page.task_hall",
+        }
     if path.startswith("/api/v1/ops"):
         return {"page.sync_logs", "page.dashboard", "page.sync_data"}
 

@@ -12,6 +12,7 @@ import {
   type HistoryItem,
   type OldProductAdvanceAddResult,
 } from "@/lib/api";
+import InventoryFreshnessBadge from "@/components/InventoryFreshnessBadge";
 
 /** 比率统一展示为一位小数（0.328 → 32.8%），与产品基础信息保持一致 */
 function fmtPercent(value: number | null | undefined): string {
@@ -208,6 +209,7 @@ function CalculationDetailContent() {
         <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>
           库存时点：{fmtDateTime(result.inventory_snapshot_at)}
         </span>
+        <InventoryFreshnessBadge compact />
         {result.is_stale && (
           <span
             className="px-2 py-0.5 rounded text-xs font-medium"

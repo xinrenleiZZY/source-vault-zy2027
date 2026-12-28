@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 from fastapi import HTTPException
 
+from app.routers.apps import _reject_new_self_app_grants
 from app.routers.vms import _vm_audit_snapshot
 from app.services.resource_grants import can_manage_all_owned, can_read_all
 from app.services.resource_sharing import _normalize_deadline
@@ -25,6 +26,35 @@ class ResourceSharingRuleTests(unittest.TestCase):
         )
         self.assertTrue(can_read_all(reader, "vm"))
         self.assertFalse(can_manage_all_owned(reader, "vm"))
+
+    def test_app_manager_cannot_add_own_role_to_app(self) -> None:
+        manager = SimpleNamespace(
+            iam_role_ids=(87,),
+            iam_permissions=frozenset(
+                {"portal:app:read", "portal:app:manage"}
+            ),
+            iam_principal=None,
+        )
+        with self.assertRaises(HTTPException) as raised:
+            _reject_new_self_app_grants(
+                manager,
+                [SimpleNamespace(id=87)],
+            )
+        self.assertEqual(raised.exception.status_code, 403)
+
+    def test_unchanged_existing_self_grant_is_allowed(self) -> None:
+        manager = SimpleNamespace(
+            iam_role_ids=(87,),
+            iam_permissions=frozenset(
+                {"portal:app:read", "portal:app:manage"}
+            ),
+            iam_principal=None,
+        )
+        _reject_new_self_app_grants(
+            manager,
+            [SimpleNamespace(id=87)],
+            before_role_ids={87},
+        )
 
     def test_share_deadline_must_be_in_the_future(self) -> None:
         past = datetime.now(timezone.utc) - timedelta(minutes=1)

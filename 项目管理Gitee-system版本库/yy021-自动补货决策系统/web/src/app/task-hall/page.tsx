@@ -278,6 +278,7 @@ export default function TaskHallPage() {
             <tr>
               <th className="text-left">任务</th>
               <th className="text-left">任务范围</th>
+              <th className="text-left">创建人</th>
               <th className="text-left">负责人</th>
               <th className="text-left">状态 / 进度</th>
               <th className="text-left">结果</th>
@@ -296,6 +297,7 @@ export default function TaskHallPage() {
                     <div className="text-xs font-mono" style={{ color: "var(--text-tertiary)" }}>{job.job_id}</div>
                   </td>
                   <td className="max-w-[280px] truncate" title={taskScope(job)}>{taskScope(job)}</td>
+                  <td className="whitespace-nowrap">{job.created_by || "-"}</td>
                   <td className="whitespace-nowrap">{job.operator || "-"}</td>
                   <td className="min-w-[210px]">
                     <div className="flex items-center gap-2">

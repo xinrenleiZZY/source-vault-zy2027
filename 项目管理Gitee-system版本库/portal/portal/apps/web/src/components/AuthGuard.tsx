@@ -67,7 +67,7 @@ const ACCESS_STEPS = [
 ] as const;
 
 function requiredPermission(pathname: string): string | null {
-  if (pathname === "/dashboard") return "portal:analytics:read";
+  if (pathname === "/dashboard/screen") return "portal:analytics:read";
   if (pathname === "/app-center/search") return "portal:search:read";
   if (pathname === "/agent" || pathname.startsWith("/agent/")) {
     return "portal:search:read";
@@ -131,12 +131,8 @@ function hasPathPermission(pathname: string, permissions: string[]): boolean {
   return !required || hasPermission(permissions, required);
 }
 
-function fallbackRoute(permissions: string[]): string {
-  if (hasPermission(permissions, "portal:analytics:read")) return "/dashboard";
-  if (hasPermission(permissions, "portal:app:read")) return "/app-center/apps";
-  if (hasPermission(permissions, "portal:vm:read")) return "/app-center/vms";
-  if (hasPermission(permissions, "portal:search:read")) return "/app-center/search";
-  return "/system/settings";
+function fallbackRoute(_permissions: string[]): string {
+  return "/dashboard/home";
 }
 
 type Profile = Pick<

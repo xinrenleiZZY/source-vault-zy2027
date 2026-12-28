@@ -12,9 +12,13 @@
 """
 from __future__ import annotations
 
+import logging
+import mimetypes
+import uuid
+from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -50,6 +54,11 @@ from app.services.app_health import (
     check_app_health,
     get_app_health_statuses,
 )
+from app.services.object_storage import (
+    ObjectStorageError,
+    get_object_storage_settings,
+    upload_object,
+)
 
 router = APIRouter(
     prefix="/apps",
@@ -58,6 +67,11 @@ router = APIRouter(
 )
 
 RESERVED_APP_CODES = {"iam", "portal"}
+logger = logging.getLogger("portal-api.apps")
+APP_ICON_DIR = Path(__file__).resolve().parent.parent.parent / "static" / "app-icons"
+APP_ICON_DIR.mkdir(parents=True, exist_ok=True)
+ALLOWED_ICON_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+MAX_APP_ICON_SIZE = 2 * 1024 * 1024
 
 
 def _validate_app_code(app_code: str | None) -> None:
@@ -65,6 +79,32 @@ def _validate_app_code(app_code: str | None) -> None:
         raise HTTPException(400, "应用编码不能为空")
     if app_code in RESERVED_APP_CODES:
         raise HTTPException(400, f"应用编码 {app_code} 为系统保留值")
+
+
+def _reject_new_self_app_grants(
+    current_user: User,
+    roles: list[IAMRole],
+    before_role_ids: set[int] | None = None,
+) -> None:
+    """Prevent app managers from granting their own roles business access."""
+    principal = getattr(current_user, "iam_principal", None)
+    permissions = current_permissions(current_user)
+    if "*" in permissions or (
+        principal is not None and bool(principal.is_platform_admin)
+    ):
+        return
+    actor_role_ids = {
+        int(value) for value in (getattr(current_user, "iam_role_ids", ()) or ())
+    }
+    requested_role_ids = {int(role.id) for role in roles}
+    new_self_grants = requested_role_ids & actor_role_ids
+    new_self_grants -= before_role_ids or set()
+    if new_self_grants:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "应用管理员不能将自己的角色新增为目标应用的可见角色；"
+            "如需访问业务系统，请由其他管理员授权",
+        )
 
 
 def _app_view(
@@ -367,6 +407,7 @@ async def create_app(
         iam_role_ids=req.iam_role_ids,
         legacy_role_ids=req.role_ids,
     )
+    _reject_new_self_app_grants(current_user, roles)
     await set_resource_grants(
         db,
         tenant_id=tenant_id,
@@ -412,6 +453,88 @@ async def check_registered_app_health(
     if app is None or int(app.tenant_id) != tenant_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "应用不存在")
     return await check_app_health(db, app)
+
+
+@admin_router.post(
+    "/{app_id}/icon",
+    dependencies=[Depends(require_permission("portal:app:manage"))],
+)
+async def upload_app_icon(
+    app_id: int,
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Upload an application icon to OSS and persist its browser-accessible URL."""
+    tenant_id = current_tenant_id(current_user)
+    app = (
+        await db.execute(
+            select(App).where(
+                App.id == app_id,
+                App.tenant_id == tenant_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if app is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "应用不存在")
+
+    ext = Path(file.filename or ".png").suffix.lower()
+    if ext not in ALLOWED_ICON_EXTENSIONS:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "不支持的图标格式，仅允许 PNG、JPG、GIF、WebP",
+        )
+    content = await file.read()
+    if not content:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "图标文件不能为空")
+    if len(content) > MAX_APP_ICON_SIZE:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "图标文件不能超过 2MB")
+
+    filename = f"{tenant_id}_{app_id}_{uuid.uuid4().hex[:8]}{ext}"
+    settings = get_object_storage_settings()
+    if settings.write_enabled:
+        key = f"{settings.app_icon_prefix}/{tenant_id}/{app_id}/{filename}"
+        try:
+            stored = await upload_object(
+                key=key,
+                content=content,
+                content_type=(
+                    file.content_type
+                    or mimetypes.guess_type(filename)[0]
+                    or "application/octet-stream"
+                ),
+                filename=filename,
+                metadata={
+                    "source": "portal",
+                    "tenant_id": str(tenant_id),
+                    "app_id": str(app_id),
+                },
+            )
+        except ObjectStorageError as exc:
+            logger.error("app icon object storage upload failed: %s", exc)
+            raise HTTPException(
+                status.HTTP_502_BAD_GATEWAY,
+                "图标存储服务暂时不可用，请稍后重试",
+            ) from exc
+        icon_url = str(stored.get("public_url") or stored["url"])
+    else:
+        (APP_ICON_DIR / filename).write_bytes(content)
+        icon_url = f"/static/app-icons/{filename}"
+
+    before = _app_audit_snapshot(app)
+    app.icon = icon_url
+    await write_audit(
+        db,
+        current_user,
+        "portal",
+        "app_icon_upload",
+        "app",
+        str(app.id),
+        before={"icon": before["icon"]},
+        after={"icon": app.icon},
+    )
+    await db.commit()
+    return {"icon": icon_url}
 
 
 @admin_router.put(
@@ -537,6 +660,11 @@ async def set_app_roles(
         tenant_id=tenant_id,
         iam_role_ids=req.iam_role_ids,
         legacy_role_ids=req.role_ids,
+    )
+    _reject_new_self_app_grants(
+        current_user,
+        roles,
+        before_role_ids={int(role.id) for role in before_roles},
     )
     await set_resource_grants(
         db,

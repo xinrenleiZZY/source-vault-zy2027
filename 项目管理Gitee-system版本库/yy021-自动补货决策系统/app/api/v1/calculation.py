@@ -10,7 +10,7 @@ import csv
 import io
 from datetime import date, datetime, timedelta
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
@@ -61,6 +61,7 @@ from app.services.daily_report_cache import (
 )
 from app.models.sync_log import SyncLog
 from app.tasks import sync_sequence
+from app.security import current_login_name
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -79,13 +80,14 @@ def _start_job(
     kind: str | None = None,
     params: dict | None = None,
     operator: str | None = None,
+    created_by: str | None = None,
 ) -> str:
     """提交后台任务并返回 job_id；kind 用于区分任务来源，便于按来源查询/恢复"""
     clear_daily_report_cache()
     job_id = uuid.uuid4().hex[:12]
     _jobs[job_id] = {"job_id": job_id, "kind": kind, "status": "running", "started_at": time.time(),
                      "finished_at": None, "stats": None, "error": None,
-                     "params": params, "operator": operator,
+                     "params": params, "operator": operator, "created_by": created_by,
                      "progress": progress or {"total": 0, "done": 0, "percent": 0, "current_asin": None}}
     # Phase 3 / B-04：任务落库（内存仍是实时进度来源，DB 用于留痕/重启后查询）
     job_store.save_calc_job_bg(_jobs[job_id])
@@ -1395,7 +1397,7 @@ async def get_cost_table(
 
 
 @router.post("/trigger/batch")
-async def trigger_batch_calculation():
+async def trigger_batch_calculation(request: Request):
     """手动触发批量计算（全量重算，异步任务，含实时进度）"""
     ok, deny = await manual_guard.manual_gate.acquire("batch")
     if not ok:
@@ -1409,6 +1411,9 @@ async def trigger_batch_calculation():
             manual_guard.manual_gate.release("batch")
 
     job_id = _start_job(_guarded, progress=progress, kind="batch")
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, job_id)
     return {
         "message": "批量计算已提交",
         "job_id": job_id,
@@ -1471,6 +1476,7 @@ async def clear_timeline_resets(session: AsyncSession = Depends(get_session)):
 
 @router.post("/trigger/due")
 async def trigger_due_calculation(
+    request: Request,
     ignore_gate: bool = Query(False, description="跳过 B-05 数据门禁（默认不跳过；跳过会写入告警日志）"),
 ):
     """手动触发按等级频率计算（异步任务，含实时进度）；默认受数据门禁约束。"""
@@ -1486,6 +1492,9 @@ async def trigger_due_calculation(
             manual_guard.manual_gate.release("due")
 
     job_id = _start_job(_guarded, progress=progress, kind="due")
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, job_id)
     return {
         "message": "按频率计算已提交",
         "job_id": job_id,
@@ -1495,6 +1504,7 @@ async def trigger_due_calculation(
 
 @router.post("/trigger/level/{level}")
 async def trigger_level_calculation(
+    request: Request,
     level: str,
     lifecycles: Optional[str] = Query(None, description="按生命周期过滤，逗号分隔，如 启动期,增长期,热卖期；不传=全部"),
 ):
@@ -1511,6 +1521,9 @@ async def trigger_level_calculation(
             manual_guard.manual_gate.release(f"level-{level}")
 
     job_id = _start_job(_guarded, progress=progress, kind="level")
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, job_id)
     return {
         "message": f"{level.upper()} 级计算已提交",
         "job_id": job_id,
@@ -2037,6 +2050,7 @@ async def _run_single_with_sync(asin: str, progress: dict | None = None) -> dict
 
 @router.post("/trigger/{asin}")
 async def trigger_single_calculation(
+    request: Request,
     asin: str,
     force: bool = Query(False, description="定时同步窗口内强制触发（默认拒绝，避免抢占定时任务配额）"),
 ):
@@ -2059,6 +2073,9 @@ async def trigger_single_calculation(
             manual_guard.manual_gate.release("single-fullsync")
 
     job_id = _start_job(_guarded, progress=progress, kind="single")
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, job_id)
     return {
         "message": f"ASIN {asin} 已提交：正在同步数据后分析",
         "job_id": job_id,
@@ -2067,7 +2084,7 @@ async def trigger_single_calculation(
 
 
 @router.post("/analyze/{asin}")
-async def analyze_single_current(asin: str):
+async def analyze_single_current(request: Request, asin: str):
     """立即分析：不拉取任何外部数据，直接基于当前数据库数据计算并私发负责人。"""
     progress = {
         "total": 2,
@@ -2081,6 +2098,9 @@ async def analyze_single_current(asin: str):
         return await _calculate_and_notify_single(asin, progress=progress)
 
     job_id = _start_job(_direct, progress=progress, kind="single-analysis")
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, job_id)
     return {
         "message": f"ASIN {asin} 已提交：正在基于当前数据库数据分析",
         "job_id": job_id,
@@ -2322,7 +2342,10 @@ async def _running_heavy_ops() -> list[str]:
 
 
 @router.post("/refresh-foundation")
-async def trigger_refresh_foundation(force: bool = Query(False, description="有任务在跑时强制执行")):
+async def trigger_refresh_foundation(
+    request: Request,
+    force: bool = Query(False, description="有任务在跑时强制执行"),
+):
     """一键刷新数据：基础数据刷新（新老品 → 等级 → 节日 → 生命周期 → 语义分类）
 
     不抓外部数据，只按当前库内数据重算派生字段；对应每天 09:00 主流程里的 refresh_foundation。
@@ -2334,12 +2357,16 @@ async def trigger_refresh_foundation(force: bool = Query(False, description="有
             f"当前有任务正在执行（{'、'.join(running)}），刷新基础数据会与之争抢资源；"
             "如需强制执行请加 force=true"))
     job_id = _start_job(ops_pipeline.refresh_foundation_only, kind="foundation-refresh")
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, job_id)
     return {"message": "一键刷新数据已提交：正在重算 新老品/等级/节日/生命周期",
             "job_id": job_id, "status": "running"}
 
 
 @router.post("/full-analysis-report")
 async def trigger_full_analysis_report(
+    request: Request,
     with_report: bool = Query(True, description="是否生成并推送日报到飞书"),
     with_image: bool = Query(True, description="是否附带推送日报大屏图（需 with_report=true）"),
     force: bool = Query(False, description="有任务在跑时强制执行"),
@@ -2359,6 +2386,9 @@ async def trigger_full_analysis_report(
             with_report=with_report, with_image=with_image)
 
     job_id = _start_job(_run, kind="full-analysis-report")
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, job_id)
     return {"message": "一键全量分析并发送日报已提交：全量计算 → 生成并推送日报",
             "job_id": job_id, "status": "running", "with_report": with_report,
             "with_image": with_image}
@@ -2471,6 +2501,7 @@ async def _run_multi_asin_task(levels: str, lifecycles: str | None, with_report:
 
 @router.post("/task-hall/multi")
 async def trigger_task_hall_multi(
+    request: Request,
     levels: str = Query(..., description="产品等级，如 SA / S,A,B"),
     lifecycles: Optional[str] = Query(None, description="生命周期，逗号分隔，如 启动期,增长期,热卖期；不传=全部"),
     with_report: bool = Query(True, description="是否生成并推送日报到飞书"),
@@ -2490,7 +2521,11 @@ async def trigger_task_hall_multi(
             "with_report": with_report,
             "with_image": with_image,
         },
+        created_by=current_login_name(request),
     )
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, job_id)
     return {
         "message": "多ASIN任务已提交，将直接使用现有数据计算",
         "job_id": job_id,
@@ -2527,6 +2562,7 @@ async def list_task_hall_jobs(limit: int = Query(200, ge=1, le=500)):
             "kind": live.get("kind"),
             "status": live.get("status"),
             "operator": live.get("operator"),
+            "created_by": live.get("created_by") or base.get("created_by"),
             "created_at": base.get("created_at") or (
                 datetime.fromtimestamp(started).isoformat() if started else None
             ),
@@ -2546,6 +2582,7 @@ async def list_task_hall_jobs(limit: int = Query(200, ge=1, le=500)):
                 "kind": "task-hall-single",
                 "status": live.get("status"),
                 "operator": live.get("operator"),
+                "created_by": live.get("created_by"),
                 "created_at": live.get("created_at"),
                 "started_at": live.get("started_at"),
                 "completed_at": live.get("finished_at"),
@@ -2562,6 +2599,7 @@ async def list_task_hall_jobs(limit: int = Query(200, ge=1, le=500)):
             items[task_id].update({
                 "status": live.get("status"),
                 "operator": live.get("operator"),
+                "created_by": live.get("created_by"),
                 "started_at": live.get("started_at"),
                 "completed_at": live.get("finished_at"),
                 "progress": live.get("progress"),
@@ -2641,6 +2679,7 @@ async def _run_single_notify_task(task: dict) -> None:
 
 @router.post("/task-hall/single")
 async def create_task_hall_single(
+    request: Request,
     asin: str = Query(..., description="ASIN"),
     operator: Optional[str] = Query(None, description="负责人姓名；填写时需与该ASIN产品负责人一致，防止发错人"),
     run_at: Optional[str] = Query(None, description="定时执行时间（ISO，如 2026-10-08T09:00）；不传=立即执行"),
@@ -2671,6 +2710,7 @@ async def create_task_hall_single(
         "id": task_id,
         "asin": asin,
         "operator": op or product_operator,
+        "created_by": current_login_name(request),
         "product_operator": product_operator,
         "run_at": run_at,
         "status": "pending",
@@ -2712,8 +2752,14 @@ async def create_task_hall_single(
                 name=f"单ASIN私发 {asin}",
                 replace_existing=True,
             )
+            from app.services.audit_service import bind_job_to_request
+
+            bind_job_to_request(request, task_id)
             return {"message": f"定时任务已创建，将于 {run_dt:%Y-%m-%d %H:%M} 执行", "task": task}
         # Phase 3 / B-03：调度器已外置为独立服务 → 由调度服务轮询 task_jobs 并注册执行
+        from app.services.audit_service import bind_job_to_request
+
+        bind_job_to_request(request, task_id)
         return {
             "message": f"定时任务已登记，将于 {run_dt:%Y-%m-%d %H:%M} 由调度服务执行",
             "task": task,
@@ -2722,6 +2768,9 @@ async def create_task_hall_single(
     _single_tasks[task_id] = task
     await job_store.save_task_hall_single(task)       # B-04：立即任务落库
     asyncio.create_task(_run_single_notify_task(task))
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, task_id)
     return {"message": "任务已提交，正在直接计算并私发", "task": task}
 
 
@@ -2742,6 +2791,7 @@ async def list_task_hall_single():
                 "id": row["job_id"],
                 "asin": params.get("asin"),
                 "operator": row.get("operator"),
+                "created_by": row.get("created_by"),
                 "run_at": params.get("run_at"),
                 "status": row["status"],
                 "created_at": row.get("created_at"),

@@ -69,6 +69,7 @@ class ProductDraft(BaseModel):
         vendor_notes: S 列供应商交接注意事项，可空。
         remarks: C 列备注（合并区填满后取值）。
         bulk_qty: G 列大货数量，不参与分类。
+        lead_time: 采购表「工期」列（主产品行），如 `7-10天`，可空。
         image_paths: A 列 DISPIMG 解出的本地图片路径（主产品图在前）。
         dedupe_key: 标准品名 + 配件集合组成的去重键。
     """
@@ -88,6 +89,7 @@ class ProductDraft(BaseModel):
     vendor_notes: str = ""
     remarks: str = ""
     bulk_qty: str = ""
+    lead_time: str = ""
     image_paths: tuple[str, ...] = ()
     dedupe_key: str = ""
 

@@ -2336,6 +2336,7 @@ def _audit_filter_sql(
     q: str = "",
     username: str = "",
     action: str = "",
+    is_api: bool | None = None,
 ) -> tuple[str, list[Any]]:
     clauses: list[str] = []
     args: list[Any] = []
@@ -2351,6 +2352,10 @@ def _audit_filter_sql(
     if action.strip():
         clauses.append("a.action = ?")
         args.append(action.strip())
+    if is_api is True:
+        clauses.append("a.action = 'api.request'")
+    elif is_api is False:
+        clauses.append("a.action <> 'api.request'")
     if q.strip():
         like = f"%{q.strip()}%"
         clauses.append(
@@ -2371,11 +2376,13 @@ def list_audit_page(
     q: str = "",
     username: str = "",
     action: str = "",
+    is_api: bool | None = None,
 ) -> dict[str, Any]:
     current_page = max(1, int(page or 1))
     size = max(1, min(200, int(page_size or 50)))
     where, args = _audit_filter_sql(
         frm=frm, to=to, q=q, username=username, action=action,
+        is_api=is_api,
     )
     base_from = (
         " FROM audit a LEFT JOIN app_user u ON u.username = a.username"

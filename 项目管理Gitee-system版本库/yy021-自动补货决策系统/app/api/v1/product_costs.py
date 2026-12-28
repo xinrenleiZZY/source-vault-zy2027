@@ -16,7 +16,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,6 +25,7 @@ from app.database import async_session_factory, get_session
 from app.models.product import Product
 from app.models.product_cost import ProductCost
 from app.models.task_job import TaskJob
+from app.security import current_login_name
 
 router = APIRouter()
 
@@ -723,6 +724,14 @@ async def _update_import_job(job_id: str, **values) -> None:
         for key, value in values.items():
             setattr(row, key, value)
         await session.commit()
+    status = str(values.get("status") or "")
+    if status in ("done", "failed", "cancelled", "interrupted"):
+        from app.services.audit_service import update_operation_for_job
+
+        await update_operation_for_job(
+            job_id, status,
+            str(values.get("error_message")) if values.get("error_message") else None,
+        )
 
 
 async def _run_cost_import_job(job_id: str) -> None:
@@ -822,6 +831,7 @@ async def resume_cost_import_jobs() -> int:
 
 @router.post("/cost/import-task")
 async def enqueue_cost_table_import(
+    request: Request,
     file: UploadFile = File(...),
     operator: str | None = None,
 ):
@@ -856,12 +866,16 @@ async def enqueue_cost_table_import(
             kind="cost-import",
             status="pending",
             operator=(operator or "").strip() or None,
+            created_by=current_login_name(request),
             params_json=json.dumps(params, ensure_ascii=False),
             progress_json=json.dumps({"percent": 0, "stage": "等待中"}, ensure_ascii=False),
         ))
         await session.commit()
     _ensure_cost_import_worker()
     await _cost_import_queue.put(task_id)
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, task_id)
     return {
         "message": "成本表导入任务已提交，可在任务大厅查看进度",
         "task_id": task_id,

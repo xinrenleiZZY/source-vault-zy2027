@@ -7,6 +7,10 @@ import logging
 import os
 import re
 import socket
+import threading
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -19,10 +23,17 @@ CONTAINER_ID_PATTERN = re.compile(r"^[a-f0-9]{12,64}$")
 VOLUME_NAME_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{1,127}$")
 IMAGE_ID_PATTERN = re.compile(r"^sha256:[a-f0-9]{64}$")
 BUILD_LOGGER = logging.getLogger("uvicorn.error")
+WEB_REBUILD_LOCK = threading.Lock()
 
 AGENT_TOKEN = os.getenv("JXSPACE_PLUGIN_AGENT_TOKEN", "").strip()
 SOURCE_ROOT = Path(
     os.getenv("JXSPACE_MODULE_SOURCE_ROOT", "/app/project/services")
+).resolve()
+WEB_SOURCE_ROOT = Path(
+    os.getenv(
+        "JXSPACE_WEB_SOURCE_ROOT",
+        str(SOURCE_ROOT.parent / "jxspace-web"),
+    )
 ).resolve()
 DOCKER_NETWORK = os.getenv(
     "JXSPACE_DOCKER_NETWORK", "docker_wiki_feishu_bot_default"
@@ -86,6 +97,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok" if AGENT_TOKEN else "unconfigured",
         "source_mounted": SOURCE_ROOT.is_dir(),
+        "web_source_mounted": WEB_SOURCE_ROOT.is_dir(),
     }
 
 
@@ -111,6 +123,84 @@ def _log_build_line(plugin_id: str, release_id: str, line: str) -> None:
             release_id,
             clean,
         )
+
+
+def _normalize_image_ref(value: str) -> str:
+    image_ref = value.strip()
+    tail = image_ref.rsplit("/", 1)[-1]
+    return image_ref if ":" in tail else f"{image_ref}:latest"
+
+
+def _web_container_payload(
+    attrs: dict[str, Any],
+    *,
+    image_ref: str,
+    image_id: str,
+    old_container_id: str,
+) -> dict[str, Any]:
+    config = dict(attrs.get("Config") or {})
+    labels = dict(config.get("Labels") or {})
+    if "com.docker.compose.image" in labels:
+        labels["com.docker.compose.image"] = image_id
+    payload: dict[str, Any] = {
+        "Image": image_ref,
+        "Labels": labels,
+        "HostConfig": dict(attrs.get("HostConfig") or {}),
+    }
+    for key in (
+        "User",
+        "Env",
+        "Cmd",
+        "Entrypoint",
+        "WorkingDir",
+        "ExposedPorts",
+        "StopSignal",
+        "Healthcheck",
+        "Tty",
+        "OpenStdin",
+        "StdinOnce",
+    ):
+        value = config.get(key)
+        if value not in (None, [], {}):
+            payload[key] = value
+
+    networks = dict((attrs.get("NetworkSettings") or {}).get("Networks") or {})
+    endpoints: dict[str, Any] = {}
+    for name, network in networks.items():
+        aliases = [
+            alias
+            for alias in (network.get("Aliases") or [])
+            if alias and alias != old_container_id[:12]
+        ]
+        if "jxspace-web" not in aliases:
+            aliases.append("jxspace-web")
+        endpoints[name] = {"Aliases": list(dict.fromkeys(aliases))}
+    if endpoints:
+        payload["NetworkingConfig"] = {"EndpointsConfig": endpoints}
+    return payload
+
+
+def _wait_for_web_ready(*, timeout: int = 90) -> None:
+    deadline = time.monotonic() + timeout
+    last_error = ""
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(
+                "http://jxspace-web:3000/login",
+                timeout=3,
+            ) as response:
+                if response.status < 500:
+                    return
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500:
+                return
+            last_error = f"HTTP {exc.code}"
+        except Exception as exc:  # noqa: BLE001
+            last_error = str(exc)
+        time.sleep(1)
+    raise RuntimeError(
+        f"新 jxspace-web 未在 {timeout} 秒内就绪: {last_error}"
+    )
 
 
 @app.get(
@@ -205,6 +295,147 @@ def build(payload: dict[str, Any]) -> dict[str, str]:
         raise HTTPException(status_code=500, detail=f"插件镜像构建失败: {exc}") from exc
     _log_build_line(plugin_id, release_id, f"构建完成 image={image.id}")
     return {"image_ref": image_ref, "image_id": image.id}
+
+
+@app.post(
+    "/web/rebuild",
+    dependencies=[Depends(require_agent_token)],
+)
+def rebuild_web() -> dict[str, str]:
+    """构建新前端镜像，健康后替换当前 jxspace-web 容器。"""
+    if not WEB_SOURCE_ROOT.is_dir():
+        raise HTTPException(
+            status_code=503,
+            detail="jxspace-web 源码目录未挂载",
+        )
+    if not WEB_REBUILD_LOCK.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="jxspace-web 正在重建中")
+
+    original_name = "jxspace-web"
+    old_container = None
+    new_container = None
+    renamed = False
+    stopped = False
+    was_running = False
+    try:
+        client = docker_client()
+        try:
+            old_container = client.containers.get(original_name)
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=404,
+                detail=f"找不到 jxspace-web 容器: {exc}",
+            ) from exc
+        old_container.reload()
+        was_running = old_container.status == "running"
+        config = dict(old_container.attrs.get("Config") or {})
+        image_ref = _normalize_image_ref(
+            str(config.get("Image") or "docker_wiki_feishu_bot-jxspace-web")
+        )
+        old_image_id = str(old_container.image.id or "")
+        BUILD_LOGGER.info(
+            "[web-build] 开始构建 jxspace-web image=%s",
+            image_ref,
+        )
+        try:
+            image, build_logs = client.images.build(
+                path=str(WEB_SOURCE_ROOT),
+                tag=image_ref,
+                rm=True,
+                labels={"jxspace.component": "jxspace-web"},
+            )
+            for chunk in build_logs:
+                if isinstance(chunk, dict) and chunk.get("error"):
+                    error = str(chunk["error"])
+                    BUILD_LOGGER.error("[web-build] 构建失败：%s", error)
+                    raise RuntimeError(error)
+                if isinstance(chunk, dict):
+                    for line in str(chunk.get("stream") or "").splitlines():
+                        clean = re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
+                        if clean:
+                            BUILD_LOGGER.info("[web-build] %s", clean)
+        except Exception as exc:  # noqa: BLE001
+            BUILD_LOGGER.error("[web-build] 构建异常：%s", exc)
+            raise HTTPException(
+                status_code=500,
+                detail=f"jxspace-web 镜像构建失败: {exc}",
+            ) from exc
+
+        backup_name = f"{original_name}-rebuild-old-{old_container.id[:8]}"
+        if was_running:
+            old_container.stop(timeout=15)
+            stopped = True
+        old_container.rename(backup_name)
+        renamed = True
+        payload = _web_container_payload(
+            old_container.attrs,
+            image_ref=image_ref,
+            image_id=str(image.id or ""),
+            old_container_id=old_container.id,
+        )
+        try:
+            created = client.api.create_container_from_config(
+                payload,
+                name=original_name,
+            )
+            new_container = client.containers.get(created["Id"])
+            new_container.start()
+            _wait_for_web_ready()
+        except Exception as exc:  # noqa: BLE001
+            BUILD_LOGGER.error(
+                "[web-build] 启动新容器失败，恢复旧容器：%s",
+                exc,
+            )
+            if new_container is not None:
+                try:
+                    new_container.remove(force=True)
+                except Exception:  # noqa: BLE001
+                    pass
+                new_container = None
+            if renamed and old_container is not None:
+                old_container.rename(original_name)
+                renamed = False
+            if stopped and old_container is not None:
+                old_container.start()
+                stopped = False
+            raise HTTPException(
+                status_code=500,
+                detail=f"jxspace-web 新容器启动失败，已恢复旧容器: {exc}",
+            ) from exc
+
+        try:
+            old_container.remove(force=True)
+        except Exception:  # noqa: BLE001
+            BUILD_LOGGER.warning(
+                "[web-build] 旧容器清理失败，可稍后人工清理"
+            )
+        BUILD_LOGGER.info(
+            "[web-build] 完成 container=%s image=%s",
+            new_container.id[:12],
+            image.id,
+        )
+        return {
+            "ok": "true",
+            "container_id": new_container.id,
+            "container_name": new_container.name,
+            "image_ref": image_ref,
+            "image_id": str(image.id or ""),
+            "previous_image_id": old_image_id,
+        }
+    finally:
+        if (
+            new_container is None
+            and old_container is not None
+            and (renamed or stopped)
+        ):
+            try:
+                if renamed:
+                    old_container.rename(original_name)
+                if stopped and was_running:
+                    old_container.start()
+            except Exception:  # noqa: BLE001
+                BUILD_LOGGER.exception("[web-build] 退出恢复旧容器失败")
+        WEB_REBUILD_LOCK.release()
 
 
 @app.post("/containers", dependencies=[Depends(require_agent_token)])

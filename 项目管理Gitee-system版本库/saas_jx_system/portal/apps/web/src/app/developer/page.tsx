@@ -286,7 +286,7 @@ export default function DeveloperPage() {
       {/* 返回 */}
       <div className="text-center">
         <Link
-          href="/dashboard"
+          href="/dashboard/home"
           className="inline-flex items-center gap-1 text-sm hover:opacity-80 transition-opacity"
           style={{ color: "var(--accent-primary)" }}
         >

@@ -48,7 +48,7 @@ export default function AppEmbedPage() {
         <div style={{ color: "var(--accent-danger)" }}>
           {error || "应用不存在"}
         </div>
-        <button className="btn-primary" onClick={() => router.push("/dashboard")}>
+        <button className="btn-primary" onClick={() => router.push("/dashboard/home")}>
           <ArrowLeft className="w-4 h-4" /> 返回仪表盘
         </button>
       </div>
@@ -70,7 +70,7 @@ export default function AppEmbedPage() {
         <button
           type="button"
           className="btn-ghost !px-2.5 !py-1.5 text-sm flex items-center gap-1"
-          onClick={() => router.push("/dashboard")}
+          onClick={() => router.push("/dashboard/home")}
         >
           <ArrowLeft className="w-4 h-4" />
           返回仪表盘

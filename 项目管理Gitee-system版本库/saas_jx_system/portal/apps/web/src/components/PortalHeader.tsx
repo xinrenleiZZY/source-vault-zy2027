@@ -187,7 +187,7 @@ export default function PortalHeader() {
                 role="menuitem"
                 onClick={() => {
                   setMenuOpen(false);
-                  router.push("/dashboard");
+                  router.push("/dashboard/home");
                 }}
               >
                 <Home className="w-[18px] h-[18px]" />

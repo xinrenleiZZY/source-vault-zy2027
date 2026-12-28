@@ -23,6 +23,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === "/api/system/maintenance") {
+    return NextResponse.next();
+  }
+
   if (pathname === "/auth-error") {
     return NextResponse.next();
   }

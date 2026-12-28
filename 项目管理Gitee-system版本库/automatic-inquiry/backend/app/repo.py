@@ -19,6 +19,10 @@ from . import config, db, legacy_migration
 
 _NUM_RE = re.compile(r"(\d+(?:\.\d+)?)")
 _STATS_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+_NON_CONTACT_STATUSES = {
+    "dropped", "failed", "no-link", "duplicate", "skipped-duplicate",
+    "blocked", "excluded", "dry", "skipped-not-doing",
+}
 
 
 @contextmanager
@@ -415,6 +419,33 @@ def list_campaigns(limit: int = 100, status: str | None = None,
         return _rows(conn.execute(sql, args))
 
 
+def _contacted_campaign_contacts(conn, campaign_id: int) -> list[dict]:
+    """只返回实际联系过、且按商家去重后的任务联系人。"""
+    rows = _rows(conn.execute(
+        "SELECT * FROM image_contacts WHERE campaign_id = ? "
+        "ORDER BY rank ASC, id ASC",
+        (int(campaign_id),),
+    ))
+    seen: set[str] = set()
+    out: list[dict] = []
+    for row in rows:
+        if str(row.get("status") or "").strip().lower() in _NON_CONTACT_STATUSES:
+            continue
+        merchant_key = ""
+        for field in (
+            "conv_key", "chat_uid", "seller_nick", "shop_name", "offer_id",
+        ):
+            merchant_key = str(row.get(field) or "").strip()
+            if merchant_key:
+                break
+        if merchant_key and merchant_key in seen:
+            continue
+        if merchant_key:
+            seen.add(merchant_key)
+        out.append(row)
+    return out
+
+
 def get_campaign(campaign_id: int) -> dict | None:
     if not db.enabled() and not config.IM_DB.exists():
         return None
@@ -422,8 +453,8 @@ def get_campaign(campaign_id: int) -> dict | None:
         row = _one(conn.execute("SELECT * FROM campaigns WHERE id = ?", (campaign_id,)))
         if not row:
             return None
-        row["contacts"] = _rows(conn.execute(
-            "SELECT * FROM image_contacts WHERE campaign_id = ? ORDER BY rank", (campaign_id,)))
+        row["contacts"] = _contacted_campaign_contacts(conn, campaign_id)
+        row["contact_count"] = len(row["contacts"])
         row["quotes"] = _rows(conn.execute(
             "SELECT * FROM supplier_quotes WHERE campaign_id = ? "
             "AND COALESCE(quote_source,'') <> 'blocked' ORDER BY id DESC", (campaign_id,)))
@@ -464,8 +495,7 @@ def campaign_contacts(campaign_id: int) -> list[dict]:
     if not db.enabled() and not config.IM_DB.exists():
         return []
     with connect_im() as conn:
-        return _rows(conn.execute(
-            "SELECT * FROM image_contacts WHERE campaign_id = ? ORDER BY rank", (campaign_id,)))
+        return _contacted_campaign_contacts(conn, campaign_id)
 
 
 def _compact_text(value: Any, limit: int = 30) -> str:

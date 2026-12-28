@@ -16,6 +16,12 @@ export interface Employee {
   department_name?: string | null;
   employee_no?: string | null;
   job_title?: string | null;
+  gender?: string | null;
+  gender_label?: string | null;
+  open_id?: string | null;
+  union_id?: string | null;
+  open_id_app_id?: string | null;
+  identity_synced_at?: string | null;
   attendance_user_id?: string | null;
   attendance_group_id?: string | null;
   in_attendance: boolean;
@@ -30,6 +36,12 @@ export interface Employee {
 export interface EmployeeDetail {
   employee: Employee & {
     job_title?: string | null;
+    gender?: string | null;
+    gender_label?: string | null;
+    open_id?: string | null;
+    union_id?: string | null;
+    open_id_app_id?: string | null;
+    identity_synced_at?: string | null;
     effective_from?: string | null;
     effective_to?: string | null;
     source_updated_at?: string | null;
@@ -485,23 +497,70 @@ function readableErrorDetail(detail: unknown): string {
   return detail == null ? "" : String(detail);
 }
 
-async function jsonRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api/hr-attendance${path}`, {
-    ...init,
-    headers: {
-      "content-type": "application/json",
-      ...(init?.headers || {}),
-    },
-    cache: "no-store",
-  });
+export class AttendanceApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number | null,
+  ) {
+    super(message);
+    this.name = "AttendanceApiError";
+  }
+}
+
+let portalRenewal: Promise<boolean> | null = null;
+
+function renewPortalSessionSilently() {
+  if (!portalRenewal) {
+    portalRenewal = fetch("/api/auth/renew", {
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    })
+      .then((response) => response.ok)
+      .catch(() => false)
+      .finally(() => {
+        portalRenewal = null;
+      });
+  }
+  return portalRenewal;
+}
+
+async function jsonRequest<T>(
+  path: string,
+  init?: RequestInit,
+  allowRenewal = true,
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/hr-attendance${path}`, {
+      ...init,
+      headers: {
+        "content-type": "application/json",
+        ...(init?.headers || {}),
+      },
+      cache: "no-store",
+    });
+  } catch (exc) {
+    throw new AttendanceApiError(
+      exc instanceof Error ? exc.message : "网络请求失败",
+      null,
+    );
+  }
+  if (response.status === 401 && allowRenewal) {
+    if (await renewPortalSessionSilently()) {
+      return jsonRequest<T>(path, init, false);
+    }
+  }
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
     if (response.status === 401) {
       redirectToPortalLogin({ reauth: true });
     }
-    throw new Error(
+    throw new AttendanceApiError(
       readableErrorDetail(payload?.detail) ||
         `接口失败：HTTP ${response.status}`,
+      response.status,
     );
   }
   return response.json() as Promise<T>;
@@ -556,6 +615,12 @@ export const api = {
             employee_name: item.employee_name,
             department_id: item.department_id || null,
             department_name: item.department_name || null,
+            employee_no: item.employee_no || null,
+            job_title: item.job_title || null,
+            gender: item.gender || null,
+            open_id: item.open_id || null,
+            union_id: item.union_id || null,
+            open_id_app_id: item.open_id_app_id || null,
             attendance_user_id: item.attendance_user_id || null,
             attendance_group_id: item.attendance_group_id || null,
             in_attendance: item.in_attendance,
@@ -577,6 +642,25 @@ export const api = {
   ) =>
     jsonRequest<Employee>(
       `/companies/${encodeURIComponent(companyId)}/employees/${encodeURIComponent(employeeId)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      },
+    ),
+  updateEmployeeProfile: (
+    companyId: string,
+    employeeId: string,
+    body: {
+      job_title?: string | null;
+      gender?: "male" | "female" | "unknown" | "男" | "女" | "未知" | null;
+      department_name?: string | null;
+      employee_no?: string | null;
+    },
+  ) =>
+    jsonRequest<Employee>(
+      `/companies/${encodeURIComponent(
+        companyId,
+      )}/employees/${encodeURIComponent(employeeId)}/profile`,
       {
         method: "PATCH",
         body: JSON.stringify(body),

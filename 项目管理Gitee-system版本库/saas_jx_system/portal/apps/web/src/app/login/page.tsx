@@ -4,7 +4,7 @@
  * 登录页：
  *   - 居中玻璃拟态卡片 + 科技风背景
  *   - 用户名 / 密码 表单
- *   - 成功：存 token → 跳 redirect 参数或 /dashboard
+ *   - 成功：存 token → 跳 redirect 参数或 /dashboard/home
  *   - 失败：Toast / 行内错误提示
  */
 import { useSearchParams } from "next/navigation";
@@ -53,7 +53,7 @@ export default function LoginPage() {
       return null;
     }
   })();
-  const internalTarget = safeInternalPath(redirectParam) ?? "/dashboard";
+  const internalTarget = safeInternalPath(redirectParam) ?? "/dashboard/home";
   const reason = search.get("reason");
   const initialNotice =
     reason === "password_changed"
@@ -199,7 +199,7 @@ export default function LoginPage() {
     try {
       // 回跳参数原样透传给后端：外部地址会额外签发一次性 SSO code
       const redirectForApi =
-        redirectParam && redirectParam !== "/dashboard" ? redirectParam : null;
+        redirectParam && redirectParam !== "/dashboard/home" ? redirectParam : null;
       const loginUrl = redirectForApi
         ? `/api/auth/login?redirect=${encodeURIComponent(redirectForApi)}`
         : "/api/auth/login";
@@ -278,7 +278,7 @@ export default function LoginPage() {
               请联系管理员分配应用权限，或返回门户首页。
             </p>
             <div className="portal-auth-denied-actions">
-              <Link href="/dashboard" className="portal-auth-submit">
+              <Link href="/dashboard/home" className="portal-auth-submit">
                 <span className="portal-auth-submit-icon">
                   <ArrowLeft aria-hidden />
                 </span>

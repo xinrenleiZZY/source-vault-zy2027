@@ -3,15 +3,20 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ALL_ENDPOINTS,
-  API_GROUPS,
   DOC_HEADINGS,
-  DOC_SIDEBAR,
   HELP_HEADINGS,
   HELP_SIDEBAR,
-  type ApiEndpoint,
   type DocHeading,
 } from "@/lib/doc-content";
+import {
+  buildOpenApiGroups,
+  resolveSchema,
+  schemaRefName,
+  type OpenApiDocument,
+  type OpenApiEndpoint,
+  type OpenApiGroup,
+  type OpenApiSchema,
+} from "@/lib/openapi-reference";
 
 type DocKind = "docs" | "help";
 type Theme = "light" | "dark";
@@ -83,16 +88,43 @@ function CodeBlock({
   );
 }
 
+function schemaTypeLabel(schema?: OpenApiSchema): string {
+  if (!schema) return "未声明";
+  const reference = schemaRefName(schema);
+  if (reference) return reference;
+  if (schema.anyOf?.length) {
+    return schema.anyOf.map((item) => schemaTypeLabel(item)).join(" | ");
+  }
+  if (schema.oneOf?.length) {
+    return schema.oneOf.map((item) => schemaTypeLabel(item)).join(" | ");
+  }
+  if (schema.type === "array") return `array<${schemaTypeLabel(schema.items)}>`;
+  if (schema.enum?.length) return schema.enum.map(String).join(" | ");
+  return [schema.type || "object", schema.format].filter(Boolean).join(" · ");
+}
+
 function EndpointCard({
   endpoint,
+  document,
   onCopy,
 }: {
-  endpoint: ApiEndpoint;
+  endpoint: OpenApiEndpoint;
+  document: OpenApiDocument;
   onCopy: (code: string) => void;
 }) {
+  const requestContent = endpoint.requestBody?.content
+    ? Object.values(endpoint.requestBody.content)[0]
+    : undefined;
+  const requestSchema = requestContent?.schema;
+  const resolvedRequest = resolveSchema(document, requestSchema);
+  const responseEntries = Object.entries(endpoint.responses);
+  const bodyLine = requestSchema
+    ? `,\n  body: JSON.stringify({ /* ${schemaTypeLabel(requestSchema)} */ })`
+    : "";
   const example = `const response = await fetch("${endpoint.path}", {
+  method: "${endpoint.method}",
   credentials: "same-origin",
-  headers: { "content-type": "application/json" }
+  headers: { "content-type": "application/json" }${bodyLine}
 });
 
 if (!response.ok) {
@@ -111,36 +143,112 @@ if (!response.ok) {
       <div className="docs-endpoint-body">
         <dl className="docs-inline-meta">
           <div>
-            <dt>权限</dt>
-            <dd><code>{endpoint.permission}</code></dd>
+            <dt>来源</dt>
+            <dd>后端实时 OpenAPI</dd>
           </div>
-          <div>
-            <dt>调用方式</dt>
-            <dd>同源 Web API</dd>
-          </div>
+          {endpoint.operationId && (
+            <div>
+              <dt>操作 ID</dt>
+              <dd><code>{endpoint.operationId}</code></dd>
+            </div>
+          )}
         </dl>
-        {endpoint.note && <p className="docs-endpoint-note">{endpoint.note}</p>}
+        {endpoint.description && (
+          <p className="docs-endpoint-note">{endpoint.description}</p>
+        )}
+        {endpoint.parameters.length > 0 && (
+          <div className="docs-openapi-block">
+            <h4>参数</h4>
+            <div className="docs-param-list">
+              {endpoint.parameters.map((parameter) => (
+                <div key={`${parameter.in}-${parameter.name}`}>
+                  <code>{parameter.name}</code>
+                  <span>{parameter.in}</span>
+                  <span>{schemaTypeLabel(parameter.schema)}</span>
+                  <span>{parameter.required ? "必填" : "可选"}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {requestSchema && (
+          <div className="docs-openapi-block">
+            <h4>
+              请求体
+              <span>
+                {schemaTypeLabel(requestSchema)}
+                {endpoint.requestBody?.required ? " · 必填" : " · 可选"}
+              </span>
+            </h4>
+            {resolvedRequest && (
+              <details className="docs-schema-details">
+                <summary>查看字段定义</summary>
+                <pre><code>{JSON.stringify(resolvedRequest, null, 2)}</code></pre>
+              </details>
+            )}
+          </div>
+        )}
+        {responseEntries.length > 0 && (
+          <div className="docs-openapi-block">
+            <h4>响应</h4>
+            <div className="docs-response-list">
+              {responseEntries.map(([status, response]) => {
+                const content = response.content
+                  ? Object.values(response.content)[0]
+                  : undefined;
+                return (
+                  <div key={status}>
+                    <code>{status}</code>
+                    <span>{response.description || "响应"}</span>
+                    {content?.schema && (
+                      <span>{schemaTypeLabel(content.schema)}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
         <CodeBlock code={example} language="JAVASCRIPT" onCopy={onCopy} />
       </div>
     </article>
   );
 }
 
-function DocsContent({ onCopy }: { onCopy: (code: string) => void }) {
+function DocsContent({
+  onCopy,
+  openApi,
+  groups,
+  loading,
+  error,
+  onRefresh,
+}: {
+  onCopy: (code: string) => void;
+  openApi: OpenApiDocument | null;
+  groups: OpenApiGroup[];
+  loading: boolean;
+  error: string;
+  onRefresh: () => void;
+}) {
   const fetchExample = `curl --cookie "<portal-session-cookie>" \\
   "https://<attendance-host>/api/hr-attendance/companies"`;
+  const endpointCount = groups.reduce(
+    (total, group) => total + group.endpoints.length,
+    0,
+  );
   return (
     <>
       <section className="docs-hero" id="overview">
-        <span className="docs-kicker">HR ATTENDANCE · API REFERENCE</span>
-        <h1>人事考勤系统 API</h1>
+        <span className="docs-kicker">HR SYSTEM · LIVE API REFERENCE</span>
+        <h1>人事系统 API</h1>
         <p className="docs-lead">
-          在授权公司范围内维护考勤基础数据、编排排班规则、生成月度排班，并导出可审计的结果。
+          文档直接读取后端 FastAPI 生成的 OpenAPI 契约，覆盖员工资料、考勤、排班、工时、
+          飞书只读同步、审计与人事系统公共接口。
         </p>
         <div className="docs-badges">
           <span><i />REST API</span>
           <span><strong>v1</strong> API 版本</span>
-          <span><strong>JSON</strong> 数据格式</span>
+          <span><strong>OpenAPI</strong> 实时契约</span>
           <span><strong>UTC+8</strong> 业务时区</span>
         </div>
       </section>
@@ -249,8 +357,41 @@ function DocsContent({ onCopy }: { onCopy: (code: string) => void }) {
       <section className="docs-section" id="api-reference">
         <span className="docs-kicker">API REFERENCE</span>
         <h2>API 参考</h2>
-        <p>以下接口均来自当前 Next.js 同源代理和 FastAPI 路由实现。</p>
-        {API_GROUPS.map((group) => (
+        <p>
+          以下接口清单在打开页面时从 <code>/openapi.json</code> 实时读取，与后端当前路由和模型保持一致。
+        </p>
+        <div className="docs-api-live-bar">
+          <div>
+            <strong>
+              {openApi?.info?.title || "等待后端 OpenAPI"}
+            </strong>
+            <span>
+              {openApi
+                ? `版本 ${openApi.info?.version || "未声明"} · ${groups.length} 个业务域 · ${endpointCount} 个操作`
+                : loading
+                  ? "正在读取当前接口契约…"
+                  : "当前接口契约未加载"}
+            </span>
+          </div>
+          <div className="docs-api-live-actions">
+            <button type="button" onClick={onRefresh} disabled={loading}>
+              {loading ? "读取中" : "刷新契约"}
+            </button>
+            <a href="/openapi.json" target="_blank" rel="noreferrer">
+              原始 JSON
+            </a>
+          </div>
+        </div>
+        {error && (
+          <div className="docs-notice is-warning">
+            <b>!</b>
+            <div>
+              <strong>接口契约读取失败</strong>
+              <span>{error} 请确认后端服务可用后重新刷新。</span>
+            </div>
+          </div>
+        )}
+        {!loading && openApi && groups.map((group) => (
           <section className="docs-api-group" id={group.id} key={group.id}>
             <div className="docs-group-head">
               <div>
@@ -263,6 +404,7 @@ function DocsContent({ onCopy }: { onCopy: (code: string) => void }) {
             {group.endpoints.map((endpoint) => (
               <EndpointCard
                 endpoint={endpoint}
+                document={openApi}
                 onCopy={onCopy}
                 key={endpoint.id}
               />
@@ -511,15 +653,46 @@ function HelpContent() {
 export default function DocCenter({ kind }: { kind: DocKind }) {
   const headings: DocHeading[] =
     kind === "docs" ? DOC_HEADINGS : HELP_HEADINGS;
-  const sidebar = kind === "docs" ? DOC_SIDEBAR : HELP_SIDEBAR;
   const [theme, setTheme] = useState<Theme>("light");
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [activeId, setActiveId] = useState(headings[0]?.id || "");
   const [toast, setToast] = useState("");
+  const [openApi, setOpenApi] = useState<OpenApiDocument | null>(null);
+  const [openApiLoading, setOpenApiLoading] = useState(kind === "docs");
+  const [openApiError, setOpenApiError] = useState("");
+  const [openApiRefreshKey, setOpenApiRefreshKey] = useState(0);
   const searchRef = useRef<HTMLInputElement>(null);
   const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  const apiGroups = useMemo(() => buildOpenApiGroups(openApi), [openApi]);
+  const sidebar = useMemo(() => {
+    if (kind === "help") return HELP_SIDEBAR;
+    return [
+      {
+        title: "开始使用",
+        items: DOC_HEADINGS.slice(0, 3),
+      },
+      {
+        title: "接口约定",
+        items: DOC_HEADINGS.slice(3, 4),
+      },
+      {
+        title: "实时 API",
+        items: apiGroups.length
+          ? apiGroups.map((group) => ({
+              id: group.id,
+              label: `${group.title} (${group.endpoints.length})`,
+            }))
+          : [{ id: "api-reference", label: "接口清单" }],
+      },
+      {
+        title: "其他参考",
+        items: DOC_HEADINGS.slice(5),
+      },
+    ];
+  }, [apiGroups, kind]);
 
   const searchItems = useMemo<SearchEntry[]>(() => {
     const pageHeadings = headings.map((item) => ({
@@ -539,14 +712,23 @@ export default function DocCenter({ kind }: { kind: DocKind }) {
         { id: "settings", title: "启动动画", context: "系统设置" },
       ];
     }
-    const endpointItems = ALL_ENDPOINTS.map((endpoint) => ({
-      id: endpoint.id,
-      title: endpoint.path,
-      context: endpoint.summary,
-      method: endpoint.method,
-    }));
+    const endpointItems = apiGroups.flatMap((group) =>
+      group.endpoints.map((endpoint) => ({
+        id: endpoint.id,
+        title: endpoint.path,
+        context: [
+          group.title,
+          endpoint.summary,
+          endpoint.operationId,
+          ...endpoint.parameters.map((parameter) => parameter.name),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        method: endpoint.method,
+      })),
+    );
     return [...pageHeadings, ...endpointItems];
-  }, [headings, kind]);
+  }, [apiGroups, headings, kind]);
 
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -565,6 +747,45 @@ export default function DocCenter({ kind }: { kind: DocKind }) {
     setTheme(current);
     document.documentElement.dataset.theme = current;
   }, []);
+
+  useEffect(() => {
+    if (kind !== "docs") return;
+    const controller = new AbortController();
+    setOpenApiLoading(true);
+    setOpenApiError("");
+    fetch("/openapi.json", {
+      cache: "no-store",
+      signal: controller.signal,
+      headers: { accept: "application/json" },
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          let detail = `接口契约读取失败（HTTP ${response.status}）`;
+          try {
+            const body = (await response.json()) as { detail?: string };
+            if (body.detail) detail = body.detail;
+          } catch {
+            // 保留 HTTP 状态错误。
+          }
+          throw new Error(detail);
+        }
+        return (await response.json()) as OpenApiDocument;
+      })
+      .then((document) => {
+        if (!controller.signal.aborted) {
+          setOpenApi(document);
+          setOpenApiLoading(false);
+        }
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setOpenApiError(
+          error instanceof Error ? error.message : "接口契约读取失败",
+        );
+        setOpenApiLoading(false);
+      });
+    return () => controller.abort();
+  }, [kind, openApiRefreshKey]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -598,7 +819,7 @@ export default function DocCenter({ kind }: { kind: DocKind }) {
     const observed = [
       ...headings.map((item) => document.getElementById(item.id)),
       ...(kind === "docs"
-        ? API_GROUPS.map((group) => document.getElementById(group.id))
+        ? apiGroups.map((group) => document.getElementById(group.id))
         : []),
     ].filter((item): item is HTMLElement => Boolean(item));
     const observer = new IntersectionObserver(
@@ -612,7 +833,7 @@ export default function DocCenter({ kind }: { kind: DocKind }) {
     );
     observed.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, [headings, kind]);
+  }, [apiGroups, headings, kind]);
 
   const toggleTheme = () => {
     const next: Theme = theme === "light" ? "dark" : "light";
@@ -674,7 +895,7 @@ export default function DocCenter({ kind }: { kind: DocKind }) {
         <Link href="/" className="docs-brand">
           <span className="docs-brand-mark">A</span>
           <span>
-            <strong>人事考勤</strong>
+            <strong>人事系统</strong>
             <small>{kind === "docs" ? "DEVELOPER DOCS" : "USER GUIDE"}</small>
           </span>
         </Link>
@@ -726,6 +947,14 @@ export default function DocCenter({ kind }: { kind: DocKind }) {
         </div>
         <div className="docs-top-actions">
           <span className="docs-top-status"><i />SSO 已连接</span>
+          <a
+            href="/openapi.json"
+            className="docs-back docs-openapi-link"
+            target="_blank"
+            rel="noreferrer"
+          >
+            OpenAPI
+          </a>
           <button type="button" onClick={toggleTheme} aria-label="切换文档主题">
             <ThemeIcon theme={theme} />
           </button>
@@ -773,12 +1002,19 @@ export default function DocCenter({ kind }: { kind: DocKind }) {
 
         <main className="docs-main">
           {kind === "docs" ? (
-            <DocsContent onCopy={copyCode} />
+            <DocsContent
+              onCopy={copyCode}
+              openApi={openApi}
+              groups={apiGroups}
+              loading={openApiLoading}
+              error={openApiError}
+              onRefresh={() => setOpenApiRefreshKey((current) => current + 1)}
+            />
           ) : (
             <HelpContent />
           )}
           <footer className="docs-footer">
-            <span>人事考勤系统 · 文档更新于 2026-12-05</span>
+            <span>人事系统 · 实时契约 · 文档更新于 2026-12-24</span>
             <Link href="/">返回控制台</Link>
           </footer>
         </main>

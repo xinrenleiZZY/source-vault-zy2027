@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { api, type OldProductAdvanceAddResult } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import InventoryFreshnessBadge from "@/components/InventoryFreshnessBadge";
 import styles from "./advance-add.module.css";
 
 type AdvanceAddItem = OldProductAdvanceAddResult & {
@@ -289,6 +290,9 @@ export default function AdvanceAddPage() {
                               + 采购待到货 {item.inventory.purchase_on_order ?? "—"}
                               = {item.inventory.current_inventory ?? "—"}
                             </p>
+                            <div className="mt-2">
+                              <InventoryFreshnessBadge compact />
+                            </div>
                             <p className="font-semibold mb-2">加订数量</p>
                             {item.quantity.first_batch_completed_by_in_transit && (
                               <p className="mb-2 px-3 py-2 rounded-md text-xs"

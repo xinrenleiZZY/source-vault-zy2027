@@ -1,7 +1,19 @@
 """Tenant-scoped account notification and announcement models."""
 from __future__ import annotations
 
-from sqlalchemy import BigInteger, Column, DateTime, ForeignKey, Index, String, Text, func
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 
 from app.database import Base
@@ -45,12 +57,23 @@ class PortalAnnouncement(Base):
     href = Column(String(1000), nullable=True)
     audience_type = Column(String(32), nullable=False)
     audience_meta = Column(JSONB, nullable=False, default=dict)
+    sync_feishu = Column(Boolean, nullable=False, default=False)
+    feishu_sent_count = Column(Integer, nullable=False, default=0)
+    feishu_unbound_count = Column(Integer, nullable=False, default=0)
+    feishu_failed_count = Column(Integer, nullable=False, default=0)
     status = Column(String(20), nullable=False, default="sent")
     created_by = Column(BigInteger, nullable=True)
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     sent_at = Column(DateTime(timezone=True), nullable=True)
+    archived_at = Column(DateTime(timezone=True), nullable=True)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
 
 
 class PortalAnnouncementRecipient(Base):
@@ -68,6 +91,49 @@ class PortalAnnouncementRecipient(Base):
     )
     tenant_id = Column(BigInteger, ForeignKey("iam_tenant.id"), nullable=False)
     notification_id = Column(String(200), nullable=False)
+    feishu_status = Column(String(32), nullable=True)
+    feishu_message = Column(Text, nullable=True)
+    feishu_sent_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class PortalNotificationNameMapping(Base):
+    """Resolved external notification names mapped to IAM portal users."""
+
+    __tablename__ = "portal_notification_name_mapping"
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id",
+            "normalized_name",
+            "user_id",
+            name="uq_portal_notification_name_mapping",
+        ),
+        Index(
+            "ix_portal_notification_name_tenant_name",
+            "tenant_id",
+            "normalized_name",
+        ),
+    )
+
+    id = Column(BigInteger, primary_key=True)
+    tenant_id = Column(BigInteger, ForeignKey("iam_tenant.id"), nullable=False)
+    original_name = Column(String(100), nullable=False)
+    normalized_name = Column(String(100), nullable=False)
+    user_id = Column(
+        BigInteger,
+        ForeignKey("iam_user.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    match_field = Column(String(32), nullable=False)
+    created_by = Column(BigInteger, nullable=True)
+    created_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
     )

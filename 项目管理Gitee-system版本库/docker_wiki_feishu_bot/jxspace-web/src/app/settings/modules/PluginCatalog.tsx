@@ -289,7 +289,7 @@ export default function PluginCatalog() {
     const platform = source.ui_mode === "platform";
     const route = (source.page_path || "").replace(/^\//, "");
     const warning = platform
-      ? `平台将识别并同步页面源码到 jxspace-web/src/app/${route || "<route>"}。\n\n安装完成后必须重建 jxspace-web；重建期间新页面可能短暂 404。`
+      ? `平台将识别并同步页面源码到 jxspace-web/src/app/${route || "<route>"}。\n\n安装完成后会自动重建 jxspace-web；重建期间所有页面会显示维护加载页，完成后自动刷新。`
       : "该应用使用容器内页面，不需要重建 jxspace-web。";
     if (
       !window.confirm(
@@ -308,11 +308,16 @@ export default function PluginCatalog() {
       );
       const payload = await readJson(response);
       const sync = payload.frontend_sync || {};
+      const rebuild = payload.frontend_rebuild || {};
       const warnings = Array.isArray(sync.warnings) ? sync.warnings : [];
       const copied = Array.isArray(sync.copied) ? sync.copied : [];
-      if (sync.rebuild_required) {
+      if (rebuild.ok && rebuild.attempted) {
         setNotice(
-          `✅ 应用已安装${copied.length ? `，页面已同步到 src/app/${copied.join(", src/app/")}` : ""}。本次操作人和发布人已记录为当前登录账号，后续更新会保留原创建人。请重建 jxspace-web：docker compose up -d --build jxspace-web；重建完成前页面可能短暂 404。${warnings.length ? ` ${warnings.join("；")}` : ""}`,
+          `✅ 应用已安装，platform 页面已同步并自动重建 jxspace-web。${warnings.length ? ` ${warnings.join("；")}` : ""}`,
+        );
+      } else if (sync.rebuild_required) {
+        setNotice(
+          `✅ 应用已安装${copied.length ? `，页面已同步到 src/app/${copied.join(", src/app/")}` : ""}。自动重建未完成${rebuild.error ? `：${rebuild.error}` : ""}。请手动执行 docker compose up -d --build jxspace-web。${warnings.length ? ` ${warnings.join("；")}` : ""}`,
         );
       } else {
         setNotice(

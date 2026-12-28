@@ -50,9 +50,11 @@ def _token(roles: list[str], *, expired: bool = False) -> str:
 
 def test_permission_catalog_and_api_mapping():
     catalog = catalog_payload()
-    assert len(catalog["pages"]) == 29
-    assert len(catalog["functions"]) == 26
-    assert len(ALL_PERMISSIONS) == 55
+    assert len(catalog["pages"]) == 30
+    assert len(catalog["functions"]) == 27
+    assert len(ALL_PERMISSIONS) == 57
+    assert PORTAL_PERMISSION_CODE_MAP["page.audit"] == "aiar:page_audit:read"
+    assert PORTAL_PERMISSION_CODE_MAP["func.audit.export"] == "aiar:page_audit:export"
     assert {item["key"] for item in catalog["levels"]} == {
         "admin", "viewer", "data_ops", "operator", "guest", "denied",
     }

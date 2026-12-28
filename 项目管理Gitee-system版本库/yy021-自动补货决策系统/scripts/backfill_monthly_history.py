@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""回填 ASIN 月度历史统计（同比/环比分析数据源）
+"""【已停用】回填 ASIN 月度历史统计（同比/环比分析数据源）
+
+领星MCP已下线 query_order_profit_list 直调工具，本入口默认不再发起外部请求。
+月度销量当前以 daily_sales_stats 为准；金额类指标由经营利润报表网页接口提供。
 
 数据来源:
   领星订单利润报表 lx_profit_report —— 按月查询（销量/销售额/毛利/退货/广告花费/ACOS）
@@ -118,11 +121,22 @@ async def backfill_lingxing(asin: str, months: list[str], existing: set[str], se
     return added
 
 
-async def run_backfill(limit: int | None = None, asins_arg: list[str] | None = None) -> dict:
+async def run_backfill(
+    limit: int | None = None,
+    asins_arg: list[str] | None = None,
+    *,
+    allow_deprecated_mcp: bool = False,
+) -> dict:
     """回填领星月度历史统计并提交，返回各来源新增条数。
 
     供脚本 CLI 与每日调度复用。
     """
+    if not allow_deprecated_mcp:
+        return {
+            "lingxing": 0,
+            "disabled": True,
+            "reason": "领星MCP旧直调工具已停用；请改用网页服务站接口",
+        }
     months = _months()
 
     async with async_session_factory() as session:

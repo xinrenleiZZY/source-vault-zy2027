@@ -1901,11 +1901,24 @@ export default function Campaigns() {
               </div>
             </div>
             <div>
-              <Typography.Text strong>已联系商家（{detail.contacts?.length || 0}）</Typography.Text>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <Typography.Text strong>
+                  已联系商家（{detail.contacts?.length || 0}）
+                </Typography.Text>
+                <Button
+                  size="small"
+                  onClick={() => {
+                    setDetail(null);
+                    navigate(`/customers?campaign_id=${detail.id}`);
+                  }}
+                >
+                  去查看
+                </Button>
+              </div>
               <Table
                 size="small"
                 rowKey={(r: Record<string, unknown>) => String(r.id)}
-                style={{ marginTop: 8 }}
+                style={{ marginTop: 6 }}
                 pagination={{ pageSize: 5, showSizeChanger: false }}
                 scroll={{ x: 670 }}
                 tableLayout="fixed"

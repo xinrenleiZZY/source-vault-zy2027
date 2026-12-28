@@ -10,13 +10,23 @@ from app.models.feishu import FeishuBinding
 from app.models.notification import Notification
 from app.models.user import User
 from app.schemas.notification import (
+    NotificationDeliverResponse,
     NotificationDeliverRequest,
+    NotificationItemResponse,
+    NotificationListResponse,
+    NotificationOperationResponse,
+    NotificationReadAllResponse,
     NotificationReadRequest,
+    NotificationUnreadCountResponse,
     NotificationUpsert,
 )
 from app.security import get_current_user
 from app.iam.dependencies import require_permission
-from app.services.feishu import PUBLIC_BASE, send_text_to_open_id
+from app.services.feishu import (
+    PUBLIC_BASE,
+    build_announcement_card,
+    send_card_to_open_id,
+)
 from app.services.notifications import (
     now_ms,
     serialize_notification,
@@ -31,7 +41,12 @@ router = APIRouter(
 )
 
 
-@router.get("")
+@router.get(
+    "",
+    response_model=NotificationListResponse,
+    summary="查询当前账号通知",
+    description="按投递时间倒序返回当前租户、当前登录账号的通知，并统计未读数量。",
+)
 async def list_notifications(
     limit: int = Query(100, ge=1, le=200),
     current_user: User = Depends(get_current_user),
@@ -61,7 +76,12 @@ async def list_notifications(
     }
 
 
-@router.get("/unread-count")
+@router.get(
+    "/unread-count",
+    response_model=NotificationUnreadCountResponse,
+    summary="查询当前账号未读数",
+    description="返回当前登录账号在当前租户下的未读通知数量，供通知铃铛轮询。",
+)
 async def unread_notification_count(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -79,7 +99,15 @@ async def unread_notification_count(
     return {"unread_count": int(count or 0)}
 
 
-@router.post("/deliver")
+@router.post(
+    "/deliver",
+    response_model=NotificationDeliverResponse,
+    summary="向当前账号投递通知",
+    description=(
+        "channels 包含 portal 时写入当前账号站内通知；包含 feishu 时向当前账号"
+        "已绑定的飞书账号发送交互卡片。兼容字段 feishu_text 作为卡片正文。"
+    ),
+)
 async def deliver_notification(
     body: NotificationDeliverRequest,
     current_user: User = Depends(get_current_user),
@@ -116,18 +144,21 @@ async def deliver_notification(
                 "message": "当前账号尚未绑定飞书",
             })
         else:
-            text = str(body.feishu_text or "").strip()
-            if not text:
-                link = body.href or ""
-                if link.startswith("/") and PUBLIC_BASE:
-                    link = f"{PUBLIC_BASE}{link}"
-                parts = [f"【{body.title}】"]
-                if body.description:
-                    parts.append(body.description.strip())
-                if link:
-                    parts.append(f"详情：{link}")
-                text = "\n".join(parts)
-            result = await send_text_to_open_id(binding.open_id, text)
+            content = str(body.feishu_text or body.description or "").strip()
+            link = body.href or ""
+            if link.startswith("/") and PUBLIC_BASE:
+                link = f"{PUBLIC_BASE}{link}"
+            card = build_announcement_card(
+                title=body.title,
+                content=content or body.description,
+                announcement_type=body.type,
+                href=(
+                    link
+                    if link.lower().startswith(("http://", "https://"))
+                    else None
+                ),
+            )
+            result = await send_card_to_open_id(binding.open_id, card)
             feishu_delivery.update({
                 "status": "sent" if result.ok else "failed",
                 "message": result.message,
@@ -149,7 +180,12 @@ async def deliver_notification(
     }
 
 
-@router.get("/{notification_id}")
+@router.get(
+    "/{notification_id}",
+    response_model=NotificationItemResponse,
+    summary="查询单条通知",
+    description="读取当前账号的一条通知详情；无权读取其他租户或其他账号的通知。",
+)
 async def get_notification(
     notification_id: str,
     current_user: User = Depends(get_current_user),
@@ -170,7 +206,13 @@ async def get_notification(
     return {"item": serialize_notification(item)}
 
 
-@router.post("/upsert", status_code=status.HTTP_200_OK)
+@router.post(
+    "/upsert",
+    status_code=status.HTTP_200_OK,
+    response_model=NotificationItemResponse,
+    summary="写入或更新当前账号通知",
+    description="按通知 id 幂等写入或更新当前账号在当前租户的站内通知。",
+)
 async def upsert(
     body: NotificationUpsert,
     current_user: User = Depends(get_current_user),
@@ -186,7 +228,12 @@ async def upsert(
     return {"item": serialize_notification(item)}
 
 
-@router.post("/read-all")
+@router.post(
+    "/read-all",
+    response_model=NotificationReadAllResponse,
+    summary="全部标记已读",
+    description="将当前账号在当前租户下的全部未读通知标记为已读。",
+)
 async def mark_all_read(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -209,7 +256,12 @@ async def mark_all_read(
     return {"ok": True, "updated": len(rows)}
 
 
-@router.post("/{notification_id}/read")
+@router.post(
+    "/{notification_id}/read",
+    response_model=NotificationOperationResponse,
+    summary="设置通知已读状态",
+    description="将当前账号的一条通知设置为已读或未读。",
+)
 async def set_read(
     notification_id: str,
     body: NotificationReadRequest,
@@ -235,7 +287,12 @@ async def set_read(
     return {"ok": True}
 
 
-@router.post("/{notification_id}/acknowledge")
+@router.post(
+    "/{notification_id}/acknowledge",
+    response_model=NotificationOperationResponse,
+    summary="确认通知",
+    description="将当前账号的一条通知同时标记为已读并确认。",
+)
 async def acknowledge(
     notification_id: str,
     current_user: User = Depends(get_current_user),

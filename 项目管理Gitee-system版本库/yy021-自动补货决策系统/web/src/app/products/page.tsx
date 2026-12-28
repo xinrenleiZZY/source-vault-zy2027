@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, type AnalysisPlan, type AsinCompareResult, type Product, type ProductPage } from "@/lib/api";
 import DateRangeFilter from "@/components/DateRangeFilter";
+import InventoryFreshnessBadge from "@/components/InventoryFreshnessBadge";
 import CalcSearchBar from "@/components/CalcSearchBar";
 import MultiSelectFilter from "@/components/MultiSelectFilter";
 import ColumnFilterPopover from "@/components/ColumnFilterPopover";
@@ -1083,7 +1084,10 @@ export default function ProductsPage() {
     <div>
       <ToastStack items={toasts} onClose={closeToast} />
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h1 className="text-2xl font-bold">产品列表</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-bold">产品列表</h1>
+          <InventoryFreshnessBadge compact />
+        </div>
         <div className="flex gap-3 items-center flex-wrap">
           <button
             onClick={() => setShowAsinOps(true)}

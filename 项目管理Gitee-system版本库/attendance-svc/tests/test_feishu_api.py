@@ -190,3 +190,48 @@ def test_department_names_are_resolved_from_batch_contact_api():
         "department_ids": ["od-one"],
         "department_id_type": "open_department_id",
     }
+
+
+def test_contact_attributes_collect_user_id_open_id_and_union_id():
+    client = FakeClient(
+        [
+            {
+                "data": {
+                    "users": [
+                        {
+                            "user_id": "u1",
+                            "name": "张三",
+                            "i18n_name": {"zh_cn": "张三"},
+                            "employee_no": "E001",
+                        }
+                    ]
+                }
+            },
+            {
+                "data": {
+                    "items": [
+                        {
+                            "user_id": "u1",
+                            "open_id": "ou_test",
+                            "union_id": "on_test",
+                        }
+                    ]
+                }
+            },
+        ]
+    )
+    service = object.__new__(FeishuSyncService)
+    service.client = client
+
+    names, numbers, open_ids, union_ids = service._contact_attributes_for_ids(
+        ["u1"]
+    )
+
+    assert names == {"u1": "张三"}
+    assert numbers == {"u1": "E001"}
+    assert open_ids == {"u1": "ou_test"}
+    assert union_ids == {"u1": "on_test"}
+    assert [call["path"] for call in client.calls] == [
+        "/open-apis/contact/v3/users/basic_batch",
+        "/open-apis/contact/v3/users/batch",
+    ]

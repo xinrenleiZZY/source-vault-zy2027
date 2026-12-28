@@ -4,7 +4,7 @@ import os
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta, timezone
 from io import BytesIO
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from urllib.parse import quote
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -23,7 +23,14 @@ from fastapi.responses import Response as FileResponse
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
-from .auth import Principal, get_principal, require_company, require_permission
+from .auth import (
+    Principal,
+    get_employee_detail_principal,
+    get_principal,
+    require_company,
+    require_permission,
+)
+from .department_mapping import canonical_department_name
 from .connector_secrets import inject_connector_secret
 from .connector_sync_jobs import (
     SyncAlreadyRunningError,
@@ -72,6 +79,7 @@ from .schemas import (
     DailyScheduleRead,
     EmployeeAssignmentUpdate,
     EmployeeBatch,
+    EmployeeProfileUpdate,
     HolidayUpdateRequest,
     ManualOverrideCreate,
     RuleCreate,
@@ -99,6 +107,10 @@ def get_session(request: Request):
 
 SessionDep = Annotated[Session, Depends(get_session)]
 PrincipalDep = Annotated[Principal, Depends(get_principal)]
+EmployeeDetailPrincipalDep = Annotated[
+    Principal,
+    Depends(get_employee_detail_principal),
+]
 
 
 def _company(session: Session, company_id: str) -> AttendanceCompany:
@@ -149,6 +161,48 @@ def _connector_dict(item: FeishuConnector) -> dict:
         "last_sync_at": item.last_sync_at,
         "last_error": item.last_error,
         "created_at": item.created_at,
+    }
+
+
+GENDER_LABELS = {
+    "male": "男",
+    "female": "女",
+    "unknown": "未知",
+}
+
+
+def _employee_dict(item: EmployeeSnapshot) -> dict[str, Any]:
+    gender = (item.gender or "").strip().lower()
+    return {
+        "attendance_employee_id": item.attendance_employee_id,
+        "employee_name": item.employee_name,
+        "department_id": item.department_id,
+        "department_name": item.department_name,
+        "employee_no": item.employee_no,
+        "job_title": item.job_title or "",
+        "gender": gender,
+        "gender_label": GENDER_LABELS.get(gender, ""),
+        "open_id": item.open_id or "",
+        "union_id": item.union_id or "",
+        "open_id_app_id": item.open_id_app_id or "",
+        "identity_synced_at": item.identity_synced_at.isoformat()
+        if item.identity_synced_at
+        else None,
+        "attendance_user_id": item.attendance_user_id,
+        "attendance_group_id": item.attendance_group_id,
+        "in_attendance": item.in_attendance,
+        "shift_id": item.shift_id,
+        "personnel_group_code": item.personnel_group_code,
+        "status": item.status,
+        "effective_from": item.effective_from.isoformat()
+        if item.effective_from
+        else None,
+        "effective_to": item.effective_to.isoformat()
+        if item.effective_to
+        else None,
+        "source_updated_at": item.source_updated_at.isoformat()
+        if item.source_updated_at
+        else None,
     }
 
 
@@ -957,7 +1011,11 @@ def upsert_employees(
     }
     for item in payload.items:
         row = existing.get(item.attendance_employee_id)
-        values = item.model_dump()
+        values = item.model_dump(exclude_unset=True)
+        if values.get("department_name"):
+            values["department_name"] = canonical_department_name(
+                values["department_name"]
+            )
         if row:
             for key, value in values.items():
                 setattr(row, key, value)
@@ -979,6 +1037,12 @@ def list_employees(
     session: SessionDep,
     principal: PrincipalDep,
     in_attendance_only: bool = Query(default=False),
+    query_text: str | None = Query(default=None, alias="query", max_length=100),
+    department_name: str | None = Query(default=None, max_length=200),
+    status_filter: Literal["ACTIVE", "INACTIVE"] | None = Query(
+        default=None,
+        alias="status",
+    ),
 ) -> list[dict]:
     require_permission(principal, "attendance:employee:read")
     require_company(principal, company_id)
@@ -992,24 +1056,34 @@ def list_employees(
     )
     if in_attendance_only:
         statement = statement.where(EmployeeSnapshot.in_attendance.is_(True))
+    if department_name:
+        statement = statement.where(
+            EmployeeSnapshot.department_name
+            == canonical_department_name(department_name)
+        )
+    if status_filter:
+        statement = statement.where(EmployeeSnapshot.status == status_filter)
     rows = session.scalars(statement).all()
-    return [
-        {
-            "attendance_employee_id": item.attendance_employee_id,
-            "employee_name": item.employee_name,
-            "department_id": item.department_id,
-            "department_name": item.department_name,
-            "employee_no": item.employee_no,
-            "job_title": item.job_title or "",
-            "attendance_user_id": item.attendance_user_id,
-            "attendance_group_id": item.attendance_group_id,
-            "in_attendance": item.in_attendance,
-            "shift_id": item.shift_id,
-            "personnel_group_code": item.personnel_group_code,
-            "status": item.status,
-        }
-        for item in rows
-    ]
+    if query_text:
+        needle = query_text.strip().lower()
+        rows = [
+            item
+            for item in rows
+            if needle
+            in " ".join(
+                [
+                    item.employee_name or "",
+                    item.employee_no or "",
+                    item.department_name or "",
+                    item.job_title or "",
+                    item.attendance_employee_id or "",
+                    item.attendance_user_id or "",
+                    item.open_id or "",
+                    item.union_id or "",
+                ]
+            ).lower()
+        ]
+    return [_employee_dict(item) for item in rows]
 
 
 @router.get("/companies/{company_id}/employees/{employee_id}")
@@ -1017,7 +1091,7 @@ def employee_detail(
     company_id: str,
     employee_id: str,
     session: SessionDep,
-    principal: PrincipalDep,
+    principal: EmployeeDetailPrincipalDep,
     month: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}$"),
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
@@ -1123,13 +1197,32 @@ def employee_detail(
     )
     worktime = None
     if run:
+        from .worktime.attendance_merge import (
+            apply_approved_leave_days,
+            build_approved_leave_daily_row,
+            expand_approved_leave_rows,
+        )
+        from .worktime.export import DAILY_HEADERS
+
         daily_sheet = session.scalar(
             select(WorktimeResultSheet).where(
                 WorktimeResultSheet.run_id == run.run_id,
                 WorktimeResultSheet.sheet_key == "daily",
             )
         )
-        daily_columns = list(daily_sheet.columns) if daily_sheet else []
+        leave_sheet = session.scalar(
+            select(WorktimeResultSheet).where(
+                WorktimeResultSheet.run_id == run.run_id,
+                WorktimeResultSheet.sheet_key == "leave",
+            )
+        )
+        daily_columns = (
+            list(daily_sheet.columns)
+            if daily_sheet and daily_sheet.columns
+            else list(DAILY_HEADERS)
+            if leave_sheet
+            else []
+        )
         daily_rows: list[list[Any]] = []
         if daily_sheet:
             for row in daily_sheet.rows or []:
@@ -1144,7 +1237,55 @@ def employee_detail(
                     range_start.isoformat() <= row_date <= range_end.isoformat()
                 ):
                     continue
-                daily_rows.append(row)
+                display_row = list(row)
+                if len(display_row) > 1:
+                    display_row[1] = canonical_department_name(display_row[1])
+                daily_rows.append(display_row)
+        if leave_sheet:
+            leave_days_by_date: dict[str, list[Any]] = {}
+            for fact in expand_approved_leave_rows(leave_sheet.rows or []):
+                if not (range_start <= fact.work_date <= range_end):
+                    continue
+                if employee.attendance_user_id:
+                    belongs = fact.employee_user_id == employee.attendance_user_id
+                else:
+                    belongs = False
+                if not belongs:
+                    belongs = fact.name.strip() == employee.employee_name.strip()
+                if belongs:
+                    leave_days_by_date.setdefault(
+                        fact.work_date.isoformat(),
+                        [],
+                    ).append(fact)
+            row_by_date = {
+                str(row[2] or ""): row
+                for row in daily_rows
+                if len(row) > 2
+            }
+            for work_date, facts in leave_days_by_date.items():
+                existing_row = row_by_date.get(work_date)
+                if existing_row is not None:
+                    apply_approved_leave_days(existing_row, facts)
+                    continue
+                display_name = (
+                    (str(daily_rows[0][0]) if daily_rows else "")
+                    or employee.employee_name
+                    or facts[0].name
+                )
+                synthetic = build_approved_leave_daily_row(
+                    column_count=len(daily_columns),
+                    display_name=display_name,
+                    department=canonical_department_name(
+                        employee.department_name or facts[0].department
+                    ),
+                    leave_days=facts,
+                )
+                daily_rows.append(synthetic)
+                row_by_date[work_date] = synthetic
+            daily_rows.sort(
+                key=lambda row: str(row[2] or ""),
+                reverse=True,
+            )
         worktime = {
             "run_id": run.run_id,
             "period": {
@@ -1158,27 +1299,11 @@ def employee_detail(
             "daily_rows": daily_rows,
         }
 
+    employee_payload = _employee_dict(employee)
+    if not employee_payload["job_title"] and person_result:
+        employee_payload["job_title"] = person_result.job_title or ""
     return {
-        "employee": {
-            "attendance_employee_id": employee.attendance_employee_id,
-            "employee_name": employee.employee_name,
-            "department_id": employee.department_id,
-            "department_name": employee.department_name,
-            "employee_no": employee.employee_no,
-            "job_title": employee.job_title
-            or (person_result.job_title if person_result else ""),
-            "attendance_user_id": employee.attendance_user_id,
-            "status": employee.status,
-            "effective_from": employee.effective_from.isoformat()
-            if employee.effective_from
-            else None,
-            "effective_to": employee.effective_to.isoformat()
-            if employee.effective_to
-            else None,
-            "source_updated_at": employee.source_updated_at.isoformat()
-            if employee.source_updated_at
-            else None,
-        },
+        "employee": employee_payload,
         "attendance": {
             "in_attendance": employee.in_attendance,
             "attendance_group_id": employee.attendance_group_id,
@@ -1204,6 +1329,48 @@ def employee_detail(
         },
         "worktime": worktime,
     }
+
+
+@router.patch("/companies/{company_id}/employees/{employee_id}/profile")
+def update_employee_profile(
+    company_id: str,
+    employee_id: str,
+    payload: EmployeeProfileUpdate,
+    session: SessionDep,
+    principal: PrincipalDep,
+) -> dict:
+    require_permission(principal, "attendance:personnel-group:manage")
+    require_company(principal, company_id)
+    employee = session.scalar(
+        select(EmployeeSnapshot).where(
+            EmployeeSnapshot.company_id == company_id,
+            EmployeeSnapshot.attendance_employee_id == employee_id,
+        )
+    )
+    if not employee:
+        raise HTTPException(status_code=404, detail="employee not found")
+    values = payload.model_dump(exclude_unset=True)
+    if not values:
+        raise HTTPException(status_code=400, detail="no profile fields supplied")
+    if values.get("department_name"):
+        values["department_name"] = canonical_department_name(
+            values["department_name"]
+        )
+    before = {key: getattr(employee, key) for key in values}
+    for key, value in values.items():
+        setattr(employee, key, value)
+    employee.source_updated_at = utc_now()
+    _audit(
+        session,
+        principal,
+        company_id=company_id,
+        action="employee.profile.update",
+        object_type="employee_snapshot",
+        object_id=employee_id,
+        detail={"before": before, "after": values},
+    )
+    session.commit()
+    return _employee_dict(employee)
 
 
 @router.patch("/companies/{company_id}/employees/{employee_id}")
@@ -1272,19 +1439,7 @@ def update_employee_assignment(
         detail={"before": before, "after": values},
     )
     session.commit()
-    return {
-        "attendance_employee_id": employee.attendance_employee_id,
-        "employee_name": employee.employee_name,
-        "department_id": employee.department_id,
-        "department_name": employee.department_name,
-        "employee_no": employee.employee_no,
-        "attendance_user_id": employee.attendance_user_id,
-        "attendance_group_id": employee.attendance_group_id,
-        "in_attendance": employee.in_attendance,
-        "shift_id": employee.shift_id,
-        "personnel_group_code": employee.personnel_group_code,
-        "status": employee.status,
-    }
+    return _employee_dict(employee)
 
 
 @router.delete("/companies/{company_id}/employees/{employee_id}/assignment")
@@ -1333,19 +1488,7 @@ def remove_employee_assignment(
         },
     )
     session.commit()
-    return {
-        "attendance_employee_id": employee.attendance_employee_id,
-        "employee_name": employee.employee_name,
-        "department_id": employee.department_id,
-        "department_name": employee.department_name,
-        "employee_no": employee.employee_no,
-        "attendance_user_id": employee.attendance_user_id,
-        "attendance_group_id": None,
-        "in_attendance": False,
-        "shift_id": employee.shift_id,
-        "personnel_group_code": employee.personnel_group_code,
-        "status": employee.status,
-    }
+    return _employee_dict(employee)
 
 
 @router.get("/companies/{company_id}/shifts")

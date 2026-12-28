@@ -1225,7 +1225,8 @@ Node 方案中的 SSO redirect、callback 和 HttpOnly Cookie 流程与 Python �
 3. `SSO_ALLOW_REGISTERED_APPS` 必须为 `true`；
 4. 当前账号必须具备 `portal:app:read`；
 5. 当前账号的角色必须拥有目标应用资源授权，显式 deny 优先；
-6. 注册应用的“查看全部应用”权限遵循门户统一资源授权规则。
+6. 注册应用的“查看全部应用”权限必须显式拥有 `portal:app:read:all`；
+   `portal:app:manage` 只管理应用注册信息，不代表有业务访问权。
 
 origin 精确到：
 

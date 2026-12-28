@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { api, pollJob, type CostTable, type Operator, type ProductCostOverride } from "@/lib/api";
+import InventoryFreshnessBadge from "@/components/InventoryFreshnessBadge";
 
 /** 级别三档口径：库内原始等级（建议采购/未触发/终止）归一到 立即采购 / 观察 / 暂停 */
 const LEVEL_3TIER: Record<string, string> = {
@@ -446,6 +447,7 @@ export default function ProductDetailPage() {
             ["昨日广告", fmtUsd(product.yesterday_spend)],
           ])}
         </Section>
+        <div className="mb-2"><InventoryFreshnessBadge compact /></div>
         <Section title="库存（FBA）">
           {rows([
             ["FBA可售", fmtNum(product.afn_fulfillable_quantity)],

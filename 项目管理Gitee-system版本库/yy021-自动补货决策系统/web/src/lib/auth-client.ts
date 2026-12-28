@@ -46,6 +46,7 @@ const PAGE_PERMISSION_BY_ROUTE: Record<string, string> = {
   "/data-source": "page.data_source",
   "/parameters": "page.parameters",
   "/permissions": "page.permissions",
+  "/audit": "page.audit",
   "/settings": "page.settings",
   "/docs": "page.docs",
   "/developer": "page.developer",

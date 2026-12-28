@@ -26,7 +26,12 @@ def im_db(tmp_path, monkeypatch):
             id INTEGER PRIMARY KEY AUTOINCREMENT, campaign_id INTEGER,
             quote_source TEXT, unit_price_final REAL
         );
-        CREATE TABLE offer_prices (id INTEGER PRIMARY KEY AUTOINCREMENT, campaign_id INTEGER);
+        CREATE TABLE offer_prices (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            campaign_id INTEGER,
+            page_price_num REAL
+        );
+        CREATE TABLE phrase_sends (id INTEGER PRIMARY KEY AUTOINCREMENT, campaign_id INTEGER);
 
         INSERT INTO campaigns (id, name, status, stage, created_at, updated_at)
         VALUES (7, '定制鼠标垫2', 'running', 'contacted', 1, 1);
@@ -38,7 +43,8 @@ def im_db(tmp_path, monkeypatch):
         VALUES
             (1, 1, 'o1', '店一', '店一', 'c1', 'opened', 7, 'c1', 'p1'),
             (2, 2, 'o2', '店一', '店一', 'c1', 'opened', 7, 'c1', 'p1'),
-            (3, 3, 'o3', '店二', '店二', 'c2', 'opened', 7, 'c2', 'p2');
+            (3, 3, 'o3', '店二', '店二', 'c2', 'opened', 7, 'c2', 'p2'),
+            (4, 4, 'o4', '未联系商家', '未联系商家', 'c3', 'dropped', 7, 'c3', 'p3');
         """
     )
     conn.commit()
@@ -51,3 +57,12 @@ def test_campaign_contact_count_prefers_conv_key(im_db):
     rows = repo.list_campaigns(limit=10)
     assert len(rows) == 1
     assert rows[0]["contact_count"] == 2
+
+
+def test_campaign_detail_contacts_exclude_dropped_and_duplicates(im_db):
+    contacts = repo.campaign_contacts(7)
+    detail = repo.get_campaign(7)
+
+    assert [row["conv_key"] for row in contacts] == ["c1", "c2"]
+    assert [row["conv_key"] for row in detail["contacts"]] == ["c1", "c2"]
+    assert detail["contact_count"] == 2

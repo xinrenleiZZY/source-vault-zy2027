@@ -156,8 +156,8 @@ def daily_sync_steps() -> list[SyncStep]:
                  note="Google Finance USD/CNY → 写参数；设置页关闭实时开关后跳过并保留当前值"),
         SyncStep("monthly_lingxing", "📅 领星月度回填", "领星月度回填(每日)", "sync_monthly_lingxing",
                  sched.sync_monthly_lingxing, ("fixed", 8, 25),
-                 interval_minutes=60, auto_enabled=True,
-                 note="领星利润报表月度历史（销量/毛利/退货/ACOS）→ historical_monthly_stats，按已有月份增量",
+                 interval_minutes=None, auto_enabled=False, include_in_full=False,
+                 note="已停用：领星MCP旧直调工具下线；当前销量、利润和广告由网页服务站接口同步",
                  resources=("historical_monthly",)),
         SyncStep("profit_report", "💹 经营利润报表", "经营利润报表→profit_rate(每日,主)", "sync_profit_report",
                  sched.sync_profit_report, ("fixed", 8, 28),
@@ -195,7 +195,7 @@ def daily_sync_steps() -> list[SyncStep]:
                  resources=("purchase_order_items",)),
         SyncStep("ad_campaign", "🎯 广告活动报表", "广告活动报表(每日,含ACOS串联回填)", "sync_ad_campaign",
                  sched.sync_ad_campaign_report, ("fixed", 8, 44),
-                 interval_minutes=60, auto_enabled=False,
+                 interval_minutes=60, auto_enabled=True,
                  note="领星广告活动报表近 30 天（含今天）→ 成功后串联 ACOS 回填",
                  station_routes=(ROUTE_AD_CAMPAIGN,),
                  resources=("ad_campaign", "products.acos")),
@@ -232,12 +232,12 @@ def full_sync_steps() -> list[SyncStep]:
 
 
 def _schedule_text(step: SyncStep) -> str:
+    if step.key == "monthly_lingxing":
+        return "已停用（MCP下线）"
     if step.auto_enabled and step.interval_minutes:
         return f"每 {step.interval_minutes} 分钟"
     if step.key == "base_analysis":
         return "数据变更后增量刷新"
-    if step.key == "ad_campaign":
-        return "手动（可配置为每 60 分钟）"
     return "仅手动"
 
 

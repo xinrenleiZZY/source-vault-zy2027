@@ -11,6 +11,7 @@ import {
 } from "react";
 import styles from "./board.module.css";
 import type { AnalysisPlan, DailyReport, OldProductAdvanceAddResult } from "@/lib/api";
+import InventoryFreshnessBadge from "@/components/InventoryFreshnessBadge";
 
 interface Kpi {
   label: string;
@@ -651,6 +652,7 @@ export default function BoardPage() {
           </div>
           <h1 className={styles.title}>自动补货决策 <span>·</span> 数据大屏</h1>
           <p className={styles.subtitle}>聚合商品库存、采购评分与风险信号，为今日补货动作提供清晰依据</p>
+          <div style={{ marginTop: "0.55rem" }}><InventoryFreshnessBadge compact /></div>
         </div>
         <div className={styles.clockPanel}>
           <div className={styles.clockBlock}>

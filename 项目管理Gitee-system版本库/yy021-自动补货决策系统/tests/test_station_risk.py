@@ -109,6 +109,50 @@ def test_wrapped_rate_limit_is_detected_through_exception_chain():
         assert lx_station.is_station_rate_limit_error(wrapped) is True
 
 
+def test_token_expired_fast_fails_and_temporarily_circuits_profile(monkeypatch):
+    profile = StationProfile(
+        key="P18",
+        base_url="http://station.test",
+        user_id="user",
+        password="password",
+        account="account",
+        timeout=30,
+        max_concurrency=3,
+    )
+    lx_station._profile_transient_until.clear()
+    lx_station._profile_transient_reason.clear()
+
+    class Response:
+        status_code = 400
+        headers = {}
+        text = '{"error":"token_expired","message":"token expired"}'
+
+        def json(self):
+            return {"success": False, "error": "token_expired"}
+
+    class Session:
+        def post(self, *_args, **_kwargs):
+            return Response()
+
+    monkeypatch.setattr(lx_station, "_login", lambda *_args, **_kwargs: "token")
+    monkeypatch.setattr(lx_station, "_station_slot", lambda _profile: _null_context())
+    monkeypatch.setattr(lx_station, "_session_for", lambda _profile: Session())
+
+    with pytest.raises(lx_station.StationError, match="token_expired"):
+        lx_station._station_call(
+            profile, None, "https://lingxing.test/api", {}, None, False, 30,
+            "inventory",
+        )
+    assert ("P18", "inventory") in lx_station._profile_transient_until
+    with pytest.raises(lx_station.StationError, match="快速切换"):
+        lx_station._station_call(
+            profile, None, "https://lingxing.test/api", {}, None, False, 30,
+            "inventory",
+        )
+    lx_station._profile_transient_until.clear()
+    lx_station._profile_transient_reason.clear()
+
+
 class _null_context:
     def __enter__(self):
         return None

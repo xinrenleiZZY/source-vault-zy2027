@@ -16,6 +16,7 @@ class Settings:
     connector_sync_interval_hours: float = 6.0
     feishu_write_enabled: bool = False
     feishu_schedule_write_enabled: bool = False
+    employee_query_token: str = ""
 
     def __post_init__(self) -> None:
         service_token = self.service_token.strip()
@@ -47,6 +48,10 @@ class Settings:
                 "FEISHU_SCHEDULE_WRITE_ENABLED",
                 _env_bool("FEISHU_WRITE_ENABLED", False),
             ),
+            employee_query_token=os.getenv(
+                "ATTENDANCE_EMPLOYEE_QUERY_TOKEN",
+                "",
+            ).strip(),
         )
 
 

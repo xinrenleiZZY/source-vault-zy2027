@@ -43,9 +43,9 @@ IAM 角色通过 `iam_role.legacy_role_id` 与旧 `roles` 关联。
 应用/VM 列表当前流程：
 
 1. 检查 `portal:app:read` 或 `portal:vm:read`；
-2. 拥有 `manage` 或 `read:all` 时查看全部资源；
-3. 否则比较用户旧角色 ID 和 `app_roles/vm_roles`；
-4. 搜索和资源访问仍保留少量 `admin/gm` 角色名兼容判断。
+2. 应用访问只认 `portal:app:read:all` 或 `iam_resource_grant`，应用管理权限不再自动放行业务访问；
+3. VM 管理权限仍保留本租户 VM 运维可见性；
+4. 资源授权全部使用 IAM 角色 ID，不再比较旧 `app_roles/vm_roles`。
 
 ### 1.3 当前问题
 
@@ -137,9 +137,10 @@ WHERE deleted_at IS NULL
 
 ```text
 1. 必须有 portal:app:read
-2. 有 portal:app:manage 或 portal:app:read:all：查看全部启用应用
+2. 有 portal:app:read:all：查看本租户及已共享的全部启用应用
 3. 否则：用户当前租户角色在 iam_resource_grant 中有 app allow
-4. 显式 deny 优先
+4. portal:app:manage 只用于应用管理页，不代表允许进入业务系统
+5. 显式 deny 优先
 ```
 
 ### 3.2 虚拟机

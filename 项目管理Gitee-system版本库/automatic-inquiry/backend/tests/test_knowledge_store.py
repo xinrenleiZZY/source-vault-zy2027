@@ -43,7 +43,7 @@ def test_crud_publish_and_rollback(kb_env):
     runtime_kb, runtime_sop = kb_env
     state = knowledge_store.get_state()
     assert state["draft_revision"] == 1
-    assert len(knowledge_store.list_rules()) == 20
+    assert len(knowledge_store.list_rules()) == 26
 
     created = knowledge_store.save_rule({
         "id": "FAQ_TEST_INTEGRATION",
@@ -85,6 +85,18 @@ def test_crud_publish_and_rollback(kb_env):
     assert published["_meta"]["revision_no"] == 1
     assert sop["_meta"]["revision_no"] == 1
     assert any(r["id"] == "FAQ_TEST_INTEGRATION" for r in published["faq_rules"])
+    assert {
+        "RED_ORDER_AUTHENTICITY",
+        "RED_COMPETITOR_QUOTES",
+        "RED_CONTACT_EXCHANGE",
+        "RED_PAYMENT",
+        "RED_SCOPE_REVIEW",
+        "RED_DESTINATION_PRIVACY",
+    }.issubset({r["id"] for r in published["redlines"]})
+    assert {
+        "R5", "R9", "R10", "R11", "R12", "R13", "R14",
+    }.issubset({r["id"] for r in sop["judgment_rules"]})
+    assert "当前任务、当前产品" in sop["evidence_rule"]["text"]
 
     first_revision = applied["revision"]["id"]
     rollback_req = knowledge_store.create_rollback_request(

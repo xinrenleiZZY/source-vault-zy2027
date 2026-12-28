@@ -57,7 +57,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         await task
 
     app = FastAPI(
-        title="HR Attendance Service",
+        title="人事系统 API",
+        description="人事系统组织、考勤、排班、工时与平台公共接口。",
         version=resolved_settings.service_version,
         lifespan=lifespan,
     )

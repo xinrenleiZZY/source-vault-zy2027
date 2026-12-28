@@ -100,9 +100,17 @@ async def sync_fba_stock_web(dry_run: bool = False) -> int:
     print("开始拉取领星 showOnline 全量库存（网页 API 兜底通道）...")
     # fetch_all_stock_web 内部使用同步 HTTP 请求且服务端超时可达 600 秒；
     # 卸载到线程，避免库存同步阻塞 Uvicorn 事件循环（进而拖垮 SSO、健康检查等全部 API）。
-    items = await asyncio.to_thread(fetch_all_stock_web)
+    from scripts.show_online_shared import get_shared_show_online_items
+
+    shared = await asyncio.to_thread(
+        get_shared_show_online_items, preferred_route=ROUTE_INVENTORY,
+    )
+    items = shared["items"]
     stocks = extract_stock(items)
-    print(f"showOnline 返回 {len(items)} 条, 去重 {len(stocks)} 个 ASIN")
+    print(
+        f"showOnline 返回 {len(items)} 条, 去重 {len(stocks)} 个 ASIN"
+        f"（{'复用共享缓存' if shared.get('cache_hit') else '新抓取'}）"
+    )
     if not stocks:
         print("[WARN] showOnline 未返回库存数据")
         return 0

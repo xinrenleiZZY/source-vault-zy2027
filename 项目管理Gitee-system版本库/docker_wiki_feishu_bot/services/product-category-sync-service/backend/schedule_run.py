@@ -25,6 +25,7 @@ from .pipelines.gate import check_batch
 from .pipelines.image_fallback import apply_fallback_images
 from .pipelines.plan_builder import AnalyzerPort, build_plans
 from .pipelines.round_writeback import write_fields, write_note, write_round
+from .pipelines.row_fill import fill_blank_cells
 from .pipelines.ruleset import load_rules
 from .pipelines.schedule_summary import compose_message, operator_map
 from .pipelines.synonym_pending import notes_of, record_new_level1
@@ -101,36 +102,41 @@ def _fetch_drafts(
     *,
     clients: Any,
     logger: Any,
-) -> tuple[dict[str, Any], dict[str, str]]:
+) -> tuple[dict[str, Any], dict[str, str], dict[int, str]]:
     """逐行下载采购对接表并解析成草稿。
 
     Args:
-        groups: 待处理产品行（已过滤空品名）。
+        groups: 待处理产品行（含品名为空、靠采购链接的行）。
         clients: `PortalClients`。
         logger: 日志器。
 
     Returns:
-        `(产品名 → 草稿, 产品名 → 失败原因)`。
+        `(产品名 → 草稿, 标签 → 失败原因, 行号 → 采购表产品名)`。
     """
     generic = list(load_rules().classifier.get("generic_bundle_words", []))
     drafts: dict[str, Any] = {}
     failed: dict[str, str] = {}
+    row_names: dict[int, str] = {}
     for group in groups:
-        name = group.product_name
+        name = group.product_name.strip()
+        label = name or f"第{group.rows[0]}行"
         if not group.purchase_url:
-            failed[name] = "缺采购对接表（表里 L 列没有链接）"
+            failed[label] = "缺采购对接表（表里 L 列没有链接）"
             continue
         try:
             path = download_purchase_xlsx(group.purchase_url, _DOWNLOADS)
         except PurchaseLinkError as exc:
-            failed[name] = f"采购对接表下载失败：{exc}"
+            failed[label] = f"采购对接表下载失败：{exc}"
             continue
         try:
-            drafts[name] = load_draft(path, image_dir=_IMAGES, generic_words=generic)
+            draft = load_draft(path, image_dir=_IMAGES, generic_words=generic)
         except _DRAFT_ERRORS as exc:
-            failed[name] = f"采购对接表解析失败：{exc}"
-            logger.warning(f"{name}：{failed[name]}")
-    return drafts, failed
+            failed[label] = f"采购对接表解析失败：{exc}"
+            logger.warning(f"{label}：{failed[label]}")
+            continue
+        drafts[name or draft.product_name] = draft
+        row_names[group.rows[0]] = draft.product_name
+    return drafts, failed, row_names
 
 
 def _mention_ids(
@@ -183,7 +189,9 @@ def run_once(env_path: Path | None = None, dry_run: bool | None = None) -> Sched
     ctx = EnvContext(values)
     clients = build_clients(ctx)
     snapshot = load_taxonomy(clients)
-    groups = [g for g in snapshot.pending_groups if g.product_name.strip()]
+    groups = [
+        g for g in snapshot.pending_groups if g.product_name.strip() or g.purchase_url.strip()
+    ]
     if not groups:
         logger.info("没有待分类新品，静默退出")
         outcome = ScheduleOutcome(silent=True)
@@ -192,8 +200,9 @@ def run_once(env_path: Path | None = None, dry_run: bool | None = None) -> Sched
         return outcome
     logger.info(f"开始本轮：待分类 {len(groups)} 个")
 
+    drafts, failed, row_names = _fetch_drafts(groups, clients=clients, logger=logger)
+    groups = [replace(g, product_name=row_names.get(g.rows[0], g.product_name)) for g in groups]
     narrowed = replace(snapshot, pending_groups=tuple(groups))
-    drafts, failed = _fetch_drafts(groups, clients=clients, logger=logger)
     drafts = apply_fallback_images(
         drafts, narrowed, media=clients.media, image_dir=_IMAGES, logger=logger
     )
@@ -218,6 +227,10 @@ def run_once(env_path: Path | None = None, dry_run: bool | None = None) -> Sched
     )
     writeback_fields = write_fields(report, blocked, dry_run=clients.dry_run)
     logger.info("写回", **writeback_fields)
+    fills = fill_blank_cells(
+        clients, groups=groups, drafts=drafts, rules=rules,
+        dry_run=clients.dry_run, logger=logger,
+    )
 
     message = compose_message(
         plans=plans,
@@ -268,6 +281,7 @@ def run_once(env_path: Path | None = None, dry_run: bool | None = None) -> Sched
             "missing": dict(failed),
             "notified": outcome.notified,
             "writeback": writeback_fields,
+            "fills": fills.as_fields(),
             "message": message,
         },
     )

@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import get_session
 from app.models.calculation import CalculationResult
 from app.models.daily_sales_stat import DailySalesStat
@@ -22,11 +23,57 @@ from app.models.purchase_order_board import PurchaseOrderBoard
 from app.models.purchase_plan_items import PurchasePlanItem
 from app.models.sales import SalesData
 from app.models.sync_log import SyncLog
+from app.models.sync_runtime import SyncSchedule
+from app.models.inventory import InventorySnapshot
 
 router = APIRouter()
 
 # 新鲜度检查清单与数据门禁（B-05）同源，避免两处口径漂移
 from app.services.data_gate import FRESHNESS_CHECKS as _FRESHNESS_CHECKS  # noqa: E402
+
+
+@router.get("/inventory-status", summary="库存数据时点与过期状态")
+async def inventory_status(session: AsyncSession = Depends(get_session)):
+    """返回最近一次库存成功同步时点、快照时点及是否过期。"""
+    schedule = await session.get(SyncSchedule, "inventory")
+    latest_snapshot_at = (await session.execute(
+        select(func.max(InventorySnapshot.created_at))
+    )).scalar_one_or_none()
+    last_success_at = getattr(schedule, "last_success_at", None)
+    last_status = getattr(schedule, "last_status", None)
+    last_error = getattr(schedule, "last_error", None)
+    running_until = getattr(schedule, "running_until", None)
+    now = datetime.now()
+    is_running = bool(
+        last_status == "running"
+        or (running_until is not None and running_until > now)
+    )
+    synced_at = latest_snapshot_at or last_success_at
+    age_minutes = (
+        round((now - synced_at).total_seconds() / 60, 1)
+        if synced_at else None
+    )
+    stale_after = max(1, int(getattr(settings, "INVENTORY_STALE_MINUTES", 15) or 15))
+    is_stale = synced_at is None or age_minutes is None or age_minutes > stale_after
+    state = (
+        "unavailable" if synced_at is None
+        else "stale" if is_stale
+        else "fresh"
+    )
+    return {
+        "inventory_synced_at": synced_at.isoformat(timespec="seconds") if synced_at else None,
+        "last_success_at": last_success_at.isoformat(timespec="seconds") if last_success_at else None,
+        "snapshot_created_at": latest_snapshot_at.isoformat(timespec="seconds") if latest_snapshot_at else None,
+        "last_status": last_status,
+        "last_error": last_error,
+        "is_running": is_running,
+        "next_run_at": schedule.next_run_at.isoformat(timespec="seconds") if schedule and schedule.next_run_at else None,
+        "age_minutes": age_minutes,
+        "stale_after_minutes": stale_after,
+        "is_stale": is_stale,
+        "state": state,
+        "server_time": now.isoformat(timespec="seconds"),
+    }
 
 
 @router.get("/data-gate", summary="上游数据门禁与熔断状态（Phase 3 / B-05）")

@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  async rewrites() {
+    return [
+      { source: "/openapi.json", destination: "/api/openapi" },
+    ];
+  },
   async redirects() {
     return [
       { source: "/", destination: "/hr/workbench", permanent: false },

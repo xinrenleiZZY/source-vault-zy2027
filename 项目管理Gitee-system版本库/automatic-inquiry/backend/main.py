@@ -25,11 +25,15 @@ from app import (
 )
 from app import handlers  # noqa: F401  导入即注册全部作业处理器
 from app.api import (account, ai, audit as audit_api, auth, browser, campaigns, data, flows, internal_ai,
-                      library, outreach, it_config, knowledge, notifications,
+                      library, orders_1688, outreach, it_config, knowledge, notifications,
                       pricing_templates, send, settings, system)
 from app.bridge import bridge
 from app.bridge_pool import start_all as start_account_bridges, stop_all as stop_account_bridges
 from app.knowledge_service import knowledge_service
+from app.orders_1688_maintenance import (
+    ROLE as TOKEN_REFRESH_ROLE,
+    token_refresh_worker,
+)
 from app.queue import queue
 
 _INSTANCE_ID = f"{os.getpid()}:{uuid.uuid4().hex[:10]}"
@@ -208,6 +212,13 @@ async def lifespan(_: FastAPI):
     if config.QUEUE_AUTOSTART:
         feishu_task = asyncio.create_task(_feishu_delivery_worker())
         store.add_log("info", "feishu", "飞书持久化投递队列已启动")
+    token_refresh_task = None
+    if config.QUEUE_AUTOSTART and config.ORDERS_1688_AUTO_REFRESH:
+        token_refresh_task = asyncio.create_task(token_refresh_worker(_INSTANCE_ID))
+        store.add_log(
+            "info", "1688-token",
+            f"1688 token 定时检查已启动（每 {config.ORDERS_1688_REFRESH_CHECK_SEC}s）",
+        )
     knowledge_service.start()
     store.add_log("info", "knowledge", "知识库安全发布协调器已启动")
     store.add_log("info", "app", f"服务已启动，端口 {config.APP_PORT}")
@@ -232,8 +243,19 @@ async def lifespan(_: FastAPI):
                 await feishu_task
             except (asyncio.CancelledError, Exception):  # noqa: BLE001
                 pass
+        if token_refresh_task:
+            token_refresh_task.cancel()
+            try:
+                await token_refresh_task
+            except (asyncio.CancelledError, Exception):  # noqa: BLE001
+                pass
         await queue.stop()
-        for role in ("event-pump", "flow-scheduler", "feishu-delivery"):
+        for role in (
+            "event-pump",
+            "flow-scheduler",
+            "feishu-delivery",
+            TOKEN_REFRESH_ROLE,
+        ):
             store.release_runtime_lease(role, _INSTANCE_ID)
         await knowledge_service.stop()
         await stop_account_bridges()
@@ -266,6 +288,8 @@ _business_guard = [Depends(rbac.require_business_action)]
 
 app.include_router(audit_api.router)
 app.include_router(auth.router)
+# 使用独立 X-API-Key 鉴权，不套用门户用户会话的业务权限守卫。
+app.include_router(orders_1688.router)
 app.include_router(account.router, dependencies=_business_guard)
 app.include_router(system.router, dependencies=_business_guard)
 app.include_router(browser.router, dependencies=_business_guard)

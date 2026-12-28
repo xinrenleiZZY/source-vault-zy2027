@@ -135,6 +135,13 @@ class PluginAgentRuntime:
             timeout=60,
         )
 
+    def rebuild_web(self) -> dict[str, Any]:
+        return self._request(
+            "POST",
+            "/web/rebuild",
+            timeout=900,
+        )
+
     def stop_and_remove(self, container_id: str) -> bool:
         payload = self._request(
             "DELETE",

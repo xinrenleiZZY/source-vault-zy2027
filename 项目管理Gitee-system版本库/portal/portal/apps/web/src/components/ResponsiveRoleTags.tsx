@@ -20,18 +20,28 @@ function roleTagClass(role: Pick<RoleTag, "role_code">) {
 export default function ResponsiveRoleTags({
   roles,
   emptyLabel = "无角色",
+  maxVisible,
 }: {
   roles: RoleTag[];
   emptyLabel?: string;
+  maxVisible?: number;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [visibleCount, setVisibleCount] = useState(roles.length);
+  const fixedVisibleCount =
+    maxVisible == null
+      ? null
+      : Math.min(roles.length, Math.max(1, Math.floor(maxVisible)));
 
   useEffect(() => {
     const host = hostRef.current;
     const measure = measureRef.current;
     if (!host || !measure) return;
+    if (fixedVisibleCount !== null) {
+      setVisibleCount(fixedVisibleCount);
+      return;
+    }
 
     const recalculate = () => {
       const available = host.clientWidth;
@@ -64,13 +74,14 @@ export default function ResponsiveRoleTags({
     const observer = new ResizeObserver(recalculate);
     observer.observe(host);
     return () => observer.disconnect();
-  }, [roles]);
+  }, [fixedVisibleCount, roles]);
 
   if (roles.length === 0) {
     return <span className="badge warn">{emptyLabel}</span>;
   }
 
-  const hiddenRoles = roles.slice(visibleCount);
+  const displayedCount = fixedVisibleCount ?? visibleCount;
+  const hiddenRoles = roles.slice(displayedCount);
 
   return (
     <div ref={hostRef} className="relative w-full min-w-0 overflow-hidden">
@@ -98,7 +109,7 @@ export default function ResponsiveRoleTags({
         className="flex min-w-0 items-center overflow-hidden"
         style={{ gap: ROLE_TAG_GAP }}
       >
-        {roles.slice(0, visibleCount).map((role) => (
+        {roles.slice(0, displayedCount).map((role) => (
           <span key={role.id} className={roleTagClass(role)}>
             <ShieldCheck className="w-3 h-3 inline mr-0.5 shrink-0" />
             {role.name}

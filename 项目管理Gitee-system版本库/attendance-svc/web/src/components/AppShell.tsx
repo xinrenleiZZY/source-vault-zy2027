@@ -29,6 +29,7 @@ import GlobalToastBridge from "./GlobalToastBridge";
 import Modal from "./Modal";
 
 const utilityLinks: HrNavLink[] = [];
+const DEFAULT_PORTAL_HOME = "http://192.168.40.194:6690";
 
 interface Me extends BootIdentity {
   tenant_id?: string;
@@ -212,6 +213,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [navigation, setNavigation] = useState<HrNavigation>(EMPTY_NAVIGATION);
   const [authError, setAuthError] = useState("");
+  const [accessDenied, setAccessDenied] = useState("");
   const [sessionEnded, setSessionEnded] = useState(false);
   const [bootVisible, setBootVisible] = useState(!standaloneDocs);
   const [bootPlaybackStarted, setBootPlaybackStarted] = useState(false);
@@ -314,6 +316,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           return null;
         }
         const payload = await response.json().catch(() => null);
+        if (response.status === 403) {
+          setAccessDenied(
+            payload?.detail || "当前账号没有人事考勤访问权限",
+          );
+          return null;
+        }
         if (!response.ok) {
           throw new Error(payload?.detail || "门户身份校验失败");
         }
@@ -323,6 +331,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         if (!cancelled && payload) {
           setMe(payload);
           setAuthError("");
+          setAccessDenied("");
         }
       })
       .catch((exc) => {
@@ -598,6 +607,28 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
   };
 
+  if (accessDenied) {
+    return (
+      <div className="session-ended access-denied-page">
+        <div className="session-ended-mark">404</div>
+        <h1>页面不存在或您无权访问</h1>
+        <p>{accessDenied}</p>
+        <p>请联系管理员为当前账号配置人事考勤访问权限。</p>
+        <div className="access-denied-actions">
+          <a
+            className="btn"
+            href={`/api/auth/sso-redirect?path=${encodeURIComponent(pathname)}`}
+          >
+            重新验证权限
+          </a>
+          <a className="btn-secondary" href={DEFAULT_PORTAL_HOME}>
+            返回企业门户
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   if (authError) {
     return (
       <div className="auth-state">
@@ -637,7 +668,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const displayName = me?.display_name || me?.username || "正在验证";
   const avatarUrl = me?.avatar_url || null;
   const roleLabel = admin ? "考勤管理员" : "企业门户用户";
-  const portalHome = me?.portal_home_url || "http://192.168.40.194:6690";
+  const portalHome = me?.portal_home_url || DEFAULT_PORTAL_HOME;
   const boundCompany = profileCompanies.find(
     (item) => item.company_id === boundCompanyId,
   );

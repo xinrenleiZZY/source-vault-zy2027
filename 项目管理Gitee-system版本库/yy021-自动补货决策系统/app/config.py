@@ -5,6 +5,11 @@ from typing import Optional
 
 
 class Settings(BaseSettings):
+    # sales/inventory 共用 showOnline 响应缓存；同一周期只请求一次上游全量接口
+    SHOW_ONLINE_CACHE_SECONDS: int = 285
+    # 库存数据超过该时长未成功刷新，页面标记为已过期
+    INVENTORY_STALE_MINUTES: int = 15
+    PORTAL_AUDIT_API_BASE_URL: str = "http://192.168.40.194:6690"
     # 应用
     APP_ENV: str = "development"
     APP_DEBUG: bool = True

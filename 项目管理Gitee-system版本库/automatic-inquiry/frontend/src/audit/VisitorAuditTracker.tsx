@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import {
+  CLIENT_IP_HEADER,
+  CLIENT_IP_SIGNATURE_HEADER,
+  getClientIp,
+} from '../utils/clientIp';
 
 interface VisitorEvent {
   event_type: 'page_view' | 'click';
@@ -30,11 +35,18 @@ export default function VisitorAuditTracker({ pageTitle }: { pageTitle: string }
     const events = queueRef.current.splice(0, 50);
     flushingRef.current = true;
     try {
+      const proof = await getClientIp();
       await fetch('/api/audit/visits/batch', {
         method: 'POST',
         credentials: 'include',
         keepalive,
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(proof ? {
+            [CLIENT_IP_HEADER]: proof.ip,
+            [CLIENT_IP_SIGNATURE_HEADER]: proof.signature,
+          } : {}),
+        },
         body: JSON.stringify({ events }),
       });
     } catch {

@@ -85,10 +85,11 @@ function timeText(value: number): string {
 }
 
 const ACTION_LABELS: Record<string, string> = {
-  'api.request': '接口写操作（兜底留痕）',
+  'api.request': 'API 请求',
   'auth.login': '账户登录',
   'auth.logout': '账户退出',
   'auth.sso.login': '门户单点登录',
+  'account.preferences.update': '更新账户偏好',
   'settings.update': '更新系统参数',
   'list.add': '添加客户名单',
   'list.remove': '移除客户名单',
@@ -99,24 +100,69 @@ const ACTION_LABELS: Record<string, string> = {
   'campaign.archive': '归档比价任务',
   'campaign.unarchive': '恢复比价任务',
   'campaign.launch': '启动比价任务',
+  'campaign.preflight': '执行任务需求预检',
+  'campaign.params': '修改任务业务参数',
+  'campaign.collect': '采集任务结果',
+  'campaign.advance': '推进任务执行',
+  'campaign.resend': '补发任务消息',
+  'campaign.audit_replies': '分析任务回复',
+  'campaign.autocollect': '执行自动采集',
+  'campaign.fullauto': '启动全自动任务',
   'campaign.fullauto.flow': '启动全自动流程',
   'campaign.feishu': '调整任务飞书路由',
+  'browser.start': '启动浏览器',
+  'browser.stop': '停止浏览器',
+  'browser.open': '打开业务页面',
+  'browser.login': '执行 1688 登录',
+  'browser.login_credentials': '修改 1688 登录凭证',
+  'browser.chrome.start': '启动 Chrome',
+  'browser.chrome.stop': '停止 Chrome',
+  'browser.chrome_path': '修改 Chrome 路径',
+  'browser.account.start': '启动浏览器账户',
+  'browser.account.stop': '停止浏览器账户',
+  'browser.account.oneclick.start': '一键启动浏览器账户',
+  'browser.account.oneclick.stop': '一键停止浏览器账户',
+  'browser.account.monitor.start': '启用账户监听',
+  'browser.account.monitor.stop': '停用账户监听',
+  'browser.verification_code.submit': '提交登录验证码',
+  'flow.queue.start': '启动任务队列',
+  'flow.queue.stop': '停止任务队列',
+  'flow.queue.tick': '推进任务队列',
+  'flow.monitor.start': '启动后台监听',
+  'flow.monitor.stop': '停止后台监听',
+  'flow.terminate': '终止全自动流程',
+  'flow.sweep': '执行流程巡检',
+  'job.cancel': '取消作业',
+  'job.resume': '恢复作业',
+  'send.text': '发送文字消息',
+  'send.phrase': '发送快捷短语',
+  'send.image': '发送图片消息',
+  'autoreply.run': '执行自动回复',
+  'outreach.contact': '联系供应商',
+  'search.image': '执行图片搜索',
   'pricing_template.create': '新建比价方案',
   'pricing_template.update': '修改比价方案',
   'pricing_template.delete': '删除比价方案',
   'ai.model.create': '新增 AI 模型',
   'ai.model.update': '修改 AI 模型',
   'ai.model.delete': '删除 AI 模型',
+  'ai.model.default': '设置默认 AI 模型',
   'ai.routes.update': '调整 AI 路由',
   'feishu.app.create': '新增飞书机器人',
   'feishu.app.update': '修改飞书机器人',
   'feishu.app.delete': '删除飞书机器人',
   'feishu.group.create': '新增飞书群',
+  'feishu.group.save': '保存飞书群',
   'feishu.group.delete': '删除飞书群',
   'feishu.config.update': '更新飞书默认路由',
   'knowledge.rule.create': '新增知识库规则',
   'knowledge.rule.update': '修改知识库规则',
+  'knowledge.rule.archive': '归档知识库规则',
+  'knowledge.rule.restore': '恢复知识库规则',
+  'knowledge.rule.purge': '彻底删除知识库规则',
+  'knowledge.section.update': '修改知识库章节',
   'knowledge.publish.request': '提交知识库发布',
+  'knowledge.publish.cancel': '取消知识库发布',
   'knowledge.publish.rollback': '回滚知识库版本',
 };
 
@@ -145,6 +191,15 @@ function paramSummary(value: unknown): string {
     }
   }
   return JSON.stringify(value);
+}
+
+function apiRequestSummary(value: unknown): string | null {
+  if (!value || typeof value !== 'object') return null;
+  const data = value as Record<string, unknown>;
+  if (!data.method || !data.path) return null;
+  const status = data.status ? ` · HTTP ${data.status}` : '';
+  const elapsed = data.elapsed_ms != null ? ` · ${data.elapsed_ms}ms` : '';
+  return `${String(data.method)} ${String(data.path)}${status}${elapsed}`;
 }
 
 function VisitorPanel() {
@@ -363,6 +418,7 @@ function OperationPanel() {
   const tf = useFixedText();
   const qc = useQueryClient();
   const [range, setRange] = useState<DateRange>(() => today());
+  const [operationType, setOperationType] = useState<'all' | 'api' | 'business'>('all');
   const [keyword, setKeyword] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
   const [page, setPage] = useState(1);
@@ -371,13 +427,17 @@ function OperationPanel() {
 
   const query = useQuery({
     queryKey: [
-      'audit-operations', bounds.frm, bounds.to, appliedKeyword, page, pageSize,
+      'audit-operations', bounds.frm, bounds.to, operationType,
+      appliedKeyword, page, pageSize,
     ],
     queryFn: () => get<OperationResponse>('/api/system/audit/operations', {
       page,
       page_size: pageSize,
       ...bounds,
       q: appliedKeyword || undefined,
+      is_api: operationType === 'api'
+        ? true
+        : operationType === 'business' ? false : undefined,
     }),
   });
   const summary = query.data?.summary;
@@ -393,6 +453,19 @@ function OperationPanel() {
               setRange(value ? [value[0], value[1]] : null);
               setPage(1);
             }}
+          />
+          <Select
+            value={operationType}
+            onChange={(value) => {
+              setOperationType(value);
+              setPage(1);
+            }}
+            style={{ width: 150 }}
+            options={[
+              { value: 'all', label: tf('全部类型') },
+              { value: 'api', label: tf('API 请求') },
+              { value: 'business', label: tf('业务操作') },
+            ]}
           />
           <Input.Search
             allowClear
@@ -518,7 +591,11 @@ function OperationPanel() {
             dataIndex: 'params',
             width: 310,
             ellipsis: { showTitle: true },
-            render: (value: unknown) => paramSummary(value),
+            render: (value: unknown, item) => (
+              item.action === 'api.request'
+                ? apiRequestSummary(value) || paramSummary(value)
+                : paramSummary(value)
+            ),
           },
           {
             title: tf('结果'),
@@ -550,7 +627,7 @@ export default function AuditLogs() {
         showIcon
         icon={<SafetyCertificateOutlined />}
         message={tf('审计日志')}
-        description={tf('访客审计记录页面访问与关键点击；操作审计记录配置变更、任务操作和接口写请求。日志仅用于安全追踪和问题排查。')}
+        description={tf('访客审计记录页面访问与关键点击；操作审计记录全部 API 请求、登录、配置变更和任务操作。日志仅用于安全追踪和问题排查。')}
       />
       <Card className="ais-card">
         <Tabs

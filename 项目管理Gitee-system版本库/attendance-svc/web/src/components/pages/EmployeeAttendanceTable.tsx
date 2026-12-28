@@ -10,10 +10,11 @@ import {
 import { useCompanies } from "@/components/useCompanies";
 import {
   api,
+  AttendanceApiError,
   type EmployeeAttendanceTableRow,
 } from "@/lib/attendance-api";
 
-type TimeDimension = "day" | "week" | "month" | "custom";
+type TimeDimension = "day" | "week" | "month" | "saturday" | "custom";
 type DayMode = "today" | "tomorrow" | "custom";
 type StatusTone =
   | "normal"
@@ -40,6 +41,7 @@ const DIMENSIONS: Array<{
   { key: "day", label: "日", hint: "今天 / 明天 / 日期" },
   { key: "week", label: "周", hint: "按周查看" },
   { key: "month", label: "月", hint: "整月考勤" },
+  { key: "saturday", label: "周六", hint: "按周六查看" },
   { key: "custom", label: "自定义", hint: "任意时间区间" },
 ];
 const STATUS_LEGEND: Array<{ tone: StatusTone; label: string }> = [
@@ -51,6 +53,12 @@ const STATUS_LEGEND: Array<{ tone: StatusTone; label: string }> = [
   { tone: "pending", label: "尚未打卡" },
   { tone: "makeup", label: "补卡" },
   { tone: "other", label: "其他" },
+];
+const DEFAULT_STATUS_FILTERS: StatusTone[] = [
+  "late",
+  "leave",
+  "rest",
+  "makeup",
 ];
 
 function pad(value: number) {
@@ -96,6 +104,15 @@ function weekRangeFor(value: string): DateRangeValue {
   return { start: isoDate(monday), end: isoDate(sunday) };
 }
 
+function saturdayFor(value: string) {
+  const date = parseIsoDate(value);
+  if (!date) return "";
+  const weekday = (date.getDay() + 6) % 7;
+  const saturday = new Date(date);
+  saturday.setDate(date.getDate() + (5 - weekday));
+  return isoDate(saturday);
+}
+
 function monthRangeFor(value: string): DateRangeValue {
   if (!/^\d{4}-\d{2}$/.test(value)) return EMPTY_RANGE;
   const [year, month] = value.split("-").map(Number);
@@ -124,6 +141,28 @@ function displayValue(value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
+}
+
+async function loadCompanyAttendanceWithRetry(
+  companyId: string,
+  range: { start: string; end: string },
+) {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      return await api.employeeAttendanceTable(companyId, range);
+    } catch (error) {
+      lastError = error;
+      const retryable =
+        !(error instanceof AttendanceApiError) ||
+        error.status === null ||
+        error.status === 429 ||
+        error.status >= 500;
+      if (!retryable || attempt === 1) throw error;
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+    }
+  }
+  throw lastError;
 }
 
 function attendanceStatus(
@@ -186,11 +225,14 @@ export default function EmployeeAttendanceTable() {
   const [customDay, setCustomDay] = useState("");
   const [weekRange, setWeekRange] = useState<DateRangeValue>(EMPTY_RANGE);
   const [monthValue, setMonthValue] = useState("");
+  const [saturdayDate, setSaturdayDate] = useState("");
   const [customRange, setCustomRange] =
     useState<DateRangeValue>(EMPTY_RANGE);
   const [companyFilters, setCompanyFilters] = useState<string[]>([]);
   const [departmentFilters, setDepartmentFilters] = useState<string[]>([]);
-  const [statusFilters, setStatusFilters] = useState<StatusTone[]>([]);
+  const [statusFilters, setStatusFilters] = useState<StatusTone[]>(
+    DEFAULT_STATUS_FILTERS,
+  );
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<EmployeeAttendanceTableRow[]>([]);
   const [columns, setColumns] = useState<string[]>([]);
@@ -209,6 +251,7 @@ export default function EmployeeAttendanceTable() {
     setCustomDay(current);
     setWeekRange(weekRangeFor(current));
     setMonthValue(current.slice(0, 7));
+    setSaturdayDate(saturdayFor(current));
     setCustomRange(monthRangeFor(current.slice(0, 7)));
   }, []);
 
@@ -224,6 +267,9 @@ export default function EmployeeAttendanceTable() {
     }
     if (dimension === "week") return weekRange;
     if (dimension === "month") return monthRangeFor(monthValue);
+    if (dimension === "saturday") {
+      return { start: saturdayDate, end: saturdayDate };
+    }
     return customRange;
   }, [
     customDay,
@@ -231,6 +277,7 @@ export default function EmployeeAttendanceTable() {
     dayMode,
     dimension,
     monthValue,
+    saturdayDate,
     today,
     tomorrow,
     weekRange,
@@ -240,7 +287,10 @@ export default function EmployeeAttendanceTable() {
   const activeEnd = activeRange.end;
 
   useEffect(() => {
-    if (!activeStart || !activeEnd || companiesLoading) return;
+    if (!activeStart || !activeEnd || companiesLoading) {
+      if (!companiesLoading) setLoading(false);
+      return;
+    }
     const sequence = ++requestSequence.current;
     if (!companies.length) {
       setRows([]);
@@ -274,41 +324,47 @@ export default function EmployeeAttendanceTable() {
       companyFilters.length && selectedCompanyIds.length
         ? selectedCompanyIds
         : companies.map((item) => item.company_id);
+    let cancelled = false;
     setLoading(true);
     setError("");
-    void Promise.all(
-      companyIds.map((companyId) =>
-        api.employeeAttendanceTable(companyId, {
-          start: activeStart,
-          end: activeEnd,
-        }),
-      ),
-    )
-      .then((responses) => {
-        if (sequence !== requestSequence.current) return;
-        setRows(responses.flatMap((item) => item.rows));
-        setColumns(
-          responses.find((item) => item.columns.length)?.columns || [],
-        );
-        setLoadedRange({ start: activeStart, end: activeEnd });
-        setSourceRunCount(
-          new Set(responses.flatMap((item) => item.source_runs)).size,
-        );
-      })
-      .catch((exc) => {
-        if (sequence !== requestSequence.current) return;
-        setRows([]);
-        setColumns([]);
-        setLoadedRange({ start: activeStart, end: activeEnd });
-        setSourceRunCount(0);
-        setError(
-          exc instanceof Error ? exc.message : "员工考勤表加载失败",
-        );
-      })
-      .finally(() => {
-        if (sequence === requestSequence.current) setLoading(false);
-      });
+    const timer = window.setTimeout(() => {
+      if (cancelled || sequence !== requestSequence.current) return;
+      void Promise.all(
+        companyIds.map((companyId) =>
+          loadCompanyAttendanceWithRetry(companyId, {
+            start: activeStart,
+            end: activeEnd,
+          }),
+        ),
+      )
+        .then((responses) => {
+          if (sequence !== requestSequence.current) return;
+          setRows(responses.flatMap((item) => item.rows));
+          setColumns(
+            responses.find((item) => item.columns.length)?.columns || [],
+          );
+          setLoadedRange({ start: activeStart, end: activeEnd });
+          setSourceRunCount(
+            new Set(responses.flatMap((item) => item.source_runs)).size,
+          );
+        })
+        .catch((exc) => {
+          if (sequence !== requestSequence.current) return;
+          setRows([]);
+          setColumns([]);
+          setLoadedRange({ start: activeStart, end: activeEnd });
+          setSourceRunCount(0);
+          setError(
+            exc instanceof Error ? exc.message : "员工考勤表加载失败",
+          );
+        })
+        .finally(() => {
+          if (sequence === requestSequence.current) setLoading(false);
+        });
+    }, 160);
     return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
       if (sequence === requestSequence.current) {
         requestSequence.current += 1;
       }
@@ -354,7 +410,7 @@ export default function EmployeeAttendanceTable() {
     statusFilters,
   ]);
 
-  const filteredRows = useMemo(() => {
+  const scopedRows = useMemo(() => {
     const keyword = query.trim().toLowerCase();
     return rows.filter((row) => {
       const name = textValue(row.values[0]);
@@ -365,19 +421,19 @@ export default function EmployeeAttendanceTable() {
       ) {
         return false;
       }
-      const status = attendanceStatus(row);
-      if (
-        statusFilters.length &&
-        !statusFilters.includes(status.tone)
-      ) {
-        return false;
-      }
       if (!keyword) return true;
       return [name, row.employee_no || "", department].some((value) =>
         value.toLowerCase().includes(keyword),
       );
     });
-  }, [departmentFilters, query, rows, statusFilters]);
+  }, [departmentFilters, query, rows]);
+
+  const filteredRows = useMemo(() => {
+    if (!statusFilters.length) return scopedRows;
+    return scopedRows.filter((row) =>
+      statusFilters.includes(attendanceStatus(row).tone),
+    );
+  }, [scopedRows, statusFilters]);
 
   const statusCounts = useMemo(() => {
     const counts: Record<StatusTone, number> = {
@@ -390,14 +446,14 @@ export default function EmployeeAttendanceTable() {
       makeup: 0,
       other: 0,
     };
-    for (const row of filteredRows) {
+    for (const row of scopedRows) {
       counts[attendanceStatus(row).tone] += 1;
     }
     return counts;
-  }, [filteredRows]);
+  }, [scopedRows]);
 
   const summaryCards = [
-    { tone: "all", label: "记录总数", value: filteredRows.length },
+    { tone: "all", label: "记录总数", value: scopedRows.length },
     {
       tone: "normal",
       label: "正常 / 补卡",
@@ -610,6 +666,48 @@ export default function EmployeeAttendanceTable() {
                 />
               ) : null}
 
+              {dimension === "saturday" ? (
+                <>
+                  <button
+                    type="button"
+                    className="attendance-range-step"
+                    disabled={!saturdayDate}
+                    onClick={() =>
+                      setSaturdayDate((value) => addDays(value, -7))
+                    }
+                  >
+                    ‹ 上一周六
+                  </button>
+                  <DatePicker
+                    value={saturdayDate}
+                    onChange={(value) =>
+                      setSaturdayDate(saturdayFor(value))
+                    }
+                    ariaLabel="选择所在周的周六"
+                  />
+                  <button
+                    type="button"
+                    className="attendance-range-step"
+                    disabled={!saturdayDate}
+                    onClick={() =>
+                      setSaturdayDate((value) => addDays(value, 7))
+                    }
+                  >
+                    下一周六 ›
+                  </button>
+                  <button
+                    type="button"
+                    className="attendance-quick-button"
+                    disabled={!today}
+                    onClick={() =>
+                      setSaturdayDate(saturdayFor(today))
+                    }
+                  >
+                    当前周六
+                  </button>
+                </>
+              ) : null}
+
               {dimension === "custom" ? (
                 <DateRangePicker
                   value={customRange}
@@ -794,7 +892,7 @@ export default function EmployeeAttendanceTable() {
                     onClick={() => {
                       setCompanyFilters([]);
                       setDepartmentFilters([]);
-                      setStatusFilters([]);
+                      setStatusFilters([...DEFAULT_STATUS_FILTERS]);
                       setPage(1);
                     }}
                   >
@@ -831,7 +929,8 @@ export default function EmployeeAttendanceTable() {
           <div>
             <h2>考勤明细</h2>
             <p>
-              日度考勤结果与员工信息一致；最新计算批次优先，同一员工同一天仅显示一条。
+              日度考勤结果与员工信息一致；已审批请假会提前合并到对应日期，最新计算批次优先，
+              同一员工同一天仅显示一条。
               {sourceRunCount
                 ? ` 当前数据来自 ${sourceRunCount} 个计算结果批次。`
                 : ""}
@@ -858,7 +957,7 @@ export default function EmployeeAttendanceTable() {
           <div className="employee-attendance-loading">
             <span className="worktime-spinner" />
             <strong>正在读取员工考勤表…</strong>
-            <small>按当前时间范围加载已生成的日度考勤结果</small>
+            <small>按当前时间范围加载日度考勤与已审批请假结果</small>
           </div>
         ) : pagedRows.length ? (
           <>

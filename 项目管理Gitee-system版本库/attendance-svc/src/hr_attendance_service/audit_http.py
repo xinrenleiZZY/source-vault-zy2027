@@ -22,6 +22,17 @@ IGNORED_PATHS = {
     "/api/hr/v1/meta/modules",
     "/api/hr/v1/attendance/worktime/sheet-definitions",
 }
+SENSITIVE_QUERY_KEYS = {
+    "token",
+    "access_token",
+    "api_token",
+    "password",
+    "secret",
+    "tenant_ticket",
+}
+EMPLOYEE_DETAIL_PATH = re.compile(
+    r"^/api/hr-attendance/companies/[^/]+/employees/[^/]+$"
+)
 
 
 def request_ip(request: Request) -> tuple[str | None, str, str]:
@@ -49,6 +60,8 @@ def request_company_id(request: Request) -> str:
 def request_action(method: str, status_code: int, path: str = "") -> str:
     if status_code >= 400:
         return "api.failed"
+    if method.upper() == "GET" and EMPLOYEE_DETAIL_PATH.match(path):
+        return "employee.profile.query"
     if "/attendance/worktime/" in path and path.endswith("/preview"):
         return "worktime.calculate"
     if "/attendance/worktime/" in path and path.endswith("/export"):
@@ -60,6 +73,17 @@ def request_action(method: str, status_code: int, path: str = "") -> str:
         "PATCH": "api.update",
         "DELETE": "api.delete",
     }.get(method.upper(), "api.request")
+
+
+def redact_query_params(params) -> dict[str, str]:
+    return {
+        key: (
+            "[REDACTED]"
+            if key.strip().lower() in SENSITIVE_QUERY_KEYS
+            else value
+        )
+        for key, value in params.items()
+    }
 
 
 def _persist(
@@ -110,10 +134,10 @@ async def audit_http_request(request: Request, call_next):
     started = perf_counter()
     request_id = request.headers.get("x-request-id", "").strip() or str(uuid4())
     ip_address, forwarded_for, remote_address = request_ip(request)
-    portal_uid = request.headers.get("x-portal-uid", "").strip()
-    portal_tenant_id = request.headers.get("x-portal-tenant-id", "").strip()
-    operator_name = unquote(
-        request.headers.get("x-portal-name", portal_uid or "anonymous")
+    header_portal_uid = request.headers.get("x-portal-uid", "").strip()
+    header_portal_tenant_id = request.headers.get("x-portal-tenant-id", "").strip()
+    header_operator_name = unquote(
+        request.headers.get("x-portal-name", header_portal_uid or "anonymous")
     )
     company_id = request_company_id(request)
     status_code = 500
@@ -123,10 +147,25 @@ async def audit_http_request(request: Request, call_next):
         response.headers.setdefault("x-request-id", request_id)
     finally:
         duration_ms = round((perf_counter() - started) * 1000)
+        portal_uid = (
+            str(getattr(request.state, "audit_portal_uid", "") or "").strip()
+            or header_portal_uid
+        )
+        portal_tenant_id = (
+            str(
+                getattr(request.state, "audit_portal_tenant_id", "") or ""
+            ).strip()
+            or header_portal_tenant_id
+        )
+        operator_name = (
+            str(getattr(request.state, "audit_operator_name", "") or "").strip()
+            or header_operator_name
+        )
+        auth_mode = str(getattr(request.state, "audit_auth_mode", "") or "").strip()
         detail = {
             "method": request.method,
             "path": path,
-            "query": dict(request.query_params),
+            "query": redact_query_params(request.query_params),
             "statusCode": status_code,
             "durationMs": duration_ms,
             "userAgent": request.headers.get("user-agent"),
@@ -138,6 +177,8 @@ async def audit_http_request(request: Request, call_next):
                 else "socket"
             ),
         }
+        if auth_mode:
+            detail["authMode"] = auth_mode
         try:
             _persist(
                 request.app.state.database,

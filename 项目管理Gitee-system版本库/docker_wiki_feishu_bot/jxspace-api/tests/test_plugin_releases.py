@@ -90,6 +90,16 @@ class FakeRuntime:
         }
 
 
+class AutoWebRuntime(FakeRuntime):
+    def __init__(self) -> None:
+        super().__init__()
+        self.web_rebuilds = 0
+
+    def rebuild_web(self) -> dict:
+        self.web_rebuilds += 1
+        return {"ok": "true", "image_id": "sha256:" + "2" * 64}
+
+
 class PluginReleaseTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -387,6 +397,61 @@ class PluginReleaseTests(unittest.TestCase):
         rollback = self.manager.rollback("demo-alert", first["release_id"])
         self.assertIn("v1", target.read_text(encoding="utf-8"))
         self.assertTrue(rollback["frontend_sync"]["rebuild_required"])
+
+    def test_platform_install_automatically_rebuilds_web(self) -> None:
+        runtime = AutoWebRuntime()
+        manager = PluginReleaseService(
+            runtime,
+            source_root=self.source_root,
+            start_timeout=3,
+            drain_seconds=0,
+            clock=lambda: time.time() + 1000,
+            sleeper=lambda _: None,
+        )
+        (self.source / "module.json").write_text(
+            json.dumps(
+                {
+                    "id": "demo-alert",
+                    "name": "演示平台页面",
+                    "department": "测试部",
+                    "version": "1.0.0",
+                    "container_port": 8000,
+                    "pages": [
+                        {
+                            "id": "overview",
+                            "label": "演示页面",
+                            "path": "/demo-alert",
+                        }
+                    ],
+                    "ui": {"mode": "platform"},
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        page = self.source / "web" / "demo-alert" / "page.tsx"
+        page.parent.mkdir(parents=True)
+        page.write_text(
+            "export default function Page() { return 'v1'; }",
+            encoding="utf-8",
+        )
+        maintenance: list[bool] = []
+
+        def set_state(active: bool, **_kwargs) -> dict:
+            maintenance.append(active)
+            return {"active": active}
+
+        with patch(
+            "app.core.plugin_releases.set_maintenance",
+            side_effect=set_state,
+        ):
+            installed = manager.install_source_module("demo-alert")
+
+        self.assertEqual(runtime.web_rebuilds, 1)
+        self.assertEqual(maintenance, [True, False])
+        self.assertTrue(installed["frontend_rebuild"]["ok"])
+        self.assertFalse(installed["frontend_sync"]["rebuild_required"])
+        self.assertTrue(installed["frontend_sync"]["rebuilt"])
 
 
 if __name__ == "__main__":

@@ -252,9 +252,10 @@ async def operation_audit(
     q: str = "",
     username: str = "",
     action: str = "",
+    is_api: bool | None = None,
     user: dict = Depends(get_current_user),
 ) -> dict:
-    """业务动作与 HTTP 写请求审计。"""
+    """业务动作与全部 HTTP API 请求审计。"""
     return store.list_audit_page(
         page=page,
         page_size=page_size,
@@ -263,6 +264,7 @@ async def operation_audit(
         q=q,
         username=username,
         action=action,
+        is_api=is_api,
     )
 
 

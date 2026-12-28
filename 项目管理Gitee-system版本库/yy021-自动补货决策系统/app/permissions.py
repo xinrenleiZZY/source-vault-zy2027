@@ -46,6 +46,7 @@ PAGE_PERMISSIONS: tuple[PermissionDef, ...] = (
     PermissionDef("page.parameters", "参数设置", "系统管理", "page", "/parameters"),
     PermissionDef("page.permissions", "权限管理", "系统管理", "page", "/permissions"),
     PermissionDef("page.settings", "设置", "系统管理", "page", "/settings"),
+    PermissionDef("page.audit", "审计日志", "系统管理", "page", "/audit"),
     PermissionDef("page.docs", "开发指南", "支持", "page", "/docs"),
     PermissionDef("page.developer", "个人中心", "支持", "page", "/developer"),
 )
@@ -78,6 +79,7 @@ FUNCTION_PERMISSIONS: tuple[PermissionDef, ...] = (
     PermissionDef("func.export.download", "下载导出文件", "导出"),
     PermissionDef("func.export.delete", "删除导出工单", "导出"),
     PermissionDef("func.permissions.manage", "权限管理", "系统管理"),
+    PermissionDef("func.audit.export", "导出审计日志", "系统管理"),
 )
 
 ALL_PERMISSIONS = frozenset(
@@ -91,6 +93,8 @@ PERMISSION_MAP = {
 
 
 def portal_permission_code(local_key: str) -> str:
+    if local_key == "func.audit.export":
+        return "aiar:page_audit:export"
     permission = PERMISSION_MAP[local_key]
     resource = permission.key.split(".", 1)[1].replace(".", "_")
     resource = f"{permission.kind}_{resource}"

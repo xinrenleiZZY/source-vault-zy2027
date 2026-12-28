@@ -1,0 +1,8 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2,<3
+requests>=2.31,<3
+openpyxl>=3.1,<4
+Pillow>=10,<14
+APScheduler>=3.10,<4
+./vendor/automation_portal_common-0.0.0-py3-none-any.whl

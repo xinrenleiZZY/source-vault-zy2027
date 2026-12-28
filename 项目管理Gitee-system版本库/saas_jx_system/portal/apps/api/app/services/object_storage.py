@@ -28,6 +28,7 @@ class ObjectStorageSettings:
     access_key: str
     secret_key: str
     avatar_prefix: str
+    app_icon_prefix: str
     agent_image_prefix: str
     branding_object: str
 
@@ -57,6 +58,13 @@ def get_object_storage_settings(
         avatar_prefix=(
             os.getenv("ZOSS_AVATAR_PREFIX", "portal/avatars").strip().strip("/")
             or "portal/avatars"
+        ),
+        app_icon_prefix=(
+            os.getenv(
+                "ZOSS_APP_ICON_PREFIX",
+                "portal/app-icons",
+            ).strip().strip("/")
+            or "portal/app-icons"
         ),
         agent_image_prefix=(
             os.getenv(

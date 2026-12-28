@@ -26,7 +26,11 @@ export default defineConfig({
     port: 6905,
     proxy: {
       // 后端端口跟随 .env 的 APP_PORT（默认 6900），避免开发代理指错端口
-      '/api': { target: `http://127.0.0.1:${process.env.APP_PORT || '6900'}`, changeOrigin: true }
+      '/api': {
+        target: `http://127.0.0.1:${process.env.APP_PORT || '6900'}`,
+        changeOrigin: true,
+        xfwd: true,
+      }
     }
   }
 });

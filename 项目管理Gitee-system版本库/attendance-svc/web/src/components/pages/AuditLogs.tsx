@@ -35,6 +35,7 @@ const actionLabels: Record<string, string> = {
   "adjustment.cancel": "撤销人工调整",
   "employee.assignment.update": "调整人员分配",
   "employee.assignment.remove": "移除人员分配",
+  "employee.profile.query": "Token 查询员工资料",
   "schedule.generate": "生成排班",
   "schedule.export": "导出排班",
   "schedule.submission.preview": "飞书排班预演",

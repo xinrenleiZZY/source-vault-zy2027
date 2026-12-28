@@ -4,7 +4,7 @@ import re
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class StrictModel(BaseModel):
@@ -69,6 +69,10 @@ class EmployeeUpsert(StrictModel):
     department_name: str | None = None
     employee_no: str | None = None
     job_title: str | None = None
+    gender: Literal["male", "female", "unknown"] | None = None
+    open_id: str | None = None
+    union_id: str | None = None
+    open_id_app_id: str | None = None
     attendance_user_id: str | None = None
     attendance_group_id: str | None = None
     in_attendance: bool = True
@@ -95,6 +99,38 @@ class EmployeeAssignmentUpdate(StrictModel):
     attendance_group_id: str | None = None
     shift_id: str | None = None
     personnel_group_code: str | None = None
+
+
+class EmployeeProfileUpdate(StrictModel):
+    job_title: str | None = Field(default=None, max_length=200)
+    gender: Literal["male", "female", "unknown"] | None = None
+    department_name: str | None = Field(default=None, max_length=200)
+    employee_no: str | None = Field(default=None, max_length=128)
+
+    @field_validator("gender", mode="before")
+    @classmethod
+    def normalize_gender(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        text = str(value).strip()
+        mapping = {
+            "男": "male",
+            "女": "female",
+            "未知": "unknown",
+            "male": "male",
+            "female": "female",
+            "unknown": "unknown",
+        }
+        if text.lower() in mapping:
+            return mapping[text.lower()]
+        raise ValueError("gender must be male/female/unknown or 男/女/未知")
+
+    @field_validator("job_title", "department_name", "employee_no")
+    @classmethod
+    def normalize_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return value.strip() or None
 
 
 class RuleDefinition(StrictModel):

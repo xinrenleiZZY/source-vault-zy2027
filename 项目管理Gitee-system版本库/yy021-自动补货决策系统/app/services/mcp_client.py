@@ -71,6 +71,8 @@ _SERVER_ALIASES = {
     "lx": "LingXing-MCP",
 }
 
+_LINGXING_GENERIC_TOOLS = frozenset({"help", "search", "action", "approval_status"})
+
 
 def _resolve_server(server_name: str) -> dict:
     """解析服务器名称（支持别名）"""
@@ -226,6 +228,12 @@ def get_client(server_name: str) -> MCPClient:
 
 def mcp_call(server: str, tool: str, params: dict = None):
     """便捷调用 MCP 工具"""
+    resolved = _SERVER_ALIASES.get(server.lower(), server)
+    if resolved == "LingXing-MCP" and tool not in _LINGXING_GENERIC_TOOLS:
+        raise RuntimeError(
+            f"领星MCP旧直调工具已停用（{tool}）。当前仅支持 "
+            "help/search/action/approval_status；请改用领星网页服务站接口。"
+        )
     client = get_client(server)
     result = client.call(tool, params)
     # 完整原始响应归档入库（线程安全收集，任务末尾 flush_raw 落库）

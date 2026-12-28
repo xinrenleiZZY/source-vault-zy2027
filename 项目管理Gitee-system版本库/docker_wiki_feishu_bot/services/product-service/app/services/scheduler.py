@@ -29,7 +29,11 @@ class ReminderScheduler:
         - 工作时段（8:00-18:00）每半小时检查异常标记，有变化立即执行
         - 其余时间（0/4/20 点）每 4 小时同步异常标记
         """
-        from .design_checks import finalize_design_check, send_design_check
+        from .design_checks import (
+            finalize_design_check,
+            reconcile_design_check_messages,
+            send_design_check,
+        )
         from .reminder import run_abnormal_report, run_mark_yellow_halfhour, run_mark_yellow_scheduled
 
         # 每周四 08:00 发送设计异常任务清单
@@ -71,6 +75,38 @@ class ReminderScheduler:
             coalesce=True,
         )
         self._job_map["design_check_daily_send"] = job4.id
+
+        # 私聊卡片发出后只补查名单人员自己的私聊，不扫描群消息。
+        design_check_reconcile_1 = CronTrigger(
+            day_of_week="mon-fri",
+            hour=9,
+            minute=20,
+        )
+        reconcile_job_1 = self.scheduler.add_job(
+            func=reconcile_design_check_messages,
+            trigger=design_check_reconcile_1,
+            id="design_check_reconcile_0920",
+            replace_existing=True,
+            max_instances=1,
+            coalesce=True,
+        )
+        self._job_map[reconcile_job_1.id] = reconcile_job_1.id
+
+        design_check_reconcile_2 = CronTrigger(
+            day_of_week="mon-fri",
+            hour=9,
+            minute=29,
+            second=30,
+        )
+        reconcile_job_2 = self.scheduler.add_job(
+            func=reconcile_design_check_messages,
+            trigger=design_check_reconcile_2,
+            id="design_check_reconcile_092930",
+            replace_existing=True,
+            max_instances=1,
+            coalesce=True,
+        )
+        self._job_map[reconcile_job_2.id] = reconcile_job_2.id
 
         design_check_summary_trigger = CronTrigger(
             day_of_week="mon-fri",

@@ -161,9 +161,17 @@ def take_snapshot(snapshot_date: str = None, write_db: bool = True,
 
     print(f"[{snapshot_date}] 开始抓取销量快照...")
 
-    # 服务站一次拉取全量在线产品（登录态由服务端注入）
-    items, total = fetch_all(1)
-    print(f"  产品总数: {total}, 本次返回: {len(items)} 条")
+    # sales / inventory 共享一次 showOnline 全量抓取，避免 5 分钟内重复拉取 51MB
+    from app.services.station_registry import ROUTE_SALES
+    from scripts.show_online_shared import get_shared_show_online_items
+
+    shared = get_shared_show_online_items(preferred_route=ROUTE_SALES)
+    items = shared["items"]
+    total = int(shared.get("total") or len(items))
+    print(
+        f"  产品总数: {total}, 本次返回: {len(items)} 条"
+        f"（{'复用共享缓存' if shared.get('cache_hit') else '新抓取'}）"
+    )
 
     snapshots = {}  # ASIN → sales data
     for item in items:
@@ -174,7 +182,7 @@ def take_snapshot(snapshot_date: str = None, write_db: bool = True,
     # 写入文件（备份）
     output = {
         "date": snapshot_date,
-        "fetch_time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "fetch_time": shared.get("fetched_at") or datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "total_asins": len(snapshots),
         "sales_fields": SALES_FIELDS,
         "data": snapshots,

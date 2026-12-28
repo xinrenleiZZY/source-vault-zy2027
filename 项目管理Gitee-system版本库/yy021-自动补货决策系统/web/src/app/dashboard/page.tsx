@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api, type DailyReport, type NextCalculation, type RiskReport } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import WatermarkBanner from "@/components/WatermarkBanner";
+import InventoryFreshnessBadge from "@/components/InventoryFreshnessBadge";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -102,6 +103,7 @@ export default function DashboardPage() {
   return (
     <div>
       <WatermarkBanner title="仪表盘" subtitle="✦ 自动补货决策 · 实时运行态势" artistic marquee={false} />
+      <div className="mb-4"><InventoryFreshnessBadge /></div>
       {error && !report && (
         <div className="card mb-6" style={{ borderLeft: "4px solid var(--accent-red)", color: "var(--accent-red)" }}>
           数据加载失败：{error}

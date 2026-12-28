@@ -124,7 +124,8 @@ const RESOURCE_CN: Record<string, string> = {
   skills: "技能", runs: "运行记录", history: "历史", departments: "部门",
   dashboard: "概览", connect: "连接", disconnect: "断开", remind: "提醒",
   rdp: "RDP 连接", visitors: "访客", presence: "在线状态", deliver: "投递",
-  upsert: "写入或更新", acknowledge: "确认",
+  upsert: "写入或更新", acknowledge: "确认", drafts: "草稿箱",
+  draft: "草稿", archive: "归档", card: "卡片", sync: "同步",
 };
 
 const CATEGORIES: Array<{ key: DocsCategory; label: string; icon: LucideIcon }> = [
@@ -152,7 +153,7 @@ const GROUP_DEFS: Array<{
   { key: "iam-account-upgrade", label: "访客认证升级", prefixes: ["/api/v1/iam/account-upgrade"], description: "访客申请转为正式账号、审批选项、申请进度与审批决定。" },
   { key: "approval-center", label: "审批中心", prefixes: ["/api/v1/approval-center"], description: "统一待办、组织加入、租户加入和流程任务审批。" },
   { key: "iam-permissions", label: "权限目录与导入", prefixes: ["/api/v1/iam/permissions", "/api/v1/iam/permission-import-exemptions"], description: "权限清单、第三方权限导入、审批任务和免导入例外。" },
-  { key: "iam-notifications", label: "租户公告", prefixes: ["/api/v1/iam/notifications"], description: "向租户成员发送公告、查看发送记录和投递范围。" },
+  { key: "iam-notifications", label: "租户公告", prefixes: ["/api/v1/iam/notifications"], description: "公告发送、草稿箱、归档、IAM 用户 UID、user_names 与人事 employee_name 解析落库，以及通知绑定优先、员工考勤机器人回退的飞书卡片投递。" },
   { key: "iam-internal", label: "IAM 内部服务", prefixes: ["/api/v1/iam/internal"], description: "仅供受信服务间调用：服务用户读取和统一授权判断。" },
   { key: "iam-general", label: "IAM 安全与审计", prefixes: ["/api/v1/iam"], description: "JWKS、集团资料和安全审计日志等 IAM 平台级接口。" },
   { key: "legacy-auth", label: "兼容认证接口", prefixes: ["/api/auth"], description: "门户页面和存量外部应用使用的登录、注册、找回密码及 SSO 接口。" },
@@ -162,7 +163,7 @@ const GROUP_DEFS: Array<{
   { key: "vms", label: "虚拟机", prefixes: ["/api/vms"], description: "虚拟机目录、角色可见范围、在线会话、RDP 票据和连接提醒。" },
   { key: "search", label: "智能搜索", prefixes: ["/api/search"], description: "聚合检索、DeepSeek 单次问答、NDJSON 流式响应与 Tool Calling 智能体。" },
   { key: "skill-center", label: "技能中心", prefixes: ["/api/v2/skill-center"], description: "技能运行看板、部门范围、运行记录和历史数据。" },
-  { key: "notifications", label: "账号通知", prefixes: ["/api/notifications"], description: "当前账号通知、未读状态、确认操作和通知投递。" },
+  { key: "notifications", label: "账号通知", prefixes: ["/api/notifications"], description: "当前账号站内通知、未读状态、确认操作，以及通过飞书交互卡片投递。" },
   { key: "favorites", label: "收藏", prefixes: ["/api/favorites"], description: "应用、虚拟机等门户资源的个人收藏与取消收藏。" },
   { key: "analytics", label: "统计与访客审计", prefixes: ["/api/analytics"], description: "仪表盘指标、应用访问、在线状态和访客行为审计。" },
   { key: "feishu", label: "飞书集成", prefixes: ["/api/feishu"], description: "当前用户飞书身份绑定、解绑、OAuth 发起和回调。" },

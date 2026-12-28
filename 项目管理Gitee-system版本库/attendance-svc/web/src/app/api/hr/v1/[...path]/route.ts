@@ -10,18 +10,9 @@ import { isCrossSiteRequest } from "@/lib/request-security";
 const apiUrl = (
   process.env.ATTENDANCE_API_URL || "http://attendance-api:8000"
 ).replace(/\/$/, "");
-const secureCookie =
-  (process.env.APP_COOKIE_SECURE || "false").toLowerCase() === "true";
 
 function authFailure(status: number, detail: string) {
   const response = NextResponse.json({ detail }, { status });
-  response.cookies.set(PORTAL_COOKIE, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: secureCookie,
-    path: "/",
-    maxAge: 0,
-  });
   response.headers.set("Cache-Control", "no-store");
   return response;
 }

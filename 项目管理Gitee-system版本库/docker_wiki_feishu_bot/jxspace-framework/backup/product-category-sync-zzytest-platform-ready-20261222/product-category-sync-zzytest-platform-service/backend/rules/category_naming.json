@@ -1,0 +1,154 @@
+{
+  "schema": "product-category-v3/category-naming",
+  "version": 1,
+  "updated": "2026-12-08",
+  "source_table": "https://acn2rcrjqm27.feishu.cn/sheets/FljRsUveahe5EZtNBiHc3KXynJe",
+  "source_note": "按正式表 167 行导出的 77 个一级类目生成；新测试表（wiki GSE9wJvVnim979kx07WcnF9SnPg）是其完整副本，一级类目一致。",
+
+  "order": ["diy", "prefix", "size", "shape", "material", "craft", "structure", "core", "quantity"],
+
+  "unregistered_policy": {
+    "core": "level1_name",
+    "qualifier": "",
+    "_note": "未登记时 core 取类目全名、qualifier 为空：只走「含全名 0.90」一档，不会误召回。宁可少召回，也不要猜错 core。"
+  },
+
+  "families": {
+    "挂饰": {
+      "core_word": "挂饰",
+      "members": {
+        "圆环挂饰": "圆环",
+        "天花板挂饰": "天花板",
+        "木板挂饰": "木板",
+        "刮纸挂饰": "刮纸"
+      },
+      "confirmed": true
+    },
+    "沙包": {
+      "core_word": "沙包",
+      "members": {
+        "沙包": "",
+        "丢沙包": "丢"
+      },
+      "confirmed": false,
+      "_note": "用户 2026-12-08：沙包与丢沙包「暂定」，保留为同族两条，不自动合并。"
+    },
+    "灯盒子": {
+      "core_word": "灯盒子",
+      "members": {
+        "灯盒子": "",
+        "纸灯盒子": "纸"
+      },
+      "confirmed": true,
+      "_note": "已定合并：删纸灯盒子、商品归入「灯盒子 > 长方体纸灯盒子」。表里尚未改，故仍登记两条以便过渡期可召回。"
+    }
+  },
+
+  "core_overrides": {
+    "桌面摆件": { "core": "摆件", "qualifier": "桌面", "auto": true },
+    "PVC礼品袋": { "core": "礼品袋", "qualifier": "PVC", "auto": true },
+    "一次性餐垫": { "core": "餐垫", "qualifier": "一次性", "auto": true },
+    "DIY涂色卡片": { "core": "卡片", "qualifier": "DIY涂色", "auto": true },
+    "挂绳钥匙链": { "core": "钥匙链", "qualifier": "挂绳", "auto": true },
+    "门廊装饰": { "core": "装饰", "qualifier": "门廊", "auto": true },
+    "卡片服装": { "core": "服装", "qualifier": "卡片", "auto": true },
+    "数字贴画": { "core": "贴画", "qualifier": "数字", "auto": true },
+    "涂色礼盒": { "core": "礼盒", "qualifier": "涂色", "auto": true },
+    "伸缩易拉扣": { "core": "拉扣", "qualifier": "伸缩易", "auto": true }
+  },
+  "_core_override_note": "auto=true 表示由公共后缀/末位词启发自动生成，待人工确认。只用长度≥2 且非通用量词的具体品类词做 core（排除 盒/套/本/旗/袋/扣 单字）。",
+
+  "level1_all": [
+    "灯笼", "手环", "对联", "磁贴", "三角旗", "高尔夫", "手推车", "小汽车", "相框",
+    "厨房用品", "背景布", "浴巾", "耳钉", "圆环挂饰", "天花板挂饰", "面具", "钥匙扣",
+    "伸缩易拉扣", "桌面摆件", "木板挂饰", "胸针", "小吃盒", "项链", "涂色本", "指甲锉",
+    "PVC礼品袋", "笔袋", "沙包", "卡片服装", "一次性餐垫", "花环", "披风", "纽扣",
+    "浴帘套装", "手绳", "手链", "风向挂", "挂绳钥匙链", "刮纸挂饰", "毛毯", "丢沙包",
+    "桌布", "刮刮卡", "捕光器", "毛毡", "涂色礼盒", "蜂窝", "纸眼镜", "贺卡", "头箍",
+    "杯套", "扇", "DIY涂色卡片", "贴纸", "DIY手工套装", "灯盒子", "冰棍套", "半圆旗",
+    "纸球", "挂旗", "领带", "风车", "旗帜", "插枝", "遮阳帽", "数字贴画", "邮箱",
+    "手腕带", "袜", "纸灯盒子", "门廊装饰", "横幅", "皇冠", "感官箱", "纸花",
+    "笔套装", "书签"
+  ],
+  "level1_count": 77,
+
+  "duplicates_in_table": [
+    { "name": "木板挂饰", "occurrences": 2, "note": "同名一级类目在表里分两处出现（合并区未连续），按 1 个类目处理" },
+    { "name": "杯套", "occurrences": 2, "note": "同上" },
+    { "name": "蜂窝", "occurrences": 2, "note": "同上" }
+  ],
+  "_duplicates_note": "表里一级类目原始出现 80 次、去重后 77 个。知识库去重必须按名字而不是按行号，否则同族会被算成多成员。",
+
+  "violations_baseline": {
+    "table_rows": 167,
+    "total_rows_to_fix": 27,
+    "groups": {
+      "diy_not_first": { "rows": [25, 26, 27, 107, 122], "rule": "R5" },
+      "modifier_after_core": { "rows": [80, 81], "rule": "R4" },
+      "material_before_shape": { "rows": [123, 124], "rule": "R5" },
+      "theme_word": { "rows": [145, 153], "rule": "R7" },
+      "color_word": { "rows": [135, 136], "rule": "R7" },
+      "colloquial": { "rows": [94, 117, 118], "rule": "R4" },
+      "combo_with_he": { "rows": [128, 129], "rule": "R4" },
+      "core_split": { "rows": [47], "rule": "R4" },
+      "lowercase_diy": { "rows": [25, 26, 27, 36, 41, 80, 81, 106, 107, 122, 151, 152, 159, 160], "rule": "R5" },
+      "pending": { "rows": [43], "rule": "待定（钥匙扣 > 钥匙扣，二级与一级同名）" }
+    }
+  },
+
+  "must_not_flag": [
+    { "example": "手推车装饰", "reason": "核心词是「装饰」" },
+    { "example": "小汽车装饰", "reason": "核心词是「装饰」" },
+    { "example": "高尔夫球车装饰", "reason": "核心词是「装饰」，高尔夫球车是场景" },
+    { "example": "灯笼捕光器", "reason": "「灯笼」是形状修饰，核心是捕光器" },
+    { "example": "车库磁贴", "reason": "核心是「磁贴」，车库是场景" },
+    { "example": "立体毛毡横幅", "reason": "核心是「横幅」，立体/毛毡都在前 → 合规" },
+    { "example": "纯纸眼镜", "reason": "已无「卡片」后缀 → 合规" },
+    { "example": "笔袋+钥匙扣", "reason": "+ 组合类目豁免" },
+    { "example": "灯笼捕光器+灯串", "reason": "+ 组合类目豁免" },
+    { "example": "手环100pcs", "reason": "数量后缀不强制统一" }
+  ],
+  "_must_not_flag_note": "这 10 条是校验器的反向用例：跑一次必须 0 误报，否则规则实现有问题。",
+
+  "manual_fixes_pending": {
+    "_note": "2026-12-09 用户逐条确认的改名清单。**暂存，不写表、不做治理脚本**：naming.py 只用于校验 AI 新生成的类目名，表里已有的历史行不改。将来若要人工修订，照抄本清单。",
+    "items": [
+      {
+        "row": 27,
+        "level": "二级",
+        "before": "纸质贴纸diy相框",
+        "after": "DIY贴纸相框",
+        "reason": "R5 DIY 前置；「纸质」与「贴纸」重复，只留贴纸"
+      },
+      {
+        "row": 80,
+        "level": "二级",
+        "before": "diy手链塑料珠",
+        "after": "DIY塑料珠手链",
+        "reason": "R5 DIY 前置；R4 核心词「手链」必须在尾，塑料珠移到前面"
+      },
+      {
+        "row": 81,
+        "level": "二级",
+        "before": "diy手链木珠",
+        "after": "DIY木珠手链",
+        "reason": "R5 DIY 前置；R4 核心词「手链」必须在尾"
+      },
+      {
+        "row": 136,
+        "level": "二级",
+        "before": "黑色刮纸盒子挂饰",
+        "after": "刮纸盒子挂饰",
+        "reason": "R7 去掉颜色词「黑色」；其余不动（「刮纸」是一个词，不得拆）"
+      },
+      {
+        "row": 145,
+        "level": "二级",
+        "before": "小号圣诞树插枝",
+        "after": "小号插枝",
+        "reason": "R7 去掉主题词「圣诞树」整词（不是只删「圣诞」，否则留残字「树」）"
+      }
+    ],
+    "_items_note": "这 5 条是 24 条候选里经人工确认的；其余 19 条的自动建议未采用（如行136的自动结果「刮盒子纸挂饰」是拆词错误，已否决）。"
+  }
+}

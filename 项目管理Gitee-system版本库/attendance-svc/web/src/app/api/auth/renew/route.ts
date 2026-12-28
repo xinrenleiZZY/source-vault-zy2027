@@ -70,13 +70,15 @@ export async function POST(request: NextRequest) {
       { detail: exc instanceof Error ? exc.message : "登录续期失败" },
       { status },
     );
-    response.cookies.set(PORTAL_COOKIE, "", {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: secureCookie,
-      path: "/",
-      maxAge: 0,
-    });
+    if (status !== 403) {
+      response.cookies.set(PORTAL_COOKIE, "", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: secureCookie,
+        path: "/",
+        maxAge: 0,
+      });
+    }
     response.headers.set("Cache-Control", "no-store");
     return response;
   }

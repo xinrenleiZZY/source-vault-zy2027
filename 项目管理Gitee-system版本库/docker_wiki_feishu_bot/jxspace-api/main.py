@@ -150,6 +150,14 @@ def health():
     }
 
 
+@app.get("/api/system/maintenance")
+def system_maintenance():
+    """jxspace-web 自动重建期间供前端轮询的公开状态。"""
+    from app.core.system_maintenance import maintenance_state
+
+    return maintenance_state()
+
+
 @app.get("/api/modules")
 def modules():
     """统一模块注册表和健康状态。"""

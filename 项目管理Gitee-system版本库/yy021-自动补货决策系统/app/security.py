@@ -171,6 +171,16 @@ def get_current_user(request: Request) -> dict[str, Any]:
     return verify_token(token)
 
 
+def current_login_name(request: Request) -> str:
+    """返回认证中间件解析出的登录账号；无认证上下文时使用 system。"""
+    identity = getattr(request.state, "user", None) or {}
+    for key in ("sub", "username"):
+        value = str(identity.get(key) or "").strip()
+        if value:
+            return value
+    return "system"
+
+
 _portal_user_cache: dict[tuple[int, int], tuple[float, dict[str, Any], bool]] = {}
 
 

@@ -5,6 +5,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Iterable
 
+from ..department_mapping import canonical_department_name
 from .models import (
     AttendanceDay,
     EmployeeProfile,
@@ -66,7 +67,7 @@ def parse_attendance_day(
         employee_id=employee_id,
         work_date=work_date,
         name=_first_nonempty(values.get(CODE_NAME), person_day.get("name")),
-        department=values.get(CODE_DEPARTMENT, ""),
+        department=canonical_department_name(values.get(CODE_DEPARTMENT, "")),
         attendance_group=values.get(CODE_GROUP, ""),
         shift=values.get(CODE_SHIFT, ""),
         start_time=values.get(CODE_START_TIME, ""),

@@ -14,6 +14,7 @@ from feishu_api.app_registry import FeishuApp
 from feishu_api.attendance import AttendanceApi
 from feishu_api.client import FeishuClient
 
+from .department_mapping import canonical_department_name
 from .models import (
     AttendanceCompany,
     AttendanceGroupSnapshot,
@@ -361,7 +362,12 @@ class FeishuSyncService:
         result: SyncResult,
     ) -> None:
         user_ids = [str(item["user_id"]) for item in users if item.get("user_id")]
-        names, employee_numbers = self._contact_attributes_for_ids(user_ids)
+        (
+            names,
+            employee_numbers,
+            open_ids,
+            union_ids,
+        ) = self._contact_attributes_for_ids(user_ids)
         existing = {
             row.attendance_employee_id: row
             for row in self.session.scalars(
@@ -411,6 +417,11 @@ class FeishuSyncService:
                     row.employee_name = canonical_name
                 if employee_numbers.get(employee_id):
                     row.employee_no = employee_numbers[employee_id]
+                if open_ids.get(employee_id) or union_ids.get(employee_id):
+                    row.open_id = open_ids.get(employee_id) or row.open_id
+                    row.union_id = union_ids.get(employee_id) or row.union_id
+                    row.open_id_app_id = self.connector.app_id
+                    row.identity_synced_at = utc_now()
                 row.attendance_user_id = employee_id
                 row.attendance_group_id = group_id
                 row.in_attendance = True
@@ -429,9 +440,10 @@ class FeishuSyncService:
                     iter(item.get("department_ids") or []),
                     row.department_id,
                 )
-                row.department_name = department_names.get(
-                    row.department_id or ""
-                ) or row.department_name
+                row.department_name = canonical_department_name(
+                    department_names.get(row.department_id or "")
+                    or row.department_name
+                )
                 row.status = "ACTIVE"
                 row.source_updated_at = utc_now()
             else:
@@ -444,13 +456,29 @@ class FeishuSyncService:
                             iter(item.get("department_ids") or []),
                             None,
                         ),
-                        department_name=department_names.get(
-                            next(
-                                iter(item.get("department_ids") or []),
-                                "",
+                        department_name=canonical_department_name(
+                            department_names.get(
+                                next(
+                                    iter(item.get("department_ids") or []),
+                                    "",
+                                )
                             )
                         ),
                         employee_no=employee_numbers.get(employee_id),
+                        open_id=open_ids.get(employee_id),
+                        union_id=union_ids.get(employee_id),
+                        open_id_app_id=(
+                            self.connector.app_id
+                            if open_ids.get(employee_id)
+                            or union_ids.get(employee_id)
+                            else None
+                        ),
+                        identity_synced_at=(
+                            utc_now()
+                            if open_ids.get(employee_id)
+                            or union_ids.get(employee_id)
+                            else None
+                        ),
                         attendance_user_id=employee_id,
                         attendance_group_id=group_id,
                         in_attendance=True,
@@ -556,15 +584,23 @@ class FeishuSyncService:
     def _contact_attributes_for_ids(
         self,
         user_ids: list[str],
-    ) -> tuple[dict[str, str], dict[str, str]]:
+    ) -> tuple[
+        dict[str, str],
+        dict[str, str],
+        dict[str, str],
+        dict[str, str],
+    ]:
         names: dict[str, str] = {}
         employee_numbers: dict[str, str] = {}
+        open_ids: dict[str, str] = {}
+        union_ids: dict[str, str] = {}
         for offset in range(0, len(user_ids), 10):
+            chunk = user_ids[offset : offset + 10]
             data = self.client.request(
                 "POST",
                 "/open-apis/contact/v3/users/basic_batch",
                 query={"user_id_type": "user_id"},
-                body={"user_ids": user_ids[offset : offset + 10]},
+                body={"user_ids": chunk},
             )
             for user in (data.get("data") or {}).get("users") or []:
                 user_id = str(user.get("user_id") or "")
@@ -577,4 +613,22 @@ class FeishuSyncService:
                     employee_no = str(user.get("employee_no") or "").strip()
                     if employee_no:
                         employee_numbers[user_id] = employee_no
-        return names, employee_numbers
+            users_payload = self.client.request(
+                "GET",
+                "/open-apis/contact/v3/users/batch",
+                query={
+                    "user_ids": chunk,
+                    "user_id_type": "user_id",
+                },
+            )
+            for user in (users_payload.get("data") or {}).get("items") or []:
+                user_id = str(user.get("user_id") or "").strip()
+                if not user_id:
+                    continue
+                open_id = str(user.get("open_id") or "").strip()
+                union_id = str(user.get("union_id") or "").strip()
+                if open_id:
+                    open_ids[user_id] = open_id
+                if union_id:
+                    union_ids[user_id] = union_id
+        return names, employee_numbers, open_ids, union_ids

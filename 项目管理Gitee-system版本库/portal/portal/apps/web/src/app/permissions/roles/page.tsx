@@ -283,9 +283,9 @@ export default function RolesPage() {
               <tr key={r.id}>
                 <td style={{color:"var(--text-muted)"}}>{r.id}</td>
                 <td>
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <div
-                      className="w-8 h-8 rounded-lg flex items-center justify-center"
+                      className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center"
                       style={{
                         background: r.is_system
                           ? "color-mix(in srgb, var(--accent-danger) 22%, transparent)"
@@ -295,8 +295,16 @@ export default function RolesPage() {
                     >
                       {r.is_system ? <ShieldAlert className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
                     </div>
-                    <span className="font-medium truncate" title={r.name}>{r.name}</span>
-                    <code className="text-[11px] shrink-0" style={{ color: "var(--accent-primary)" }}>{r.role_code}</code>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium truncate" title={r.name}>{r.name}</div>
+                      <code
+                        className="block truncate text-[10px] leading-4"
+                        style={{ color: "var(--accent-primary)" }}
+                        title={r.role_code}
+                      >
+                        {r.role_code}
+                      </code>
+                    </div>
                   </div>
                 </td>
                 <td className="truncate" style={{color:"var(--text-secondary)"}} title={r.description || undefined}>

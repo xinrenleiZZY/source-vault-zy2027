@@ -34,7 +34,7 @@ export default function PortalTelemetry() {
       void api
         .post("/api/analytics/presence", {
           session_id: sessionId,
-          path: pathname || "/dashboard",
+          path: pathname || "/dashboard/home",
           record_visit: recordVisit,
         })
         .catch(() => undefined);

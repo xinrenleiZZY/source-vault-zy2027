@@ -50,6 +50,8 @@ _station_semaphores: dict[tuple[str, int], threading.BoundedSemaphore] = {}
 _thread_local = threading.local()
 _profile_cooldown_until: dict[str, float] = {}
 _profile_cooldown_checked_at: dict[str, float] = {}
+_profile_transient_until: dict[tuple[str, str], float] = {}
+_profile_transient_reason: dict[tuple[str, str], str] = {}
 _route_rotation: dict[str, int] = {}
 
 # ── 本地直连参数（Phase 0 / G-03：不再硬编码租户信息，必须由 .env 提供） ──
@@ -134,6 +136,57 @@ def _login_lock(profile: StationProfile) -> threading.Lock:
             lock = threading.Lock()
             _login_locks[profile.key] = lock
         return lock
+
+
+def _mark_profile_transient(
+    profile: StationProfile,
+    station_route: str,
+    error_code: str,
+    seconds: int,
+) -> None:
+    key = (profile.key, station_route)
+    until = time.time() + max(1, int(seconds))
+    with _lock:
+        previous = float(_profile_transient_until.get(key) or 0)
+        _profile_transient_until[key] = max(previous, until)
+        _profile_transient_reason[key] = error_code
+
+
+def _clear_profile_transient(profile: StationProfile, station_route: str) -> None:
+    key = (profile.key, station_route)
+    with _lock:
+        _profile_transient_until.pop(key, None)
+        _profile_transient_reason.pop(key, None)
+
+
+def _raise_if_profile_transient(profile: StationProfile, station_route: str) -> None:
+    key = (profile.key, station_route)
+    now = time.time()
+    with _lock:
+        until = float(_profile_transient_until.get(key) or 0)
+        if until <= now:
+            _profile_transient_until.pop(key, None)
+            _profile_transient_reason.pop(key, None)
+            return
+        reason = _profile_transient_reason.get(key) or "transient_error"
+    remaining = max(1, int(math.ceil(until - now)))
+    raise StationError(
+        f"服务站 {profile.key} 暂不可用（{reason}，剩余 {remaining}s），快速切换下一站点"
+    )
+
+
+def _transient_error_seconds(error_code: str) -> int:
+    return {
+        "token_expired": 300,
+        "pagination_busy": 60,
+        "server_busy": 45,
+    }.get(error_code, 30)
+
+
+def _extract_station_error_code(payload: object) -> str:
+    if not isinstance(payload, dict):
+        return ""
+    return str(payload.get("error") or "").strip().lower()
 
 
 @contextmanager
@@ -361,6 +414,7 @@ def _station_call(profile: StationProfile, api_name: str | None, url: str | None
 
     last_err = ""
     for attempt in (1, 2):
+        _raise_if_profile_transient(profile, station_route)
         _raise_if_profile_cooling(profile, route=station_route, endpoint=url or api_name)
         token = _login(
             profile,
@@ -402,14 +456,35 @@ def _station_call(profile: StationProfile, api_name: str | None, url: str | None
                 cooldown_until=until,
             )
         if resp.status_code >= 400:
+            error_payload = None
+            try:
+                error_payload = resp.json()
+            except ValueError:
+                pass
+            error_code = _extract_station_error_code(error_payload)
+            if error_code in {"token_expired", "pagination_busy", "server_busy"}:
+                seconds = _transient_error_seconds(error_code)
+                _mark_profile_transient(profile, station_route, error_code, seconds)
+                raise StationError(
+                    f"服务站返回 HTTP {resp.status_code} {error_code}，"
+                    f"已熔断 {seconds}s 并切换下一站点"
+                )
             raise StationError(f"服务站返回 HTTP {resp.status_code}: {resp.text[:500]}")
         try:
             data = resp.json()
         except ValueError:
             raise StationError(f"服务站返回非 JSON: {resp.text[:300]}")
+        error_code = _extract_station_error_code(data)
+        if error_code in {"token_expired", "pagination_busy", "server_busy"}:
+            seconds = _transient_error_seconds(error_code)
+            _mark_profile_transient(profile, station_route, error_code, seconds)
+            raise StationError(
+                f"服务站返回业务错误 {error_code}，已熔断 {seconds}s 并切换下一站点"
+            )
         if isinstance(data, dict) and data.get("error") == "unauthorized":
             last_err = str(data)
             continue
+        _clear_profile_transient(profile, station_route)
         return data
     raise StationError(f"服务站鉴权失败（已重登一次仍失败）: {last_err}")
 

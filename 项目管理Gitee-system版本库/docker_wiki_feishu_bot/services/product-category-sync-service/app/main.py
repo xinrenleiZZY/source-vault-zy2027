@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
@@ -11,7 +12,7 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 
-from backend.plugin_env import ROOT, read_env, save_settings, work_root
+from backend.plugin_env import ROOT, read_env, save_settings, settings_path, work_root
 from backend.review_reminder import run_review_reminder
 from backend.schedule_run import run_once
 
@@ -25,7 +26,7 @@ from .views import log_text, scheduler_rows, settings_view
 MODULE_ID = "product-category-sync"
 MODULE_NAME = "新品产品分类"
 DEPARTMENT = "开发部"
-VERSION = "1.0.6"
+VERSION = "1.0.9"
 API_VERSION = "v1"
 
 # 只报「配没配」的布尔，不返回任何值（密钥不进页面与日志）。
@@ -110,6 +111,26 @@ def _dry_run_state() -> bool:
     return raw not in ("0", "false", "no", "off")
 
 
+def _storage_status() -> dict[str, Any]:
+    """配置落盘位置与状态（看命名卷有没有挂上）。"""
+    path = settings_path()
+    try:
+        stat = path.stat()
+    except OSError:
+        return {
+            "work_dir": str(work_root()),
+            "settings_path": str(path),
+            "settings_exists": False,
+            "settings_mtime": "",
+        }
+    return {
+        "work_dir": str(work_root()),
+        "settings_path": str(path),
+        "settings_exists": True,
+        "settings_mtime": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(stat.st_mtime)),
+    }
+
+
 @app.get("/health")
 def health(request: Request) -> dict[str, Any]:
     """真实健康：调度器是否在跑（配置缺失只列状态，不回值）。"""
@@ -121,6 +142,7 @@ def health(request: Request) -> dict[str, Any]:
         "module": MODULE_ID,
         "version": VERSION,
         "database": "disabled",
+        "storage": _storage_status(),
         "scheduler": {
             "enabled": alive,
             "alive": alive,

@@ -8,7 +8,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+    status,
+)
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -84,6 +95,7 @@ from app.services.notifications import (
     create_onboarding_guide,
     create_password_security_notification,
 )
+from app.services.employee_refresh import refresh_employee_after_login
 from app.iam.security_center import (
     get_security_policy,
     password_expiration,
@@ -530,6 +542,7 @@ async def login(
     req: LoginRequest,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     redirect: str | None = None,
     db: AsyncSession = Depends(get_db),
 ) -> LoginResponse:
@@ -543,6 +556,18 @@ async def login(
     selected_tenant_id = (
         int(result["tenant_id"]) if result.get("tenant_id") else None
     )
+    if result.get("access_token") and selected_tenant_id:
+        user_payload = result.get("user") or {}
+        background_tasks.add_task(
+            refresh_employee_after_login,
+            tenant_id=selected_tenant_id,
+            legacy_user_id=int(
+                user_payload.get("legacy_user_id")
+                or user_payload.get("id")
+                or 0
+            ),
+            access_token=str(result["access_token"]),
+        )
     external_redirect = bool(
         redirect and not redirect.strip().startswith("/")
     )
@@ -784,6 +809,7 @@ async def select_tenant(
     tenant_id: int,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> dict:
     from app.iam.service import select_tenant as do_select
@@ -793,6 +819,17 @@ async def select_tenant(
     except IAMError as exc:
         raise HTTPException(exc.status_code, exc.detail) from exc
     set_auth_cookies(response, str(result["refresh_token"]))
+    user_payload = result.get("user") or {}
+    background_tasks.add_task(
+        refresh_employee_after_login,
+        tenant_id=int(result.get("tenant_id") or tenant_id),
+        legacy_user_id=int(
+            user_payload.get("legacy_user_id")
+            or user_payload.get("id")
+            or 0
+        ),
+        access_token=str(result["access_token"]),
+    )
     return {k: v for k, v in result.items() if k != "refresh_token"}
 
 

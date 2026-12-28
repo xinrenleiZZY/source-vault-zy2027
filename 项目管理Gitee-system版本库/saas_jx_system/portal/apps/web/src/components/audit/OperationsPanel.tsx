@@ -20,6 +20,11 @@ interface AuditItem {
   resource_id?: string | null;
   result: string;
   username?: string | null;
+  http_status?: number | null;
+  error_msg?: string | null;
+  before_data?: Record<string, unknown> | null;
+  after_data?: Record<string, unknown> | null;
+  extra?: Record<string, unknown> | null;
 }
 
 interface AuditResponse {
@@ -28,6 +33,47 @@ interface AuditResponse {
   page: number;
   page_size: number;
   total_pages: number;
+}
+
+const AUDIT_FIELD_LABELS: Record<string, string> = {
+  real_name: "姓名",
+  department_name: "部门",
+  job_title: "岗位",
+  employee_no: "工号",
+  employee_status: "员工状态",
+  attendance_employee_id: "考勤员工 ID",
+  attendance_group_id: "考勤组",
+  shift_id: "班次",
+  open_id_app_id: "飞书应用",
+  open_id_configured: "飞书 Open ID",
+};
+
+function employeeAuditDetail(item: AuditItem): string | null {
+  const after = item.after_data || {};
+  const before = item.before_data || {};
+  if (item.action === "employee_profile_refresh") {
+    if (item.error_msg) {
+      return `失败原因：${item.error_msg}`;
+    }
+    const changed = Array.isArray(after.changed_fields)
+      ? after.changed_fields.map(String)
+      : [];
+    const source = String(after.refresh_source || "");
+    const sourceText =
+      source === "employee_query_token" ? "员工详情 Token" : "门户登录凭据";
+    if (changed.length) {
+      return `已更新：${changed
+        .map((key) => AUDIT_FIELD_LABELS[key] || key)
+        .join("、")}；刷新来源：${sourceText}`;
+    }
+    return `已回查人事系统，档案字段无变化；刷新来源：${sourceText}`;
+  }
+  if (item.action === "employee_profile_confirm") {
+    const name = String(after.real_name || before.real_name || "");
+    const department = String(after.department_name || before.department_name || "");
+    return `确认员工：${name || "—"}${department ? ` · ${department}` : ""}`;
+  }
+  return null;
 }
 
 export default function OperationsPanel({ embedded = false }: { embedded?: boolean }) {
@@ -131,6 +177,17 @@ export default function OperationsPanel({ embedded = false }: { embedded?: boole
                 <td className="audit-description-cell">
                   {auditActionDescription(item.module, item.action)}
                   <small>{auditModuleLabel(item.module)}</small>
+                  {employeeAuditDetail(item) ? (
+                    <small
+                      style={{
+                        color: item.error_msg
+                          ? "var(--accent-danger)"
+                          : "var(--text-secondary)",
+                      }}
+                    >
+                      {employeeAuditDetail(item)}
+                    </small>
+                  ) : null}
                 </td>
                 <td style={{ color: "var(--text-secondary)" }}>
                   {auditResourceLabel(item.resource_type)}

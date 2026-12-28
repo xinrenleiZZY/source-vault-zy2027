@@ -247,13 +247,22 @@
       "sort_order": 36
     },
     {
+      "code": "aiar:page_audit:read",
+      "name": "审计日志",
+      "type": "menu",
+      "resource": "page_audit",
+      "action": "read",
+      "description": "/audit",
+      "sort_order": 37
+    },
+    {
       "code": "aiar:page_docs:read",
       "name": "开发指南",
       "type": "menu",
       "resource": "page_docs",
       "action": "read",
       "description": "/docs",
-      "sort_order": 37
+      "sort_order": 38
     },
     {
       "code": "aiar:page_developer:read",
@@ -262,7 +271,7 @@
       "resource": "page_developer",
       "action": "read",
       "description": "/developer",
-      "sort_order": 38
+      "sort_order": 39
     },
     {
       "code": "aiar:function_calc_single:execute",
@@ -271,7 +280,7 @@
       "resource": "function_calc_single",
       "action": "execute",
       "description": "自动补货决策系统 · 计算与任务 · 单 ASIN 计算",
-      "sort_order": 39
+      "sort_order": 40
     },
     {
       "code": "aiar:function_calc_batch:execute",
@@ -280,7 +289,7 @@
       "resource": "function_calc_batch",
       "action": "execute",
       "description": "自动补货决策系统 · 计算与任务 · 批量/到期/全量计算",
-      "sort_order": 40
+      "sort_order": 41
     },
     {
       "code": "aiar:function_calc_task_hall:execute",
@@ -289,7 +298,7 @@
       "resource": "function_calc_task_hall",
       "action": "execute",
       "description": "自动补货决策系统 · 计算与任务 · 任务创建、取消与按方案执行",
-      "sort_order": 41
+      "sort_order": 42
     },
     {
       "code": "aiar:function_plan_manage:execute",
@@ -298,7 +307,7 @@
       "resource": "function_plan_manage",
       "action": "execute",
       "description": "自动补货决策系统 · 计算与任务 · 方案创建、编辑与删除",
-      "sort_order": 42
+      "sort_order": 43
     },
     {
       "code": "aiar:function_calc_timeline_reset:execute",
@@ -307,7 +316,7 @@
       "resource": "function_calc_timeline_reset",
       "action": "execute",
       "description": "自动补货决策系统 · 计算与任务 · 时间轴重置",
-      "sort_order": 43
+      "sort_order": 44
     },
     {
       "code": "aiar:function_result_feedback:execute",
@@ -316,7 +325,7 @@
       "resource": "function_result_feedback",
       "action": "execute",
       "description": "自动补货决策系统 · 计算与任务 · 计算结果反馈",
-      "sort_order": 44
+      "sort_order": 45
     },
     {
       "code": "aiar:function_result_adopt:execute",
@@ -325,7 +334,7 @@
       "resource": "function_result_adopt",
       "action": "execute",
       "description": "自动补货决策系统 · 计算与任务 · 计算结果采纳",
-      "sort_order": 45
+      "sort_order": 46
     },
     {
       "code": "aiar:function_result_notify:execute",
@@ -334,7 +343,7 @@
       "resource": "function_result_notify",
       "action": "execute",
       "description": "自动补货决策系统 · 计算与任务 · 计算结果私发",
-      "sort_order": 46
+      "sort_order": 47
     },
     {
       "code": "aiar:function_product_edit:execute",
@@ -343,7 +352,7 @@
       "resource": "function_product_edit",
       "action": "execute",
       "description": "自动补货决策系统 · 产品与成本 · 产品基础信息编辑",
-      "sort_order": 47
+      "sort_order": 48
     },
     {
       "code": "aiar:function_asin_list_edit:execute",
@@ -352,7 +361,7 @@
       "resource": "function_asin_list_edit",
       "action": "execute",
       "description": "自动补货决策系统 · 产品与成本 · ASIN 保留/排除名单维护",
-      "sort_order": 48
+      "sort_order": 49
     },
     {
       "code": "aiar:function_product_cost_edit:execute",
@@ -361,7 +370,7 @@
       "resource": "function_product_cost_edit",
       "action": "execute",
       "description": "自动补货决策系统 · 产品与成本 · 产品成本编辑与导入",
-      "sort_order": 49
+      "sort_order": 50
     },
     {
       "code": "aiar:function_operator_manage:execute",
@@ -370,7 +379,7 @@
       "resource": "function_operator_manage",
       "action": "execute",
       "description": "自动补货决策系统 · 产品与成本 · 运营人员维护",
-      "sort_order": 50
+      "sort_order": 51
     },
     {
       "code": "aiar:function_parameters_edit:execute",
@@ -379,7 +388,7 @@
       "resource": "function_parameters_edit",
       "action": "execute",
       "description": "自动补货决策系统 · 参数与业务配置 · 参数值修改",
-      "sort_order": 51
+      "sort_order": 52
     },
     {
       "code": "aiar:function_settings_toggle:execute",
@@ -388,7 +397,7 @@
       "resource": "function_settings_toggle",
       "action": "execute",
       "description": "自动补货决策系统 · 参数与业务配置 · 系统开关设置",
-      "sort_order": 52
+      "sort_order": 53
     },
     {
       "code": "aiar:function_festival_edit:execute",
@@ -397,7 +406,7 @@
       "resource": "function_festival_edit",
       "action": "execute",
       "description": "自动补货决策系统 · 参数与业务配置 · 节日与生命周期维护",
-      "sort_order": 53
+      "sort_order": 54
     },
     {
       "code": "aiar:function_category_leadtime_edit:execute",
@@ -406,7 +415,7 @@
       "resource": "function_category_leadtime_edit",
       "action": "execute",
       "description": "自动补货决策系统 · 参数与业务配置 · 分类工期维护",
-      "sort_order": 54
+      "sort_order": 55
     },
     {
       "code": "aiar:function_data_source_edit:execute",
@@ -415,7 +424,7 @@
       "resource": "function_data_source_edit",
       "action": "execute",
       "description": "自动补货决策系统 · 参数与业务配置 · 数据来源字典维护",
-      "sort_order": 55
+      "sort_order": 56
     },
     {
       "code": "aiar:function_sync_run:execute",
@@ -424,7 +433,7 @@
       "resource": "function_sync_run",
       "action": "execute",
       "description": "自动补货决策系统 · 数据与运维 · 手动同步与全量同步",
-      "sort_order": 56
+      "sort_order": 57
     },
     {
       "code": "aiar:function_ai_evaluate:execute",
@@ -433,7 +442,7 @@
       "resource": "function_ai_evaluate",
       "action": "execute",
       "description": "自动补货决策系统 · 数据与运维 · AI 评估与 AI 日报",
-      "sort_order": 57
+      "sort_order": 58
     },
     {
       "code": "aiar:function_daily_report_push:execute",
@@ -442,7 +451,7 @@
       "resource": "function_daily_report_push",
       "action": "execute",
       "description": "自动补货决策系统 · 数据与运维 · 日报推送",
-      "sort_order": 58
+      "sort_order": 59
     },
     {
       "code": "aiar:function_purchase_sync:execute",
@@ -451,7 +460,7 @@
       "resource": "function_purchase_sync",
       "action": "execute",
       "description": "自动补货决策系统 · 数据与运维 · 采购数据同步",
-      "sort_order": 59
+      "sort_order": 60
     },
     {
       "code": "aiar:function_logistics_sync:execute",
@@ -460,7 +469,7 @@
       "resource": "function_logistics_sync",
       "action": "execute",
       "description": "自动补货决策系统 · 数据与运维 · 物流数据同步",
-      "sort_order": 60
+      "sort_order": 61
     },
     {
       "code": "aiar:function_export_create:execute",
@@ -469,7 +478,7 @@
       "resource": "function_export_create",
       "action": "execute",
       "description": "自动补货决策系统 · 导出 · 创建导出工单",
-      "sort_order": 61
+      "sort_order": 62
     },
     {
       "code": "aiar:function_export_download:execute",
@@ -478,7 +487,7 @@
       "resource": "function_export_download",
       "action": "execute",
       "description": "自动补货决策系统 · 导出 · 下载导出文件",
-      "sort_order": 62
+      "sort_order": 63
     },
     {
       "code": "aiar:function_export_delete:execute",
@@ -487,7 +496,7 @@
       "resource": "function_export_delete",
       "action": "execute",
       "description": "自动补货决策系统 · 导出 · 删除导出工单",
-      "sort_order": 63
+      "sort_order": 64
     },
     {
       "code": "aiar:function_permissions_manage:execute",
@@ -496,7 +505,16 @@
       "resource": "function_permissions_manage",
       "action": "execute",
       "description": "自动补货决策系统 · 系统管理 · 权限管理",
-      "sort_order": 64
+      "sort_order": 65
+    },
+    {
+      "code": "aiar:page_audit:export",
+      "name": "导出审计日志",
+      "type": "api",
+      "resource": "page_audit",
+      "action": "export",
+      "description": "自动补货决策系统 · 系统管理 · 导出审计日志",
+      "sort_order": 66
     }
   ]
 }

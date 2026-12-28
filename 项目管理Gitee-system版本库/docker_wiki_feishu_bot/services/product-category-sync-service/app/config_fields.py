@@ -16,6 +16,7 @@ FIELDS = (
     {"key": "ALERT_CHAT_ID", "label": "提醒群 chat_id", "secret": False, "required": False},
     {"key": "DEFAULT_MENTION_NAME", "label": "分类提醒默认 @ 人", "secret": False, "required": False},
     {"key": "REVIEW_MENTION_NAME", "label": "审核提醒 @ 人", "secret": False, "required": False},
+    {"key": "REVIEW_OPEN_ID", "label": "审核提醒私聊 open_id（留空=不私聊）", "secret": False, "required": False},
     {"key": "DRY_RUN", "label": "DRY_RUN（true=只试算 / false=真实写回）", "secret": False, "required": False},
 )
 

@@ -108,9 +108,10 @@ async def visible_resource_ids(
         allowed = {int(row.resource_id) for row in rows if row.effect != "deny"}
         denied = {int(row.resource_id) for row in rows if row.effect == "deny"}
 
-    # Resource managers keep seeing all resources owned by their own tenant.
-    # They do not automatically receive every resource shared into that tenant.
-    if can_manage_all_owned(user, resource_type):
+    # VM managers still need operational visibility for connection and
+    # troubleshooting. App management is deliberately excluded: maintaining
+    # an app registration must not grant business access or SSO eligibility.
+    if resource_type != "app" and can_manage_all_owned(user, resource_type):
         owned_ids = set(
             (
                 await db.execute(

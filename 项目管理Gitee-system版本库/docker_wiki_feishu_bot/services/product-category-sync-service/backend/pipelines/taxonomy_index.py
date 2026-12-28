@@ -45,6 +45,7 @@ COLUMNS: dict[str, str] = {
 OPTIONAL_COLUMNS: dict[str, str] = {
     "effect_image": "产品效果图",
     "purchase_link": "采购对接表模板链接",
+    "lead_time": "工期",
 }
 
 
@@ -58,6 +59,7 @@ class PendingGroup:
         image_token: 「产品效果图」列第一张图的 fileToken（备用图，可空）。
         operator: 「操作人」列文本（定时任务提醒 @ 谁用，可空）。
         purchase_url: 「采购对接表模板链接」列里的链接（可空）。
+        lead_time: 「工期」列文本（可空）。
     """
 
     rows: tuple[int, ...]
@@ -65,6 +67,7 @@ class PendingGroup:
     image_token: str = ""
     operator: str = ""
     purchase_url: str = ""
+    lead_time: str = ""
 
 
 @dataclass(frozen=True)
@@ -104,7 +107,11 @@ def _header_positions(grid: list[list[Any]]) -> dict[str, int]:
     positions: dict[str, int] = {}
     for key, hint in COLUMNS.items():
         found = next(
-            (index for index, cell in enumerate(header) if hint in cell_text(cell)),
+            (
+                index
+                for index, cell in enumerate(header)
+                if cell_text(cell).startswith(hint)
+            ),
             None,
         )
         if found is None:
@@ -112,7 +119,11 @@ def _header_positions(grid: list[list[Any]]) -> dict[str, int]:
         positions[key] = found
     for key, hint in OPTIONAL_COLUMNS.items():
         found = next(
-            (index for index, cell in enumerate(header) if hint in cell_text(cell)),
+            (
+                index
+                for index, cell in enumerate(header)
+                if cell_text(cell).startswith(hint)
+            ),
             None,
         )
         if found is not None:
@@ -200,6 +211,8 @@ def _pending_groups(
         token = first_file_token(row[image_col]) if image_col is not None and image_col < len(row) else ""
         link_col = cols.get("purchase_link")
         url = cell_url(row[link_col]) if link_col is not None and link_col < len(row) else ""
+        lead_col = cols.get("lead_time")
+        lead = cell_text(row[lead_col]) if lead_col is not None and lead_col < len(row) else ""
         groups.append(
             PendingGroup(
                 rows=(index + 1,),
@@ -207,6 +220,7 @@ def _pending_groups(
                 image_token=token,
                 operator=operator,
                 purchase_url=url,
+                lead_time=lead,
             )
         )
     return tuple(groups)

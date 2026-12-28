@@ -154,6 +154,19 @@ flowchart LR
    | Swagger API 文档 | http://127.0.0.1:9101/docs |
    | OpenAPI Schema | http://127.0.0.1:9101/openapi.json |
 
+   > Windows Docker Desktop 部署时，Compose 将 `web` 仅发布到
+   > `127.0.0.1:9102`，对外 `9100` 由宿主机反向代理监听。原因是 Docker
+   > Desktop 端口映射会把客户端来源改写为 Docker 网关 `172.22.0.1`。
+   > 首次部署或迁移后执行（管理员 PowerShell）：
+   >
+   > ```powershell
+   > .\scripts\install_host_reverse_proxy.ps1
+   > ```
+   >
+   > 该脚本注册开机计划任务 `YY021_HostReverseProxy_9100`，以 `LOCAL SERVICE`
+   > 运行代理，并把真实 TCP 对端 IP 写入 `X-Forwarded-For`。卸载使用
+   > `.\scripts\install_host_reverse_proxy.ps1 -Uninstall`。
+
 ### 方式二：本地开发
 
 后端：

@@ -1,5 +1,10 @@
 # monthly_lingxing 领星月度回填（领星利润报表 MCP）数据同步接口详细解析
 
+> **状态（2026-12-11）：已停用。**
+> 领星 MCP 服务已不再暴露 `query_order_profit_list` 直调工具，且原 MCP Key 已失效。
+> 本任务已移出自动调度和一键全量同步，不再调用外部 MCP。
+> 当前销量以 `daily_sales_stats` 为主；当前利润率以经营利润报表网页接口 `profit_report` 为主。
+
 > 任务 key：`monthly_lingxing`　｜　调度标签：📅 领星月度回填　｜　job_id：`sync_monthly_lingxing`
 > 权威定义：[sync_sequence.py](file:///e:/ZY2026/yy021-自动补货决策系统/app/tasks/sync_sequence.py#L139-L142)
 > 执行入口：[scheduler.py::sync_monthly_lingxing](file:///e:/ZY2026/yy021-自动补货决策系统/app/tasks/scheduler.py#L319-L342)

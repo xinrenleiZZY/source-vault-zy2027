@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 import httpx
 from pydantic import BaseModel, Field
 
@@ -216,6 +216,37 @@ app = FastAPI(
     version=__version__,
     lifespan=lifespan,
 )
+
+_CLIENT_IP_CORS_HEADERS = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Private-Network": "true",
+    "Cache-Control": "no-store",
+}
+
+
+@app.get("/client-ip", include_in_schema=False)
+async def client_ip_probe(request: Request) -> JSONResponse:
+    """Return the direct browser peer so the Docker app can record its real IP.
+
+    This host process is not behind Docker's port-forwarding NAT. The response
+    contains only the caller's own address and no agent secrets.
+    """
+    ip = request.client.host if request.client else ""
+    signature = hmac.new(
+        str(config.HOST_AGENT_TOKEN or "").encode("utf-8"),
+        f"ais-client-ip:{ip}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return JSONResponse(
+        {"ip": ip, "signature": signature},
+        headers=_CLIENT_IP_CORS_HEADERS,
+    )
+
+
+@app.options("/client-ip", include_in_schema=False)
+async def client_ip_probe_options() -> Response:
+    return Response(status_code=204, headers=_CLIENT_IP_CORS_HEADERS)
 
 
 @app.get("/health", dependencies=[Depends(require_token)])

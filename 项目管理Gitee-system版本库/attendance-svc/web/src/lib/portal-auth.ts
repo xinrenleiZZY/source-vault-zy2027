@@ -11,7 +11,7 @@ export const PORTAL_CLOCK_TOLERANCE_SECONDS = 30;
 export class PortalAuthError extends Error {
   constructor(
     message: string,
-    public readonly status: 401 | 428 = 401,
+    public readonly status: 401 | 403 | 428 = 401,
   ) {
     super(message);
     this.name = "PortalAuthError";
@@ -307,7 +307,7 @@ export async function loadPortalUser(
     !permissions.includes("*") &&
     !required.every((permission) => permissions.includes(permission))
   ) {
-    throw new Error("当前账号没有人事考勤访问权限");
+    throw new PortalAuthError("当前账号没有人事考勤访问权限", 403);
   }
   const tenantCode = String(me.tenant_code || "");
   const companyIds = resolveCompanyIds(

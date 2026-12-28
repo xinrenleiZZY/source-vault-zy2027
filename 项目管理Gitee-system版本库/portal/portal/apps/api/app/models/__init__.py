@@ -8,7 +8,10 @@ from app.models.role import Role, user_roles, app_roles  # noqa: F401
 from app.models.user import User  # noqa: F401
 from app.models.app import App  # noqa: F401
 from app.models.vm import VirtualMachine, vm_roles  # noqa: F401
-from app.models.notification import Notification  # noqa: F401
+from app.models.notification import (  # noqa: F401
+    Notification,
+    PortalNotificationNameMapping,
+)
 from app.models.analytics import (  # noqa: F401
     AiConversation,
     Favorite,
@@ -18,6 +21,10 @@ from app.models.analytics import (  # noqa: F401
     XiaohuiUsageEvent,
 )
 from app.models.feishu import FeishuBinding  # noqa: F401
+from app.models.employee_binding import (  # noqa: F401
+    EmployeeBinding,
+    EmployeeProfileConfirmationHistory,
+)
 from app.models.resource_share import PortalResourceShare  # noqa: F401
 __all__ = [
     "Base",
@@ -27,12 +34,15 @@ __all__ = [
     "App",
     "VirtualMachine",
     "Notification",
+    "PortalNotificationNameMapping",
     "Favorite",
     "UserPresence",
     "VisitorEvent",
     "VMConnectionSession",
     "XiaohuiUsageEvent",
     "FeishuBinding",
+    "EmployeeBinding",
+    "EmployeeProfileConfirmationHistory",
     "PortalResourceShare",
     "user_roles",
     "app_roles",

@@ -188,3 +188,16 @@ RuntimeError("FBA库存同步全部通道失败（showOnline×1+MCP+showOnline×
 | `purchase_orders`（07:48） | 写 `inventory_snapshots.purchase_on_order`，与库存快照共用日期行 |
 | `logistics_arrival`（08:42） | 提供 `get_inbound_arrival_date(asin)`，与在途库存联动 |
 | `base_analysis`（08:45） | 依赖库存数据完成等级/生命周期重算 |
+
+---
+
+## 9. 2026-12-25：共享抓取、故障切换与库存时点
+
+- `sales` 与 `inventory` 通过 `scripts/show_online_shared.py` 共用一次 `showOnline`
+  全量抓取；共享 gzip 缓存默认有效 285 秒（`SHOW_ONLINE_CACHE_SECONDS`），并用跨进程
+  文件锁避免两个任务同时请求领星。
+- `token_expired`、`pagination_busy`、`server_busy` 会按站点档案+路由短时熔断并快速
+  切换下一个站点，避免重复请求已失效站点。
+- `GET /api/v1/ops/inventory-status` 返回库存数据时点、最近成功时间、同步状态、
+  数据年龄及是否过期（`INVENTORY_STALE_MINUTES`，默认 15 分钟）；页面统一显示“库存时点”
+  和过期徽标。

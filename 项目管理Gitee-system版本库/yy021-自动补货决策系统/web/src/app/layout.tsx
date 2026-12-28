@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import AuditPageViewTracker from "@/components/AuditPageViewTracker";
 import NavSidebar from "@/components/NavSidebar";
 import { StartupBootProvider } from "@/components/StartupBoot";
 import { AppInfoProvider } from "@/lib/app-info";
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             <StartupBootProvider>
               <AuthGate>
+                <AuditPageViewTracker />
                 <NotificationsProvider>
                   <AppInfoProvider>
                     <div className="min-h-screen" style={{ backgroundColor: "var(--bg-primary)" }}>

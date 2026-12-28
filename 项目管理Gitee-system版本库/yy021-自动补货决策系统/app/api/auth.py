@@ -190,6 +190,12 @@ async def sso_callback(
         return response
 
     max_age = max(0, int(payload["exp"]) - int(time.time()))
+    try:
+        from app.services.audit_service import record_login_event
+
+        record_login_event(request, payload, event_type="login")
+    except Exception:
+        pass
     result = RedirectResponse(target, status_code=status.HTTP_302_FOUND)
     result.set_cookie(
         key=settings.SSO_TOKEN_COOKIE_NAME,
@@ -253,7 +259,15 @@ async def me(
 
 
 @router.post("/logout")
-async def logout(response: Response):
+async def logout(request: Request, response: Response):
+    try:
+        token = access_token_from_request(request)
+        if token:
+            from app.services.audit_service import record_login_event
+
+            record_login_event(request, verify_token(token), event_type="logout")
+    except Exception:
+        pass
     _delete_local_auth_cookies(response)
     return {"ok": True}
 

@@ -24,6 +24,7 @@ const CASE_LABELS: Record<string, string> = {
   session_revoked: "会话撤销",
   initial_password_bypass: "初始密码绕过尝试",
   third_party_denied: "第三方访问拒绝",
+  employee_profile_identity_violation: "违规获取他人员工档案资料",
 };
 
 export default function SecurityEventsPage() {

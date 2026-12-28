@@ -234,7 +234,7 @@ export default function PluginDetailPage() {
     if (!requireToken() || !detail?.source_found) return;
     if (
       !window.confirm(
-        `保存应用信息并发布版本 ${form.version}？\n\nplatform 页面会先同步到 jxspace-web/src/app；发布后必须重建 jxspace-web，重建前页面可能短暂 404。`,
+        `保存应用信息并发布版本 ${form.version}？\n\nplatform 页面会先同步到 jxspace-web/src/app；发布后会自动重建 jxspace-web，期间页面显示维护加载状态。`,
       )
     ) {
       return;
@@ -252,9 +252,12 @@ export default function PluginDetailPage() {
         ),
       );
       const sync = payload.frontend_sync || {};
+      const rebuild = payload.frontend_rebuild || {};
       setMessage(
-        sync.rebuild_required
-          ? "✅ 新版本已发布，发布人已记录为当前登录账号；页面已同步。请重建 jxspace-web；重建完成前可能短暂 404。"
+        rebuild.ok && rebuild.attempted
+          ? "✅ 新版本已发布，platform 页面已自动重建并切换。"
+          : sync.rebuild_required
+            ? `✅ 新版本已发布，页面已同步；自动重建未完成${rebuild.error ? `：${rebuild.error}` : ""}，请手动重建 jxspace-web。`
           : "✅ 新版本已发布，发布人已记录为当前登录账号。",
       );
       await load();
@@ -282,9 +285,12 @@ export default function PluginDetailPage() {
           },
         ),
       );
+      const rebuild = payload.frontend_rebuild || {};
       setMessage(
-        payload.frontend_sync?.rebuild_required
-          ? "✅ 已回滚并恢复对应页面快照，回滚操作人已记录。请重建 jxspace-web。"
+        rebuild.ok && rebuild.attempted
+          ? "✅ 已回滚，platform 页面已自动重建并切换。"
+          : payload.frontend_sync?.rebuild_required
+            ? `✅ 已回滚并恢复页面快照；自动重建未完成${rebuild.error ? `：${rebuild.error}` : ""}，请手动重建 jxspace-web。`
           : "✅ 已回滚到目标版本，回滚操作人已记录。",
       );
       await load();

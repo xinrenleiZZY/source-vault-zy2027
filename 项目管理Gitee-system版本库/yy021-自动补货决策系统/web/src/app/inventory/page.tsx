@@ -6,6 +6,7 @@ import { ToastStack, useToasts } from "@/components/Toast";
 import TableToolbar from "@/components/TableToolbar";
 import ColumnConfigModal from "@/components/ColumnConfigModal";
 import ExportFieldsModal from "@/components/ExportFieldsModal";
+import InventoryFreshnessBadge from "@/components/InventoryFreshnessBadge";
 import { type ColumnDef, useColumnVisibility } from "@/lib/table-columns";
 
 const COLUMNS: ColumnDef<InventoryHealthItem>[] = [
@@ -136,7 +137,10 @@ export default function InventoryPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">库存健康分析</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">库存健康分析</h1>
+        <InventoryFreshnessBadge />
+      </div>
 
       <div className="card mb-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">

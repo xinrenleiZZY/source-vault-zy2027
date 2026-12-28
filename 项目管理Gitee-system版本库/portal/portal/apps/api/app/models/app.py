@@ -29,7 +29,8 @@ class App(Base):
     app_code = Column(String(64), nullable=True)
     name = Column(String(100), nullable=False, index=True)
     url = Column(String(500), nullable=False)
-    icon = Column(String(20), default="📦", nullable=False)
+    # 支持 Emoji 或上传到 OSS 后的图片 URL。
+    icon = Column(String(500), default="📦", nullable=False)
     description = Column(String(500), nullable=True)
     category = Column(String(50), nullable=True)
     health_check_url = Column(String(500), nullable=True)

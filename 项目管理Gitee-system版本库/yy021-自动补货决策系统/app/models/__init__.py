@@ -43,6 +43,7 @@ from app.models.old_product_advance_add import (
     OldProductAdvanceAddExclusion,
     OldProductAdvanceAddResult,
 )
+from app.models.audit import AuditVisitorLog, AuditOperationLog, AuditMinuteStat
 
 __all__ = [
     "Product",
@@ -94,4 +95,7 @@ __all__ = [
     "AnalysisPlanReport",
     "OldProductAdvanceAddResult",
     "OldProductAdvanceAddExclusion",
+    "AuditVisitorLog",
+    "AuditOperationLog",
+    "AuditMinuteStat",
 ]

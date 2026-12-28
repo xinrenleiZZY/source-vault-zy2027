@@ -15,7 +15,14 @@ from feishu_api.app_registry import FeishuApp
 from feishu_api.client import FeishuClient
 
 from ..auth import Principal, get_principal, require_company, require_permission
+from ..department_mapping import canonical_department_name
 from ..models import AttendanceCompany, EmployeeSnapshot, FeishuConnector
+from .attendance_merge import (
+    ApprovedLeaveDay,
+    apply_approved_leave_days,
+    build_approved_leave_daily_row,
+    expand_approved_leave_rows,
+)
 from .export import DAILY_HEADERS, build_summary_workbook
 from .export_batch import (
     EXPORT_SHEETS,
@@ -448,10 +455,15 @@ def employee_attendance_table(
     sheets = session.scalars(
         select(WorktimeResultSheet).where(
             WorktimeResultSheet.run_id.in_(run_ids),
-            WorktimeResultSheet.sheet_key == "daily",
+            WorktimeResultSheet.sheet_key.in_(("daily", "leave")),
         )
     ).all()
-    sheet_by_run = {item.run_id: item for item in sheets}
+    daily_sheet_by_run = {
+        item.run_id: item for item in sheets if item.sheet_key == "daily"
+    }
+    leave_sheet_by_run = {
+        item.run_id: item for item in sheets if item.sheet_key == "leave"
+    }
     person_maps: dict[str, dict[tuple[str, str], EmployeeSnapshot]] = {}
     for result in session.scalars(
         select(WorktimePersonResult).where(
@@ -493,10 +505,12 @@ def employee_attendance_table(
 
     stored_columns: list[str] | None = None
     rows: list[dict[str, Any]] = []
+    rows_by_key: dict[str, dict[str, Any]] = {}
+    display_name_by_identity: dict[str, str] = {}
     seen: set[str] = set()
     source_runs: list[str] = []
     for run in runs:
-        sheet = sheet_by_run.get(run.run_id)
+        sheet = daily_sheet_by_run.get(run.run_id)
         if not sheet:
             continue
         if stored_columns is None and sheet.columns:
@@ -514,8 +528,15 @@ def employee_attendance_table(
             if work_date < start_date or work_date > end_date:
                 continue
             raw_name = str(raw[0] or "").strip()
-            raw_department = str(raw[1] or "").strip()
+            source_department = str(raw[1] or "").strip()
+            raw_department = canonical_department_name(source_department)
             employee = resolve_employee(run.run_id, raw_name, raw_department)
+            if not employee and raw_department != source_department:
+                employee = resolve_employee(
+                    run.run_id,
+                    raw_name,
+                    source_department,
+                )
             identity = (
                 employee.attendance_employee_id
                 if employee
@@ -525,20 +546,104 @@ def employee_attendance_table(
             if key in seen:
                 continue
             seen.add(key)
+            display_name_by_identity.setdefault(identity, raw_name)
             values = list(raw[:column_count])
             if len(values) < column_count:
                 values.extend([None] * (column_count - len(values)))
-            rows.append(
-                {
-                    "company_id": company_id,
-                    "company_name": company.company_name,
-                    "employee_no": (employee.employee_no or "") if employee else "",
-                    "values": values,
-                }
-            )
+            if len(values) > 1:
+                values[1] = raw_department
+            row_payload = {
+                "company_id": company_id,
+                "company_name": company.company_name,
+                "employee_no": (employee.employee_no or "") if employee else "",
+                "values": values,
+            }
+            rows.append(row_payload)
+            rows_by_key[key] = row_payload
             added = True
         if added:
             source_runs.append(run.run_id)
+
+    leave_run_id = next(
+        (run.run_id for run in runs if run.run_id in leave_sheet_by_run),
+        None,
+    )
+    leave_sheet = (
+        leave_sheet_by_run.get(leave_run_id) if leave_run_id else None
+    )
+    leave_days_by_key: dict[
+        str,
+        tuple[ApprovedLeaveDay, list[ApprovedLeaveDay], EmployeeSnapshot | None],
+    ] = {}
+    if leave_sheet:
+        for fact in expand_approved_leave_rows(leave_sheet.rows or []):
+            if fact.work_date < start_date or fact.work_date > end_date:
+                continue
+            employee = employee_by_user_id.get(fact.employee_user_id)
+            if not employee:
+                fact_department = canonical_department_name(fact.department)
+                employee = resolve_employee(
+                    leave_run_id or "",
+                    fact.name,
+                    fact_department,
+                )
+            identity = (
+                employee.attendance_employee_id
+                if employee
+                else fact.employee_user_id or fact.name
+            )
+            if not identity:
+                continue
+            key = f"{identity}|{fact.work_date.isoformat()}"
+            existing = leave_days_by_key.get(key)
+            if existing:
+                existing[1].append(fact)
+            else:
+                leave_days_by_key[key] = (fact, [fact], employee)
+
+        leave_added = False
+        result_column_count = len(stored_columns or DAILY_HEADERS)
+        for key, (first, facts, employee) in leave_days_by_key.items():
+            row_payload = rows_by_key.get(key)
+            if row_payload is not None:
+                changed = apply_approved_leave_days(
+                    row_payload["values"],
+                    facts,
+                )
+                leave_added = leave_added or changed
+                continue
+
+            identity = (
+                employee.attendance_employee_id
+                if employee
+                else first.employee_user_id or first.name
+            )
+            display_name = (
+                display_name_by_identity.get(identity)
+                or (employee.employee_name if employee else "")
+                or first.name
+            )
+            department = canonical_department_name(
+                (employee.department_name if employee else "") or first.department
+            )
+            values = build_approved_leave_daily_row(
+                column_count=result_column_count,
+                display_name=display_name,
+                department=department,
+                leave_days=facts,
+            )
+            row_payload = {
+                "company_id": company_id,
+                "company_name": company.company_name,
+                "employee_no": (employee.employee_no or "") if employee else "",
+                "values": values,
+            }
+            rows.append(row_payload)
+            rows_by_key[key] = row_payload
+            seen.add(key)
+            leave_added = True
+        if leave_added and leave_run_id and leave_run_id not in source_runs:
+            source_runs.append(leave_run_id)
 
     def row_sort_key(item: dict[str, Any]) -> tuple[str, int, str, str]:
         values = item["values"]

@@ -40,7 +40,7 @@ _COMPONENT_COLUMNS = range(2, 7)  # B:F
 _HEADER_HINTS: dict[str, str] = {
     "图片": "image", "备注": "remarks", "是否带灯": "light", "是否带笔": "pen",
     "产品内容": "content", "大货数量": "qty", "产品名": "name",
-    "包装细节": "packaging", "材质": "material",
+    "包装细节": "packaging", "材质": "material", "工期": "lead_time",
 }
 
 def _pick_sheet(workbook: Any) -> Any:
@@ -197,7 +197,7 @@ def _read_sheet(path: Path, generic_words: Iterable[str]) -> _SheetData:
         image_id = _first_image_id(sheet, columns["image"]) if "image" in columns else None
         extras = {
             key: cell_text(sheet.cell(row=2, column=columns[key]).value)
-            for key in ("qty", "packaging", "material", "remarks")
+            for key in ("qty", "packaging", "material", "remarks", "lead_time")
             if key in columns
         }
         flags = {
@@ -266,6 +266,7 @@ def load_draft(
         packaging_notes=data.extras.get("packaging", ""),
         remarks=data.extras.get("remarks", ""),
         bulk_qty=data.extras.get("qty", ""),
+        lead_time=data.extras.get("lead_time", ""),
         image_paths=image_paths,
         dedupe_key=dedupe,
     )

@@ -250,6 +250,7 @@ export default function ResourceSharingPanel({
                             item.local_role_ids.includes(role.id),
                           )}
                           emptyLabel="尚未分配角色"
+                          maxVisible={2}
                         />
                       ) : (
                         <span style={{ color: "var(--text-muted)" }}>—</span>

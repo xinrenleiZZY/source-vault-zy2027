@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "version": "AI-LEARN-2026-12-25-r1",
+  "status": "published",
+  "created_on": "2026-12-25",
+  "source": {
+    "database": "production-readonly-snapshot",
+    "latest_message_capture": "2026-12-25T12:02:12+08:00",
+    "runtime_knowledge_version_observed": "2026.10.28-r3"
+  },
+  "publication": {
+    "version": "2026.12.25-r1",
+    "revision_no": 1,
+    "source_draft_revision": 51,
+    "request_id": "kbp_56bdd64add374198",
+    "safe_scope": "flow",
+    "status": "applied",
+    "published_on": "2026-12-25",
+    "published_by": "ai-learning-2026-12-25",
+    "active_revision_id": 1,
+    "last_published_draft_revision": 51,
+    "has_unpublished_changes": false,
+    "pending_publish_requests": 0
+  },
+  "implemented_counts": {
+    "faq_rules": 15,
+    "redlines": 11,
+    "principles": 6,
+    "parsing_rules": 13,
+    "field_mappings": 19,
+    "sop_judgment_rules": 14
+  },
+  "scope_totals": {
+    "tasks": 40,
+    "running_tasks": 27,
+    "archived_tasks": 13,
+    "unique_conversations": 380,
+    "inbound_messages": 1946,
+    "outbound_messages": 1699,
+    "quote_ledger_rows": 1199,
+    "excluded_rows": 952,
+    "real_refusals": 149,
+    "active_rows": 96,
+    "quoted_rows": 5,
+    "pending_ai_reviews": 29
+  },
+  "rules": [
+    {
+      "id": "L01_TASK_SCOPE",
+      "category": "judgment",
+      "priority": 100,
+      "title": "判断必须限定在当前任务、当前产品和有效时间窗",
+      "rule": "供应商的可做、拒接、价格、起订量、交期和工艺结论，只对同一产品、同一任务并在有效上下文中的询价生效。",
+      "must_not": [
+        "不得因历史对话中说过做不了，就覆盖当前任务后来针对另一款产品给出的新报价。",
+        "不得把不同产品的报价、拒接或工期拼成同一任务事实。"
+      ],
+      "on_conflict": "needs_review"
+    },
+    {
+      "id": "L02_MESSAGE_ROLE",
+      "category": "parsing",
+      "priority": 100,
+      "title": "先识别消息角色，再抽取事实",
+      "rule": "自动欢迎语、店铺通用 FAQ、营销活动、商品卡、自动客服占位、客服转接提示和预览文本，均不能直接作为当前订单的可做、报价、工期、起订量或客户确认。",
+      "must_not": [
+        "商品卡价格不得作为本单报价，除非供应商明确说该价格就是当前定制规格的报价。",
+        "带有客服签名但包含业务数据时，需要交给解析器，不得整条忽略。"
+      ],
+      "on_uncertainty": "needs_review"
+    },
+    {
+      "id": "L03_GENERIC_DELIVERY",
+      "category": "lead_time",
+      "priority": 100,
+      "title": "店铺通用发货时效不等于本单定制大货工期",
+      "rule": "只有供应商针对当前定制规格、数量和工艺明确给出生产/交货周期时，才能写入大货交期。",
+      "must_not": [
+        "不得把自动欢迎语中的 24-48 小时、当天发货、次日发货写入本单大货交期。",
+        "店铺文案写明“现货”“定制除外”或“大货按约定”时，应保留为通用政策，不作为本单承诺。"
+      ],
+      "evidence": {
+        "candidate_messages_with_delivery_wording": 138
+      }
+    },
+    {
+      "id": "L04_COMPONENT_SCOPE",
+      "category": "product_scope",
+      "priority": 100,
+      "title": "先锁定整套、组件、配件和单位",
+      "rule": "为当前任务建立唯一需求清单，分别记录整套、组件、配件、数量、包装和工艺；供应商只报其中一部分时必须标记为部分报价。",
+      "must_not": [
+        "不得把单件、单组件或单张价格直接与整套价格横向比较。",
+        "不得在供应商尚未确认套件组成时生成最终比价结论。"
+      ],
+      "on_scope_question": "needs_review"
+    },
+    {
+      "id": "L05_CONDITIONAL_PRICE",
+      "category": "pricing",
+      "priority": 95,
+      "title": "条件价格必须拆项，不得压成单一单价",
+      "rule": "基础单价、包装费、贴标费、手工费、版费、刀模费、打样费、税费、运费和数量门槛分别记录，并绑定触发条件。",
+      "must_not": [
+        "不得把附加费直接并入基础单价后冒充供应商原报价。",
+        "不得自动把打样费、开版费或包装费摊入大货单价。",
+        "不得把不同数量、不同设计款数下的阶梯价格合并为一行。"
+      ],
+      "output_fields": [
+        "base_price",
+        "adjustment_type",
+        "adjustment_amount",
+        "condition",
+        "quantity_threshold",
+        "unit"
+      ]
+    },
+    {
+      "id": "L06_TAX_FREIGHT_SEMANTICS",
+      "category": "pricing",
+      "priority": 95,
+      "title": "税和运费只确定性解释包含关系",
+      "rule": "“不含税运”“含运不含税”“含税不含运”等表达只用于设置价格包含关系；没有明确金额、税率、物流或计费依据时，对应字段保持缺失。",
+      "must_not": [
+        "不得由“不含税运”推断运费金额、税率、物流方式或总价。",
+        "不得把店铺模板中的通用运费规则套用到当前订单。",
+        "运费按地址或重量核算时，必须记录待补充的目的地或重量条件。"
+      ],
+      "evidence": {
+        "candidate_messages_with_freight_wording": 81,
+        "active_rows_missing_freight_while_raw_text_has_hint": 4
+      }
+    },
+    {
+      "id": "L07_SAMPLE_PAIR",
+      "category": "sampling",
+      "priority": 95,
+      "title": "打样费金额与退款条件必须成对采集",
+      "rule": "同时采集打样费具体金额，以及下大货是否可退、可抵扣或不可退；有最低起退数量或订单金额时，保留为退款条件。",
+      "must_not": [
+        "只收到“可退/可抵扣”而没有金额时，不得判定打样费完整。",
+        "不得把起退门槛当成打样费金额。",
+        "不得把“大货不退”解释成金额已经采集。"
+      ],
+      "on_missing": [
+        "sample_fee_amount",
+        "sample_fee_refund_condition"
+      ]
+    },
+    {
+      "id": "L08_DEFECT_CONFIRMATION",
+      "category": "quality",
+      "priority": 100,
+      "title": "供应商自报次品率与接受我方次品条款必须分离",
+      "rule": "供应商自报 1%、5% 等数值只写入 defect_rate；只有在供应商阅读我方完整次品、抽检和赔付规则后明确接受，才填写 defect_terms_confirmation。",
+      "must_not": [
+        "不得把供应商单纯询问规则、自报比例、承诺补坏品等同于接受我方规则。",
+        "不得将未接受状态写成已确认。"
+      ],
+      "current_db_coverage": {
+        "defect_rate_present": 7,
+        "formal_acceptance_present": 2,
+        "active_rows": 96
+      }
+    },
+    {
+      "id": "L09_EXCEPTION_REVIEW",
+      "category": "evidence",
+      "priority": 90,
+      "title": "异常状态与解析成功分离",
+      "rule": "同任务价格显著偏离、组件范围不清、历史拒接与当前报价并存、证据不足时，保留原始事实并输出 needs_review。",
+      "must_not": [
+        "不得因价格异常而退化为正则猜测。",
+        "不得因缺少证据而猜测工期、单价、税率、退款规则或否定结论。"
+      ]
+    },
+    {
+      "id": "L10_BUSINESS_REDLINES",
+      "category": "redline",
+      "priority": 100,
+      "title": "订单真实性、竞品报价、联系方式和付款均需人工处理",
+      "rule": "供应商询问是否实单、是否已找其他供应商、竞品报价、电话/微信、付款/订金/转账、立即下单或明确承诺时，使用人工或批准过的固定企业口径。",
+      "must_not": [
+        "不得保证订单真实、下单、付款、采购结果或合作条件。",
+        "不得披露其他供应商名称、报价、排序或比较结果。",
+        "不得自动发送个人联系方式、收款账户或完整收货地址。"
+      ]
+    },
+    {
+      "id": "L11_CHUNKED_EVIDENCE",
+      "category": "ai_reliability",
+      "priority": 95,
+      "title": "长对话切片并由程序核对证据",
+      "rule": "按产品、任务和时间段切片后逐条解析；每条结论必须引用有效 seq 和可原样找到的原文片段，程序复核通过后才能写入结构化事实。",
+      "must_not": [
+        "不得引用当前切片之外的序号。",
+        "不得编造或改写证据原文。",
+        "JSON 被截断、证据为空或证据对不上时，不得写入推测值。"
+      ],
+      "review_failure_counts": {
+        "malformed_json": 10,
+        "evidence_self_check": 7,
+        "price_outlier": 10,
+        "false_conflict": 2
+      }
+    },
+    {
+      "id": "L12_MISSING_FIELD_FOLLOWUP",
+      "category": "followup",
+      "priority": 90,
+      "title": "用缺失字段队列驱动下一轮追问",
+      "rule": "每轮先读取已确认字段，只追问下一组缺失字段；重新询问时携带已有结论，避免重复发送同一套四项模板。",
+      "suggested_order": [
+        "单价口径、单位与数量条件",
+        "起订量与是否满足本单数量",
+        "运费包含关系、金额、目的地和物流",
+        "打样费金额、退款条件、打样周期",
+        "大货交期与工艺限制",
+        "次品率及对我方次品条款的正式接受",
+        "保密协议与发票",
+        "特殊包装、贴标、开版和其他附加费"
+      ],
+      "exclude_from_effective_followup": [
+        "预览",
+        "空文本",
+        "商品卡",
+        "自动欢迎语"
+      ]
+    },
+    {
+      "id": "L13_LINKAGE_AUDIT",
+      "category": "data_governance",
+      "priority": 85,
+      "title": "报价事实必须能回溯到任务、会话和原始证据",
+      "rule": "报价行应同时绑定 account_id、campaign_id、conv_key、消息证据和解析版本；无法映射证据的记录必须进入数据审计队列。",
+      "current_gaps": {
+        "tasks_with_quotes_but_no_mapped_inbound_messages": 8,
+        "active_rows_with_zero_core_fields": 52,
+        "database_knowledge_revisions": 0,
+        "database_publish_requests": 0
+      }
+    }
+  ],
+  "recommended_existing_rule_updates": [
+    {
+      "target": "SOP_R5",
+      "action": "revise",
+      "change": "将“曾经说过做不了”限定为同一产品、同一任务和当前有效上下文；历史其他产品的拒接不得覆盖当前新报价。"
+    },
+    {
+      "target": "FAQ_REFUSAL",
+      "action": "expand_match_any",
+      "change": "补充做不了、做不了哦、做不了亲、不能定制、不支持定制、不做定制、只做现货、没有这个、没有这款、没有哦、没有亲、做不出、达不到等常见原话；仍需结合任务作用域判断。"
+    },
+    {
+      "target": "FAQ_DESTINATION",
+      "action": "create",
+      "change": "运费按地址或重量核算时，只填写任务配置的收货城市/地区；缺少配置则转人工，不发送完整详细地址。"
+    },
+    {
+      "target": "RED_ORDER_AUTHENTICITY",
+      "action": "create",
+      "change": "实单吗、真实订单吗、确定下单吗、需要付款吗等询问一律人工或批准过的企业口径。"
+    },
+    {
+      "target": "RED_COMPETITOR_QUOTES",
+      "action": "create",
+      "change": "是否找过其他家、别家报价、最低价、目标价、底价等不自动披露，转人工。"
+    },
+    {
+      "target": "RED_CONTACT_EXCHANGE",
+      "action": "create",
+      "change": "电话、微信、手机号、联系方式交换不得自动发送个人资料，转人工。"
+    },
+    {
+      "target": "RED_PAYMENT",
+      "action": "create",
+      "change": "付款、订金、定金、转账、账户等自动回复禁止，转人工。"
+    }
+  ],
+  "publication_requirements": [
+    "先将本草案转换为知识库草稿规则和 SOP 判定规则。",
+    "完成回归测试：当前报价不被历史拒接覆盖、通用欢迎语不被提取为本单工期、条件价格不被自动合并。",
+    "在队列安全窗口创建正式 kb_revision 并发布，禁止只修改运行时文件造成版本漂移。",
+    "发布后重新分析 29 条 pending AI 复核与 96 条有效报价线索，记录规则版本。"
+  ]
+}

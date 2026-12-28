@@ -43,13 +43,13 @@ const FALLBACK_TYPES: SyncTypeOption[] = [
   { key: "box_quantity", label: "📦 箱规同步", name: "同步箱规数据", schedule: "每 10 分钟", in_daily_full: true, note: "", interval_minutes: 10, auto_enabled: true },
   { key: "sales_statistics", label: "📊 销售统计", name: "同步销售统计", schedule: "每 10 分钟", in_daily_full: true, note: "", interval_minutes: 10, auto_enabled: true },
   { key: "fx_rate", label: "💱 汇率", name: "实时汇率同步", schedule: "每 30 分钟", in_daily_full: true, note: "", interval_minutes: 30, auto_enabled: true },
-  { key: "monthly_lingxing", label: "📅 领星月度回填", name: "领星月度回填", schedule: "每 60 分钟", in_daily_full: true, note: "", interval_minutes: 60, auto_enabled: true },
+  { key: "monthly_lingxing", label: "📅 领星月度回填", name: "领星月度回填", schedule: "已停用（MCP下线）", in_daily_full: false, note: "领星MCP旧直调工具已下线；当前销量、利润和广告由网页服务站接口同步", interval_minutes: null, auto_enabled: false },
   { key: "profit_report", label: "💹 经营利润报表", name: "经营利润报表", schedule: "每 10 分钟", in_daily_full: true, note: "", interval_minutes: 10, auto_enabled: true },
   { key: "daily_sales", label: "📈 逐日销量", name: "逐日销量", schedule: "每 10 分钟", in_daily_full: true, note: "", interval_minutes: 10, auto_enabled: true },
   { key: "purchase_sources", label: "🚚 采购计划/采购单", name: "采购计划+采购单看板", schedule: "每 10 分钟", in_daily_full: true, note: "", interval_minutes: 10, auto_enabled: true },
   { key: "logistics_arrival", label: "🚚 物流到货", name: "物流实时到货时间", schedule: "每 5 分钟", in_daily_full: true, note: "", interval_minutes: 5, auto_enabled: true },
   { key: "purchase_order_items", label: "🧾 采购单产品明细", name: "采购单产品明细近60天", schedule: "每 10 分钟", in_daily_full: true, note: "", interval_minutes: 10, auto_enabled: true },
-  { key: "ad_campaign", label: "🎯 广告活动报表", name: "广告活动报表", schedule: "手动（可配置60分钟）", in_daily_full: true, note: "", interval_minutes: 60, auto_enabled: false },
+  { key: "ad_campaign", label: "🎯 广告活动报表", name: "广告活动报表", schedule: "每 60 分钟", in_daily_full: true, note: "网页服务站广告活动报表；成功后自动串联ACOS回填", interval_minutes: 60, auto_enabled: true },
   { key: "base_analysis", label: "🧪 基础数据分析", name: "基础数据分析", schedule: "每 30 分钟强制刷新", in_daily_full: true, note: "", interval_minutes: 30, auto_enabled: true },
   { key: "acos", label: "🎯 ACOS回填(兜底)", name: "ACOS回填兜底", schedule: "仅手动", in_daily_full: false, note: "", interval_minutes: null, auto_enabled: false },
 ];
@@ -866,16 +866,45 @@ export default function SyncLogsPage() {
 
       {/* Phase 1 / G-18：需要人工处理的同步告警 */}
       <div className="card mb-6">
-        <h2 className="text-sm font-semibold mb-3">同步告警（需人工处理）</h2>
-        {alerts.length === 0 ? (
-          <p className="text-xs" style={{ color: "var(--accent-green)" }}>无告警。</p>
-        ) : (
-          alerts.map((a, i) => (
-            <p key={`${a.target}-${i}`} className="text-xs mb-2 whitespace-pre-wrap" style={{ color: "var(--accent-red)" }}>
-              [{a.level}] {a.target} · {a.detail}{a.error_message ? ` —— ${a.error_message.slice(0, 200)}` : ""}
-            </p>
-          ))
-        )}
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <h2 className="text-sm font-semibold">同步告警（需人工处理）</h2>
+          <span className="rounded-full px-2 py-0.5 text-xs font-medium"
+            style={{
+              backgroundColor: alerts.length ? "rgba(239,68,68,.10)" : "rgba(34,197,94,.10)",
+              color: alerts.length ? "var(--accent-red)" : "var(--accent-green)",
+            }}>
+            {alerts.length} 条
+          </span>
+        </div>
+        <div
+          className="rounded-lg border p-3"
+          style={{
+            height: "320px",
+            overflowY: "auto",
+            overscrollBehavior: "contain",
+            backgroundColor: "var(--bg-primary)",
+            borderColor: "var(--border-color)",
+          }}
+        >
+          {alerts.length === 0 ? (
+            <p className="text-xs" style={{ color: "var(--accent-green)" }}>无告警。</p>
+          ) : (
+            <div className="space-y-2">
+              {alerts.map((a, i) => (
+                <div key={`${a.target}-${i}`}
+                  className="rounded-md px-3 py-2 text-xs whitespace-pre-wrap"
+                  style={{
+                    color: a.level === "error" ? "var(--accent-red)" : "var(--accent-orange)",
+                    backgroundColor: a.level === "error" ? "rgba(239,68,68,.06)" : "rgba(249,115,22,.07)",
+                    borderLeft: `3px solid ${a.level === "error" ? "var(--accent-red)" : "var(--accent-orange)"}`,
+                    wordBreak: "break-word",
+                  }}>
+                  [{a.level}] {a.target} · {a.detail}{a.error_message ? ` —— ${a.error_message.slice(0, 200)}` : ""}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {loading && <p>加载中...</p>}
@@ -885,7 +914,7 @@ export default function SyncLogsPage() {
         </div>
       )}
       {logs.length > 0 && (
-        <div className="card overflow-x-auto">
+        <div className="data-table-wrap" style={{ height: "560px", maxHeight: "560px", overscrollBehavior: "contain" }}>
           <table className="data-table data-table-striped">
             <thead><tr>
               <th className="text-left">类型</th><th className="text-center">状态</th>

@@ -4,7 +4,7 @@
  * 对所有非静态资源请求：
  *   1. 读取不含权限信息的 portal_session Cookie
  *   2. 无 token / 过期 → 307 重定向 /login（带 redirect 回跳参数）
- *   3. 已登录访问 /login → 307 到 redirect 指定的站内页 / /dashboard
+ *   3. 已登录访问 /login → 307 到 redirect 指定的站内页 / /dashboard/home
  *      （外部回跳地址例外：留在登录页，由前端签发一次性 SSO code 后跳回外部系统）
  * 说明：middleware 运行在 Edge，不引用任何 Node API，仅用 NextRequest/NextResponse。
  */
@@ -92,7 +92,7 @@ export function middleware(request: NextRequest) {
     }
 
     // 没带回跳参数：直接送回门户首页
-    return NextResponse.redirect(new URL("/dashboard", request.nextUrl.origin));
+    return NextResponse.redirect(new URL("/dashboard/home", request.nextUrl.origin));
   }
 
   // 其他公开路径（/register、/forgot-password、/logout）：直接放行

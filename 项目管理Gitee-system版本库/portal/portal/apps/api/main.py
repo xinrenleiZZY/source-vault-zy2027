@@ -26,6 +26,7 @@ from app.health import readiness_response
 from app.iam.models import IAMAuditLog
 from app.models import (  # noqa: F401  确保注册到 metadata
     App,
+    EmployeeBinding,
     Favorite,
     FeishuBinding,
     Notification,
@@ -49,6 +50,7 @@ from app.routers.favorites import router as favorites_router
 from app.routers.analytics import router as analytics_router
 from app.routers.approval_center import router as approval_center_router
 from app.routers.feishu import router as feishu_router
+from app.routers.employee_binding import router as employee_binding_router
 from app.routers.knowledge import router as knowledge_router
 from app.routers.skill_center import router as skill_center_router
 from app.routers.security_center import router as security_center_router
@@ -137,6 +139,7 @@ _AUDITED_API_PREFIXES = (
     "/api/favorites",
     "/api/analytics",
     "/api/feishu",
+    "/api/employee-binding",
     "/api/knowledge",
 )
 
@@ -264,6 +267,7 @@ app.include_router(favorites_router, prefix="/api")
 app.include_router(analytics_router, prefix="/api")
 app.include_router(approval_center_router)
 app.include_router(feishu_router, prefix="/api")
+app.include_router(employee_binding_router, prefix="/api")
 app.include_router(knowledge_router, prefix="/api")
 app.include_router(skill_center_router)
 app.include_router(security_center_router)

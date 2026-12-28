@@ -404,6 +404,15 @@ export default function HrEmployeeWorkspace() {
               <div className="card-head"><h2>基本信息</h2></div>
               <dl className="employee-info-grid">
                 <div><dt>姓名</dt><dd>{valueText(detail?.employee.employee_name)}</dd></div>
+                <div>
+                  <dt>性别</dt>
+                  <dd>
+                    {valueText(
+                      detail?.employee.gender_label ||
+                        detail?.employee.gender,
+                    )}
+                  </dd>
+                </div>
                 <div><dt>工号</dt><dd>{valueText(detail?.employee.employee_no)}</dd></div>
                 <div><dt>所属公司</dt><dd>{companies.find((item) => item.company_id === companyId)?.company_name || "—"}</dd></div>
                 <div><dt>部门</dt><dd>{valueText(detail?.employee.department_name)}</dd></div>
@@ -413,6 +422,7 @@ export default function HrEmployeeWorkspace() {
                 <div><dt>生效结束</dt><dd>{valueText(detail?.employee.effective_to)}</dd></div>
                 <div><dt>本地员工标识</dt><dd className="mono">{valueText(detail?.employee.attendance_employee_id)}</dd></div>
                 <div><dt>飞书 User ID</dt><dd className="mono">{valueText(detail?.employee.attendance_user_id)}</dd></div>
+                <div><dt>飞书 Open ID</dt><dd className="mono">{valueText(detail?.employee.open_id)}</dd></div>
                 <div><dt>数据来源</dt><dd>飞书同步快照</dd></div>
                 <div><dt>最近同步</dt><dd>{detail?.employee.source_updated_at ? new Date(detail.employee.source_updated_at).toLocaleString("zh-CN") : "—"}</dd></div>
               </dl>

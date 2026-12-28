@@ -1,16 +1,25 @@
 """设计任务承接确认：批次、回复和统计。"""
 from __future__ import annotations
 
+import json
 import os
+import re
 from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from feishu_api_bot import send_card
+import requests
+from feishu_api_bot import (
+    get_tenant_access_token,
+    send_card,
+    send_markdown_stream,
+    update_markdown_message,
+)
 
 from ..db import SessionLocal, init_db
 from ..models import (
     DesignCheckBatch,
+    DesignCheckRecipientDelivery,
     DesignCheckRecipient,
     DesignCheckResponseEvent,
     DesignCheckSummaryDelivery,
@@ -39,6 +48,8 @@ ANSWER_LABELS = {"no_change": "不需要修改", "updated": "已修改"}
 SUMMARY_CHANNEL_GROUP = "group"
 SUMMARY_CHANNEL_SUPERVISOR = "supervisor_private"
 SUMMARY_CHANNEL_SUPERVISOR_TEST = "supervisor_test"
+CARD_CHANNEL_PRIVATE = "private"
+CARD_CHANNEL_GROUP_FALLBACK = "group_fallback"
 
 
 def _now() -> datetime:
@@ -155,6 +166,177 @@ def ensure_design_batch(
         db.close()
 
 
+def _recipient_delivery(
+    db,
+    *,
+    batch_id: int,
+    recipient_id: int,
+    channel: str,
+    target: str,
+) -> DesignCheckRecipientDelivery:
+    delivery = (
+        db.query(DesignCheckRecipientDelivery)
+        .filter(
+            DesignCheckRecipientDelivery.batch_id == batch_id,
+            DesignCheckRecipientDelivery.recipient_id == recipient_id,
+            DesignCheckRecipientDelivery.channel == channel,
+        )
+        .first()
+    )
+    if delivery:
+        if delivery.status != "sent":
+            delivery.target = target
+        return delivery
+    delivery = DesignCheckRecipientDelivery(
+        batch_id=batch_id,
+        recipient_id=recipient_id,
+        channel=channel,
+        target=target,
+        status="pending",
+    )
+    db.add(delivery)
+    db.flush()
+    return delivery
+
+
+def _design_check_card_elements(
+    batch: DesignCheckBatch,
+    recipient: DesignCheckRecipient,
+    channel: str,
+) -> list[dict[str, Any]]:
+    deadline_text = batch.deadline_at.strftime("%H:%M")
+    if channel == CARD_CHANNEL_PRIVATE:
+        prompt = (
+            f"**{batch.check_date} 设计任务承接确认**\n"
+            f"{recipient.name}，今天可接任务的时间是否需要修改？"
+        )
+    else:
+        prompt = (
+            f"**{batch.check_date} 设计任务承接确认**\n"
+            f"私聊提醒未送达，请 {_at(recipient.open_id, recipient.name)} 确认："
+            "今天可接任务的时间是否需要修改？"
+        )
+    return [
+        {
+            "tag": "div",
+            "text": {"tag": "lark_md", "content": prompt},
+        },
+        {"tag": "hr"},
+        {
+            "tag": "div",
+            "text": {
+                "tag": "lark_md",
+                "content": f"请在 **{deadline_text} 前**选择回复：",
+            },
+        },
+        {
+            "tag": "action",
+            "actions": [
+                {
+                    "tag": "button",
+                    "text": {"tag": "plain_text", "content": "不需要修改"},
+                    "type": "default",
+                    "value": {
+                        "batch_id": str(batch.id),
+                        "answer": "no_change",
+                        "label": "不需要修改",
+                        "card_channel": channel,
+                        "is_test": bool(batch.is_test),
+                    },
+                },
+                {
+                    "tag": "button",
+                    "text": {"tag": "plain_text", "content": "已修改"},
+                    "type": "primary",
+                    "value": {
+                        "batch_id": str(batch.id),
+                        "answer": "updated",
+                        "label": "已修改",
+                        "card_channel": channel,
+                        "is_test": bool(batch.is_test),
+                    },
+                },
+            ],
+        },
+        {
+            "tag": "note",
+            "elements": [
+                {
+                    "tag": "plain_text",
+                    "content": (
+                        f"批次 ID：{batch.id}"
+                        + ("（测试批次）" if batch.is_test else "")
+                    ),
+                }
+            ],
+        },
+    ]
+
+
+def _send_recipient_card(
+    db,
+    batch: DesignCheckBatch,
+    recipient: DesignCheckRecipient,
+    channel: str,
+    target: str,
+    bot: dict[str, Any],
+) -> dict[str, Any]:
+    delivery = _recipient_delivery(
+        db,
+        batch_id=batch.id,
+        recipient_id=recipient.id,
+        channel=channel,
+        target=target,
+    )
+    if delivery.status == "sent":
+        return {
+            "recipient_id": recipient.id,
+            "person": recipient.name,
+            "channel": channel,
+            "target": target,
+            "status": "duplicate",
+            "message_id": delivery.message_id,
+        }
+
+    footer = (
+        "如按钮无法使用，请直接在本对话回复“不需要修改”或“已修改”。"
+        if channel == CARD_CHANNEL_PRIVATE
+        else "如按钮无法使用，请引用本消息回复“不需要修改”或“已修改”。"
+    )
+    ok, result = send_card(
+        chat_id=target,
+        header_title=f"📋 设计可接任务时间确认（{batch.check_date}）",
+        elements=_design_check_card_elements(batch, recipient, channel),
+        footer_text=footer,
+        header_color="blue",
+        app_id=bot["app_id"],
+        app_secret=bot["app_secret"],
+    )
+    if ok:
+        delivery.status = "sent"
+        delivery.message_id = str(result)
+        delivery.sent_at = _now()
+        delivery.error = ""
+        return {
+            "recipient_id": recipient.id,
+            "person": recipient.name,
+            "channel": channel,
+            "target": target,
+            "status": "success",
+            "message_id": delivery.message_id,
+        }
+    delivery.status = "failed"
+    delivery.error = str(result)
+    return {
+        "recipient_id": recipient.id,
+        "person": recipient.name,
+        "channel": channel,
+        "target": target,
+        "status": "failed",
+        "error": str(result),
+    }
+
+
 def send_design_check(
     *,
     check_date: date | None = None,
@@ -163,7 +345,7 @@ def send_design_check(
     trigger_source: str = "schedule",
     chat_id: str | None = None,
 ) -> dict[str, Any]:
-    """发送或补发当天卡片。已有 message_id 时直接跳过，避免重复发送。"""
+    """逐人私聊发送当天确认卡；私聊失败时仅对该人员回退到群提醒。"""
     check_date = check_date or date.today()
     batch_result = ensure_design_batch(
         check_date=check_date,
@@ -177,109 +359,109 @@ def send_design_check(
         batch = db.get(DesignCheckBatch, batch_result["batch_id"])
         if not batch:
             raise RuntimeError("设计确认批次不存在")
-        if batch.message_id:
-            return {
-                "status": "skipped",
-                "batch_id": batch.id,
-                "message_id": batch.message_id,
-                "reason": "当天卡片已发送",
-            }
-
         recipients = (
             db.query(DesignCheckRecipient)
             .filter(DesignCheckRecipient.batch_id == batch.id)
             .order_by(DesignCheckRecipient.name)
             .all()
         )
+        existing_deliveries = (
+            db.query(DesignCheckRecipientDelivery)
+            .filter(DesignCheckRecipientDelivery.batch_id == batch.id)
+            .all()
+        )
+        if batch.message_id and not existing_deliveries:
+            return {
+                "status": "skipped",
+                "batch_id": batch.id,
+                "message_id": batch.message_id,
+                "reason": "该批次使用旧版群卡片发送，已跳过",
+            }
+
         bot = get_bot_by_app_id(batch.bot_app_id, include_secrets=True)
         if not bot:
             raise RuntimeError(f"机器人未配置: {batch.bot_app_id}")
 
-        mentions = " ".join(_at(item.open_id, item.name) for item in recipients)
-        deadline_text = batch.deadline_at.strftime("%H:%M")
-        elements = [
-            {
-                "tag": "div",
-                "text": {
-                    "tag": "lark_md",
-                    "content": (
-                        f"**{batch.check_date} 设计任务承接确认**\n"
-                        f"请以下设计确认：今天可接任务的时间是否需要修改？\n\n{mentions}"
-                    ),
-                },
-            },
-            {"tag": "hr"},
-            {
-                "tag": "div",
-                "text": {
-                    "tag": "lark_md",
-                    "content": f"请在 **{deadline_text} 前**选择回复：",
-                },
-            },
-            {
-                "tag": "action",
-                "actions": [
-                    {
-                        "tag": "button",
-                        "text": {"tag": "plain_text", "content": "不需要修改"},
-                        "type": "default",
-                        "value": {
-                            "batch_id": str(batch.id),
-                            "answer": "no_change",
-                            "label": "不需要修改",
-                        },
-                    },
-                    {
-                        "tag": "button",
-                        "text": {"tag": "plain_text", "content": "已修改"},
-                        "type": "primary",
-                        "value": {
-                            "batch_id": str(batch.id),
-                            "answer": "updated",
-                            "label": "已修改",
-                        },
-                    },
-                ],
-            },
-            {
-                "tag": "note",
-                "elements": [
-                    {
-                        "tag": "plain_text",
-                        "content": (
-                            f"批次 ID：{batch.id}"
-                            + ("（测试批次）" if batch.is_test else "")
-                        ),
-                    }
-                ],
-            },
-        ]
-        title = f"📋 设计可接任务时间确认（{batch.check_date}）"
-        ok, result = send_card(
-            chat_id=batch.chat_id,
-            header_title=title,
-            elements=elements,
-            footer_text="如按钮无法使用，请引用本消息回复“不需要修改”或“已修改”。",
-            header_color="blue",
-            app_id=bot["app_id"],
-            app_secret=bot["app_secret"],
-        )
-        if ok:
-            batch.message_id = result
-            batch.error = ""
-            batch.status = "open"
-            db.commit()
-            return {
-                "status": "success",
-                "batch_id": batch.id,
-                "message_id": result,
-                "recipient_count": len(recipients),
+        results = []
+        sent_recipient_ids = set()
+        for recipient in recipients:
+            delivered_channels = {
+                item.channel
+                for item in existing_deliveries
+                if item.recipient_id == recipient.id and item.status == "sent"
             }
+            if delivered_channels:
+                sent_recipient_ids.add(recipient.id)
+                results.append(
+                    {
+                        "recipient_id": recipient.id,
+                        "person": recipient.name,
+                        "channel": sorted(delivered_channels)[0],
+                        "status": "duplicate",
+                    }
+                )
+                continue
 
-        batch.status = "failed"
-        batch.error = str(result)
+            private_result = _send_recipient_card(
+                db,
+                batch,
+                recipient,
+                CARD_CHANNEL_PRIVATE,
+                recipient.open_id,
+                bot,
+            )
+            results.append(private_result)
+            if private_result["status"] == "success":
+                sent_recipient_ids.add(recipient.id)
+                if not batch.message_id:
+                    batch.message_id = private_result["message_id"]
+                continue
+            if private_result["status"] == "duplicate":
+                sent_recipient_ids.add(recipient.id)
+                if not batch.message_id:
+                    batch.message_id = private_result.get("message_id", "")
+                continue
+
+            fallback_result = _send_recipient_card(
+                db,
+                batch,
+                recipient,
+                CARD_CHANNEL_GROUP_FALLBACK,
+                batch.chat_id,
+                bot,
+            )
+            results.append(fallback_result)
+            if fallback_result["status"] in {"success", "duplicate"}:
+                sent_recipient_ids.add(recipient.id)
+                if not batch.message_id:
+                    batch.message_id = fallback_result["message_id"]
+
+        failures = [item for item in results if item.get("status") == "failed"]
+        batch.error = "; ".join(
+            f"{item.get('person')} {item.get('channel')}: {item.get('error')}"
+            for item in failures
+        )
+        if sent_recipient_ids:
+            batch.status = "open"
+        else:
+            batch.status = "failed"
         db.commit()
-        return {"status": "failed", "batch_id": batch.id, "error": result}
+        if len(sent_recipient_ids) == len(recipients):
+            status = "success" if any(
+                item.get("status") == "success" for item in results
+            ) else "skipped"
+        elif sent_recipient_ids:
+            status = "partial"
+        else:
+            status = "failed"
+        return {
+            "status": status,
+            "batch_id": batch.id,
+            "message_id": batch.message_id,
+            "recipient_count": len(recipients),
+            "delivered_count": len(sent_recipient_ids),
+            "deliveries": results,
+        }
     finally:
         db.close()
 
@@ -290,12 +472,24 @@ def _find_batch(
     batch_id: int | None,
     parent_message_id: str,
     root_message_id: str,
+    open_id: str = "",
+    source: str = "",
 ) -> DesignCheckBatch | None:
     if batch_id:
         return db.get(DesignCheckBatch, batch_id)
     for message_id in (parent_message_id, root_message_id):
         if not message_id:
             continue
+        delivery = (
+            db.query(DesignCheckRecipientDelivery)
+            .filter(
+                DesignCheckRecipientDelivery.message_id == message_id,
+                DesignCheckRecipientDelivery.status == "sent",
+            )
+            .first()
+        )
+        if delivery:
+            return db.get(DesignCheckBatch, delivery.batch_id)
         batch = (
             db.query(DesignCheckBatch)
             .filter(DesignCheckBatch.message_id == message_id)
@@ -303,6 +497,36 @@ def _find_batch(
         )
         if batch:
             return batch
+    if source == "message" and open_id:
+        return (
+            db.query(DesignCheckBatch)
+            .join(
+                DesignCheckRecipient,
+                DesignCheckRecipient.batch_id == DesignCheckBatch.id,
+            )
+            .join(
+                DesignCheckRecipientDelivery,
+                (
+                    DesignCheckRecipientDelivery.batch_id
+                    == DesignCheckBatch.id
+                )
+                & (
+                    DesignCheckRecipientDelivery.recipient_id
+                    == DesignCheckRecipient.id
+                ),
+            )
+            .filter(
+                DesignCheckBatch.check_date == date.today().isoformat(),
+                DesignCheckRecipient.open_id == open_id,
+                DesignCheckRecipientDelivery.channel == CARD_CHANNEL_PRIVATE,
+                DesignCheckRecipientDelivery.status == "sent",
+            )
+            .order_by(
+                DesignCheckBatch.is_test.asc(),
+                DesignCheckBatch.created_at.desc(),
+            )
+            .first()
+        )
     return None
 
 
@@ -316,6 +540,7 @@ def record_design_response(
     parent_message_id: str = "",
     root_message_id: str = "",
     raw_text: str = "",
+    received_at: datetime | None = None,
 ) -> dict[str, Any]:
     """按操作人 open_id 写回复；非名单、非本批次和重复回复均幂等处理。"""
     init_db()
@@ -330,23 +555,17 @@ def record_design_response(
             batch_id=batch_id,
             parent_message_id=parent_message_id,
             root_message_id=root_message_id,
+            open_id=str(open_id or "").strip(),
+            source=str(source or ""),
         )
         if not batch:
             return {"status": "batch_not_found", "message": "未找到对应的提醒批次"}
         if batch.check_date != date.today().isoformat():
             return {"status": "expired", "message": "该提醒批次已过期"}
-        if (
-            str(source or "") == "button"
-            and response_message_id
-            and batch.message_id
-            and response_message_id != batch.message_id
-        ):
-            return {
-                "status": "stale_card",
-                "message": "该卡片已被新测试卡片替代，请使用最新卡片",
-            }
 
-        received_at = _now()
+        received_at = received_at or _now()
+        if received_at.tzinfo is not None:
+            received_at = received_at.astimezone(LOCAL_TZ).replace(tzinfo=None)
         edit_lock_at = batch.deadline_at - timedelta(minutes=5)
         if received_at >= batch.deadline_at:
             return {
@@ -365,6 +584,52 @@ def record_design_response(
         )
         if not recipient:
             return {"status": "not_in_roster", "message": "你不在本次设计确认名单内"}
+        if str(source or "") == "message" and response_message_id:
+            duplicate = (
+                db.query(DesignCheckResponseEvent)
+                .filter(
+                    DesignCheckResponseEvent.batch_id == batch.id,
+                    DesignCheckResponseEvent.open_id == recipient.open_id,
+                    DesignCheckResponseEvent.message_id == response_message_id,
+                    DesignCheckResponseEvent.source == "message",
+                    DesignCheckResponseEvent.accepted == True,  # noqa: E712
+                )
+                .first()
+            )
+            if duplicate:
+                return {
+                    "status": "duplicate",
+                    "message": "该文字回复已记录",
+                    "person": recipient.name,
+                    "answer_label": recipient.answer_label,
+                    "batch_id": batch.id,
+                    "recipient_id": recipient.id,
+                    "responded_at": (
+                        recipient.responded_at.isoformat()
+                        if recipient.responded_at
+                        else None
+                    ),
+                }
+        if str(source or "") == "button" and response_message_id:
+            legacy_card = (
+                bool(batch.message_id)
+                and response_message_id == batch.message_id
+            )
+            private_card = (
+                db.query(DesignCheckRecipientDelivery)
+                .filter(
+                    DesignCheckRecipientDelivery.batch_id == batch.id,
+                    DesignCheckRecipientDelivery.recipient_id == recipient.id,
+                    DesignCheckRecipientDelivery.message_id == response_message_id,
+                    DesignCheckRecipientDelivery.status == "sent",
+                )
+                .first()
+            )
+            if not legacy_card and not private_card:
+                return {
+                    "status": "stale_card",
+                    "message": "该卡片已被新卡片替代，请使用最新卡片",
+                }
 
         previous_answer = str(recipient.answer or "")
         if received_at >= edit_lock_at and previous_answer:
@@ -444,7 +709,407 @@ def record_design_response(
             "is_late": recipient.is_late,
             "responded": responded,
             "total": len(recipients),
+            "batch_id": batch.id,
+            "recipient_id": recipient.id,
+            "responded_at": recipient.responded_at.isoformat(),
         }
+    finally:
+        db.close()
+
+
+def deliver_design_receipt(
+    *,
+    batch_id: int,
+    recipient_id: int,
+) -> dict[str, Any]:
+    """发送或更新个人回复回执；覆盖回复时优先更新原回执消息。"""
+    init_db()
+    db = SessionLocal()
+    try:
+        batch = db.get(DesignCheckBatch, batch_id)
+        recipient = db.get(DesignCheckRecipient, recipient_id)
+        if not batch or not recipient or not recipient.answer:
+            return {"status": "skipped", "reason": "回复记录不存在"}
+
+        deliveries = (
+            db.query(DesignCheckRecipientDelivery)
+            .filter(
+                DesignCheckRecipientDelivery.batch_id == batch.id,
+                DesignCheckRecipientDelivery.recipient_id == recipient.id,
+                DesignCheckRecipientDelivery.status == "sent",
+            )
+            .all()
+        )
+        by_channel = {item.channel: item for item in deliveries}
+        delivery = by_channel.get(CARD_CHANNEL_PRIVATE) or by_channel.get(
+            CARD_CHANNEL_GROUP_FALLBACK
+        )
+        if not delivery:
+            return {"status": "skipped", "reason": "未找到卡片投递记录"}
+
+        bot = get_bot_by_app_id(batch.bot_app_id, include_secrets=True)
+        if not bot:
+            return {"status": "failed", "error": "发送机器人未配置"}
+
+        left_at = (
+            recipient.responded_at.strftime("%Y-%m-%d %H:%M:%S")
+            if recipient.responded_at
+            else _now().strftime("%Y-%m-%d %H:%M:%S")
+        )
+        receipt_text = (
+            f"**记录结果：{recipient.answer_label}**\n"
+            f"最新记录时间：{left_at}"
+        )
+        updated = False
+        message_id = delivery.receipt_message_id
+        if message_id:
+            updated, update_result = update_markdown_message(
+                message_id,
+                receipt_text,
+                app_id=bot["app_id"],
+                app_secret=bot["app_secret"],
+            )
+            if not updated:
+                delivery.error = f"更新回执失败，已补发新回执: {update_result}"
+
+        if not updated:
+            target = (
+                delivery.target
+                if delivery.channel == CARD_CHANNEL_PRIVATE
+                else batch.chat_id
+            )
+            ok, result = send_markdown_stream(
+                target,
+                receipt_text,
+                app_id=bot["app_id"],
+                app_secret=bot["app_secret"],
+            )
+            if not ok and target != batch.chat_id:
+                target = batch.chat_id
+                ok, result = send_markdown_stream(
+                    target,
+                    receipt_text,
+                    app_id=bot["app_id"],
+                    app_secret=bot["app_secret"],
+                )
+            if not ok:
+                delivery.error = str(result)
+                db.commit()
+                return {
+                    "status": "failed",
+                    "batch_id": batch.id,
+                    "recipient_id": recipient.id,
+                    "error": result,
+                }
+            message_id = str(result)
+            delivery.receipt_message_id = message_id
+            delivery.error = ""
+
+        delivery.receipt_text = receipt_text
+        delivery.receipt_updated_at = recipient.responded_at or _now()
+        db.commit()
+        return {
+            "status": "updated" if updated else "success",
+            "batch_id": batch.id,
+            "recipient_id": recipient.id,
+            "message_id": message_id,
+        }
+    finally:
+        db.close()
+
+
+def _parse_reply_text(content: str | None) -> str:
+    if not content:
+        return ""
+    try:
+        payload = json.loads(content)
+    except (TypeError, ValueError):
+        return str(content).strip()
+    if isinstance(payload, dict) and isinstance(payload.get("text"), str):
+        return str(payload["text"]).strip()
+    return ""
+
+
+def _classify_reply_text(text: str) -> str | None:
+    without_mentions = re.sub(r"@_user_\d+", "", text)
+    normalized = "".join(without_mentions.split()).strip("，。！？!?,.：:")
+    if normalized in {"不需要", "不需要修改", "无需修改"}:
+        return "no_change"
+    if normalized in {"已修改", "修改完成", "已经修改"}:
+        return "updated"
+    return None
+
+
+def _feishu_get(
+    token: str,
+    path: str,
+    *,
+    params: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    response = requests.get(
+        f"https://open.feishu.cn/open-apis{path}",
+        headers={"Authorization": f"Bearer {token}"},
+        params=params,
+        timeout=20,
+    )
+    payload = response.json()
+    if response.status_code != 200 or payload.get("code") != 0:
+        raise RuntimeError(
+            f"飞书接口失败 {path}: "
+            f"{payload.get('code')} {payload.get('msg') or response.status_code}"
+        )
+    return payload
+
+
+def _private_chat_id(token: str, message_id: str) -> str:
+    payload = _feishu_get(token, f"/im/v1/messages/{message_id}")
+    items = (payload.get("data") or {}).get("items") or []
+    chat_id = str(items[0].get("chat_id") or "") if items else ""
+    if not chat_id:
+        raise RuntimeError(f"无法解析卡片会话: {message_id}")
+    return chat_id
+
+
+def _chat_messages(
+    token: str,
+    chat_id: str,
+    start_time: int,
+    end_time: int,
+) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    page_token = ""
+    for _ in range(10):
+        params: dict[str, Any] = {
+            "container_id_type": "chat",
+            "container_id": chat_id,
+            "start_time": start_time,
+            "end_time": end_time,
+            "sort_type": "ByCreateTimeAsc",
+            "page_size": 50,
+        }
+        if page_token:
+            params["page_token"] = page_token
+        payload = _feishu_get(token, "/im/v1/messages", params=params)
+        data = payload.get("data") or {}
+        items.extend(data.get("items") or [])
+        if not data.get("has_more"):
+            break
+        page_token = str(data.get("page_token") or "")
+        if not page_token:
+            break
+    return items
+
+
+def reconcile_design_check_messages(
+    *,
+    check_date: date | None = None,
+    batch_id: int | None = None,
+) -> dict[str, Any]:
+    """定时历史补偿：查个人私聊；仅对群兜底人员补查对应卡片回复。"""
+    init_db()
+    db = SessionLocal()
+    try:
+        if batch_id:
+            batches = [db.get(DesignCheckBatch, batch_id)]
+        else:
+            day = check_date or date.today()
+            batches = (
+                db.query(DesignCheckBatch)
+                .filter(
+                    DesignCheckBatch.check_date == day.isoformat(),
+                    DesignCheckBatch.is_test == False,  # noqa: E712
+                )
+                .all()
+            )
+        batches = [item for item in batches if item]
+        results = []
+        errors = []
+        for batch in batches:
+            bot = get_bot_by_app_id(batch.bot_app_id, include_secrets=True)
+            if not bot:
+                errors.append({"batch_id": batch.id, "error": "发送机器人未配置"})
+                continue
+            ok, token = get_tenant_access_token(
+                bot["app_id"],
+                bot["bot_app_secret"] if "bot_app_secret" in bot else bot["app_secret"],
+            )
+            if not ok:
+                errors.append({"batch_id": batch.id, "error": f"获取 Token 失败: {token}"})
+                continue
+            recipients = (
+                db.query(DesignCheckRecipient)
+                .filter(DesignCheckRecipient.batch_id == batch.id)
+                .all()
+            )
+            by_recipient = {item.id: item for item in recipients}
+            deliveries = (
+                db.query(DesignCheckRecipientDelivery)
+                .filter(
+                    DesignCheckRecipientDelivery.batch_id == batch.id,
+                    DesignCheckRecipientDelivery.channel == CARD_CHANNEL_PRIVATE,
+                    DesignCheckRecipientDelivery.status == "sent",
+                )
+                .all()
+            )
+            checked = 0
+            accepted = 0
+            duplicates = 0
+            for delivery in deliveries:
+                recipient = by_recipient.get(delivery.recipient_id)
+                if not recipient or not delivery.message_id:
+                    continue
+                try:
+                    chat_id = _private_chat_id(token, delivery.message_id)
+                    start_at = delivery.sent_at or batch.created_at or _now()
+                    messages = _chat_messages(
+                        token,
+                        chat_id,
+                        int((start_at - timedelta(minutes=2)).timestamp()),
+                        int(_now().timestamp()),
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    errors.append(
+                        {
+                            "batch_id": batch.id,
+                            "recipient_id": recipient.id,
+                            "error": f"{type(exc).__name__}: {exc}",
+                        }
+                    )
+                    continue
+                checked += 1
+                for message in messages:
+                    sender = str((message.get("sender") or {}).get("id") or "")
+                    if sender != recipient.open_id:
+                        continue
+                    if str(message.get("msg_type") or "") != "text":
+                        continue
+                    body = message.get("body") or {}
+                    text = _parse_reply_text(body.get("content"))
+                    answer = _classify_reply_text(text)
+                    if not answer:
+                        continue
+                    try:
+                        received_at = datetime.fromtimestamp(
+                            int(str(message.get("create_time") or "0")) / 1000,
+                            tz=LOCAL_TZ,
+                        )
+                    except (TypeError, ValueError):
+                        received_at = _now().replace(tzinfo=LOCAL_TZ)
+                    response = record_design_response(
+                        open_id=recipient.open_id,
+                        answer=answer,
+                        source="message",
+                        batch_id=batch.id,
+                        response_message_id=str(message.get("message_id") or ""),
+                        parent_message_id=str(message.get("parent_id") or ""),
+                        root_message_id=str(message.get("root_id") or ""),
+                        raw_text=text,
+                        received_at=received_at,
+                    )
+                    if response.get("status") == "accepted":
+                        accepted += 1
+                        deliver_design_receipt(
+                            batch_id=batch.id,
+                            recipient_id=recipient.id,
+                        )
+                    elif response.get("status") == "duplicate":
+                        duplicates += 1
+            results.append(
+                {
+                    "batch_id": batch.id,
+                    "checked_chats": checked,
+                    "accepted": accepted,
+                    "duplicates": duplicates,
+                }
+            )
+
+            fallback_deliveries = (
+                db.query(DesignCheckRecipientDelivery)
+                .filter(
+                    DesignCheckRecipientDelivery.batch_id == batch.id,
+                    DesignCheckRecipientDelivery.channel
+                    == CARD_CHANNEL_GROUP_FALLBACK,
+                    DesignCheckRecipientDelivery.status == "sent",
+                )
+                .all()
+            )
+            if fallback_deliveries:
+                by_card = {
+                    item.message_id: by_recipient.get(item.recipient_id)
+                    for item in fallback_deliveries
+                    if item.message_id
+                }
+                earliest = min(
+                    (
+                        item.sent_at or batch.created_at or _now()
+                        for item in fallback_deliveries
+                    ),
+                    default=_now(),
+                )
+                try:
+                    group_messages = _chat_messages(
+                        token,
+                        batch.chat_id,
+                        int((earliest - timedelta(minutes=2)).timestamp()),
+                        int(_now().timestamp()),
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    errors.append(
+                        {
+                            "batch_id": batch.id,
+                            "scope": "group_fallback",
+                            "error": f"{type(exc).__name__}: {exc}",
+                        }
+                    )
+                    group_messages = []
+                group_accepted = 0
+                group_duplicates = 0
+                for message in group_messages:
+                    parent_id = str(message.get("parent_id") or "")
+                    root_id = str(message.get("root_id") or "")
+                    recipient = by_card.get(parent_id) or by_card.get(root_id)
+                    if not recipient:
+                        continue
+                    sender = str((message.get("sender") or {}).get("id") or "")
+                    if sender != recipient.open_id:
+                        continue
+                    if str(message.get("msg_type") or "") != "text":
+                        continue
+                    body = message.get("body") or {}
+                    text = _parse_reply_text(body.get("content"))
+                    answer = _classify_reply_text(text)
+                    if not answer:
+                        continue
+                    try:
+                        received_at = datetime.fromtimestamp(
+                            int(str(message.get("create_time") or "0")) / 1000,
+                            tz=LOCAL_TZ,
+                        )
+                    except (TypeError, ValueError):
+                        received_at = _now().replace(tzinfo=LOCAL_TZ)
+                    response = record_design_response(
+                        open_id=recipient.open_id,
+                        answer=answer,
+                        source="message",
+                        batch_id=batch.id,
+                        response_message_id=str(message.get("message_id") or ""),
+                        parent_message_id=parent_id,
+                        root_message_id=root_id,
+                        raw_text=text,
+                        received_at=received_at,
+                    )
+                    if response.get("status") == "accepted":
+                        group_accepted += 1
+                        deliver_design_receipt(
+                            batch_id=batch.id,
+                            recipient_id=recipient.id,
+                        )
+                    elif response.get("status") == "duplicate":
+                        group_duplicates += 1
+                results[-1]["checked_group_fallback"] = bool(group_messages)
+                results[-1]["group_accepted"] = group_accepted
+                results[-1]["group_duplicates"] = group_duplicates
+        return {"status": "ok" if not errors else "partial", "results": results, "errors": errors}
     finally:
         db.close()
 

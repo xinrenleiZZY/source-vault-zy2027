@@ -52,6 +52,35 @@ def _daily_row(
     return row
 
 
+def _leave_row(
+    *,
+    name: str,
+    department: str,
+    start_at: str,
+    end_at: str,
+    status: str = "已同意",
+    leave_type: str = "年假",
+    hours: int = 8,
+) -> list[object | None]:
+    row: list[object | None] = [None] * 40
+    row[0] = "LEAVE-001"
+    row[1] = "请假"
+    row[2] = status
+    row[6] = "user-1"
+    row[7] = name
+    row[8] = department
+    row[18] = leave_type
+    row[19] = start_at
+    row[20] = end_at
+    row[21] = hours
+    row[22] = hours
+    row[23] = "测试审批"
+    row[37] = leave_type
+    row[38] = name
+    row[39] = hours
+    return row
+
+
 def test_employee_attendance_table_uses_latest_run_and_filters_range():
     app = create_app(
         Settings(
@@ -166,6 +195,36 @@ def test_employee_attendance_table_uses_latest_run_and_filters_range():
                 checksum="new",
             )
         )
+        session.add(
+            WorktimeResultSheet(
+                run_id="run-new",
+                sheet_key="leave",
+                columns=["请假审批"],
+                rows=[
+                    _leave_row(
+                        name="张三",
+                        department="开发部",
+                        start_at="2026-12-11T00:00:00+08:00",
+                        end_at="2026-12-12T00:00:00+08:00",
+                    ),
+                    _leave_row(
+                        name="张三",
+                        department="开发部",
+                        start_at="2026-12-12T00:00:00+08:00",
+                        end_at="2026-12-13T00:00:00+08:00",
+                    ),
+                    _leave_row(
+                        name="张三",
+                        department="开发部",
+                        start_at="2026-12-13T00:00:00+08:00",
+                        end_at="2026-12-14T00:00:00+08:00",
+                        status="审批中",
+                    ),
+                ],
+                row_count=3,
+                checksum="leave",
+            )
+        )
         session.commit()
 
     with TestClient(app) as client:
@@ -174,7 +233,7 @@ def test_employee_attendance_table_uses_latest_run_and_filters_range():
             params={
                 "company_id": "C1",
                 "start_date": "2026-12-09",
-                "end_date": "2026-12-11",
+                "end_date": "2026-12-12",
             },
             headers=_headers(),
         )
@@ -182,23 +241,52 @@ def test_employee_attendance_table_uses_latest_run_and_filters_range():
         payload = response.json()
         assert payload["company_name"] == "测试公司"
         assert payload["columns"] == list(DAILY_HEADERS)
-        assert payload["total"] == 3
+        assert payload["total"] == 4
         assert payload["source_runs"] == ["run-new", "run-old"]
         assert [row["values"][2] for row in payload["rows"]] == [
+            "2026-12-12",
             "2026-12-11",
             "2026-12-10",
             "2026-12-09",
         ]
         assert payload["rows"][0]["employee_no"] == "EMP-001"
-        assert payload["rows"][0]["values"][6] == "无需打卡(请假)"
-        assert payload["rows"][1]["values"][6] == "正常(补卡通过)"
-        assert payload["rows"][2]["values"][6] == "迟到"
+        assert payload["rows"][0]["values"][6] == "请假(年假 · 8h · 已审批)"
+        assert payload["rows"][0]["values"][35] == 1
+        assert (
+            payload["rows"][1]["values"][6]
+            == "无需打卡(请假：年假 · 8h · 已审批)"
+        )
+        assert payload["rows"][1]["values"][35] == 1
+        assert payload["rows"][2]["values"][6] == "正常(补卡通过)"
+        assert payload["rows"][3]["values"][6] == "迟到"
+
+        detail = client.get(
+            "/api/hr-attendance/companies/C1/employees/open-1",
+            params={
+                "start_date": "2026-12-09",
+                "end_date": "2026-12-12",
+            },
+            headers=_headers("attendance:employee:read"),
+        )
+        assert detail.status_code == 200
+        detail_daily = detail.json()["worktime"]["daily_rows"]
+        assert [row[2] for row in detail_daily] == [
+            "2026-12-12",
+            "2026-12-11",
+            "2026-12-10",
+        ]
+        assert detail_daily[0][6] == "请假(年假 · 8h · 已审批)"
+        assert detail_daily[0][35] == 1
+        assert (
+            detail_daily[1][6]
+            == "无需打卡(请假：年假 · 8h · 已审批)"
+        )
 
         invalid = client.get(
             "/api/hr-attendance/employee-attendance",
             params={
                 "company_id": "C1",
-                "start_date": "2026-12-11",
+                "start_date": "2026-12-12",
                 "end_date": "2026-12-09",
             },
             headers=_headers(),
@@ -210,7 +298,7 @@ def test_employee_attendance_table_uses_latest_run_and_filters_range():
             params={
                 "company_id": "C1",
                 "start_date": "2026-12-09",
-                "end_date": "2026-12-11",
+                "end_date": "2026-12-12",
             },
             headers=_headers("attendance:employee:read"),
         )

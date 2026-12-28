@@ -84,7 +84,14 @@ class ListenerWorker:
         self._design_check_chat_id = ""
         self._design_check_checked_at = 0.0
 
-    def _is_target_chat(self, chat_id: str) -> bool:
+    def _is_target_chat(
+        self,
+        chat_id: str,
+        *,
+        allow_private_card: bool = False,
+    ) -> bool:
+        if allow_private_card:
+            return True
         if not self.config.target_chat_ids or chat_id in self.config.target_chat_ids:
             return True
         now = time.monotonic()
@@ -150,7 +157,14 @@ class ListenerWorker:
         identity_response = self._handle_identity_action(event, value)
         if identity_response is not None:
             return identity_response
-        if not self.config.is_active(datetime.now(self.config.timezone)):
+        test_private_card = (
+            value.get("is_test") is True
+            and str(value.get("card_channel", "") or "") == "private"
+        )
+        if (
+            not self.config.is_active(datetime.now(self.config.timezone))
+            and not test_private_card
+        ):
             return _toast("当前不在设计确认业务处理窗口", "warning")
         if (
             value.get("test_mention_check") is True
@@ -168,7 +182,11 @@ class ListenerWorker:
             logger.info("设计人员 @ 测试确认成功: chat=%s operator=%s", chat_id, record["operator_open_id"])
             return _toast("@ 显示正确，测试确认成功")
 
-        if not self._is_target_chat(chat_id):
+        card_channel = str(value.get("card_channel", "") or "")
+        if not self._is_target_chat(
+            chat_id,
+            allow_private_card=card_channel == "private",
+        ):
             logger.warning("忽略非目标群按钮事件: chat_id=%s", chat_id or "-")
             return _toast("非指定测试群，未记录", "warning")
 
@@ -186,6 +204,7 @@ class ListenerWorker:
             "answer": answer,
             "label": label,
             "batch_id": batch_value,
+            "card_channel": card_channel,
         }
         append_event(self.config.data_dir, record)
         db_result = _record_response(
@@ -235,10 +254,11 @@ class ListenerWorker:
         sender = getattr(data, "sender", None)
         sender_id = getattr(sender, "sender_id", None)
         chat_id = str(getattr(message, "chat_id", "") or "")
+        chat_type = str(getattr(message, "chat_type", "") or "").lower()
 
         if not self.config.is_active(datetime.now(self.config.timezone)):
             return
-        if not self._is_target_chat(chat_id):
+        if not self._is_target_chat(chat_id) and chat_type not in {"p2p", "private"}:
             return
         if str(getattr(sender, "sender_type", "") or "") == "app":
             return
@@ -249,6 +269,7 @@ class ListenerWorker:
             "received_at": _now(self.config),
             "event_id": _event_id(event),
             "chat_id": chat_id,
+            "chat_type": chat_type,
             "message_id": str(getattr(message, "message_id", "") or ""),
             "parent_id": str(getattr(message, "parent_id", "") or ""),
             "root_id": str(getattr(message, "root_id", "") or ""),

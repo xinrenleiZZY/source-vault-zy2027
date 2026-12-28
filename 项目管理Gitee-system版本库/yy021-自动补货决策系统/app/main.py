@@ -2,6 +2,7 @@
 
 import hmac
 import logging
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -55,6 +56,9 @@ async def lifespan(app: FastAPI):
             raise RuntimeError("生产环境 JWT 配置不完整: " + ", ".join(missing))
     # 启动时
     await init_db()
+    from app.services.audit_service import start_audit_worker
+
+    await start_audit_worker()
     try:
         from app.services.sync_scheduler import ensure_sync_automation, ensure_sync_schedules
 
@@ -166,6 +170,7 @@ async def lifespan(app: FastAPI):
                 continue
             task = {
                 "id": p["task_id"], "asin": p["asin"], "operator": p.get("operator"),
+                "created_by": p.get("created_by"),
                 "run_at": p["run_at"], "status": "pending",
                 "created_at": datetime.now().isoformat(timespec="seconds"),
                 "started_at": None, "finished_at": None, "stats": None, "error": None,
@@ -181,6 +186,9 @@ async def lifespan(app: FastAPI):
         logger.error(f"启动恢复定时任务失败: {e}")
     yield
     # 关闭时
+    from app.services.audit_service import stop_audit_worker
+
+    await stop_audit_worker()
     if scheduler is not None:
         scheduler.shutdown()
     await close_db()
@@ -231,6 +239,23 @@ async def _portal_jwt_guard(request: Request, call_next):
     ):
         return await call_next(request)
 
+    from app.services import audit_service
+
+    request.state.request_id = audit_service.new_request_id()
+    started_at = time.perf_counter()
+
+    def record_denial(status_code: int, detail: str | None = None) -> None:
+        duration_ms = int((time.perf_counter() - started_at) * 1000)
+        audit_service.record_visitor_event(
+            request, status_code=status_code, duration_ms=duration_ms,
+        )
+        if getattr(request.state, "user", None):
+            operation = audit_service.describe_operation(request, status_code)
+            if operation is not None:
+                audit_service.record_operation_event(
+                    request, operation, status_code=status_code, error=detail,
+                )
+
     from app.security import (
         access_token_from_request,
         get_current_user,
@@ -251,12 +276,20 @@ async def _portal_jwt_guard(request: Request, call_next):
             force=is_sensitive_api_request(path, request.method),
         )
     except HTTPException as exc:
+        audit_service.record_visitor_event(
+            request, status_code=exc.status_code,
+            duration_ms=int((time.perf_counter() - started_at) * 1000),
+            actor={"user_id": None, "username": None, "display_name": None,
+                   "actor_type": "anonymous", "channel": "web", "session_ref": None},
+        )
         return JSONResponse(
             status_code=exc.status_code,
             content={"detail": exc.detail},
             headers=exc.headers,
         )
+    request.state.user = user
     if not app_access:
+        record_denial(403, "当前账号无权访问本系统")
         return JSONResponse(
             status_code=403,
             content={
@@ -267,6 +300,7 @@ async def _portal_jwt_guard(request: Request, call_next):
     if user.get("token_type") == "service" and method in {"POST", "PUT", "PATCH", "DELETE"}:
         scopes = set(user.get("scopes") or [])
         if not (path.startswith("/api/v1/notifications") and "notifications:write" in scopes):
+            record_denial(403, "内部服务令牌无权执行写操作")
             return JSONResponse(
                 status_code=403,
                 content={"detail": "内部服务令牌无权执行写操作"},
@@ -280,6 +314,7 @@ async def _portal_jwt_guard(request: Request, call_next):
         csrf_cookie = str(request.cookies.get(settings.AUTH_CSRF_COOKIE_NAME) or "")
         csrf_header = str(request.headers.get(settings.AUTH_CSRF_HEADER_NAME) or "")
         if not csrf_cookie or not csrf_header or not hmac.compare_digest(csrf_cookie, csrf_header):
+            record_denial(403, "CSRF 校验失败")
             return JSONResponse(
                 status_code=403,
                 content={"detail": "CSRF 校验失败，请刷新页面后重试"},
@@ -291,21 +326,35 @@ async def _portal_jwt_guard(request: Request, call_next):
             if value.strip()
         }
         if origin and origin.rstrip("/") not in allowed_origins:
+            record_denial(403, f"请求来源不在允许列表: {origin}")
             return JSONResponse(
                 status_code=403,
                 content={"detail": "请求来源不在允许列表"},
             )
-    request.state.user = user
     async with async_session_factory() as session:
         account_access = await resolve_portal_account(session, user)
     request.state.account_access = account_access
     required = required_api_permissions(path, request.method)
     if not permission_granted(set(account_access["permissions"]), required):
+        record_denial(403, "当前账号没有执行该功能的权限")
         return JSONResponse(
             status_code=403,
             content={"detail": "当前账号没有执行该功能的权限，请联系管理员授权"},
         )
-    return await call_next(request)
+    response = await call_next(request)
+    duration_ms = int((time.perf_counter() - started_at) * 1000)
+    response.headers["X-Request-Id"] = request.state.request_id
+    audit_service.record_visitor_event(
+        request, status_code=response.status_code, duration_ms=duration_ms,
+    )
+    job_id = getattr(request.state, "audit_job_id", None) or audit_service.extract_job_id(response)
+    operation = audit_service.describe_operation(request, response.status_code, job_id=job_id)
+    if operation is not None:
+        audit_service.record_operation_event(
+            request, operation, status_code=response.status_code,
+            error=(f"HTTP {response.status_code}" if response.status_code >= 400 else None),
+        )
+    return response
 
 
 @app.get("/")
@@ -376,6 +425,7 @@ from app.api.v1 import (  # noqa: E402
     permissions,
     notifications,
     plans,
+    audit,
 )
 
 app.include_router(auth_router)
@@ -402,3 +452,4 @@ app.include_router(logistics_arrival.router, prefix="/api/v1/logistics-arrival",
 app.include_router(permissions.router, prefix="/api/v1/permissions", tags=["权限管理"])
 app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["站内通知"])
 app.include_router(plans.router, prefix="/api/v1/plans", tags=["方案大厅"])
+app.include_router(audit.router, prefix="/api/v1/audit", tags=["审计日志"])

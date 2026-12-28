@@ -1,0 +1,309 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-top: 0.95rem;
+  transition: opacity 0.16s ease;
+}
+
+.loading {
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.loadingCard {
+  display: grid;
+  min-height: 12rem;
+  margin-top: 0.95rem;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 0.9rem;
+  background: var(--bg-secondary);
+  color: var(--text-tertiary);
+  font-size: 0.82rem;
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+  padding: 1rem 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--border-color) 86%, transparent);
+  border-radius: 0.9rem;
+  background: var(--bg-secondary);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 0.85rem;
+}
+
+.cardHeader h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.cardHeader p {
+  margin: 0.22rem 0 0;
+  color: var(--text-tertiary);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.rangeTag {
+  flex: 0 0 auto;
+  padding: 0.24rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--accent-blue) 18%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-blue) 7%, var(--bg-secondary));
+  color: var(--accent-blue);
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.kpi {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.62rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--border-color) 72%, transparent);
+  border-radius: 0.68rem;
+  background: color-mix(in srgb, var(--bg-tertiary) 48%, var(--bg-secondary));
+}
+
+.kpiLabel {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 0.67rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kpiValue {
+  overflow: hidden;
+  font-size: 1.06rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blue { color: var(--accent-blue); }
+.green { color: var(--accent-green); }
+.orange { color: var(--accent-orange); }
+.red { color: var(--accent-red); }
+.violet { color: #7c3aed; }
+
+.twoColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed color-mix(in srgb, var(--border-color) 78%, transparent);
+}
+
+.listBlock {
+  min-width: 0;
+}
+
+.blockTitle {
+  margin-bottom: 0.55rem;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.barList {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.barRow {
+  display: grid;
+  gap: 0.24rem;
+}
+
+.barHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--text-primary);
+  font-size: 0.72rem;
+}
+
+.barLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barLabel small {
+  margin-left: 0.35rem;
+  color: var(--text-tertiary);
+  font-size: 0.64rem;
+}
+
+.barTrack {
+  height: 0.32rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-tertiary) 82%, var(--bg-secondary));
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3b82f6, #7c3aed);
+}
+
+.emptySmall {
+  padding: 0.85rem 0;
+  color: var(--text-tertiary);
+  font-size: 0.72rem;
+}
+
+.unavailable {
+  padding: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--accent-orange) 24%, transparent);
+  border-radius: 0.68rem;
+  background: color-mix(in srgb, var(--accent-orange) 8%, var(--bg-secondary));
+  color: #b45309;
+  font-size: 0.77rem;
+}
+
+.robotMeta {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.85rem 0;
+  padding: 0.75rem 0.8rem;
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--bg-tertiary) 44%, var(--bg-secondary));
+}
+
+.chipGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.chipTitle {
+  margin-right: 0.15rem;
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.chip {
+  padding: 0.18rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+  font-weight: 500;
+}
+
+.tableWrap {
+  margin-top: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--border-color) 78%, transparent);
+  border-radius: 0.68rem;
+}
+
+.summaryTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.73rem;
+}
+
+.summaryTable th {
+  padding: 0.58rem 0.68rem;
+  background: color-mix(in srgb, var(--bg-tertiary) 72%, var(--bg-secondary));
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.summaryTable td {
+  padding: 0.55rem 0.68rem;
+  border-top: 1px solid color-mix(in srgb, var(--border-color) 62%, transparent);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.summaryTable tbody tr:hover {
+  background: color-mix(in srgb, var(--accent-blue) 4%, var(--bg-secondary));
+}
+
+.summaryTable strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.number {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.greenText { color: #15803d !important; }
+.redText { color: #b91c1c !important; }
+.violetText { color: #6d28d9 !important; font-weight: 700; }
+
+.unmatched {
+  color: var(--text-tertiary);
+  font-size: 0.68rem;
+}
+
+.emptyCell {
+  padding: 1.35rem 0.75rem !important;
+  color: var(--text-tertiary) !important;
+  text-align: center;
+}
+
+@media (max-width: 1180px) {
+  .kpiGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wide {
+    grid-column: auto;
+  }
+
+  .twoColumns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

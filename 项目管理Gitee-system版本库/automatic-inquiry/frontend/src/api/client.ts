@@ -1,10 +1,24 @@
 import axios from 'axios';
+import {
+  CLIENT_IP_HEADER,
+  CLIENT_IP_SIGNATURE_HEADER,
+  getClientIp,
+} from '../utils/clientIp';
 
 export const api = axios.create({
   baseURL: '',
   timeout: 180000,
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' }
+});
+
+api.interceptors.request.use(async (config) => {
+  const proof = await getClientIp();
+  if (proof) {
+    config.headers.set(CLIENT_IP_HEADER, proof.ip);
+    config.headers.set(CLIENT_IP_SIGNATURE_HEADER, proof.signature);
+  }
+  return config;
 });
 
 export function detailOf(err: unknown): string {

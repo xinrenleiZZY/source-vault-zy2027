@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Star } from "lucide-react";
 
+import AppIcon from "@/components/AppIcon";
 import { api } from "@/lib/api";
 import type { AppInfo } from "@/lib/types";
 
@@ -27,14 +27,7 @@ export default function AppCard({
   onFavoriteChange,
 }: Props) {
   const router = useRouter();
-  const [iconFailed, setIconFailed] = useState(false);
   const health = HEALTH_META[app.health_status || "unknown"] || HEALTH_META.unknown;
-  const iconIsUrl =
-    Boolean(app.icon) &&
-    (app.icon.startsWith("http://") ||
-      app.icon.startsWith("https://") ||
-      app.icon.startsWith("/"));
-  const initial = Array.from(app.name.trim())[0]?.toUpperCase() || "A";
   const hue =
     Array.from(app.app_code || app.name).reduce(
       (total, char) => (total * 31 + char.charCodeAt(0)) % 360,
@@ -94,23 +87,15 @@ export default function AppCard({
       aria-label={`打开 ${app.name}`}
     >
       <div className="app-launcher-head">
-        <div
+        <AppIcon
+          icon={app.icon}
+          name={app.name}
           className="app-launcher-icon"
           style={{
             background: `linear-gradient(135deg, hsl(${hue} 72% 92%), hsl(${(hue + 36) % 360} 75% 96%))`,
             color: `hsl(${hue} 60% 32%)`,
           }}
-        >
-          {iconIsUrl && !iconFailed ? (
-            <img
-              src={app.icon}
-              alt=""
-              onError={() => setIconFailed(true)}
-            />
-          ) : (
-            <span>{initial}</span>
-          )}
-        </div>
+        />
         <div className="app-launcher-title-block">
           <h3 title={app.name}>{app.name}</h3>
           <div className="app-launcher-meta">

@@ -2243,6 +2243,21 @@ button { cursor: pointer; }
 }
 .session-ended p { margin: 0 0 8px; }
 .session-ended .btn { justify-self: center; }
+.access-denied-page .session-ended-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  font-size: 19px;
+  letter-spacing: .05em;
+}
+.access-denied-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
 .utility-nav {
   margin-top: 12px;
   padding-top: 12px;

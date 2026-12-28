@@ -79,13 +79,15 @@ export async function GET(request: NextRequest) {
       { detail: exc instanceof Error ? exc.message : "门户身份校验失败" },
       { status },
     );
-    response.cookies.set(PORTAL_COOKIE, "", {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: secureCookie,
-      path: "/",
-      maxAge: 0,
-    });
+    if (status !== 403) {
+      response.cookies.set(PORTAL_COOKIE, "", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: secureCookie,
+        path: "/",
+        maxAge: 0,
+      });
+    }
     return response;
   }
 }

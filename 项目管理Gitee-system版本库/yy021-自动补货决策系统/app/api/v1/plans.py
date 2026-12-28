@@ -9,7 +9,7 @@ import uuid
 from datetime import date, datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +18,7 @@ from app.database import get_session
 from app.models.analysis_plan import AnalysisPlan, AnalysisPlanReport
 from app.models.product import Product
 from app.services import job_store
+from app.security import current_login_name
 from app.services.plan_hall import (
     MODE_LABELS,
     execute_plan_analysis,
@@ -320,6 +321,7 @@ async def estimate_plan(
 
 @router.post("/{plan_id}/tasks")
 async def create_plan_task(
+    request: Request,
     plan_id: int,
     data: PlanTaskPayload,
     session: AsyncSession = Depends(get_session),
@@ -360,8 +362,12 @@ async def create_plan_task(
             status="scheduled",
             params=params,
             operator=(data.operator or "").strip() or None,
+            created_by=current_login_name(request),
             progress={"total": len(products), "done": 0, "percent": 0, "stage": "等待定时执行"},
         )
+        from app.services.audit_service import bind_job_to_request
+
+        bind_job_to_request(request, job_id)
         return {
             "message": f"方案任务已登记，将于 {run_at.replace('T', ' ')[:16]} 执行",
             "job_id": job_id,
@@ -375,6 +381,7 @@ async def create_plan_task(
         status="running",
         params=params,
         operator=(data.operator or "").strip() or None,
+        created_by=current_login_name(request),
         progress={"total": len(products), "done": 0, "percent": 0, "stage": "任务已提交"},
     )
 
@@ -391,6 +398,9 @@ async def create_plan_task(
             pass
 
     asyncio.create_task(_run())
+    from app.services.audit_service import bind_job_to_request
+
+    bind_job_to_request(request, job_id)
     return {
         "message": "方案任务已提交",
         "job_id": job_id,

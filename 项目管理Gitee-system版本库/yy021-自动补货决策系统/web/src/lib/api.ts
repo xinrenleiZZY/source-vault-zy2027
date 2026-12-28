@@ -920,6 +920,21 @@ export interface OpsAlertsResponse {
   healthy?: boolean;
 }
 
+export interface InventorySyncStatus {
+  inventory_synced_at: string | null;
+  last_success_at: string | null;
+  snapshot_created_at: string | null;
+  last_status: string | null;
+  last_error: string | null;
+  is_running: boolean;
+  next_run_at: string | null;
+  age_minutes: number | null;
+  stale_after_minutes: number;
+  is_stale: boolean;
+  state: "fresh" | "stale" | "unavailable";
+  server_time: string;
+}
+
 export interface HealthStatus {
   status: string;
   env?: string;
@@ -1098,6 +1113,7 @@ export interface TaskHallMultiResult {
 export interface TaskHallMultiJob {
   job_id: string;
   status: "running" | "done" | "failed";
+  created_by: string | null;
   started_at: number | null;
   finished_at: number | null;
   stats: TaskHallMultiResult | null;
@@ -1114,6 +1130,7 @@ export interface TaskHallMultiJob {
 export interface TaskHallSingleTask {
   id: string;
   asin: string;
+  created_by: string | null;
   operator: string | null;
   product_operator: string | null;
   run_at: string | null;
@@ -1132,6 +1149,7 @@ export interface TaskHallJob {
   status: "pending" | "scheduled" | "running" | "done" | "failed" | "cancelled" | "interrupted";
   status_label: string;
   operator: string | null;
+  created_by: string | null;
   created_at: string | null;
   started_at: string | null;
   completed_at: string | null;
@@ -1145,6 +1163,171 @@ export interface TaskHallJob {
   } | null;
   result: Record<string, unknown> | null;
   error: string | null;
+}
+
+export interface AuditVisitorItem {
+  id: number;
+  occurred_at: string | null;
+  request_id: string | null;
+  username: string | null;
+  display_name: string | null;
+  actor_type: string;
+  event_type: string;
+  channel: string;
+  app_code: string | null;
+  app_name: string | null;
+  method: string | null;
+  path: string;
+  client_ip: string | null;
+  user_agent: string | null;
+  status_code: number | null;
+  duration_ms: number | null;
+  result: string | null;
+  session_ref: string | null;
+  detail: Record<string, unknown> | null;
+}
+
+export interface AuditVisitorIpItem {
+  client_ip: string;
+  visit_count: number;
+  first_visit_at: string | null;
+  last_visit_at: string | null;
+  users: Array<{
+    username: string | null;
+    display_name: string | null;
+    visit_count: number;
+    last_at: string | null;
+  }>;
+  apps: Array<{
+    app_code: string | null;
+    app_name: string | null;
+    count: number;
+  }>;
+}
+
+export interface AuditVisitorIpResponse {
+  total: number;
+  total_visits: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  items: AuditVisitorIpItem[];
+}
+
+export interface AuditOperationItem {
+  id: number;
+  occurred_at: string | null;
+  request_id: string | null;
+  username: string | null;
+  display_name: string | null;
+  channel: string;
+  module_code: string | null;
+  module_name: string | null;
+  action_code: string | null;
+  action_name: string | null;
+  description: string | null;
+  resource_type: string | null;
+  resource_id: string | null;
+  resource_name: string | null;
+  job_id: string | null;
+  result: string;
+  error: string | null;
+  client_ip: string | null;
+  user_agent: string | null;
+}
+
+export interface AuditListResponse<T> {
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  items: T[];
+}
+
+export interface XiaohuiUsageItem {
+  id: number;
+  created_at: string;
+  source: string;
+  actor: {
+    name?: string | null;
+    ref?: string | null;
+    account_matched?: boolean;
+    portal_user_id?: number | null;
+    portal_username?: string | null;
+    portal_display_name?: string | null;
+  };
+  session?: { chat_id?: string | null; message_id?: string | null };
+  tools?: Array<{ category?: string | null; tool?: string | null; detail?: unknown }>;
+  replenishment_used?: boolean;
+  replenishment_asins?: string[];
+  status?: string | null;
+  duration_ms?: number | null;
+}
+
+export interface AuditSummaryUser {
+  username: string;
+  display_name: string | null;
+  count: number;
+  last_at: string | null;
+}
+
+export interface AuditRobotUser {
+  key: string;
+  display_name: string;
+  portal_username: string | null;
+  account_matched: boolean;
+  calls: number;
+  success: number;
+  failed: number;
+  avg_duration_ms: number;
+  last_at: string | null;
+}
+
+export interface AuditPersonnelSummary {
+  key: string;
+  username: string | null;
+  display_name: string | null;
+  visitor_count: number;
+  operation_count: number;
+  robot_count: number;
+  total_count: number;
+  last_at: string | null;
+}
+
+export interface AuditSummary {
+  range: { start_date: string; end_date: string };
+  visitors: {
+    total: number;
+    unique_users: number;
+    unique_ips: number;
+    events: Record<string, number>;
+    results: Record<string, number>;
+    channels: Record<string, number>;
+    top_apps: Array<{ app_code: string; app_name: string; count: number }>;
+    top_users: AuditSummaryUser[];
+  };
+  operations: {
+    total: number;
+    unique_users: number;
+    results: Record<string, number>;
+    channels: Record<string, number>;
+    top_modules: Array<{ module_code: string; module_name: string; count: number }>;
+    top_users: AuditSummaryUser[];
+  };
+  robot: {
+    available: boolean;
+    error: string | null;
+    total: number;
+    unique_users: number;
+    success: number;
+    failed: number;
+    cancelled: number;
+    avg_duration_ms: number;
+    sources: Array<{ source: string; count: number }>;
+    top_tools: Array<{ tool: string; count: number }>;
+    users: AuditRobotUser[];
+  };
+  personnel: AuditPersonnelSummary[];
 }
 
 export interface LifecycleStats {
@@ -2064,6 +2247,24 @@ export const api = {
     taskHallSingleCancel: (id: string) =>
       fetchJSON<{ message: string }>(`/api/v1/calculation/task-hall/single/${id}`, { method: "DELETE" }),
   },
+  audit: {
+    visitors: (params: Record<string, string | number | boolean | undefined>) =>
+      fetchJSON<AuditListResponse<AuditVisitorItem>>(`/api/v1/audit/visitors${toQuery(params)}`),
+    visitorIps: (params: Record<string, string | number | undefined>) =>
+      fetchJSON<AuditVisitorIpResponse>(`/api/v1/audit/visitor-ips${toQuery(params)}`),
+    operations: (params: Record<string, string | number | undefined>) =>
+      fetchJSON<AuditListResponse<AuditOperationItem>>(`/api/v1/audit/operations${toQuery(params)}`),
+    xiaohuiUsage: (params: Record<string, string | number | boolean | undefined>) =>
+      fetchJSON<AuditListResponse<XiaohuiUsageItem>>(
+        `/api/v1/audit/xiaohui-usage/events${toQuery(params)}`
+      ),
+    summary: (params: Record<string, string | number | undefined>) =>
+      fetchJSON<AuditSummary>(`/api/v1/audit/summary${toQuery(params)}`),
+    pageView: (path: string) =>
+      fetchJSON<{ ok: boolean }>("/api/v1/audit/page-view", {
+        method: "POST", body: JSON.stringify({ path }),
+      }),
+  },
   festivalCalendar: {
     list: (year?: number) =>
       fetchJSON<FestivalCalendar[]>(`/api/v1/festival-calendar${toQuery({ limit: 200, year })}`),
@@ -2177,6 +2378,7 @@ export const api = {
   ops: {
     alerts: () => fetchJSON<OpsAlertsResponse>("/api/v1/ops/alerts"),
     syncFreshness: () => fetchJSON<Record<string, unknown>>("/api/v1/ops/sync-freshness"),
+    inventoryStatus: () => fetchJSON<InventorySyncStatus>("/api/v1/ops/inventory-status"),
   },
   ai: {
     evaluate: (asin: string) =>

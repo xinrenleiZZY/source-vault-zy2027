@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from dataclasses import replace
 from datetime import date, datetime, timezone
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..models import EmployeeSnapshot
 from .assembler import build_report, parse_attendance_day
 from .form_parser import (
     build_approval_metadata,
@@ -165,6 +167,28 @@ class WorktimeService:
             profiles = self.source.enrich_profiles_from_directory(profiles)
         except Exception:
             warnings.append("directory_profile_enrichment_failed")
+        local_titles = {
+            str(user_id): str(job_title).strip()
+            for user_id, job_title in self.session.execute(
+                select(
+                    EmployeeSnapshot.attendance_user_id,
+                    EmployeeSnapshot.job_title,
+                ).where(
+                    EmployeeSnapshot.company_id == self.company_id,
+                    EmployeeSnapshot.attendance_user_id.in_(member_ids),
+                    EmployeeSnapshot.job_title.is_not(None),
+                )
+            ).all()
+            if user_id and job_title and str(job_title).strip()
+        }
+        if local_titles:
+            profiles = {
+                user_id: replace(
+                    profile,
+                    job_title=local_titles.get(user_id) or profile.job_title,
+                )
+                for user_id, profile in profiles.items()
+            }
         parsed_days = [
             day
             for row in raw_rows

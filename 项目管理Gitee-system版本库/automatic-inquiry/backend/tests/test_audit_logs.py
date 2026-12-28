@@ -1,5 +1,10 @@
 """Visitor and operation audit persistence/query regression tests."""
 
+import hashlib
+import hmac
+
+import pytest
+
 from app import audit, config, store
 
 
@@ -122,7 +127,55 @@ def test_client_ip_prefers_forwarded_header():
     assert audit.client_ip(request) == "192.168.40.22"
 
 
-def test_operation_middleware_fills_ip_and_skips_duplicate_manual_audit(
+def test_client_ip_prefers_browser_reported_address_behind_docker_nat(
+    monkeypatch,
+):
+    from starlette.requests import Request
+
+    monkeypatch.setattr(config, "HOST_AGENT_TOKEN", "audit-test-secret")
+    signature = hmac.new(
+        config.HOST_AGENT_TOKEN.encode("utf-8"),
+        b"ais-client-ip:192.168.0.56",
+        hashlib.sha256,
+    ).hexdigest()
+    request = Request({
+        "type": "http",
+        "method": "GET",
+        "path": "/",
+        "headers": [
+            (b"x-ais-client-ip", b"192.168.0.56"),
+            (b"x-ais-client-ip-signature", signature.encode("ascii")),
+            (b"x-forwarded-for", b"172.19.0.1"),
+            (b"x-real-ip", b"172.19.0.1"),
+        ],
+        "client": ("127.0.0.1", 1234),
+    })
+
+    assert audit.client_ip(request) == "192.168.0.56"
+
+
+@pytest.mark.asyncio
+async def test_host_agent_client_ip_probe_returns_direct_peer():
+    from starlette.requests import Request
+
+    from app import host_agent
+
+    request = Request({
+        "type": "http",
+        "method": "GET",
+        "path": "/client-ip",
+        "headers": [],
+        "client": ("192.168.0.56", 1234),
+    })
+    response = await host_agent.client_ip_probe(request)
+
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "*"
+    assert b"192.168.0.56" in response.body
+    assert b'"signature":' in response.body
+
+
+def test_operation_middleware_audits_all_methods_and_keeps_domain_audit(
     tmp_path, monkeypatch,
 ):
     from fastapi import FastAPI
@@ -143,19 +196,36 @@ def test_operation_middleware_fills_ip_and_skips_duplicate_manual_audit(
         store.add_audit("alice", "demo.manual", {"id": 1}, "ok")
         return {"ok": True}
 
+    @app.get("/api/demo/read")
+    async def read() -> dict:
+        return {"ok": True}
+
     client = TestClient(app)
-    headers = {"x-forwarded-for": "192.168.40.22, 10.0.0.2"}
+    monkeypatch.setattr(config, "HOST_AGENT_TOKEN", "audit-test-secret")
+    signature = hmac.new(
+        config.HOST_AGENT_TOKEN.encode("utf-8"),
+        b"ais-client-ip:192.168.0.56",
+        hashlib.sha256,
+    ).hexdigest()
+    headers = {
+        "x-ais-client-ip": "192.168.0.56",
+        "x-ais-client-ip-signature": signature,
+        "x-forwarded-for": "172.19.0.1",
+    }
     assert client.post("/api/demo/generic", headers=headers).status_code == 200
     assert client.post("/api/demo/manual", headers=headers).status_code == 200
+    assert client.get("/api/demo/read", headers=headers).status_code == 200
 
     result = store.list_audit_page(page=1, page_size=20)
-    assert result["total"] == 2
-    generic_item = next(
+    assert result["total"] == 4
+    api_items = [
         item for item in result["items"] if item["action"] == "api.request"
-    )
+    ]
+    assert {item["params"]["method"] for item in api_items} == {"GET", "POST"}
     manual_item = next(
         item for item in result["items"] if item["action"] == "demo.manual"
     )
-    assert generic_item["ip"] == "192.168.40.22"
-    assert generic_item["params"]["method"] == "POST"
-    assert manual_item["ip"] == "192.168.40.22"
+    assert all(item["ip"] == "192.168.0.56" for item in api_items)
+    assert manual_item["ip"] == "192.168.0.56"
+    assert store.list_audit_page(page=1, page_size=20, is_api=True)["total"] == 3
+    assert store.list_audit_page(page=1, page_size=20, is_api=False)["total"] == 1

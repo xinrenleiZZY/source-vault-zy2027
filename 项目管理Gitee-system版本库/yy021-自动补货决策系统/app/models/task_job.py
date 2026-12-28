@@ -27,6 +27,9 @@ class TaskJob(Base):
         comment="running/done/failed/cancelled/interrupted/scheduled",
     )
     operator: Mapped[str | None] = mapped_column(String(60), comment="发起人（前端传入）")
+    created_by: Mapped[str | None] = mapped_column(
+        String(100), index=True, comment="任务创建人登录账号（认证上下文写入）"
+    )
     params_json: Mapped[str | None] = mapped_column(Text, comment="入参快照")
     result_json: Mapped[str | None] = mapped_column(Text, comment="结果/统计快照")
     progress_json: Mapped[str | None] = mapped_column(Text, comment="进度快照")

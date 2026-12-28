@@ -3,8 +3,9 @@ from __future__ import annotations
 import hmac
 from dataclasses import dataclass
 from urllib.parse import unquote
+from uuid import uuid4
 
-from fastapi import HTTPException, Request, status
+from fastapi import HTTPException, Query, Request, status
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +63,41 @@ def get_principal(request: Request) -> Principal:
         include_self=request.headers.get("x-portal-include-self", "").lower()
         in {"1", "true", "yes"},
         request_id=request.headers.get("x-request-id"),
+    )
+
+
+def get_employee_detail_principal(
+    request: Request,
+    token: str | None = Query(
+        default=None,
+        description="员工资料接口专用查询 Token；提供后无需门户登录态。",
+    ),
+) -> Principal:
+    if token is None:
+        return get_principal(request)
+
+    request.state.audit_auth_mode = "employee_query_token"
+    request.state.audit_portal_uid = "employee-query-token"
+    request.state.audit_portal_tenant_id = "api-token"
+    request.state.audit_operator_name = "员工资料查询Token"
+    expected = str(
+        getattr(request.app.state.settings, "employee_query_token", "") or ""
+    ).strip()
+    if not expected or not hmac.compare_digest(token, expected):
+        request.state.audit_operator_name = "员工资料查询Token（无效）"
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="员工资料查询Token无效",
+        )
+    return Principal(
+        portal_uid="employee-query-token",
+        portal_tenant_id="api-token",
+        display_name="员工资料查询Token",
+        permissions=frozenset({"attendance:employee:read"}),
+        allowed_company_ids=frozenset({"*"}),
+        allowed_department_ids=frozenset(),
+        include_self=False,
+        request_id=request.headers.get("x-request-id") or f"employee-token-{uuid4()}",
     )
 
 

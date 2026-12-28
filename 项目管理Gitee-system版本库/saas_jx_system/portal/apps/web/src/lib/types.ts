@@ -194,11 +194,35 @@ export interface FeishuBindingStatus {
   configured: boolean;
   oauth_enabled: boolean;
   setup_ready: boolean;
+  tenant_allowed: boolean;
+  app_name: string;
+  app_id_masked?: string | null;
   bound: boolean;
   feishu_name?: string | null;
   open_id_masked?: string | null;
   redirect_uri: string;
   scheme: string;
+}
+
+export interface EmployeeBindingSummary {
+  real_name: string;
+  department_name?: string | null;
+  job_title?: string | null;
+}
+
+export interface EmployeeBindingStatus {
+  configured: boolean;
+  supported: boolean;
+  bound: boolean;
+  company_id?: string | null;
+  employee?: EmployeeBindingSummary | null;
+  bound_at?: string | null;
+}
+
+export interface EmployeeInformationDetails {
+  employee: EmployeeBindingSummary;
+  details: Record<string, string | number | boolean | null>;
+  bound_at?: string | null;
 }
 
 // ---------- 认证 ----------
@@ -279,6 +303,42 @@ export interface PortalNotification {
   createdAt: number;
   read: boolean;
   acknowledged: boolean;
+}
+
+export interface WorkbenchTodo {
+  key: string;
+  kind: string;
+  tag: string;
+  title: string;
+  summary: string;
+  status: string;
+  requested_at?: string | null;
+  href: string;
+  action_required: boolean;
+}
+
+export interface WorkbenchRecentAccess {
+  key: string;
+  kind: "app" | "page";
+  name: string;
+  icon: string;
+  href: string;
+  open_mode: "new_tab" | "self" | "embedded" | string;
+  app_id?: number | null;
+  last_accessed_at: string;
+}
+
+export interface PortalWorkbenchResponse {
+  stats: {
+    todos: number;
+    unread_announcements: number;
+    common_apps: number;
+    recent_accesses: number;
+  };
+  announcements: PortalNotification[];
+  common_apps: AppInfo[];
+  todos: WorkbenchTodo[];
+  recent_accesses: WorkbenchRecentAccess[];
 }
 
 export interface PortalSecurityNotice {

@@ -1,12 +1,19 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import LoadingCover from "@/components/LoadingCover";
 import NavSidebar from "@/components/NavSidebar";
 import PortalHeader from "@/components/PortalHeader";
 import type { SessionUser } from "@/lib/portal-sso";
+
+interface MaintenanceState {
+  active: boolean;
+  message: string;
+  reason: string;
+  started_at: string;
+}
 
 export default function AppShell({
   user,
@@ -17,6 +24,9 @@ export default function AppShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [maintenance, setMaintenance] =
+    useState<MaintenanceState | null>(null);
+  const maintenanceWasActive = useRef(false);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -65,6 +75,87 @@ export default function AppShell({
       window.fetch = originalFetch;
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: number | undefined;
+
+    async function checkMaintenance() {
+      try {
+        const response = await fetch("/api/system/maintenance", {
+          cache: "no-store",
+        });
+        const data = response.ok
+          ? ((await response.json()) as MaintenanceState)
+          : { active: false, message: "", reason: "", started_at: "" };
+        if (cancelled) return;
+        if (maintenanceWasActive.current && !data.active) {
+          window.location.reload();
+          return;
+        }
+        maintenanceWasActive.current = data.active;
+        setMaintenance(data);
+        timer = window.setTimeout(
+          () => void checkMaintenance(),
+          data.active ? 2000 : 10_000,
+        );
+      } catch {
+        if (!cancelled) {
+          timer = window.setTimeout(
+            () => void checkMaintenance(),
+            3000,
+          );
+        }
+      }
+    }
+
+    void checkMaintenance();
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
+
+  if (maintenance?.active) {
+    return (
+      <div
+        className="flex min-h-screen items-center justify-center p-6"
+        style={{ backgroundColor: "var(--bg-primary)" }}
+      >
+        <div
+          className="w-full max-w-lg rounded-2xl p-8 text-center"
+          style={{
+            backgroundColor: "var(--bg-secondary)",
+            border: "1px solid var(--border-color)",
+            boxShadow: "var(--card-shadow)",
+          }}
+        >
+          <div
+            className="mx-auto mb-5 h-10 w-10 animate-spin rounded-full border-4 border-t-transparent"
+            style={{ borderColor: "var(--accent-blue)", borderTopColor: "transparent" }}
+          />
+          <h1
+            className="text-xl font-semibold"
+            style={{ color: "var(--text-primary)" }}
+          >
+            正在重建 JXSpace 页面
+          </h1>
+          <p
+            className="mt-3 text-sm leading-6"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            {maintenance.message || "平台正在部署新的应用页面，请稍候…"}
+          </p>
+          <p
+            className="mt-2 text-xs"
+            style={{ color: "var(--text-tertiary)" }}
+          >
+            完成后页面会自动刷新，无需手动操作。
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (pathname === "/login") {
     return <div className="portal-standalone">{children}</div>;

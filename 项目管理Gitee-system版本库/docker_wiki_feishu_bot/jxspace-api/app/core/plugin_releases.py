@@ -28,6 +28,7 @@ from .catalog import (
 )
 from .http import ModuleClient
 from .plugin_intake import read_source_metadata
+from .system_maintenance import set_maintenance
 
 logger = logging.getLogger("jxspace.plugin.releases")
 
@@ -538,6 +539,22 @@ class PluginReleaseService:
                 )
                 self._retire_eligible(plugin_id, preserve=release_id)
                 self._schedule_cleanup(plugin_id)
+                frontend_rebuild = self._rebuild_platform_frontend(
+                    plugin_id=plugin_id,
+                    release_id=release_id,
+                    frontend_sync=frontend_sync,
+                )
+                if frontend_rebuild.get("ok"):
+                    frontend_sync["rebuild_required"] = False
+                    frontend_sync["rebuilt"] = True
+                elif frontend_rebuild.get("attempted"):
+                    frontend_sync["rebuild_required"] = True
+                    frontend_sync["rebuilt"] = False
+                self._update_release(
+                    plugin_id,
+                    release_id,
+                    frontend_rebuild=frontend_rebuild,
+                )
                 return {
                     "ok": True,
                     "module": {
@@ -555,6 +572,7 @@ class PluginReleaseService:
                     "database_mode": database_mode,
                     "database_warning": database_warning,
                     "frontend_sync": frontend_sync,
+                    "frontend_rebuild": frontend_rebuild,
                 }
             except Exception as exc:  # noqa: BLE001
                 if container_id:
@@ -695,6 +713,22 @@ class PluginReleaseService:
             )
             self._retire_eligible(plugin_id, preserve=release_id)
             self._schedule_cleanup(plugin_id)
+            frontend_rebuild = self._rebuild_platform_frontend(
+                plugin_id=plugin_id,
+                release_id=release_id,
+                frontend_sync=frontend_sync,
+            )
+            if frontend_rebuild.get("ok"):
+                frontend_sync["rebuild_required"] = False
+                frontend_sync["rebuilt"] = True
+            elif frontend_rebuild.get("attempted"):
+                frontend_sync["rebuild_required"] = True
+                frontend_sync["rebuilt"] = False
+            self._update_release(
+                plugin_id,
+                release_id,
+                frontend_rebuild=frontend_rebuild,
+            )
             return {
                 "ok": True,
                 "plugin_id": plugin_id,
@@ -703,6 +737,7 @@ class PluginReleaseService:
                 "restarted": not healthy,
                 "health": health,
                 "frontend_sync": frontend_sync,
+                "frontend_rebuild": frontend_rebuild,
             }
 
     def uninstall_source_module(
@@ -894,6 +929,65 @@ class PluginReleaseService:
             "warnings": warnings,
             "rebuild_required": bool(copied),
         }
+
+    def _rebuild_platform_frontend(
+        self,
+        *,
+        plugin_id: str,
+        release_id: str,
+        frontend_sync: dict[str, Any],
+    ) -> dict[str, Any]:
+        if not frontend_sync.get("rebuild_required"):
+            return {
+                "attempted": False,
+                "ok": True,
+                "skipped": True,
+                "message": "无需重建 jxspace-web",
+            }
+        rebuild = getattr(self.runtime, "rebuild_web", None)
+        if not callable(rebuild):
+            return {
+                "attempted": False,
+                "ok": False,
+                "error": "当前部署节点不支持自动重建 jxspace-web",
+            }
+        try:
+            set_maintenance(
+                True,
+                message=(
+                    f"正在安装 {plugin_id} 并重建 JXSpace 页面，"
+                    "请稍候…"
+                ),
+                reason=f"{plugin_id}:{release_id}",
+            )
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "attempted": False,
+                "ok": False,
+                "error": f"无法进入维护状态: {exc}",
+            }
+        try:
+            result = rebuild()
+            return {
+                "attempted": True,
+                "ok": True,
+                "message": "jxspace-web 已自动重建并切换",
+                "result": result,
+            }
+        except Exception as exc:  # noqa: BLE001
+            logger.exception(
+                "自动重建 jxspace-web 失败，旧容器保持不变"
+            )
+            return {
+                "attempted": True,
+                "ok": False,
+                "error": str(exc)[:1000],
+            }
+        finally:
+            try:
+                set_maintenance(False)
+            except Exception:  # noqa: BLE001
+                logger.exception("解除系统维护状态失败")
 
     def _restore_frontend_snapshot(
         self,

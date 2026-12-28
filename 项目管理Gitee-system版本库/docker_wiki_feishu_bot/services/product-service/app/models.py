@@ -237,6 +237,35 @@ class DesignCheckSummaryDelivery(Base):
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
 
 
+class DesignCheckRecipientDelivery(Base):
+    """逐人确认卡片及结果回执的投递记录。"""
+
+    __tablename__ = "design_check_recipient_deliveries"
+    __table_args__ = (
+        UniqueConstraint(
+            "batch_id",
+            "recipient_id",
+            "channel",
+            name="uq_design_check_recipient_delivery",
+        ),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    batch_id = Column(Integer, nullable=False, index=True)
+    recipient_id = Column(Integer, nullable=False, index=True)
+    channel = Column(String(30), nullable=False)
+    target = Column(String(100), nullable=False, default="")
+    status = Column(String(20), nullable=False, default="pending")
+    message_id = Column(String(100), nullable=False, default="")
+    receipt_message_id = Column(String(100), nullable=False, default="")
+    receipt_text = Column(Text, nullable=False, default="")
+    error = Column(Text, nullable=False, default="")
+    sent_at = Column(DateTime, nullable=True)
+    receipt_updated_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+
 class AbnormalReport(Base):
     """设计异常任务清单汇报记录"""
     __tablename__ = "abnormal_reports"

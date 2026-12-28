@@ -173,6 +173,17 @@ MONITOR_REFRESH_MIN = _env_int("MONITOR_REFRESH_MIN", 0)
 # --------------------------------------------------------------------------
 # 认证（JWT / 门户 SSO）
 # --------------------------------------------------------------------------
+# 1688 待付款订单读取接口使用独立的 X-API-Key，不复用门户 JWT 或宿主代理密钥。
+ORDERS_1688_API_KEY = _env_str("ORDERS_1688_API_KEY", "") or ""
+# 每小时检查三个账户的 _m_h5_tk；缺失时只刷新一次对应 1688 页面。
+ORDERS_1688_AUTO_REFRESH = _env_bool("ORDERS_1688_AUTO_REFRESH", True)
+ORDERS_1688_REFRESH_CHECK_SEC = max(
+    60, _env_int("ORDERS_1688_REFRESH_CHECK_SEC", 3600),
+)
+ORDERS_1688_REFRESH_WAIT_MS = max(
+    0, min(15000, _env_int("ORDERS_1688_REFRESH_WAIT_MS", 6000)),
+)
+
 JWT_SECRET = _env_str("JWT_SECRET", "change-me-in-production-please-use-random-string")
 JWT_ALGORITHM = _env_str("JWT_ALGORITHM", "HS256") or "HS256"
 

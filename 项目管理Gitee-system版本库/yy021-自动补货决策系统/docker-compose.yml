@@ -89,7 +89,9 @@ services:
     restart: unless-stopped
     init: true
     ports:
-      - "9100:8000"
+      # 宿主机 9100 由 scripts/host_reverse_proxy.js 监听并透传真实客户端 IP；
+      # web 仅绑定本机回环地址，避免外部直接绕过带 IP 头的宿主机反代。
+      - "127.0.0.1:9102:8000"
     environment:
       - TZ=Asia/Shanghai
       - API_BASE_URL=http://api:8001
