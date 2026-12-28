@@ -4,10 +4,34 @@ import asyncio
 import json
 import os
 from typing import List, Dict, Optional
+from urllib.parse import urlparse
 from playwright.async_api import Page
 
 from core.browser import BrowserManager
 from config.settings import TRANSPARENCY, ZINIAO
+
+TRANSPARENCY_HOST = "transparency.amazon.com"
+
+
+def _page_url_matches(url: str, target_url: str = "") -> bool:
+    """判断标签页 URL 是否属于透明计划站（给定 target_url 时再校验路由）
+
+    - 域名必须是 transparency.amazon.com，避免把卖家后台（sellercentral 的
+      manage/promotions 等）凭正文关键词误判成透明计划页面；
+    - 路由用包含比较，兼容站点追加语言前缀/查询参数（如 /en_US/v2/opr/upload）。
+    """
+    try:
+        parsed = urlparse(url or "")
+    except Exception:
+        return False
+    if (parsed.hostname or "").lower() != TRANSPARENCY_HOST:
+        return False
+    if not target_url:
+        return True
+    target_path = urlparse(target_url).path.rstrip("/").lower()
+    if not target_path:
+        return True
+    return target_path in parsed.path.lower()
 
 
 class BaseTransparencyModule:
@@ -326,17 +350,38 @@ class BaseTransparencyModule:
         # 轮询等待登录完成（遍历所有标签页，用户在任一标签页完成登录均可识别）
         elapsed = 0
         interval = 5
+        last_nav = 0
         while elapsed < timeout:
-            target_page = await self._find_transparency_page()
+            target_page = await self._find_transparency_page(target_url)
             if target_page:
                 if target_page is not self.page:
                     print(f"[窗口] 切换到已登录标签页: {(await target_page.title())[:40]}")
                     self.page = target_page
                     self.browser.page = target_page
-                print("[亚马逊] 已登录，进入透明计划页面")
+                # 已登录但停在别的透明计划路由时，重新导航到目标页再继续
+                if not _page_url_matches(self.page.url, target_url):
+                    print(f"[亚马逊] 已登录但不在目标页（当前: {self.page.url[:120]}），重新打开: {target_url}")
+                    await self.navigate_to(target_url)
+                if not _page_url_matches(self.page.url, target_url):
+                    if _page_url_matches(self.page.url):
+                        # 仍在透明计划域名内（可能是站点重定向到其它路由），不再死等
+                        print(f"[警告] 当前透明计划路由与目标不一致（目标: {target_url}，"
+                              f"实际: {self.page.url[:120]}）")
+                    else:
+                        print(f"[亚马逊] 导航后未停留在透明计划页面（当前: {self.page.url[:120]}），继续等待")
+                        await self.browser.wait(interval)
+                        elapsed += interval
+                        continue
+                print(f"[亚马逊] 已登录，进入透明计划页面: {self.page.url[:120]}")
                 await self._save_amazon_cookies()
                 await self.dismiss_amazon_tour_popup()
                 return True
+            # 未检测到透明计划页面：若不在登录页，周期重试打开目标页
+            # （紫鸟扩展可能劫持首次导航，导致窗口停在卖家后台等其它地址）
+            if not self._is_signin_page() and elapsed - last_nav >= 20:
+                print(f"[亚马逊] 未检测到透明计划页面（当前: {self.page.url[:120]}），重试打开目标页")
+                await self.navigate_to(target_url)
+                last_nav = elapsed
             await self.browser.wait(interval)
             elapsed += interval
             if elapsed % 60 == 0:
@@ -383,30 +428,35 @@ class BaseTransparencyModule:
                 await self.browser.wait(1)
         return False
 
-    async def _find_transparency_page(self):
-        """在所有标签页中查找已进入透明计划页面的标签页（跳过登录/验证页）"""
+    async def _find_transparency_page(self, target_url: str = ""):
+        """在所有标签页中查找已登录的透明计划页面（跳过登录/验证页）
+
+        只认 transparency.amazon.com 域名下的标签页：卖家后台（如 sellercentral
+        的 manage/promotions）正文里也常有 upload/enroll 等词，按正文关键词判定
+        会把错误标签页当成透明计划页，导致后续上传全部打在错页上。
+        优先返回 URL 命中目标路由（target_url）的标签页，否则返回任一透明计划页。
+        """
         try:
             pages = self.page.context.pages
         except Exception:
             return None
         skip = ("signin", "ap/signin", "ap/mfa", "ap/cvf", "ap/otp",
                 "ap/signinapproval", "about:blank", "devtools://")
+        fallback = None
         for p in pages:
             try:
-                url = p.url.lower()
+                url = p.url
             except Exception:
                 continue
-            if any(k in url for k in skip):
+            if any(k in url.lower() for k in skip):
                 continue
-            try:
-                body = await p.evaluate("document.body ? document.body.innerText : ''")
-            except Exception:
+            if not _page_url_matches(url):
                 continue
-            if any(k in body.lower() for k in (
-                    "download products", "product status", "upload",
-                    "enroll", "job history", "add products")):
+            if target_url and _page_url_matches(url, target_url):
                 return p
-        return None
+            if fallback is None:
+                fallback = p
+        return fallback
 
     async def _save_amazon_cookies(self):
         """登录（含二次验证）完成后抓取新登录态保存到本地，供后续复用"""

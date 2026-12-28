@@ -25,7 +25,7 @@ from datetime import datetime
 
 from core.browser import BrowserManager
 from core.state_store import StateStore
-from modules.base import BaseTransparencyModule
+from modules.base import BaseTransparencyModule, _page_url_matches
 from api.lingxing_api import LingXingAPI
 from utils.excel_util import create_opr_excel, generate_opr_filename, format_opr_date
 from config.settings import LINGXING, TRANSPARENCY, OUTPUT_3_DIR
@@ -208,11 +208,24 @@ class EnableOPRModule(BaseTransparencyModule):
         """
         print(f"\n===== [上传OPR表格] =====")
         # 与阶段一一致：先确保亚马逊已登录（未登录会被重定向到登录页导致上传失败）
-        logged_in = await self.ensure_amazon_logged_in(TRANSPARENCY["opr_upload_url"])
+        upload_url = TRANSPARENCY["opr_upload_url"]
+        logged_in = await self.ensure_amazon_logged_in(upload_url)
         if not logged_in:
             print("[上传] 亚马逊未登录，OPR 上传跳过")
             self.state.add_error("", "", "opr_login", "亚马逊未登录，OPR 上传跳过")
             return False
+
+        # 上传前守卫：必须停在 OPR 上传页，否则重新导航（避免在卖家后台等错误
+        # 标签页上探测控件，干等 25s 再白重试 5 次）
+        if not _page_url_matches(self.page.url, upload_url):
+            print(f"[上传] 当前不在 OPR 上传页（{self.page.url[:120]}），重新打开: {upload_url}")
+            await self.navigate_to(upload_url)
+            if not _page_url_matches(self.page.url, upload_url):
+                print(f"[上传] 仍未能进入 OPR 上传页（当前: {self.page.url[:120]}），中止上传")
+                self.state.add_error("", "", "opr_page",
+                                     f"未进入 OPR 上传页: {self.page.url[:120]}")
+                return False
+            self.page = self.browser.page
 
         # 上传文件（先等控件就绪，再找组件/点按钮，弹窗上传后 ESC 关闭）
         if not await self._wait_upload_ready():

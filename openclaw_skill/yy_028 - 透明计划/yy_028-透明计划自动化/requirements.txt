@@ -17,7 +17,7 @@ pycryptodome>=3.20.0
 # pywin32>=305
 # pygetwindow>=0.0.9
 # psutil>=5.9.0
-# 领星依赖包 v0.1.3.5
-lingxing-common @ git+http://192.168.0.187:3000/yuwenjun/lingxing_common.git@v0.1.3.5
+# 领星依赖包 v0.1.3.6
+lingxing-common @ git+http://192.168.0.187:3000/yuwenjun/lingxing_common.git@v0.1.3.6
 # 紫鸟依赖包 v0.2.1
 ziniao-common @ git+http://gitpull:835d0e296f115841286d0e3b267926e76a5e11a3@192.168.0.187:3000/yuwenjun/ziniao_common.git@v0.2.1
