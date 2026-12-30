@@ -183,7 +183,19 @@ def _require_auth():
 @app.route("/")
 def index():
     """管理仪表盘页面"""
-    return app.send_static_file("index.html")
+    if portal_auth.enabled() and not _portal_identity(use_cache=False):
+        target = _safe_local_path("/")
+        response = redirect(
+            "/api/auth/sso-redirect?path="
+            + urllib.parse.quote(target, safe="")
+        )
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    response = app.make_response(app.send_static_file("index.html"))
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
 
 
 @app.route("/docs")
@@ -1746,8 +1758,17 @@ def ai_parse():
         return err
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "").strip()
+    account = (data.get("account") or "").strip()
     if not text:
         return _json(False, error="invalid_params", message="请输入领星接口信息（URL/文档/说明）")
+    if data.get("trial") and not account:
+        from modules import token_manager
+        if not token_manager.has_lingxing_token(user_id):
+            return _json(
+                False,
+                error="test_account_required",
+                message="请先选择用于试调的领星账号",
+            )
     from modules import deepseek_ai
     try:
         parsed = deepseek_ai.ai_parse(text)
@@ -1756,7 +1777,7 @@ def ai_parse():
             from modules import proxy_engine
             trial = proxy_engine.trial_call(
                 user_id, parsed["url"], parsed.get("params") or {},
-                method=parsed.get("method", "POST"))
+                method=parsed.get("method", "POST"), account=account)
             trial_data = trial.get("data") or []
             trial_sample = (
                 trial_data[:3] if isinstance(trial_data, list)
@@ -1802,6 +1823,14 @@ def ai_trial():
         return _json(False, error="invalid_params", message="请提供 url")
     if not url.startswith(("http://", "https://")):
         return _json(False, error="invalid_params", message="url 必须以 http:// 或 https:// 开头")
+    if not account:
+        from modules import token_manager
+        if not token_manager.has_lingxing_token(user_id):
+            return _json(
+                False,
+                error="test_account_required",
+                message="请先选择用于试调的领星账号",
+            ), 400
     from modules import proxy_engine
     result = proxy_engine.trial_call(user_id, url, body, method=method, account=account)
     code = 200 if result.get("success") else 400

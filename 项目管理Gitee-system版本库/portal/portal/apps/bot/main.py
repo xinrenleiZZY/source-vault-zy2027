@@ -22,6 +22,7 @@ import os
 import re
 import threading
 import time
+import unicodedata
 from collections import OrderedDict, deque
 from typing import Optional
 from urllib.parse import quote
@@ -38,6 +39,9 @@ from lark_oapi.api.im.v1.model.p2_im_message_reaction_deleted_v1 import (
     P2ImMessageReactionDeletedV1,
 )
 from lark_oapi.api.im.v1.model.p2_im_message_receive_v1 import P2ImMessageReceiveV1
+from lark_oapi.api.im.v1.model.p2_im_message_recalled_v1 import (
+    P2ImMessageRecalledV1,
+)
 from lark_oapi.ws import Client as WSClient
 
 from feishu_identity.callback_router import build_card_action_handler
@@ -619,6 +623,23 @@ def _split_text(text: str, size: int) -> list[str]:
     return chunks
 
 
+def _normalize_mention_value(value: str) -> str:
+    text = unicodedata.normalize("NFKC", str(value or ""))
+    text = re.sub(r"[\u200b-\u200f\ufeff]", "", text)
+    return re.sub(r"\s+", "", text).casefold()
+
+
+def _mention_aliases() -> list[str]:
+    names = [*MENTION_NAMES]
+    if BOT_NAME:
+        names.append(BOT_NAME)
+    return sorted(
+        {name.strip() for name in names if name and name.strip()},
+        key=len,
+        reverse=True,
+    )
+
+
 def _extract_text(msg) -> str:
     try:
         content = json.loads(msg.content or "{}")
@@ -628,17 +649,34 @@ def _extract_text(msg) -> str:
     # 去掉 @_user_1 之类的占位符
     text = re.sub(r"@_user_\d+", " ", text)
     text = re.sub(r"<at[^>]*>.*?</at>", " ", text)
-    for name in MENTION_NAMES:
+    for name in _mention_aliases():
         text = text.replace(f"@{name}", " ")
     return re.sub(r"\s+", " ", text).strip()
 
 
 def _is_bot_mentioned(msg, bot_open_id: str) -> bool:
+    aliases = {
+        _normalize_mention_value(name)
+        for name in _mention_aliases()
+        if _normalize_mention_value(name)
+    }
     for m in msg.mentions or []:
         open_id = m.id.open_id if getattr(m, "id", None) else ""
         if open_id and open_id == bot_open_id:
             return True
-        if (m.name or "") in MENTION_NAMES:
+        mention_name = _normalize_mention_value(getattr(m, "name", "") or "")
+        if mention_name and mention_name in aliases:
+            return True
+    # 某些飞书事件版本只保留 mention 名称，或名称含零宽字符/全半角差异。
+    # 如果消息正文直接包含 @机器人名称，也视为真实提及。
+    try:
+        content = json.loads(msg.content or "{}")
+        text = str(content.get("text") or "") if isinstance(content, dict) else ""
+    except (json.JSONDecodeError, TypeError):
+        text = ""
+    normalized_text = _normalize_mention_value(text)
+    for alias in aliases:
+        if f"@{alias}" in normalized_text:
             return True
     return False
 
@@ -1647,6 +1685,12 @@ def on_message(data: P2ImMessageReceiveV1) -> None:
 
         is_group = (msg.chat_type or "") != "p2p"
         if is_group and REQUIRE_MENTION and not _is_bot_mentioned(msg, BOT_OPEN_ID):
+            log.info(
+                "ignore group message without matched bot mention "
+                "chat=%s msg=%s",
+                chat_id,
+                msg.message_id or "",
+            )
             return
 
         question = _extract_text(msg)
@@ -1693,6 +1737,11 @@ def on_message_read(data: P2ImMessageMessageReadV1) -> None:
     return None
 
 
+def on_message_recalled(data: P2ImMessageRecalledV1) -> None:
+    """飞书消息撤回事件无需业务处理，但必须注册以免 SDK 报 processor not found。"""
+    return None
+
+
 def on_reaction_created(data: P2ImMessageReactionCreatedV1) -> None:
     return None
 
@@ -1720,6 +1769,7 @@ def _build_event_handler(include_messages: bool):
     if include_messages:
         builder.register_p2_im_message_receive_v1(on_message)
         builder.register_p2_im_message_message_read_v1(on_message_read)
+        builder.register_p2_im_message_recalled_v1(on_message_recalled)
     builder.register_p2_im_message_reaction_created_v1(on_reaction_created)
     builder.register_p2_im_message_reaction_deleted_v1(on_reaction_deleted)
     builder.register_p2_card_action_trigger(on_card_action)
@@ -1750,6 +1800,11 @@ def main() -> None:
     info = feishu.bot_info()
     BOT_OPEN_ID = info.get("open_id") or ""
     BOT_NAME = info.get("app_name") or ""
+    if BOT_NAME and all(
+        _normalize_mention_value(item) != _normalize_mention_value(BOT_NAME)
+        for item in MENTION_NAMES
+    ):
+        MENTION_NAMES.append(BOT_NAME)
     log.info("bot=%s open_id=%s portal=%s user=%s", BOT_NAME, BOT_OPEN_ID, PORTAL_API_BASE, PORTAL_USERNAME)
 
     # 启动时先验证门户服务账号可用，避免上线后才发现密码错

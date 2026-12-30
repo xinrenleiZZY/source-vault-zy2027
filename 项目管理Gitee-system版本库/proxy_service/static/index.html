@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>领星API服务站 - 管理仪表盘</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%231a7f37'/%3E%3Ctext x='16' y='23' font-size='19' font-family='Arial' font-weight='bold' fill='%23fff' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+<style id="hccBootCritical">
+  html.boot-lock { overflow:hidden !important; }
+  html.boot-lock body { background:#e5e3df !important; }
+  #bootLayer { position:fixed; inset:0; z-index:9999; background:#e5e3df; color:#0a0a0a; overflow:hidden; }
+  #bootLayer.boot-hidden { visibility:hidden; }
+  #main-page { visibility:hidden; }
+  html.boot-ready #main-page { visibility:visible; }
+</style>
 <style>
   /* ─── 科技感主题变量（endspace inspired / 模型健康监控中心风格） ─── */
   :root {
@@ -26,6 +34,18 @@
     --endspace-accent-dim: rgba(9, 105, 218, 0.15);
     --endspace-grid-color: rgba(0, 0, 0, 0.03);
     --endspace-border-active: #0969da;
+    --sidebar-width: 236px;
+    --bg-sidebar: linear-gradient(180deg, #ffffff 0%, #f5f8fd 62%, #eef3fa 100%);
+    --sidebar-text: #1b2740;
+    --sidebar-muted: #69778c;
+    --sidebar-border: rgba(32, 53, 87, 0.1);
+    --sidebar-hover: rgba(83, 102, 217, 0.075);
+    --sidebar-user-bg: rgba(83, 102, 217, 0.055);
+    --sidebar-active-text: #4053c7;
+    --sidebar-active-bg: linear-gradient(90deg, #edf1ff, #f2f0ff);
+    --sidebar-active-border: transparent;
+    --sidebar-icon-bg: #dfe6ff;
+    --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
   }
   .dark {
     --bg-primary: #0d1117;
@@ -46,6 +66,17 @@
     --endspace-accent-dim: rgba(88, 166, 255, 0.15);
     --endspace-grid-color: rgba(255, 255, 255, 0.02);
     --endspace-border-active: #58a6ff;
+    --bg-sidebar: linear-gradient(180deg, #060a1b 0%, #0b1433 60%, #060a1b 100%);
+    --sidebar-text: #f4f7ff;
+    --sidebar-muted: #91a0bd;
+    --sidebar-border: rgba(255, 255, 255, 0.1);
+    --sidebar-hover: rgba(255, 255, 255, 0.075);
+    --sidebar-user-bg: rgba(255, 255, 255, 0.055);
+    --sidebar-active-text: #ffffff;
+    --sidebar-active-bg: linear-gradient(90deg, rgba(69, 93, 193, 0.58), rgba(55, 78, 151, 0.3));
+    --sidebar-active-border: rgba(105, 145, 255, 0.78);
+    --sidebar-icon-bg: rgba(255, 255, 255, 0.08);
+    --accent-gradient: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
   }
 
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -71,29 +102,6 @@
     pointer-events:none;
   }
 
-  /* ─── HUD 四角标记 ─── */
-  .hud-corner-tl, .hud-corner-tr, .hud-corner-bl, .hud-corner-br {
-    position:fixed; width:30px; height:30px; pointer-events:none; z-index:9999; opacity:0.4;
-  }
-  .hud-corner-tl { top:12px; left:12px; border-top:1px solid var(--endspace-accent); border-left:1px solid var(--endspace-accent); }
-  .hud-corner-tr { top:12px; right:12px; border-top:1px solid var(--endspace-accent); border-right:1px solid var(--endspace-accent); }
-  .hud-corner-bl { bottom:12px; left:12px; border-bottom:1px solid var(--endspace-accent); border-left:1px solid var(--endspace-accent); }
-  .hud-corner-br { bottom:12px; right:12px; border-bottom:1px solid var(--endspace-accent); border-right:1px solid var(--endspace-accent); }
-
-  /* ─── 扫描线 ─── */
-  .scan-vertical {
-    position:fixed; top:0; left:0; width:1px; height:100vh;
-    background:linear-gradient(180deg, transparent 0%, var(--endspace-accent) 50%, transparent 100%);
-    opacity:0.15; z-index:9998; pointer-events:none; animation:scanVertical 8s linear infinite;
-  }
-  @keyframes scanVertical { 0%{left:0} 100%{left:100vw} }
-  .scan-horizontal {
-    position:fixed; top:0; left:0; width:100vw; height:1px;
-    background:linear-gradient(90deg, transparent 0%, var(--endspace-accent) 50%, transparent 100%);
-    opacity:0.1; z-index:9998; pointer-events:none; animation:scanHorizontal 6s linear infinite;
-  }
-  @keyframes scanHorizontal { 0%{top:0} 100%{top:100vh} }
-
   /* ─── 滚动条 ─── */
   ::-webkit-scrollbar { width:8px; height:8px; }
   ::-webkit-scrollbar-track { background:transparent; }
@@ -113,10 +121,10 @@
   }
   @keyframes artisticFlow { 0%{background-position:0% 50%} 100%{background-position:300% 50%} }
   .artistic-nav {
-    background:linear-gradient(120deg,#22d3ee,#34d399,#fbbf24);
-    -webkit-background-clip:text; background-clip:text;
-    -webkit-text-fill-color:transparent; color:transparent;
-    font-weight:700;
+    color:var(--sidebar-text);
+    -webkit-text-fill-color:currentColor;
+    font-weight:650;
+    letter-spacing:0.015em;
   }
 
   /* ─── 卡片 ─── */
@@ -172,112 +180,70 @@
     margin:1rem 0;
   }
 
-  /* ══════════ 加载动画 ══════════ */
-  #loading-cover {
-    position:fixed; inset:0; z-index:99999;
-    display:flex; align-items:center; justify-content:center;
-    background:#0f1419;
-    transition:opacity 0.35s ease;
-  }
-  #load-sweep {
-    position:absolute; inset:0; background:var(--endspace-accent); z-index:100; pointer-events:none;
-    transform:translateX(-100%);
-  }
-  #loading-cover .load-progress {
-    position:absolute; left:0; top:0; height:100%; width:8px; background:rgba(255,255,255,0.1);
-  }
-  #loading-cover .load-progress .bar {
-    position:absolute; left:0; top:0; width:100%;
-    background:var(--endspace-accent);
-    transition:height 0.1s linear;
-  }
-  #loading-cover .load-body {
-    position:relative; z-index:10; text-align:center;
-    font-family:'JetBrains Mono','Consolas',monospace;
-  }
-  #loading-cover .load-body h1 {
-    font-size:2.6rem; letter-spacing:0.15em; color:#fff; font-weight:700; margin-bottom:10px;
-  }
-  #loading-cover .load-body .pct { font-size:1.5rem; font-weight:700; color:var(--endspace-accent); margin-bottom:10px; }
-  #loading-cover .load-body .status {
-    display:flex; align-items:center; justify-content:center; gap:8px;
-    font-size:12px; letter-spacing:0.2em; color:rgba(255,255,255,0.6);
-  }
-  #loading-cover .load-body .dot {
-    display:inline-block; width:6px; height:6px; border-radius:50%;
-    background:var(--endspace-accent); animation:pulse 1s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
-
-  /* ══════════ 登录页 ══════════ */
-  #login-page {
-    display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px;
-  }
-  .login-card {
-    width:380px; max-width:100%; padding:38px 34px;
-    background:var(--card-bg);
-    border:1px solid var(--border-color);
-    border-radius:0.75rem;
-    box-shadow:var(--card-shadow), 0 0 0 1px var(--endspace-accent-dim);
-  }
-  .login-card .brand-row { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
-  .login-card .brand-row h1 { font-size:20px; }
-  .login-card .sub { color:var(--text-secondary); font-size:13px; margin-bottom:24px; }
-  .login-card label { display:block; font-size:13px; color:var(--text-secondary); margin:14px 0 6px; }
-  .login-card input {
-    width:100%; padding:10px 12px; border-radius:8px;
-    border:1px solid var(--border-color);
-    background:var(--bg-primary); color:var(--text-primary);
-    font-size:14px; outline:none; transition:border-color 0.2s, box-shadow 0.2s;
-  }
-  .login-card input:focus { border-color:var(--endspace-accent); box-shadow:0 0 0 3px var(--endspace-accent-dim); }
-  .login-card .err { color:var(--accent-red); font-size:13px; margin-top:12px; min-height:18px; }
-  .login-card .btn { margin-top:20px; }
   .brand-logo {
     width:38px; height:38px; border-radius:50%; flex:0 0 38px;
     display:flex; align-items:center; justify-content:center;
-    background:var(--accent-green); color:#fff; font-size:17px; font-weight:700;
-    box-shadow:0 0 12px var(--endspace-accent-dim);
+    background:var(--accent-gradient); color:#fff; font-size:17px; font-weight:700;
+    box-shadow:0 10px 24px -12px var(--endspace-accent-dim);
   }
 
   /* ══════════ 主布局 ══════════ */
-  #main-page { display:none; min-height:100vh; }
+  #main-page { display:block; min-height:100vh; }
+  .portal-entry-error {
+    max-width:680px; margin:18vh auto 0; padding:28px 30px;
+    border:1px solid var(--border-color); border-radius:12px;
+    background:var(--bg-secondary); text-align:center;
+  }
+  .portal-entry-error h2 { margin:0 0 10px; }
+  .portal-entry-error p { margin:0; color:var(--text-secondary); line-height:1.7; }
   .sidebar {
     position:fixed; top:0; left:0; z-index:40;
-    width:256px; height:100vh;
+    width:var(--sidebar-width); height:100vh;
     display:flex; flex-direction:column;
-    background:var(--bg-secondary);
-    border-right:1px solid var(--border-color);
+    background:var(--bg-sidebar);
+    color:var(--sidebar-text);
+    border-right:1px solid var(--sidebar-border);
+    box-shadow:0 20px 55px -34px rgba(15,23,42,.55);
     overflow:hidden;
   }
-  .sidebar .brand { padding:24px 20px 18px; display:flex; align-items:center; gap:12px; }
-  .sidebar .brand h1 { font-size:16px; line-height:1.25; }
-  .sidebar .brand .ver { font-size:12px; color:var(--text-secondary); margin-top:2px; }
-  .sidebar nav { flex:1; padding:0 10px; overflow-y:auto; }
+  .sidebar .brand { padding:13px 14px 12px; display:flex; align-items:center; gap:9px; border-bottom:1px solid var(--sidebar-border); }
+  .sidebar .brand h1 { font-size:14px; line-height:1.25; }
+  .sidebar .brand .ver { font-size:11.5px; color:var(--sidebar-muted); margin-top:2px; }
+  .sidebar nav { flex:1; padding:8px 10px; overflow-y:auto; overscroll-behavior:contain; }
   .nav-item {
-    display:flex; align-items:center; gap:12px;
-    padding:10px 14px; margin:4px 0;
+    display:flex; align-items:center; gap:8px;
+    min-height:34px; padding:6px 10px; margin:2px 0;
     border-radius:8px; cursor:pointer;
-    font-size:14px; color:var(--text-secondary);
-    border-left:2px solid transparent;
-    transition:all 0.2s;
+    font-size:13px; color:var(--sidebar-muted);
+    border:1px solid transparent;
+    transition:background-color .15s ease, color .15s ease, border-color .15s ease;
     user-select:none;
   }
-  .nav-item:hover { background:var(--hover-bg); color:var(--text-primary); border-left-color:var(--endspace-accent-dim); }
+  .nav-item:hover { background:var(--sidebar-hover); color:var(--sidebar-text); }
   .nav-item.active {
-    background:var(--bg-tertiary); color:var(--text-primary); font-weight:600;
-    border-left-color:var(--endspace-accent);
+    background:var(--sidebar-active-bg); color:var(--sidebar-active-text); font-weight:600;
+    border-color:var(--sidebar-active-border);
   }
-  .nav-item .icon { font-size:18px; width:22px; text-align:center; }
+  .nav-item .icon {
+    width:24px; height:24px; padding:4px; flex:0 0 24px;
+    border-radius:5px; fill:none; stroke:currentColor; stroke-width:1.8;
+    stroke-linecap:round; stroke-linejoin:round; overflow:visible;
+  }
+  .nav-item.active .icon { background:var(--sidebar-icon-bg); }
+  .nav-item.active::after { content:"›"; margin-left:auto; font-size:16px; line-height:1; opacity:.78; }
+  .dark .nav-item.active {
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--accent-blue) 20%, transparent),
+               inset 2px 0 0 color-mix(in srgb, var(--accent-blue) 75%, transparent);
+  }
   .sidebar-footer {
-    border-top:1px solid var(--border-color);
-    padding:14px 18px;
+    border-top:1px solid var(--sidebar-border);
+    padding:10px;
     display:flex; align-items:center; justify-content:space-between;
-    background:var(--bg-secondary);
+    background:transparent;
   }
-  .sidebar-footer .copy { font-size:11px; color:var(--text-tertiary); }
+  .sidebar-footer .copy { font-size:11px; color:var(--sidebar-muted); }
 
-  .main { margin-left:256px; min-height:100vh; display:flex; flex-direction:column; }
+  .main { margin-left:var(--sidebar-width); min-height:100vh; display:flex; flex-direction:column; }
   .topbar {
     position:sticky; top:0; z-index:30;
     display:flex; align-items:center; justify-content:space-between;
@@ -472,11 +438,11 @@
 
   /* ─── 移动端 ─── */
   @media (max-width: 960px) {
-    .sidebar { position:static; width:100%; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; padding:10px 12px; border-right:none; border-bottom:1px solid var(--border-color); overflow:visible; }
+    .sidebar { position:static; width:100%; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; padding:10px 12px; border-right:none; border-bottom:1px solid var(--sidebar-border); overflow:visible; box-shadow:none; }
     .sidebar .brand { padding:4px 12px 4px 0; }
     .sidebar nav { display:flex; flex-wrap:wrap; gap:4px; padding:0; overflow:visible; }
-    .nav-item { margin:2px; padding:6px 10px; border-left:none; border-bottom:2px solid transparent; font-size:13px; }
-    .nav-item.active { border-left:none; border-bottom-color:var(--endspace-accent); }
+    .nav-item { margin:2px; padding:6px 10px; font-size:13px; }
+    .nav-item.active::after { display:none; }
     .sidebar-footer { border-top:none; padding:0 4px; min-width:220px; }
     .portal-account-popover { left:10px; bottom:64px; }
     .portal-notification-popover { left:10px; right:10px; width:auto; bottom:64px; }
@@ -511,10 +477,27 @@
   /* ─── AI 解析左右工作区 / 保存接口弹窗 ─── */
   .ai-workspace { display:grid; grid-template-columns:minmax(320px,0.9fr) minmax(420px,1.1fr); gap:18px; align-items:start; }
   .ai-pane { min-width:0; }
-  .ai-input-pane textarea { width:100%; min-height:390px; }
+  .ai-input-pane textarea { width:100%; height:260px; min-height:260px; }
   .ai-pane-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
   .ai-pane-head h3 { margin:0; }
   .ai-action-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .ai-account-panel {
+    margin:12px 0 2px; padding:12px;
+    border:1px solid var(--border-color); border-radius:10px;
+    background:var(--bg-secondary);
+  }
+  .ai-account-head {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; margin-bottom:9px;
+  }
+  .ai-account-title { font-size:13px; font-weight:600; color:var(--text-primary); }
+  .ai-account-sub { font-size:11px; color:var(--text-secondary); margin-left:8px; }
+  .ai-account-panel .form-row { margin-bottom:0; align-items:flex-end; }
+  .ai-account-panel .ai-field { flex:1; min-width:220px; margin-bottom:0; }
+  .ai-account-panel .btn { min-height:36px; }
+  .ai-account-hint { margin-top:8px; font-size:11px; color:var(--text-secondary); }
+  .ai-account-hint.ok { color:var(--accent-green); }
+  .ai-account-hint.err { color:var(--accent-red); }
   .ai-response-card { min-height:520px; }
   .ai-response-card pre { min-height:180px; max-height:360px; margin-bottom:0; }
   .ai-field { margin-bottom:12px; min-width:0; }
@@ -628,31 +611,31 @@
 
   /* ─── 企业门户：左下账号与通知 ─── */
   .sidebar-footer {
-    position:relative; border-top:1px solid var(--border-color);
-    padding:12px; background:var(--bg-secondary);
+    position:relative; border-top:1px solid var(--sidebar-border);
+    padding:10px; background:transparent;
   }
   .portal-footer-row { display:flex; align-items:stretch; gap:8px; }
   .portal-account-button {
-    flex:1; min-width:0; display:flex; align-items:center; gap:9px; padding:8px;
-    border:1px solid var(--border-color); border-radius:10px; background:var(--bg-tertiary);
-    color:var(--text-primary); cursor:pointer; text-align:left;
+    flex:1; min-width:0; display:flex; align-items:center; gap:8px; padding:7px 8px;
+    border:1px solid var(--sidebar-border); border-radius:9px; background:var(--sidebar-user-bg);
+    color:var(--sidebar-text); cursor:pointer; text-align:left;
   }
-  .portal-account-button:hover { border-color:var(--endspace-accent); }
+  .portal-account-button:hover { border-color:var(--sidebar-active-border); background:var(--sidebar-hover); }
   .portal-avatar {
-    width:34px; height:34px; border-radius:50%; flex:0 0 34px; object-fit:cover;
-    display:grid; place-items:center; background:var(--endspace-accent-dim);
+    width:28px; height:28px; border-radius:50%; flex:0 0 28px; object-fit:cover;
+    display:grid; place-items:center; background:var(--accent-gradient);
     background-size:cover; background-position:center;
-    color:var(--endspace-accent); font-weight:700;
+    color:#fff; font-weight:700; font-size:12px;
   }
   .portal-account-copy { min-width:0; display:flex; flex-direction:column; gap:3px; }
   .portal-account-copy strong { font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .portal-account-copy small { font-size:10px; color:var(--text-secondary); display:flex; align-items:center; gap:4px; }
+  .portal-account-copy small { font-size:10px; color:var(--sidebar-muted); display:flex; align-items:center; gap:4px; }
   .portal-online-dot { width:6px; height:6px; border-radius:50%; background:var(--accent-green); display:inline-block; }
   .portal-bell-button {
-    width:42px; border:1px solid var(--border-color); border-radius:10px; position:relative;
-    background:var(--bg-tertiary); color:var(--text-primary); cursor:pointer; font-size:18px;
+    width:42px; border:1px solid var(--sidebar-border); border-radius:9px; position:relative;
+    background:var(--sidebar-user-bg); color:var(--sidebar-text); cursor:pointer; font-size:17px;
   }
-  .portal-bell-button:hover { border-color:var(--endspace-accent); }
+  .portal-bell-button:hover { border-color:var(--sidebar-active-border); background:var(--sidebar-hover); }
   .portal-bell-badge {
     position:absolute; top:-6px; right:-5px; min-width:18px; height:18px; padding:0 4px;
     border-radius:999px; background:var(--accent-red); color:#fff; font-size:10px;
@@ -720,52 +703,122 @@
   }
   @media (max-width: 1100px) {
     .ai-workspace { grid-template-columns:1fr; }
-    .ai-input-pane textarea { min-height:240px; }
+    .ai-input-pane textarea { height:160px; min-height:160px; }
   }
 </style>
+<link rel="stylesheet" href="/static/boot.css?v=20261229">
 </head>
 <body id="lx-root">
 
-<!-- ══════════ 加载动画 ══════════ -->
-<div id="loading-cover">
-  <div id="load-sweep"></div>
-  <div class="load-progress"><div class="bar" id="load-bar" style="height:0%"></div></div>
-  <div class="load-body">
-    <h1>LX · API</h1>
-    <div class="pct" id="load-pct">0%</div>
-    <div class="status"><span class="dot"></span><span id="load-label">INITIALIZING</span></div>
-  </div>
-</div>
+<!-- 系统启动动画：HCC V3.7.1 暖白五幕风格 -->
+<div id="bootLayer" class="boot-layer boot-hidden" aria-hidden="true">
+  <div class="boot-grid"></div>
+  <div class="boot-grain"></div>
+  <div class="boot-glow" id="bootGlow"></div>
+  <div class="boot-corner boot-tl"></div>
+  <div class="boot-corner boot-tr"></div>
+  <div class="boot-corner boot-bl"></div>
+  <div class="boot-corner boot-br"></div>
+  <div class="boot-brand"><b>LX</b><span>LINGXING API SERVICE STATION</span></div>
 
-<!-- HUD 四角标记 + 扫描线 -->
-<div class="hud-corner-tl"></div>
-<div class="hud-corner-tr"></div>
-<div class="hud-corner-bl"></div>
-<div class="hud-corner-br"></div>
-<div class="scan-vertical"></div>
-<div class="scan-horizontal"></div>
-
-<!-- ══════════ 登录页 ══════════ -->
-<div id="login-page">
-  <div class="login-card">
-    <div class="brand-row">
-      <div class="brand-logo">L</div>
-      <h1 class="artistic-title">领星API服务站</h1>
+  <div class="boot-center">
+    <svg class="boot-wave" viewBox="0 0 340 86" aria-hidden="true">
+      <path id="bootWavePath" d="M10 47 L56 47 Q66 47 70 38 L78 22 Q84 10 90 34 L100 60 Q106 74 112 47 L150 47 L158 41 L166 47 L228 47 L235 33 L244 47 L330 47"></path>
+    </svg>
+    <p class="boot-zh" id="bootZh" aria-live="polite"></p>
+    <p class="boot-en" id="bootEn"></p>
+    <div class="boot-meta" id="bootMeta">
+      <span class="boot-meta-group" id="bootMetaId">
+        <b id="bootName"></b>
+        <i class="boot-sep"></i>
+        <span id="bootId"></span>
+        <i class="boot-sep"></i>
+        <span id="bootRoles"></span>
+      </span>
+      <span class="boot-meta-group" id="bootMetaAssets" hidden>
+        <b><span id="bootCount">—</span> 个领星账号</b>
+        <i class="boot-sep"></i>
+        <span id="bootOnline">— 个登录有效</span>
+        <i class="boot-sep"></i>
+        <span id="bootToday">— 个浏览器在线</span>
+      </span>
+      <span class="boot-meta-group" id="bootMetaWait" hidden>
+        <span>等待后端数据…</span>
+      </span>
     </div>
-    <p class="sub">管理控制台 · 登录后管理用户与领星账号</p>
-    <label>用户 ID</label>
-    <input id="login-user" placeholder="user_id" value="demo_user">
-    <label>密码</label>
-    <input id="login-pass" type="password" placeholder="password" value="demo123">
-    <div class="err" id="login-err"></div>
-    <button class="btn" id="login-btn" onclick="doLogin()">登 录</button>
-    <div class="portal-login-sep">企业统一身份</div>
-    <button class="btn btn-sm btn-ghost" id="portal-login-btn" style="width:100%;display:none" onclick="portalLogin()">通过企业门户登录</button>
   </div>
+
+  <div class="boot-lines" id="bootLines">
+    <p class="boot-line" data-k="identity"><i class="boot-st"></i><b>主系统身份已核验</b><em>PORTAL IDENTITY VERIFIED</em></p>
+    <p class="boot-line" data-k="role"><i class="boot-st"></i><b>角色授权</b><em>ROLE GRANTED</em></p>
+    <p class="boot-line" data-k="assets"><i class="boot-st"></i><b>正在载入领星账号</b><em>LOADING LINGXING ACCOUNTS</em></p>
+  </div>
+
+  <button class="boot-skip" id="bootSkip" type="button" hidden>跳过 ESC</button>
+  <div class="boot-scan" id="bootScan"></div>
+  <div class="boot-flash" id="bootFlash"></div>
+  <div class="boot-progress"><i id="bootProgress" style="width:2%"></i></div>
 </div>
+
+<script id="lxBootGate">
+(function () {
+  var safe = { enabled: true, mode: "session", style: "full", allowSkip: true };
+  try {
+    var localCfg = JSON.parse(localStorage.getItem("lx.boot.cfg") || "null");
+    if (localCfg && typeof localCfg === "object") {
+      Object.keys(safe).forEach(function (key) {
+        if (localCfg[key] !== undefined) safe[key] = localCfg[key];
+      });
+    }
+  } catch (e) {}
+  var enabled = safe.enabled !== false;
+  var mode = String(safe.mode || "session").toLowerCase();
+  if (["daily", "session", "always", "off"].indexOf(mode) < 0) mode = "session";
+  var style = String(safe.style || "full").toLowerCase();
+  if (["full", "light"].indexOf(style) < 0) style = "full";
+  var force = false;
+  var shown = "";
+  try {
+    force = /[?&]boot=1(?:&|$)/.test(location.search);
+    if (!force && sessionStorage.getItem("lx.boot.force") === "1") force = true;
+    if (force) sessionStorage.setItem("lx.boot.force", "1");
+    shown = sessionStorage.getItem("lx.boot.shown") || "";
+  } catch (e) { force = false; shown = ""; }
+  var play = force || (enabled && mode !== "off" && !(mode === "session" && shown === "1"));
+  safe.enabled = enabled;
+  safe.mode = mode;
+  safe.style = style;
+  safe.allowSkip = safe.allowSkip !== false;
+  window.__HCC_BOOT_CFG__ = safe;
+  window.__HCC_BOOT_MODE__ = mode;
+  window.__HCC_BOOT_STYLE__ = style;
+  window.__HCC_BOOT_FORCE__ = force;
+  window.__HCC_BOOT_SKIP__ = !play;
+  if (!play) {
+    window.__HCC_BOOT_REASON__ = (!enabled || mode === "off") ? "off" : "session";
+    document.documentElement.classList.add("boot-ready");
+    var shell = document.querySelector(".app-shell");
+    if (shell) shell.removeAttribute("aria-hidden");
+    var layer = document.getElementById("bootLayer");
+    if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+  }
+  setTimeout(function () {
+    document.documentElement.classList.add("boot-ready");
+    var shell = document.querySelector(".app-shell");
+    if (shell) shell.removeAttribute("aria-hidden");
+    var layer = document.getElementById("bootLayer");
+    if (layer && !layer.classList.contains("out") && !layer.classList.contains("gone")) {
+      layer.classList.add("gone");
+      document.documentElement.classList.remove("boot-lock");
+      window.__HCC_BOOT_FAILED__ = true;
+    }
+  }, 20000);
+})();
+</script>
+<script src="/static/boot-runtime.js?v=20261229"></script>
 
 <!-- ══════════ 主页面 ══════════ -->
-<div id="main-page">
+<div id="main-page" class="app-shell" aria-hidden="true">
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-logo">L</div>
@@ -775,23 +828,23 @@
       </div>
     </div>
     <nav>
-      <div class="nav-item active" data-panel="dash" onclick="switchPanel('dash')"><span class="icon">📈</span>仪表盘</div>
-      <div class="nav-item" data-panel="users" onclick="switchPanel('users')"><span class="icon">👥</span>用户管理</div>
-      <div class="nav-item" data-panel="accounts" onclick="switchPanel('accounts')"><span class="icon">🔑</span>领星账号</div>
-      <div class="nav-item" data-panel="ai" onclick="switchPanel('ai')"><span class="icon">🤖</span>接口解析</div>
-      <div class="nav-item" data-panel="apilib" onclick="switchPanel('apilib')"><span class="icon">📚</span>接口库</div>
-      <div class="nav-item" data-panel="call" onclick="switchPanel('call')"><span class="icon">🚀</span>API 调试台</div>
-      <div class="nav-item" data-panel="data" onclick="switchPanel('data')"><span class="icon">📊</span>数据分析</div>
-      <div class="nav-item" data-panel="tasks" onclick="switchPanel('tasks')"><span class="icon">🧵</span>任务中心</div>
-      <div class="nav-item" data-panel="logs" onclick="switchPanel('logs')"><span class="icon">📜</span>调用日志</div>
-      <div class="nav-item" data-panel="runtime" onclick="switchPanel('runtime')"><span class="icon">🧾</span>运行日志</div>
+      <div class="nav-item active" data-panel="dash" onclick="switchPanel('dash')"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>仪表盘</div>
+      <div class="nav-item" data-panel="users" onclick="switchPanel('users')"><svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>用户管理</div>
+      <div class="nav-item" data-panel="accounts" onclick="switchPanel('accounts')"><svg class="icon" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9 2 2-2 2 2 2-4 4-2-2-2 2"/></svg>领星账号</div>
+      <div class="nav-item" data-panel="ai" onclick="switchPanel('ai')"><svg class="icon" viewBox="0 0 24 24"><path d="m12 3-1.9 5.1L5 10l5.1 1.9L12 17l1.9-5.1L19 10l-5.1-1.9Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg>接口解析</div>
+      <div class="nav-item" data-panel="apilib" onclick="switchPanel('apilib')"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2.5Z"/><path d="M8 7h6M8 11h6"/></svg>接口库</div>
+      <div class="nav-item" data-panel="call" onclick="switchPanel('call')"><svg class="icon" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>API 调试台</div>
+      <div class="nav-item" data-panel="data" onclick="switchPanel('data')"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16V5"/></svg>数据分析</div>
+      <div class="nav-item" data-panel="tasks" onclick="switchPanel('tasks')"><svg class="icon" viewBox="0 0 24 24"><path d="m3 6 2 2 4-4M11 6h10M3 12l2 2 4-4M11 12h10M3 18l2 2 4-4M11 18h10"/></svg>任务中心</div>
+      <div class="nav-item" data-panel="logs" onclick="switchPanel('logs')"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>调用日志</div>
+      <div class="nav-item" data-panel="runtime" onclick="switchPanel('runtime')"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>运行日志</div>
     </nav>
     <div class="sidebar-footer">
       <div class="portal-footer-row">
         <button class="portal-account-button" id="portal-account-trigger" onclick="togglePortalAccountMenu(event)">
           <span class="portal-avatar" id="portal-footer-avatar">L</span>
           <span class="portal-account-copy">
-            <strong id="portal-footer-name">本地账户</strong>
+            <strong id="portal-footer-name">统一身份用户</strong>
             <small><i class="portal-online-dot"></i><span id="portal-footer-role">已登录</span></small>
           </span>
         </button>
@@ -804,12 +857,12 @@
         <div class="portal-popover-head">
           <span class="portal-avatar" id="portal-menu-avatar">L</span>
           <div class="portal-popover-identity">
-            <strong id="portal-menu-name">本地账户</strong>
+            <strong id="portal-menu-name">统一身份用户</strong>
             <small id="portal-menu-role">已登录</small>
           </div>
           <span class="portal-admin-pill" id="portal-admin-pill" style="display:none">ADMIN</span>
         </div>
-        <div class="portal-popover-label" id="portal-login-source">本地账户登录</div>
+        <div class="portal-popover-label" id="portal-login-source">主系统统一身份登录</div>
         <button class="portal-menu-item" onclick="window.open('/docs','_blank')"><span class="icon">?</span>帮助</button>
         <button class="portal-menu-item" onclick="window.open('/docs','_blank')"><span class="icon">▤</span>API 文档</button>
         <button class="portal-menu-item" onclick="openPortalProfile()"><span class="icon">♙</span>个人中心</button>
@@ -931,6 +984,25 @@ Method: POST
 用途: 在线商品列表，按 MSKU 搜索、分页
 Payload: {"offset":0,"length":50,"search_field":"msku","exact_search":0,...}'>
             </textarea>
+            <div class="ai-account-panel">
+              <div class="ai-account-head">
+                <div>
+                  <span class="ai-account-title">🧪 测试账号</span>
+                  <span class="ai-account-sub">试调将使用该账号的领星登录态</span>
+                </div>
+                <span class="tag tag-cur" id="ai-account-state">加载中</span>
+              </div>
+              <div class="form-row">
+                <div class="ai-field">
+                  <label for="ai-account">选择用于解析后自动试调的领星账号</label>
+                  <select id="ai-account">
+                    <option value="">加载可用账号中…</option>
+                  </select>
+                </div>
+                <button class="btn btn-sm btn-ghost" onclick="loadAiAccounts(true)">↻ 刷新账号</button>
+              </div>
+              <div class="ai-account-hint" id="ai-account-hint">正在读取可用账号…</div>
+            </div>
             <div class="ai-action-row">
               <button class="btn btn-sm" id="ai-btn" onclick="aiParse()">🔍 AI 解析</button>
               <button class="btn btn-sm" id="ai-save-trigger-btn" onclick="openSaveApiModal()" disabled>💾 保存接口</button>
@@ -1380,7 +1452,6 @@ Payload: {"offset":0,"length":50,"search_field":"msku","exact_search":0,...}'>
 
 <script>
 const API = "";
-let token = "";
 let taskPollTimer = null;
 let runtimePollTimer = null;
 let portalMe = null;
@@ -1402,51 +1473,22 @@ function toggleTheme(){ applyTheme(!document.documentElement.classList.contains(
   applyTheme(saved ? saved === "dark" : true);
 })();
 
-// ══════════ 加载动画 ══════════
-(function(){
-  const cover = document.getElementById("loading-cover");
-  const pct = document.getElementById("load-pct");
-  const label = document.getElementById("load-label");
-  const bar = document.getElementById("load-bar");
-  const sweep = document.getElementById("load-sweep");
-  const started = Date.now();
-  const MIN = 1300;
-  let done = false;
-  const timer = setInterval(() => {
-    let p = Math.min(100, Math.round((Date.now() - started) / MIN * 100));
-    if (bar) bar.style.height = p + "%";
-    if (pct) pct.textContent = p + "%";
-    if (label) label.textContent = p >= 100 ? "READY" : (p < 30 ? "INITIALIZING" : "LOADING");
-    if (p >= 100 && !done){
-      done = true;
-      clearInterval(timer);
-      setTimeout(() => {
-        if (sweep) sweep.style.transition = "transform 0.8s ease-in-out", sweep.style.transform = "translateX(0)";
-        setTimeout(() => {
-          cover.style.opacity = "0";
-          cover.style.pointerEvents = "none";
-          setTimeout(() => { cover.style.display = "none"; }, 350);
-        }, 500);
-      }, 400);
-    }
-  }, 50);
-})();
-
 // ══════════ 工具 ══════════
 async function api(method, path, body, timeout=900000) {
   const headers = {"Content-Type": "application/json"};
-  const uid = localStorage.getItem("lx_uid") || "";
-  if (uid) {
-    headers["X-User-Id"] = uid;
-    headers["X-User-Token"] = token || localStorage.getItem("lx_token") || "";
-  }
-  const opt = {method, headers};
+  const opt = {method, headers, cache:"no-store"};
   if (body !== undefined) opt.body = JSON.stringify(body);
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeout);
   try {
     const resp = await fetch(API + path, {...opt, signal: ctrl.signal});
     clearTimeout(t);
+    if (resp.status === 401 && portalMe && !path.startsWith("/api/portal/me")) {
+      portalMe = null;
+      const target = location.pathname + location.search;
+      location.replace("/api/auth/sso-redirect?path=" + encodeURIComponent(target));
+      return {success:false, error:"unauthorized", message:"登录已过期，正在重新登录"};
+    }
     return await resp.json();
   } catch (e) {
     clearTimeout(t);
@@ -1457,41 +1499,32 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;
 function encArg(s){ return encodeURIComponent(String(s==null?"":s)).replace(/'/g,"%27"); }
 function short(s, n=50){ s=String(s==null?"":s); return s.length>n ? s.slice(0,n)+"…" : s; }
 
-// ══════════ 登录/登出 ══════════
-async function doLogin(){
-  const uid = document.getElementById("login-user").value.trim();
-  const pass = document.getElementById("login-pass").value;
-  const btn = document.getElementById("login-btn");
-  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> 登录中';
-  const r = await api("POST", "/api/user/login", {user_id:uid, password:pass});
-  btn.disabled = false; btn.textContent = "登 录";
-  if (!r.success){ document.getElementById("login-err").textContent = r.message || "登录失败"; return; }
-  token = r.user_token;
-  localStorage.setItem("lx_uid", uid);
-  localStorage.setItem("lx_token", r.user_token);
-  portalMe = null;
-  enterMain();
-}
 function enterMain(){
-  document.getElementById("login-page").style.display = "none";
   document.getElementById("main-page").style.display = "block";
-  document.getElementById("top-user").textContent = "用户: " + localStorage.getItem("lx_uid");
   updatePortalFooter();
+  if (window.HCCBoot){
+    HCCBoot.start({
+      ...(portalMe || {}),
+      roles: (portalMe?.roles || []).map(r => PORTAL_ROLE_LABELS[r] || r),
+    });
+  }
   startPortalNotificationPolling();
   loadDashboard();
 }
-function doLogout(){
-  localStorage.removeItem("lx_uid");
-  localStorage.removeItem("lx_token");
-  token="";
-  portalMe=null;
-  location.reload();
+function showPortalEntryError(message){
+  document.getElementById("main-page").innerHTML =
+    `<div class="portal-entry-error"><h2>统一身份登录不可用</h2><p>${esc(message)}</p></div>`;
+  document.documentElement.classList.add("boot-ready");
+  if (window.HCCBoot) HCCBoot.reveal("error");
 }
 
 // ══════════ 企业门户账户 / 通知 ══════════
+const PORTAL_ROLE_LABELS = {
+  admin:"管理员", gm:"管理员", user:"普通用户", employee:"普通员工",
+  position_it_information:"IT 信息技术岗位", position_hr:"人事岗位",
+};
 function portalRoleText(roles){
-  const labels = {admin:"管理员", gm:"管理员", user:"普通用户"};
-  return (roles || []).map(r=>labels[r]||r).join(" · ") || "门户用户";
+  return (roles || []).map(r=>PORTAL_ROLE_LABELS[r]||r).join(" · ") || "门户用户";
 }
 function initials(value){
   return Array.from(String(value||"L"))[0]?.toUpperCase() || "L";
@@ -1505,26 +1538,23 @@ function setPortalAvatar(id, me){
     el.style.backgroundImage = `url("${String(avatar).replace(/"/g,'%22')}")`;
   } else {
     el.style.backgroundImage = "";
-    el.textContent = initials(me && (me.display_name||me.username) || localStorage.getItem("lx_uid"));
+    el.textContent = initials(me && (me.display_name||me.username) || "统一身份用户");
   }
 }
 function updatePortalFooter(){
-  const isPortal = !!portalMe;
-  const name = isPortal ? (portalMe.display_name || portalMe.username || "门户账户")
-                        : (localStorage.getItem("lx_uid") || "本地账户");
-  const role = isPortal ? portalRoleText(portalMe.roles) : "本地账户";
+  const name = portalMe?.display_name || portalMe?.username || "统一身份用户";
+  const role = portalRoleText(portalMe?.roles);
   document.getElementById("portal-footer-name").textContent = name;
   document.getElementById("portal-footer-role").textContent = role;
   document.getElementById("portal-menu-name").textContent = name;
   document.getElementById("portal-menu-role").textContent = role;
-  document.getElementById("portal-login-source").textContent =
-    isPortal ? "已通过企业门户登录" : "本地账户登录";
+  document.getElementById("portal-login-source").textContent = "已通过主系统统一身份登录";
   setPortalAvatar("portal-footer-avatar", portalMe);
   setPortalAvatar("portal-menu-avatar", portalMe);
-  const admin = isPortal && (portalMe.roles||[]).some(r=>r==="admin"||r==="gm");
+  const admin = (portalMe?.roles||[]).some(r=>r==="admin"||r==="gm");
   document.getElementById("portal-admin-pill").style.display = admin ? "" : "none";
-  document.getElementById("portal-menu-login").style.display = isPortal ? "none" : "";
-  if (portalMe) document.getElementById("top-user").textContent = "用户: " + name;
+  document.getElementById("portal-menu-login").style.display = "none";
+  document.getElementById("top-user").textContent = "用户: " + name;
 }
 async function portalLogin(){
   const path = location.pathname + location.search;
@@ -1533,8 +1563,6 @@ async function portalLogin(){
 async function loadPortalStatus(){
   const r = await api("GET", "/api/portal/status");
   portalStatus = r || {};
-  const btn = document.getElementById("portal-login-btn");
-  if (btn) btn.style.display = r.enabled ? "" : "none";
   return r;
 }
 async function loadPortalSession(){
@@ -1543,7 +1571,6 @@ async function loadPortalSession(){
   portalMe = r;
   localStorage.setItem("lx_uid", r.user_id);
   localStorage.removeItem("lx_token");
-  token = "";
   enterMain();
   return true;
 }
@@ -1581,7 +1608,6 @@ async function portalLogout(){
   try { await api("POST", "/api/auth/logout", {}); } catch(e){}
   localStorage.removeItem("lx_uid");
   localStorage.removeItem("lx_token");
-  token = "";
   portalMe = null;
   location.reload();
 }
@@ -1589,7 +1615,6 @@ async function portalLogoutPortal(){
   try { await api("POST", "/api/auth/logout", {}); } catch(e){}
   localStorage.removeItem("lx_uid");
   localStorage.removeItem("lx_token");
-  token = "";
   portalMe = null;
   location.href = "/logout/portal?ts=" + Date.now();
 }
@@ -1696,6 +1721,7 @@ function switchPanel(name){
   else if (name==="users") loadUsers();
   else if (name==="accounts") loadAccounts();
   else if (name==="apilib") loadApiLib();
+  else if (name==="ai") loadAiAccounts();
   else if (name==="call") { loadApiLibForCall(); loadCallAccounts(); }
   else if (name==="data") loadTables();
   else if (name==="logs") { logState.usersLoaded = false; loadLogs(); }  // 每次进入刷新用户下拉
@@ -1722,7 +1748,19 @@ async function loadDashboard(){
   // 统计卡
   const h = health || {}, b = h.browser || {}, i = info || {};
   const acctList = await api("GET", "/api/auth/accounts");
+  const accounts = acctList.available_accounts || acctList.accounts || [];
   const nAcct = acctList.available_count != null ? acctList.available_count : (acctList.accounts||[]).length;
+  if (window.HCCBoot){
+    if (acctList.success && health.success){
+      HCCBoot.data({
+        total: nAcct,
+        online: accounts.filter(a => !!a.has_token).length,
+        today_collected: accounts.filter(a => !!a.browser_online).length,
+      });
+    } else {
+      HCCBoot.dataFailed();
+    }
+  }
   const stats = [
     {label:"服务状态", value:h.status||"-", sub:"Redis: "+(h.redis?"可用":"未连")+" · 浏览器: "+(b.connected?"已连接":"断开"), cls:h.status==="healthy"?"ok":"warn"},
     {label:"可用领星账号", value:nAcct, sub:"当前: "+(acctList.current_account||"-"), cls:"ok"},
@@ -2116,6 +2154,68 @@ async function loadCallAccounts(){
     av.map(a=>`<option value="${esc(a.username)}">${esc(a.username)}${a.is_current?" (当前)":""}</option>`).join("");
   if (previous && av.some(a=>a.username===previous)) sel.value = previous;
 }
+
+async function loadAiAccounts(force=false){
+  const sel = document.getElementById("ai-account");
+  if (!sel) return "";
+  const stateEl = document.getElementById("ai-account-state");
+  const hintEl = document.getElementById("ai-account-hint");
+  if (force || sel.options.length <= 1) {
+    const r = await api("GET", "/api/auth/accounts");
+    const av = r.available_accounts || r.accounts || [];
+    if (!r.success) {
+      sel.innerHTML = '<option value="">账号列表加载失败</option>';
+      if (stateEl){ stateEl.textContent = "加载失败"; stateEl.className = "tag tag-err"; }
+      if (hintEl){ hintEl.textContent = r.message || "无法读取可用领星账号"; hintEl.className = "ai-account-hint err"; }
+      return "";
+    }
+    if (!av.length) {
+      sel.innerHTML = '<option value="">没有可用领星账号</option>';
+      if (stateEl){ stateEl.textContent = "未找到账号"; stateEl.className = "tag tag-err"; }
+      if (hintEl){ hintEl.textContent = "请先在「领星账号」页面完成登录，再返回这里选择测试账号。"; hintEl.className = "ai-account-hint err"; }
+      return "";
+    }
+    const saved = localStorage.getItem("lx_ai_account") || "";
+    const preferred = (
+      (saved && av.some(a=>a.username===saved)) ? saved :
+      (r.current_account && av.some(a=>a.username===r.current_account)) ? r.current_account :
+      (av[0] && av[0].username) || ""
+    );
+    sel.innerHTML = '<option value="">请选择测试账号</option>' +
+      av.map(a=>`<option value="${esc(a.username)}">${esc(a.username)}</option>`).join("");
+    if (preferred) sel.value = preferred;
+    sel.onchange = () => {
+      if (sel.value) localStorage.setItem("lx_ai_account", sel.value);
+      else localStorage.removeItem("lx_ai_account");
+      const h = document.getElementById("ai-account-hint");
+      const st = document.getElementById("ai-account-state");
+      if (h){
+        h.textContent = sel.value
+          ? `当前测试账号：${sel.value}。解析后会自动使用该账号试调。`
+          : "请选择一个有对应接口权限的测试账号。";
+        h.className = "ai-account-hint " + (sel.value ? "ok" : "");
+      }
+      if (st){
+        st.textContent = sel.value ? "已就绪" : "待选择";
+        st.className = "tag " + (sel.value ? "tag-ok" : "tag-off");
+      }
+    };
+  }
+  if (stateEl){ stateEl.textContent = sel.value ? "已就绪" : "待选择"; stateEl.className = "tag " + (sel.value ? "tag-ok" : "tag-off"); }
+  if (hintEl){
+    hintEl.textContent = sel.value
+      ? `当前测试账号：${sel.value}。将使用它的领星登录态执行试调。`
+      : "请选择一个有对应接口权限的测试账号。";
+    hintEl.className = "ai-account-hint " + (sel.value ? "ok" : "");
+  }
+  return sel.value || "";
+}
+
+function aiSelectedAccount(){
+  const sel = document.getElementById("ai-account");
+  return sel ? (sel.value || "").trim() : "";
+}
+
 async function loadApiLibForCall(){
   const r = await api("GET", "/api/api-lib/list");
   callLibApis = r.apis || [];
@@ -2324,7 +2424,16 @@ async function aiParse(){
   renderAiResponse({status:"running", message:"正在调用 DeepSeek 并试调接口…"});
   const btn = document.getElementById("ai-btn");
   btn.disabled = true; btn.innerHTML = '<span class="loader"></span> AI 解析中...';
-  const r = await api("POST", "/api/ai/parse", {text, trial: true}, 300000);
+  const account = await loadAiAccounts();
+  if (!account){
+    btn.disabled = false; btn.textContent = "🔍 AI 解析";
+    m.textContent = "请先选择用于试调的领星账号";
+    m.className = "msg err";
+    renderAiResponse({success:false, error:"test_account_required", message:m.textContent});
+    setAiResponseState("缺少测试账号", "tag-err");
+    return;
+  }
+  const r = await api("POST", "/api/ai/parse", {text, trial: true, account}, 300000);
   btn.disabled = false; btn.textContent = "🔍 AI 解析";
   if (!r.success){
     m.textContent = r.message||"解析失败";
@@ -2417,8 +2526,15 @@ async function confirmSaveApi(){
     return;
   }
   btn.disabled = true; btn.innerHTML = '<span class="loader"></span> 检测中...';
+  const account = await loadAiAccounts();
+  if (!account){
+    btn.disabled = false; btn.textContent = "💾 保存到接口库";
+    m.textContent = "请先选择用于试调的领星账号";
+    m.className = "msg err";
+    return;
+  }
   const trial = await api("POST", "/api/ai/trial", {
-    url:payload.url, method:payload.method, body:payload.params
+    url:payload.url, method:payload.method, body:payload.params, account
   }, 600000);
   if (!trial.success){
     btn.disabled = false; btn.textContent = "💾 保存到接口库";
@@ -2455,7 +2571,16 @@ async function aiTestCall(){
   m.textContent = "试调中，请稍候...";
   m.className = "msg";
   setAiResponseState("试调中", "tag-cur");
-  const r = await api("POST", "/api/ai/trial", {url:def.url, method:def.method, body:def.params}, 600000);
+  const account = await loadAiAccounts();
+  if (!account){
+    m.textContent = "请先选择用于试调的领星账号";
+    m.className = "msg err";
+    setAiResponseState("缺少测试账号", "tag-err");
+    return;
+  }
+  const r = await api("POST", "/api/ai/trial", {
+    url:def.url, method:def.method, body:def.params, account
+  }, 600000);
   const data = r.data;
   const sample = Array.isArray(data) ? data.slice(0,3) : data;
   renderAiResponse({
@@ -2925,11 +3050,7 @@ async function exportData(format){
   const p = dataFilterParams(false);
   p.set("format", format);
   p.set("limit", "10000");
-  const headers = {
-    "X-User-Id": localStorage.getItem("lx_uid") || "",
-    "X-User-Token": token || localStorage.getItem("lx_token") || "",
-  };
-  const resp = await fetch("/api/data/export?"+p.toString(), {headers});
+  const resp = await fetch("/api/data/export?"+p.toString(), {cache:"no-store"});
   if (!resp.ok){
     let msg = "导出失败";
     try { msg = (await resp.json()).message || msg; } catch(e){}
@@ -3129,20 +3250,15 @@ function logReset(){
 
 // ══════════ 初始化 ══════════
 (async function init(){
-  await loadPortalStatus();
-  if (await loadPortalSession()) return;
-  const uid = localStorage.getItem("lx_uid");
-  if (!uid) return;
-  document.getElementById("login-user").value = uid;
-  // 恢复持久化 token，校验通过则直接进入（无需重新登录）
-  const t = localStorage.getItem("lx_token");
-  if (t) {
-    token = t;
-    const r = await api("GET", "/api/user/info");
-    if (r && r.success) { enterMain(); return; }
-    localStorage.removeItem("lx_token");  // 后端会话已失效，清掉待重新登录
+  if (window.HCCBoot) HCCBoot.gate();
+  const status = await loadPortalStatus();
+  if (!status.success || !status.enabled){
+    showPortalEntryError("主系统统一身份登录尚未启用或暂时不可用，请联系管理员。");
+    return;
   }
-  document.getElementById("login-err").textContent = "会话已过期，请重新登录";
+  if (await loadPortalSession()) return;
+  const target = location.pathname + location.search;
+  location.replace("/api/auth/sso-redirect?path=" + encodeURIComponent(target));
 })();
 </script>
 </body>

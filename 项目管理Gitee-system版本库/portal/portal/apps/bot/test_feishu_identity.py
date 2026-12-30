@@ -480,6 +480,58 @@ def test_callback_routes_auth_form():
     assert response["toast"]["content"] == "认证已处理"
 
 
+def test_callback_routes_admin_all_bots_form():
+    called = []
+
+    class Service:
+        def handle_management_action(self, event):
+            called.append(True)
+            return {
+                "toast": {
+                    "type": "success",
+                    "content": "管理员认证已处理",
+                }
+            }
+
+    event = {
+        "event": {
+            "operator": {"open_id": "ou_admin"},
+            "action": {
+                "value": {"action": "identity_admin_all_bots"},
+                "form_value": {
+                    "token": "token",
+                    "management_password": "password",
+                },
+            },
+            "context": {"open_chat_id": "oc_test"},
+        }
+    }
+    response = build_card_action_handler(Service())(event)
+    assert called == [True]
+    assert response["toast"]["content"] == "管理员认证已处理"
+
+
+def test_main_registers_recalled_message_handler():
+    source = open(
+        Path(__file__).with_name("main.py"),
+        encoding="utf-8",
+    ).read()
+    assert "P2ImMessageRecalledV1" in source
+    assert "register_p2_im_message_recalled_v1(on_message_recalled)" in source
+
+
+def test_main_normalizes_bot_mention_names():
+    source = open(
+        Path(__file__).with_name("main.py"),
+        encoding="utf-8",
+    ).read()
+    assert "def _normalize_mention_value" in source
+    assert "unicodedata.normalize(\"NFKC\"" in source
+    assert "if BOT_NAME and all(" in source
+    assert "ignore group message without matched bot mention" in source
+    assert "re.sub(r\"\\s+\", \" \", text).strip()" in source
+
+
 def test_group_member_name_fallback(monkeypatch=None):
     class Provider:
         def get(self, force=False):
