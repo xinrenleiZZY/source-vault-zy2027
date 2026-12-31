@@ -9,7 +9,7 @@
 通过 tools/api/bridge.mjs 调用。
 """
 
-__version__ = "2.3.0"
-VERSION_UPDATED_AT = "2026-12-07"
+__version__ = "2.5.1"
+VERSION_UPDATED_AT = "2026-12-31"
 # 任务编号版本段按业务规范固定为 112
 TASK_NO_VERSION_CODE = "112"

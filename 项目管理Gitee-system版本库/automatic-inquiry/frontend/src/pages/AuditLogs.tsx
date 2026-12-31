@@ -71,6 +71,18 @@ interface OperationResponse {
   };
 }
 
+interface AuditActor {
+  username: string;
+  display_name: string;
+  record_count: number;
+}
+
+interface AuditActorResponse {
+  items: AuditActor[];
+  anonymous_count: number;
+}
+
+const ANONYMOUS_ACTOR = '__anonymous__';
 const today = (): [Dayjs, Dayjs] => [dayjs().startOf('day'), dayjs().endOf('day')];
 
 function dateParams(range: DateRange): { frm?: number; to?: number } {
@@ -419,15 +431,39 @@ function OperationPanel() {
   const qc = useQueryClient();
   const [range, setRange] = useState<DateRange>(() => today());
   const [operationType, setOperationType] = useState<'all' | 'api' | 'business'>('all');
+  const [selectedUser, setSelectedUser] = useState('');
   const [keyword, setKeyword] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const bounds = useMemo(() => dateParams(range), [range]);
+  const actors = useQuery({
+    queryKey: ['audit-operation-actors'],
+    queryFn: () => get<AuditActorResponse>('/api/system/audit/actors'),
+    refetchInterval: 60_000,
+  });
+  const actorOptions = useMemo(() => {
+    const options = [
+      { value: '', label: tf('全部用户') },
+      ...(actors.data?.items || []).map((item) => ({
+        value: item.username,
+        label: `${item.display_name || item.username}`
+          + `${item.display_name && item.display_name !== item.username ? ` · ${item.username}` : ''}`
+          + `（${item.record_count}）`,
+      })),
+    ];
+    if ((actors.data?.anonymous_count || 0) > 0) {
+      options.push({
+        value: ANONYMOUS_ACTOR,
+        label: `${tf('匿名 / 系统调用')}（${actors.data?.anonymous_count || 0}）`,
+      });
+    }
+    return options;
+  }, [actors.data, tf]);
 
   const query = useQuery({
     queryKey: [
-      'audit-operations', bounds.frm, bounds.to, operationType,
+      'audit-operations', bounds.frm, bounds.to, operationType, selectedUser,
       appliedKeyword, page, pageSize,
     ],
     queryFn: () => get<OperationResponse>('/api/system/audit/operations', {
@@ -435,6 +471,10 @@ function OperationPanel() {
       page_size: pageSize,
       ...bounds,
       q: appliedKeyword || undefined,
+      username: selectedUser && selectedUser !== ANONYMOUS_ACTOR
+        ? selectedUser
+        : undefined,
+      anonymous: selectedUser === ANONYMOUS_ACTOR ? true : undefined,
       is_api: operationType === 'api'
         ? true
         : operationType === 'business' ? false : undefined,
@@ -467,6 +507,19 @@ function OperationPanel() {
               { value: 'business', label: tf('业务操作') },
             ]}
           />
+          <Select
+            allowClear
+            showSearch
+            value={selectedUser}
+            onChange={(value) => {
+              setSelectedUser(value || '');
+              setPage(1);
+            }}
+            style={{ width: 230 }}
+            placeholder={tf('用户筛选')}
+            optionFilterProp="label"
+            options={actorOptions}
+          />
           <Input.Search
             allowClear
             value={keyword}
@@ -480,7 +533,10 @@ function OperationPanel() {
           />
           <Button
             icon={<ReloadOutlined />}
-            onClick={() => void qc.invalidateQueries({ queryKey: ['audit-operations'] })}
+            onClick={() => {
+              void qc.invalidateQueries({ queryKey: ['audit-operations'] });
+              void qc.invalidateQueries({ queryKey: ['audit-operation-actors'] });
+            }}
           >
             {tf('刷新')}
           </Button>

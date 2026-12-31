@@ -2,7 +2,7 @@
   "id": "product-category-sync",
   "name": "新版产品分类表第三版",
   "department": "开发部",
-  "description": "定时读取分类表待分类新品 → 下载采购对接表 → 视觉识别与判定 → 试算/写回 C/D/E/G → 飞书群提醒。",
+  "description": "定时读取分类表待分类新品 → 下载采购对接表 → 视觉识别与判定 → 试算/写回 C/D/E/G → 飞书群提醒；16:00 审核提醒；8:00-21:00 新品分配表品名检查 + 17:40 汇总私聊。",
   "icon": "🏷️",
   "category": "开发自动化",
   "tags": [
@@ -12,7 +12,7 @@
   ],
   "author": "开发部",
   "homepage": "",
-  "version": "1.0.9",
+  "version": "1.2.0",
   "api_version": "v1",
   "plugin_type": "task",
   "container_port": 8000,
@@ -48,7 +48,23 @@
       "name": "待审核产品提醒",
       "trigger_type": "cron",
       "cron": "0 16 * * 1-6",
-      "description": "周一至周六 16:00，分类表里有审核状态为空且其余列填完的行时群里 @孙玥 并私聊她一份。",
+      "description": "周一至周六 16:00，分类表里有审核状态为空且其余列填完的行时群里 @审核人 并私聊他一份。",
+      "page_path": "/product-category-sync"
+    },
+    {
+      "id": "name-check",
+      "name": "新品分配表品名检查",
+      "trigger_type": "cron",
+      "cron": "0 8-21 * * *",
+      "description": "8:00-21:00 每小时一轮：新品分配表「新品品名」与产品分类表末级类目比对，不合格就发群并 @ 对应开发。",
+      "page_path": "/product-category-sync"
+    },
+    {
+      "id": "name-check-summary",
+      "name": "品名问题汇总私聊",
+      "trigger_type": "cron",
+      "cron": "40 17 * * *",
+      "description": "17:40 把当天累计的不合格品名按开发分组汇总，私聊 REVIEW_OPEN_ID。",
       "page_path": "/product-category-sync"
     }
   ],
@@ -78,5 +94,5 @@
     "tenant_id": "1",
     "tenant_code": "hzxjt"
   },
-  "updated_at": "2026-12-23T09:18:02+00:00"
+  "updated_at": "2026-12-30T05:58:48+00:00"
 }

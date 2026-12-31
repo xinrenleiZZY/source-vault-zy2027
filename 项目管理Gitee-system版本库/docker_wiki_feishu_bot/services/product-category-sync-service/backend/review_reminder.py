@@ -232,13 +232,13 @@ def run_review_reminder(
     reviewer = (ctx.config("REVIEW_MENTION_NAME") or "").strip()
     open_id = ""
     if not preview and reviewer:
-        open_id = ChatMemberDirectory(clients.reader.api, chat_id, logger=logger).open_id(reviewer)
+        open_id = ChatMemberDirectory(clients.notify_api, chat_id, logger=logger).open_id(reviewer)
     if open_id:
         mention = f'<at user_id="{open_id}"></at>'
     else:
         mention = f"@{reviewer}" if reviewer else ""
     message, sent, dm_sent = _notify(
-        clients.reader.api, ctx, items,
+        clients.notify_api, ctx, items,
         chat_id=chat_id, mention=mention, logger=logger, preview=preview,
     )
     outcome = ReviewOutcome(

@@ -3,16 +3,31 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 from typing import Any
 
-from backend.plugin_env import ROOT, config_sources, read_env, work_root
+from backend.plugin_env import (
+    ROOT,
+    config_sources,
+    read_env,
+    settings_path,
+    work_root,
+)
 
 from .config_fields import FIELDS
 from .tasks import TASKS
 from .timetable import CRON_JOBS
 
-__all__ = ["log_text", "scheduler_rows", "settings_view"]
+__all__ = [
+    "dry_run_state",
+    "latest_detail",
+    "log_text",
+    "read_work_json",
+    "scheduler_rows",
+    "settings_view",
+    "storage_status",
+]
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -26,8 +41,45 @@ def _read_json(path: Path) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+def read_work_json(name: str) -> dict[str, Any]:
+    """读 `<work>/<name>`（如 `schedule_last_run.json`）；缺失/坏了返回空字典。"""
+    return _read_json(work_root() / name)
+
+
+def latest_detail() -> dict[str, Any]:
+    """最近一轮明细（`<work>/runs/*.json` 里文件名最大的那份）。"""
+    files = sorted((work_root() / "runs").glob("*.json"))
+    return _read_json(files[-1]) if files else {}
+
+
+def dry_run_state() -> bool:
+    """当前 `DRY_RUN`：True=只试算，False=真实写回。"""
+    raw = str(read_env(ROOT / ".env").get("DRY_RUN", "true")).strip().lower()
+    return raw not in ("0", "false", "no", "off")
+
+
+def storage_status() -> dict[str, Any]:
+    """配置落盘位置与状态（看命名卷有没有挂上）。"""
+    path = settings_path()
+    try:
+        stat = path.stat()
+    except OSError:
+        return {
+            "work_dir": str(work_root()),
+            "settings_path": str(path),
+            "settings_exists": False,
+            "settings_mtime": "",
+        }
+    return {
+        "work_dir": str(work_root()),
+        "settings_path": str(path),
+        "settings_exists": True,
+        "settings_mtime": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(stat.st_mtime)),
+    }
+
+
 def scheduler_rows(scheduler: Any) -> list[dict[str, Any]]:
-    """两条调度：任务名 / cron / 下次触发时间。
+    """每条调度：任务名 / cron / 下次触发时间。
 
     Args:
         scheduler: APScheduler 实例或 None。
@@ -68,6 +120,20 @@ def log_text(task_id: str, lines: int) -> dict[str, Any]:
             "task": task_id,
             "ts": data.get("ts", ""),
             "text": str(data.get("message", "")) or "（无未审核行，静默退出）",
+        }
+    if task_id == "check_names":
+        data = _read_json(work_root() / "name_check" / "last_run.json")
+        return {
+            "task": task_id,
+            "ts": data.get("ts", ""),
+            "text": str(data.get("message", "")) or "（品名检查通过，静默退出）",
+        }
+    if task_id == "name_summary":
+        data = _read_json(work_root() / "name_check" / "summary_last_run.json")
+        return {
+            "task": task_id,
+            "ts": data.get("ts", ""),
+            "text": str(data.get("message", "")) or "（当天没有不合格品名，静默退出）",
         }
     files = sorted((work_root() / "logs").glob("*.log"))
     if not files:

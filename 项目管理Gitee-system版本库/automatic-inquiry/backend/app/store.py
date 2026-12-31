@@ -299,6 +299,171 @@ CREATE INDEX IF NOT EXISTS idx_campaign_metadata_created_by
 CREATE INDEX IF NOT EXISTS idx_campaign_metadata_launched_by
     ON campaign_metadata(launched_by);
 
+/* AIS 侧 DSH 会话映射与重建依据。权威业务事实仍在任务/报价台账。 */
+CREATE TABLE IF NOT EXISTS dsh_sessions (
+    campaign_id       INTEGER NOT NULL,
+    conv_key          TEXT NOT NULL,
+    account_id        TEXT NOT NULL DEFAULT 'no1',
+    session_key       TEXT NOT NULL,
+    session_id        TEXT,
+    title             TEXT NOT NULL DEFAULT '',
+    revision          INTEGER NOT NULL DEFAULT 0,
+    status            TEXT NOT NULL DEFAULT 'active',
+    supplier_ref      TEXT NOT NULL DEFAULT '',
+    kb_version        TEXT NOT NULL DEFAULT '',
+    sop_version       TEXT NOT NULL DEFAULT '',
+    recovery_count    INTEGER NOT NULL DEFAULT 0,
+    last_recovery_at  INTEGER,
+    created_at        INTEGER,
+    updated_at        INTEGER,
+    PRIMARY KEY (campaign_id, conv_key)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dsh_sessions_session_key
+    ON dsh_sessions(session_key);
+
+/* 仅在 AIS 批准 DSH memory proposal 后落库，供重建和审计使用。 */
+CREATE TABLE IF NOT EXISTS dsh_approved_facts (
+    campaign_id       INTEGER NOT NULL,
+    conv_key          TEXT NOT NULL,
+    field             TEXT NOT NULL,
+    value_json        TEXT NOT NULL,
+    evidence_ids_json TEXT NOT NULL DEFAULT '[]',
+    confidence        REAL,
+    proposal_id       TEXT NOT NULL DEFAULT '',
+    analysis_id       TEXT NOT NULL DEFAULT '',
+    approved_at       INTEGER NOT NULL,
+    updated_at        INTEGER NOT NULL,
+    PRIMARY KEY (campaign_id, conv_key, field)
+);
+
+/* DSH 调用审计。只保存业务关联、耗时、状态与错误，不保存 token 或请求正文。 */
+CREATE TABLE IF NOT EXISTS dsh_calls (
+    id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_request_id     TEXT NOT NULL UNIQUE,
+    request_id            TEXT,
+    endpoint              TEXT NOT NULL,
+    method                TEXT NOT NULL,
+    campaign_id           INTEGER,
+    account_id            TEXT NOT NULL DEFAULT '',
+    conv_key              TEXT NOT NULL DEFAULT '',
+    session_id            TEXT NOT NULL DEFAULT '',
+    analysis_id           TEXT NOT NULL DEFAULT '',
+    reply_id              TEXT NOT NULL DEFAULT '',
+    commit_id             TEXT NOT NULL DEFAULT '',
+    kb_version            TEXT NOT NULL DEFAULT '',
+    sop_version           TEXT NOT NULL DEFAULT '',
+    matched_rule_ids_json TEXT NOT NULL DEFAULT '[]',
+    status_code           INTEGER NOT NULL DEFAULT 0,
+    error_code            TEXT NOT NULL DEFAULT '',
+    error_message         TEXT NOT NULL DEFAULT '',
+    retryable             INTEGER NOT NULL DEFAULT 0,
+    recovery_recovered    INTEGER NOT NULL DEFAULT 0,
+    recovery_code         TEXT NOT NULL DEFAULT '',
+    duration_ms           INTEGER NOT NULL DEFAULT 0,
+    created_at            INTEGER NOT NULL,
+    finished_at           INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_dsh_calls_campaign
+    ON dsh_calls(campaign_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_dsh_calls_session
+    ON dsh_calls(session_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_dsh_calls_created
+    ON dsh_calls(created_at DESC);
+
+/* 消息中心读模型。聊天属于账户事实，不再依赖运行中的询价任务才入库。 */
+CREATE TABLE IF NOT EXISTS message_center_sync (
+    account_id         TEXT PRIMARY KEY,
+    source             TEXT NOT NULL DEFAULT '1688-webim',
+    sdk_version        TEXT NOT NULL DEFAULT '',
+    status             TEXT NOT NULL DEFAULT 'unknown',
+    login_ok           INTEGER NOT NULL DEFAULT 0,
+    bound              INTEGER NOT NULL DEFAULT 0,
+    queue_size         INTEGER NOT NULL DEFAULT 0,
+    last_poll_at       INTEGER,
+    last_reconcile_at  INTEGER,
+    last_event_at      INTEGER,
+    last_error         TEXT NOT NULL DEFAULT '',
+    updated_at         INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS message_center_conversations (
+    account_id              TEXT NOT NULL,
+    conv_key                TEXT NOT NULL,
+    conv_name               TEXT NOT NULL DEFAULT '',
+    peer_name               TEXT NOT NULL DEFAULT '',
+    self_name               TEXT NOT NULL DEFAULT '',
+    source_unread_count     INTEGER NOT NULL DEFAULT 0,
+    last_message_id         TEXT NOT NULL DEFAULT '',
+    last_message_preview    TEXT NOT NULL DEFAULT '',
+    last_message_role       TEXT NOT NULL DEFAULT '',
+    last_message_at         INTEGER NOT NULL DEFAULT 0,
+    history_message_id      TEXT NOT NULL DEFAULT '',
+    history_synced_at       INTEGER NOT NULL DEFAULT 0,
+    source                  TEXT NOT NULL DEFAULT '1688-webim',
+    raw_json                TEXT NOT NULL DEFAULT '{}',
+    updated_at              INTEGER NOT NULL,
+    PRIMARY KEY (account_id, conv_key)
+);
+CREATE INDEX IF NOT EXISTS idx_mc_conversations_account_time
+    ON message_center_conversations(account_id, last_message_at DESC);
+CREATE TABLE IF NOT EXISTS message_center_messages (
+    account_id              TEXT NOT NULL,
+    conv_key                TEXT NOT NULL,
+    message_id              TEXT NOT NULL,
+    source_message_id       TEXT NOT NULL DEFAULT '',
+    client_message_id       TEXT NOT NULL DEFAULT '',
+    source                  TEXT NOT NULL DEFAULT '1688-webim',
+    role                    TEXT NOT NULL DEFAULT 'supplier',
+    sender_id               TEXT NOT NULL DEFAULT '',
+    sender_name             TEXT NOT NULL DEFAULT '',
+    receiver_id             TEXT NOT NULL DEFAULT '',
+    receiver_name           TEXT NOT NULL DEFAULT '',
+    sent_at                 INTEGER NOT NULL DEFAULT 0,
+    message_type            TEXT NOT NULL DEFAULT 'text',
+    text_content            TEXT NOT NULL DEFAULT '',
+    image_url               TEXT NOT NULL DEFAULT '',
+    link_url                TEXT NOT NULL DEFAULT '',
+    raw_type                TEXT NOT NULL DEFAULT '',
+    raw_json                TEXT NOT NULL DEFAULT '{}',
+    send_status             TEXT NOT NULL DEFAULT 'received',
+    created_at              INTEGER NOT NULL,
+    updated_at              INTEGER NOT NULL,
+    PRIMARY KEY (account_id, message_id)
+);
+CREATE INDEX IF NOT EXISTS idx_mc_messages_thread
+    ON message_center_messages(account_id, conv_key, sent_at DESC);
+CREATE INDEX IF NOT EXISTS idx_mc_messages_source
+    ON message_center_messages(account_id, conv_key, source_message_id);
+CREATE TABLE IF NOT EXISTS message_center_state (
+    account_id            TEXT NOT NULL,
+    conv_key              TEXT NOT NULL,
+    local_read_at         INTEGER NOT NULL DEFAULT 0,
+    last_read_message_id  TEXT NOT NULL DEFAULT '',
+    manual_takeover       INTEGER NOT NULL DEFAULT 0,
+    manual_takeover_by    TEXT NOT NULL DEFAULT '',
+    manual_takeover_at    INTEGER,
+    updated_at            INTEGER NOT NULL,
+    PRIMARY KEY (account_id, conv_key)
+);
+CREATE TABLE IF NOT EXISTS message_center_outbox (
+    id              TEXT PRIMARY KEY,
+    kind            TEXT NOT NULL,
+    campaign_id     INTEGER NOT NULL DEFAULT 0,
+    account_id      TEXT NOT NULL,
+    conv_key        TEXT NOT NULL,
+    message_id      TEXT NOT NULL DEFAULT '',
+    payload_json    TEXT NOT NULL DEFAULT '{}',
+    status          TEXT NOT NULL DEFAULT 'pending',
+    attempts        INTEGER NOT NULL DEFAULT 0,
+    next_attempt_at INTEGER NOT NULL DEFAULT 0,
+    last_error      TEXT NOT NULL DEFAULT '',
+    created_at      INTEGER NOT NULL,
+    processed_at    INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_mc_outbox_due
+    ON message_center_outbox(status, next_attempt_at);
+CREATE INDEX IF NOT EXISTS idx_mc_outbox_message
+    ON message_center_outbox(account_id, message_id);
+
 /* 可复用的比价业务参数方案。任务创建时可一键套用，最多 100 套。 */
 CREATE TABLE IF NOT EXISTS pricing_templates (
     id                   INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -532,6 +697,7 @@ def init_db() -> None:
         _migrate_user_preferences(conn)
         _migrate_campaign_task_counters(conn)
         _migrate_campaign_metadata(conn)
+        _migrate_dsh_sessions(conn)
         _renumber_campaign_task_numbers(conn)
         now = int(time.time() * 1000)
         for k, v in DEFAULT_SETTINGS.items():
@@ -669,6 +835,19 @@ def _migrate_campaign_metadata(conn: sqlite3.Connection) -> None:
     if "template_id" not in cols:
         conn.execute(
             "ALTER TABLE campaign_metadata ADD COLUMN template_id INTEGER"
+        )
+
+
+def _migrate_dsh_sessions(conn: sqlite3.Connection) -> None:
+    """老库补 AIS 侧 DSH 会话展示标题。"""
+    cols = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(dsh_sessions)").fetchall()
+    }
+    if "title" not in cols:
+        conn.execute(
+            "ALTER TABLE dsh_sessions "
+            "ADD COLUMN title TEXT NOT NULL DEFAULT ''"
         )
 
 
@@ -2335,6 +2514,7 @@ def _audit_filter_sql(
     to: int | None = None,
     q: str = "",
     username: str = "",
+    anonymous: bool | None = None,
     action: str = "",
     is_api: bool | None = None,
 ) -> tuple[str, list[Any]]:
@@ -2349,6 +2529,10 @@ def _audit_filter_sql(
     if username.strip():
         clauses.append("a.username = ?")
         args.append(username.strip())
+    if anonymous is True:
+        clauses.append("COALESCE(a.username, '') = ''")
+    elif anonymous is False:
+        clauses.append("COALESCE(a.username, '') <> ''")
     if action.strip():
         clauses.append("a.action = ?")
         args.append(action.strip())
@@ -2375,13 +2559,15 @@ def list_audit_page(
     to: int | None = None,
     q: str = "",
     username: str = "",
+    anonymous: bool | None = None,
     action: str = "",
     is_api: bool | None = None,
 ) -> dict[str, Any]:
     current_page = max(1, int(page or 1))
     size = max(1, min(200, int(page_size or 50)))
     where, args = _audit_filter_sql(
-        frm=frm, to=to, q=q, username=username, action=action,
+        frm=frm, to=to, q=q, username=username, anonymous=anonymous,
+        action=action,
         is_api=is_api,
     )
     base_from = (
@@ -2423,6 +2609,31 @@ def list_audit_page(
             "actors": int(summary.get("actors") or 0),
             "failed": int(summary.get("failed") or 0),
         },
+    }
+
+
+def list_audit_actors(limit: int = 500) -> dict[str, Any]:
+    """返回操作审计中实际出现过的操作人，供用户筛选下拉框使用。"""
+    size = max(1, min(2000, int(limit or 500)))
+    with _LOCK, _connect() as conn:
+        rows = conn.execute(
+            "SELECT a.username, "
+            "COALESCE(NULLIF(u.display_name, ''), a.username) AS display_name, "
+            "COUNT(*) AS record_count "
+            "FROM audit a LEFT JOIN app_user u ON u.username = a.username "
+            "WHERE COALESCE(a.username, '') <> '' "
+            "GROUP BY a.username, u.display_name "
+            "ORDER BY LOWER(COALESCE(NULLIF(u.display_name, ''), a.username)), a.username "
+            "LIMIT ?",
+            (size,),
+        ).fetchall()
+        anonymous_row = conn.execute(
+            "SELECT COUNT(*) AS c FROM audit "
+            "WHERE COALESCE(username, '') = ''"
+        ).fetchone()
+    return {
+        "items": [dict(row) for row in rows],
+        "anonymous_count": int(anonymous_row["c"] if anonymous_row else 0),
     }
 
 
@@ -3405,3 +3616,268 @@ def sync_news_notifications(
             [username, *changed_ids],
         ).fetchall()
     return [_notification_row(row) for row in rows]
+
+
+# ---------------------------------------------------------------------------
+# DSH Host 采购分析桥：session 映射、批准事实与调用审计
+# ---------------------------------------------------------------------------
+
+def get_dsh_session(
+    campaign_id: int,
+    conv_key: str | None = None,
+) -> dict[str, Any] | None:
+    with _LOCK, _connect() as conn:
+        if conv_key:
+            row = conn.execute(
+                "SELECT * FROM dsh_sessions WHERE campaign_id=? AND conv_key=?",
+                (int(campaign_id), str(conv_key)),
+            ).fetchone()
+        else:
+            row = conn.execute(
+                "SELECT * FROM dsh_sessions WHERE campaign_id=? "
+                "ORDER BY updated_at DESC LIMIT 1",
+                (int(campaign_id),),
+            ).fetchone()
+    return dict(row) if row else None
+
+
+def list_dsh_sessions(campaign_id: int | None = None) -> list[dict[str, Any]]:
+    sql = "SELECT * FROM dsh_sessions"
+    args: list[Any] = []
+    if campaign_id is not None:
+        sql += " WHERE campaign_id=?"
+        args.append(int(campaign_id))
+    sql += " ORDER BY updated_at DESC"
+    with _LOCK, _connect() as conn:
+        rows = conn.execute(sql, args).fetchall()
+    return [dict(row) for row in rows]
+
+
+def save_dsh_session(record: dict[str, Any]) -> dict[str, Any]:
+    campaign_id = int(record.get("campaign_id") or 0)
+    conv_key = str(record.get("conv_key") or "").strip()
+    if not campaign_id or not conv_key:
+        raise ValueError("DSH session 映射缺少 campaign_id 或 conv_key")
+    now = int(record.get("updated_at") or time.time() * 1000)
+    created_at = int(record.get("created_at") or now)
+    values = {
+        "campaign_id": campaign_id,
+        "conv_key": conv_key,
+        "account_id": str(record.get("account_id") or "no1"),
+        "session_key": str(record.get("session_key") or ""),
+        "session_id": (
+            str(record["session_id"])
+            if record.get("session_id") not in (None, "") else None
+        ),
+        "title": str(record.get("title") or ""),
+        "revision": max(0, int(record.get("revision") or 0)),
+        "status": str(record.get("status") or "active"),
+        "supplier_ref": str(record.get("supplier_ref") or ""),
+        "kb_version": str(record.get("kb_version") or ""),
+        "sop_version": str(record.get("sop_version") or ""),
+        "recovery_count": max(0, int(record.get("recovery_count") or 0)),
+        "last_recovery_at": (
+            int(record["last_recovery_at"])
+            if record.get("last_recovery_at") not in (None, "") else None
+        ),
+        "created_at": created_at,
+        "updated_at": now,
+    }
+    with _LOCK, _connect() as conn:
+        conn.execute(
+            "INSERT INTO dsh_sessions("
+            "campaign_id,conv_key,account_id,session_key,session_id,title,revision,"
+            "status,supplier_ref,kb_version,sop_version,recovery_count,"
+            "last_recovery_at,created_at,updated_at"
+            ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+            "ON CONFLICT(campaign_id,conv_key) DO UPDATE SET "
+            "account_id=excluded.account_id, session_key=excluded.session_key, "
+            "session_id=excluded.session_id, title=excluded.title, "
+            "revision=excluded.revision, "
+            "status=excluded.status, supplier_ref=excluded.supplier_ref, "
+            "kb_version=excluded.kb_version, sop_version=excluded.sop_version, "
+            "recovery_count=excluded.recovery_count, "
+            "last_recovery_at=excluded.last_recovery_at, "
+            "updated_at=excluded.updated_at",
+            (
+                values["campaign_id"], values["conv_key"], values["account_id"],
+                values["session_key"], values["session_id"], values["title"],
+                values["revision"],
+                values["status"], values["supplier_ref"], values["kb_version"],
+                values["sop_version"], values["recovery_count"],
+                values["last_recovery_at"], values["created_at"],
+                values["updated_at"],
+            ),
+        )
+    return get_dsh_session(campaign_id, conv_key) or values
+
+
+def record_dsh_call(record: dict[str, Any]) -> int | None:
+    """Persist DSH call metadata without request bodies or credentials."""
+    client_request_id = str(record.get("client_request_id") or "").strip()
+    if not client_request_id:
+        return None
+    created_at = int(record.get("created_at") or time.time() * 1000)
+    finished_at = int(record.get("finished_at") or created_at)
+    matched_rules = record.get("matched_rule_ids") or []
+    with _LOCK, _connect() as conn:
+        row = conn.execute(
+            "INSERT INTO dsh_calls("
+            "client_request_id,request_id,endpoint,method,campaign_id,account_id,"
+            "conv_key,session_id,analysis_id,reply_id,commit_id,kb_version,"
+            "sop_version,matched_rule_ids_json,status_code,error_code,"
+            "error_message,retryable,recovery_recovered,recovery_code,"
+            "duration_ms,created_at,finished_at"
+            ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
+            "ON CONFLICT(client_request_id) DO UPDATE SET "
+            "request_id=excluded.request_id, status_code=excluded.status_code, "
+            "error_code=excluded.error_code, error_message=excluded.error_message, "
+            "retryable=excluded.retryable, "
+            "recovery_recovered=excluded.recovery_recovered, "
+            "recovery_code=excluded.recovery_code, duration_ms=excluded.duration_ms, "
+            "finished_at=excluded.finished_at "
+            "RETURNING id",
+            (
+                client_request_id,
+                str(record.get("request_id") or ""),
+                str(record.get("endpoint") or ""),
+                str(record.get("method") or "GET").upper(),
+                (
+                    int(record["campaign_id"])
+                    if record.get("campaign_id") not in (None, "") else None
+                ),
+                str(record.get("account_id") or ""),
+                str(record.get("conv_key") or ""),
+                str(record.get("session_id") or ""),
+                str(record.get("analysis_id") or ""),
+                str(record.get("reply_id") or ""),
+                str(record.get("commit_id") or ""),
+                str(record.get("kb_version") or ""),
+                str(record.get("sop_version") or ""),
+                json.dumps(
+                    [str(item) for item in matched_rules if item],
+                    ensure_ascii=False,
+                ),
+                int(record.get("status_code") or 0),
+                str(record.get("error_code") or ""),
+                str(record.get("error_message") or "")[:1000],
+                bool(record.get("retryable")),
+                bool(record.get("recovery_recovered")),
+                str(record.get("recovery_code") or ""),
+                max(0, int(record.get("duration_ms") or 0)),
+                created_at,
+                finished_at,
+            ),
+        ).fetchone()
+    return int(row["id"]) if row else None
+
+
+def list_dsh_calls(
+    *,
+    campaign_id: int | None = None,
+    session_id: str = "",
+    limit: int = 100,
+) -> list[dict[str, Any]]:
+    where: list[str] = []
+    args: list[Any] = []
+    if campaign_id is not None:
+        where.append("campaign_id=?")
+        args.append(int(campaign_id))
+    if session_id:
+        where.append("session_id=?")
+        args.append(str(session_id))
+    sql = "SELECT * FROM dsh_calls"
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    sql += " ORDER BY created_at DESC LIMIT ?"
+    args.append(max(1, min(int(limit), 1000)))
+    with _LOCK, _connect() as conn:
+        rows = conn.execute(sql, args).fetchall()
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        item = dict(row)
+        try:
+            item["matched_rule_ids"] = json.loads(
+                str(item.pop("matched_rule_ids_json", "[]") or "[]")
+            )
+        except (TypeError, ValueError, json.JSONDecodeError):
+            item["matched_rule_ids"] = []
+        out.append(item)
+    return out
+
+
+def save_dsh_approved_facts(
+    campaign_id: int,
+    conv_key: str,
+    facts: list[dict[str, Any]],
+    *,
+    analysis_id: str = "",
+) -> int:
+    if not campaign_id or not conv_key:
+        return 0
+    now = int(time.time() * 1000)
+    changed = 0
+    with _LOCK, _connect() as conn:
+        for item in facts:
+            field = str(item.get("field") or "").strip()
+            if not field or "value" not in item:
+                continue
+            conn.execute(
+                "INSERT INTO dsh_approved_facts("
+                "campaign_id,conv_key,field,value_json,evidence_ids_json,"
+                "confidence,proposal_id,analysis_id,approved_at,updated_at"
+                ") VALUES (?,?,?,?,?,?,?,?,?,?) "
+                "ON CONFLICT(campaign_id,conv_key,field) DO UPDATE SET "
+                "value_json=excluded.value_json, "
+                "evidence_ids_json=excluded.evidence_ids_json, "
+                "confidence=excluded.confidence, "
+                "proposal_id=excluded.proposal_id, "
+                "analysis_id=excluded.analysis_id, updated_at=excluded.updated_at",
+                (
+                    int(campaign_id),
+                    str(conv_key),
+                    field,
+                    json.dumps(item.get("value"), ensure_ascii=False),
+                    json.dumps(
+                        item.get("evidence_message_ids") or [],
+                        ensure_ascii=False,
+                    ),
+                    (
+                        float(item["confidence"])
+                        if item.get("confidence") not in (None, "") else None
+                    ),
+                    str(item.get("proposal_id") or ""),
+                    str(analysis_id or item.get("analysis_id") or ""),
+                    int(item.get("approved_at") or now),
+                    now,
+                ),
+            )
+            changed += 1
+    return changed
+
+
+def list_dsh_approved_facts(
+    campaign_id: int,
+    conv_key: str,
+) -> list[dict[str, Any]]:
+    with _LOCK, _connect() as conn:
+        rows = conn.execute(
+            "SELECT * FROM dsh_approved_facts "
+            "WHERE campaign_id=? AND conv_key=? ORDER BY field",
+            (int(campaign_id), str(conv_key)),
+        ).fetchall()
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        item = dict(row)
+        try:
+            item["value"] = json.loads(str(item.pop("value_json", "null")))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            item["value"] = None
+        try:
+            item["evidence_message_ids"] = json.loads(
+                str(item.pop("evidence_ids_json", "[]"))
+            )
+        except (TypeError, ValueError, json.JSONDecodeError):
+            item["evidence_message_ids"] = []
+        out.append(item)
+    return out

@@ -1160,11 +1160,16 @@ async def _outreach_contact(payload: dict) -> dict:
 async def _send_text(payload: dict) -> dict:
     if payload.get("conv_key"):
         blocked, _white = _contact_filters(payload.get("campaign_id") or 0)
-        return await bridge.call("send.to", {
+        result = await bridge.call("send.to", {
             "convKey": payload["conv_key"], "convName": payload.get("conv_name", ""),
             "text": payload.get("text", ""),
             "blocked": blocked,
         }, timeout=300)
+        if payload.get("_messageCenterMessageId"):
+            from . import message_center_service
+
+            await message_center_service.complete_manual_send(payload, result)
+        return result
     return await bridge.call("send.text", {"text": payload.get("text", "")}, timeout=300)
 
 
@@ -1214,6 +1219,17 @@ async def _autoreply_run(payload: dict) -> dict:
         args["onlyConvKeys"] = store.allowed_conv_keys(keys, cid)
     else:
         args["onlyConvKeys"] = store.allowed_conv_keys(args["onlyConvKeys"], cid)
+    try:
+        from . import message_center_store
+
+        account_id = str(payload.get("_accountId") or accounts.default_account_id())
+        taken_over = message_center_store.manual_takeover_keys(account_id)
+        if taken_over:
+            args["onlyConvKeys"] = [
+                key for key in args["onlyConvKeys"] if str(key) not in taken_over
+            ]
+    except Exception:
+        pass
     guards = store.get_guards()
     for k, v in guards.items():
         args.setdefault(k, v)

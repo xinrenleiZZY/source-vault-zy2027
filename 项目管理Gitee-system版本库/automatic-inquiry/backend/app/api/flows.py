@@ -3,7 +3,7 @@
 import asyncio
 import time
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from .. import accounts, browser_accounts, config, monitorctl, repo, store
 from ..bridge import BridgeError, bridge
@@ -587,12 +587,50 @@ async def sweep_history(conv_key: str | None = None, scroll: int = 5, limit: int
 
 
 @router.post("/flows/tabs/enforce")
-async def enforce_tabs(keep_chat: int = 1, user: dict = Depends(require_admin_or_gm)) -> dict:
-    try:
-        data = await bridge.call("tabs.enforce", {"keepChat": keep_chat})
-    except BridgeError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    return data
+async def enforce_tabs(
+    account_id: str | None = None,
+    keep_chat: int = Query(1, ge=1, le=2),
+    user: dict = Depends(require_admin_or_gm),
+) -> dict:
+    """按账户队列提交标签治理，未传 account_id 时覆盖全部启用账户。
+
+    标签关闭会改动浏览器页面，因此不能直接绕过各账户单 worker 队列调用
+    Bridge；否则会与正在运行的询价、采集或监听任务并发冲突。
+    """
+    if account_id:
+        try:
+            targets = [accounts.get_account(account_id)]
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+    else:
+        targets = accounts.list_accounts()
+
+    jobs = []
+    for account in targets:
+        job = await queue.submit(
+            "tabs.enforce",
+            {"keepChat": keep_chat, "tabsScope": "account"},
+            user.get("username", ""),
+            account_id=account.id,
+        )
+        jobs.append({
+            "account_id": account.id,
+            "account_name": account.name,
+            "job": job,
+        })
+
+    account_ids = [item["account_id"] for item in jobs]
+    store.add_audit(
+        user.get("username", ""),
+        "flow.tabs.enforce",
+        {
+            "account_ids": account_ids,
+            "all_accounts": not bool(account_id),
+            "keep_chat": keep_chat,
+        },
+        " ".join(str(item["job"]["id"]) for item in jobs),
+    )
+    return {"jobs": jobs, "count": len(jobs), "account_ids": account_ids}
 
 
 @router.get("/jobs")

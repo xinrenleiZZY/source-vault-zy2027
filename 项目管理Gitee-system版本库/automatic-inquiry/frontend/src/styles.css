@@ -20,9 +20,9 @@
   --ais-sidebar-text: #1b2740;
   --ais-sidebar-muted: #69778c;
   --ais-sidebar-hover: #5366d913;
-  --ais-sidebar-active-text: #4053c7;
-  --ais-sidebar-active-bg: linear-gradient(90deg, #edf1ff 0%, #f2f0ff 100%);
-  --ais-sidebar-active-border: transparent;
+  --ais-sidebar-active-text: #263f9f;
+  --ais-sidebar-active-bg: linear-gradient(90deg, #d5e1ff 0%, #e3d9ff 100%);
+  --ais-sidebar-active-border: #b9c8f4;
   --ais-sidebar-group-bg: #5366d90e;
   --ais-sidebar-icon: #63718a;
   --ais-sidebar-shadow: 0 2px 8px rgba(34, 51, 84, 0.07);
@@ -4434,4 +4434,272 @@ html[data-theme='dark'] .ant-divider {
 html[data-theme='dark'] .ant-empty-description,
 html[data-theme='dark'] .ant-typography-secondary {
   color: var(--ink-muted) !important;
+}
+
+/* 消息中心 */
+.ais-message-center {
+  display: flex;
+  min-height: calc(100vh - 150px);
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ais-message-center-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.ais-message-center-shell {
+  display: grid;
+  min-height: 650px;
+  height: calc(100vh - 270px);
+  grid-template-columns: 340px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.ais-message-center-sidebar {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: var(--surface-subtle);
+}
+
+.ais-message-center-filters {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ais-message-center-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.ais-message-center-conversations {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.ais-message-center-conversation {
+  position: relative;
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ais-message-center-conversation:hover:not(.active) {
+  background: #f1f1f1;
+}
+
+.ais-message-center-conversation.active {
+  color: var(--ink);
+  background: #e3edfc;
+  box-shadow: inset 4px 0 0 var(--brand);
+}
+
+.ais-message-center-conversation.active .ais-message-center-conversation-bottom,
+.ais-message-center-conversation.active .ais-message-center-conversation-top small {
+  color: color-mix(in srgb, var(--ink) 72%, var(--ink-muted));
+}
+
+.ais-message-center-conversation-main {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 5px;
+}
+
+.ais-message-center-conversation-top,
+.ais-message-center-conversation-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ais-message-center-conversation-top strong,
+.ais-message-center-conversation-bottom > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ais-message-center-conversation-top small,
+.ais-message-center-conversation-bottom {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.ais-message-center-takeover-tag {
+  width: fit-content;
+  padding: 1px 6px;
+  border-radius: 10px;
+  color: #b45d12;
+  font-size: 11px;
+  background: rgba(232, 117, 50, 0.12);
+}
+
+.ais-message-center-thread {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.ais-message-center-thread-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ais-message-center-messages {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(69, 117, 217, 0.06), transparent 32%),
+    var(--surface-subtle);
+}
+
+.ais-message-center-load-more {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.ais-message-center-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 14px;
+}
+
+.ais-message-center-row.own {
+  justify-content: flex-end;
+}
+
+.ais-message-center-bubble-wrap {
+  display: grid;
+  max-width: min(76%, 720px);
+  gap: 4px;
+}
+
+.ais-message-center-meta,
+.ais-message-center-send-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+.ais-message-center-row.own .ais-message-center-meta,
+.ais-message-center-send-state {
+  justify-content: flex-end;
+}
+
+.ais-message-center-bubble {
+  display: grid;
+  gap: 6px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 4px 14px 14px 14px;
+  color: var(--ink);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .ais-message-center-conversation.active {
+  background: #263b5a;
+  box-shadow: inset 4px 0 0 #78a8ff;
+}
+
+html[data-theme='dark'] .ais-message-center-conversation:hover:not(.active) {
+  background: color-mix(in srgb, var(--brand) 15%, var(--surface));
+}
+
+.ais-message-center-row.own .ais-message-center-bubble {
+  border-color: rgba(48, 102, 210, 0.24);
+  border-radius: 14px 4px 14px 14px;
+  background: rgba(48, 102, 210, 0.1);
+}
+
+.ais-message-center-send-state.failed {
+  color: #cf3737;
+}
+
+.ais-message-center-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.ais-message-center-empty,
+.ais-message-center-loading {
+  display: flex;
+  min-height: 240px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--ink-muted);
+}
+
+.ais-message-center-empty > .anticon {
+  color: var(--brand);
+  font-size: 48px;
+}
+
+@media (max-width: 900px) {
+  .ais-message-center-toolbar,
+  .ais-message-center-thread-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ais-message-center-shell {
+    height: auto;
+    grid-template-columns: 1fr;
+  }
+
+  .ais-message-center-sidebar {
+    max-height: 360px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ais-message-center-thread {
+    min-height: 560px;
+  }
+
+  .ais-message-center-bubble-wrap {
+    max-width: 90%;
+  }
 }

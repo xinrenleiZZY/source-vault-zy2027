@@ -261,6 +261,8 @@ _RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ("GET", re.compile(r"^/api/data/(?:compare|quotes|offers)$"), _code("compare", "read")),
     ("GET", re.compile(r"^/api/data/(?:customers|chat|messages)$"), _code("customer", "read")),
     ("GET", re.compile(r"^/api/data/(?:image-searches|image-contacts|phrase-sends|auto-replies)$"), _code("task", "read")),
+    ("GET", re.compile(r"^/api/message-center(?:/.*)?$"), _code("customer", "read")),
+    ("POST", re.compile(r"^/api/message-center(?:/.*)?$"), _code("task", "execute")),
     ("GET", re.compile(r"^/api/phrases"), _code("phrase", "read")),
     ("POST", re.compile(r"^/api/phrases"), _code("phrase", "create")),
     ("PUT", re.compile(r"^/api/phrases"), _code("phrase", "update")),

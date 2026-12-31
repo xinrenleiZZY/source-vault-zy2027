@@ -1,7 +1,7 @@
 # 自动询价系统（Automatic Inquiry System）
 
 > 1688 比价议价的统一工作台：**以图搜图 → 自动询价 → 收集报价 → 出比价表**
-> 版本：V2.3.0 · 更新时间：2026-12-07 · 技术栈：FastAPI + React 18 + Ant Design 5 + Node 桥接 + Chrome CDP
+> 版本：V2.5.1 · 更新时间：2026-12-31 · 技术栈：FastAPI + React 18 + Ant Design 5 + Node 桥接 + Chrome CDP
 
 ---
 

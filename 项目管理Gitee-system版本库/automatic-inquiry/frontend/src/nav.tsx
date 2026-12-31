@@ -43,6 +43,7 @@ export const NAV: NavItem[] = [
   { key: 'task-center', path: '/task-center', label: '任务监控中心', icon: <ApartmentOutlined />, permission: 'ais:task:read', desc: '全自动大流程与小步骤状态' },
   { key: 'logs', path: '/logs', label: '日志中心', icon: <FileSearchOutlined />, permission: 'ais:logs:read', desc: '排队中 / 执行中 / 历史任务与运行日志' },
   { key: 'compare', path: '/compare', label: '比价表', icon: <BarChartOutlined />, permission: 'ais:compare:read', desc: '页面价与真实报价对照' },
+  { key: 'message-center', path: '/message-center', label: '消息中心', icon: <MessageOutlined />, permission: 'ais:customer:read', desc: '多账户实时会话与人工回复' },
   { key: 'customers', path: '/customers', label: '客户中心', icon: <MessageOutlined />, permission: 'ais:customer:read', desc: '客户台账与往来记录' },
   { key: 'customer-admin', path: '/customer-admin', label: '客户管理', icon: <TeamOutlined />, permission: 'ais:customer:manage', desc: '白名单 / 黑名单 / 终止追踪' },
   { key: 'images', path: '/images', label: '图片库', icon: <PictureOutlined />, permission: 'ais:image:read', desc: '产品图片与短语绑定' },
@@ -76,7 +77,7 @@ export const NAV_GROUPS: NavGroup[] = [
     key: 'customer',
     label: '客户与供应商',
     icon: <TeamOutlined />,
-    paths: ['/customer-admin', '/customers'],
+    paths: ['/message-center', '/customer-admin', '/customers'],
   },
   {
     key: 'assets',

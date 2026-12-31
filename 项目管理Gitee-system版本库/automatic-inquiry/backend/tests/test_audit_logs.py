@@ -110,6 +110,43 @@ def test_operation_audit_page_joins_profile_and_decodes_params(
     assert searched["items"][0]["action"] == "settings.update"
 
 
+def test_operation_audit_filters_user_and_lists_actors(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "API_DB", tmp_path / "api.db")
+    monkeypatch.setattr(config, "DATABASE_URL", "")
+    store.init_db()
+    store.touch_app_user({
+        "username": "alice",
+        "display_name": "Alice 管理员",
+        "roles": ["admin"],
+    })
+    store.add_audit("alice", "settings.update", {"send_mode": "draft"}, "ok")
+    store.add_audit("alice", "settings.update", {"send_mode": "send"}, "ok")
+    store.add_audit("bob", "campaign.create", {"name": "test"}, "ok")
+    store.add_audit("", "api.request", {"method": "GET", "path": "/api/jobs"}, "ok")
+
+    alice_rows = store.list_audit_page(
+        page=1,
+        page_size=20,
+        username="alice",
+    )
+    anonymous_rows = store.list_audit_page(
+        page=1,
+        page_size=20,
+        anonymous=True,
+    )
+    actors = store.list_audit_actors()
+
+    assert alice_rows["total"] == 2
+    assert {item["username"] for item in alice_rows["items"]} == {"alice"}
+    assert anonymous_rows["total"] == 1
+    assert anonymous_rows["items"][0]["username"] == ""
+    assert actors["anonymous_count"] == 1
+    by_name = {item["username"]: item for item in actors["items"]}
+    assert by_name["alice"]["display_name"] == "Alice 管理员"
+    assert by_name["alice"]["record_count"] == 2
+    assert by_name["bob"]["record_count"] == 1
+
+
 def test_client_ip_prefers_forwarded_header():
     from starlette.requests import Request
 

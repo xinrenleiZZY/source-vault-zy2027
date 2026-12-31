@@ -251,6 +251,7 @@ async def operation_audit(
     to: int | None = None,
     q: str = "",
     username: str = "",
+    anonymous: bool | None = None,
     action: str = "",
     is_api: bool | None = None,
     user: dict = Depends(get_current_user),
@@ -263,9 +264,19 @@ async def operation_audit(
         to=to,
         q=q,
         username=username,
+        anonymous=anonymous,
         action=action,
         is_api=is_api,
     )
+
+
+@router.get("/audit/actors")
+async def operation_audit_actors(
+    limit: int = 500,
+    user: dict = Depends(get_current_user),
+) -> dict:
+    """操作审计用户筛选下拉：返回实际出现过的用户与匿名调用数量。"""
+    return store.list_audit_actors(limit=limit)
 
 
 @router.get("/ai-calls")

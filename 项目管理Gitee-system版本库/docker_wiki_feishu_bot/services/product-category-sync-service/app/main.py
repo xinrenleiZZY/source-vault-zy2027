@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import json
 import os
-import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
@@ -12,7 +10,8 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 
-from backend.plugin_env import ROOT, read_env, save_settings, settings_path, work_root
+from backend.name_check_run import check_names, daily_summary
+from backend.plugin_env import ROOT, read_env, save_settings
 from backend.review_reminder import run_review_reminder
 from backend.schedule_run import run_once
 
@@ -21,12 +20,20 @@ from .runner import Runner
 from .scheduler import build_scheduler
 from .tasks import TASK_IDS, TASKS
 from .timetable import CRON_JOBS, TIMEZONE
-from .views import log_text, scheduler_rows, settings_view
+from .views import (
+    dry_run_state,
+    latest_detail,
+    log_text,
+    read_work_json,
+    scheduler_rows,
+    settings_view,
+    storage_status,
+)
 
 MODULE_ID = "product-category-sync"
 MODULE_NAME = "新品产品分类"
 DEPARTMENT = "开发部"
-VERSION = "1.0.9"
+VERSION = "1.2.0"
 API_VERSION = "v1"
 
 # 只报「配没配」的布尔，不返回任何值（密钥不进页面与日志）。
@@ -46,10 +53,21 @@ async def lifespan(app: FastAPI):
     """启动即起调度器：不立刻跑一轮，等下一个触发点。"""
     runner = Runner(lambda dry_run=None: run_once(dry_run=dry_run))
     reminder = Runner(run_review_reminder)
-    scheduler = build_scheduler({"run_once": runner.tick, "remind": reminder.tick})
+    checker = Runner(check_names)
+    summary = Runner(daily_summary)
+    scheduler = build_scheduler(
+        {
+            "run_once": runner.tick,
+            "remind": reminder.tick,
+            "check_names": checker.tick,
+            "name_summary": summary.tick,
+        }
+    )
     scheduler.start()
     app.state.runner = runner
     app.state.reminder = reminder
+    app.state.checker = checker
+    app.state.summary = summary
     app.state.scheduler = scheduler
     try:
         yield
@@ -81,23 +99,6 @@ def _config_status() -> dict[str, bool]:
     return {key: bool(str(values.get(key, "")).strip()) for key in _REQUIRED_ENV}
 
 
-def _read_json(path: Path) -> dict[str, Any]:
-    """读一个 JSON 对象；不存在或坏了返回空字典。"""
-    if not path.is_file():
-        return {}
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
-
-
-def _latest_detail() -> dict[str, Any]:
-    """最近一轮明细（`<work>/runs/*.json` 里文件名最大的那份）。"""
-    files = sorted((work_root() / "runs").glob("*.json"))
-    return _read_json(files[-1]) if files else {}
-
-
 def _next_run(scheduler: Any) -> str:
     """下一个触发时间（ISO 字符串）；没有任务返回空串。"""
     job = scheduler.get_job(CRON_JOBS[0]["id"]) if scheduler is not None else None
@@ -105,30 +106,18 @@ def _next_run(scheduler: Any) -> str:
     return nxt.isoformat() if nxt else ""
 
 
-def _dry_run_state() -> bool:
-    """当前 `DRY_RUN`（.env / 环境变量）：True=只试算，False=真实写回。"""
-    raw = str(read_env(ROOT / ".env").get("DRY_RUN", "true")).strip().lower()
-    return raw not in ("0", "false", "no", "off")
-
-
-def _storage_status() -> dict[str, Any]:
-    """配置落盘位置与状态（看命名卷有没有挂上）。"""
-    path = settings_path()
-    try:
-        stat = path.stat()
-    except OSError:
-        return {
-            "work_dir": str(work_root()),
-            "settings_path": str(path),
-            "settings_exists": False,
-            "settings_mtime": "",
-        }
-    return {
-        "work_dir": str(work_root()),
-        "settings_path": str(path),
-        "settings_exists": True,
-        "settings_mtime": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(stat.st_mtime)),
+def _runner_of(request: Request, task_id: str) -> Runner:
+    """任务 id → Runner（未知任务抛 404）。"""
+    mapping = {
+        "run_once": getattr(request.app.state, "runner", None),
+        "remind": getattr(request.app.state, "reminder", None),
+        "check_names": getattr(request.app.state, "checker", None),
+        "name_summary": getattr(request.app.state, "summary", None),
     }
+    runner = mapping.get(task_id)
+    if runner is None:
+        raise HTTPException(status_code=404, detail=f"未知任务：{task_id}")
+    return runner
 
 
 @app.get("/health")
@@ -142,7 +131,7 @@ def health(request: Request) -> dict[str, Any]:
         "module": MODULE_ID,
         "version": VERSION,
         "database": "disabled",
-        "storage": _storage_status(),
+        "storage": storage_status(),
         "scheduler": {
             "enabled": alive,
             "alive": alive,
@@ -182,18 +171,42 @@ def remind_now(request: Request, _: Annotated[None, Depends(require_service_toke
     return reminder.trigger()
 
 
+@app.post("/api/product-category-sync/check-names")
+def check_names_now(
+    request: Request, _: Annotated[None, Depends(require_service_token)]
+) -> dict[str, Any]:
+    """手动触发一轮品名检查（后台线程，立刻返回）。"""
+    checker: Runner = request.app.state.checker
+    return checker.trigger()
+
+
+@app.post("/api/product-category-sync/check-names-summary")
+def name_summary_now(
+    request: Request, _: Annotated[None, Depends(require_service_token)]
+) -> dict[str, Any]:
+    """手动触发一次当天品名汇总私聊（后台线程，立刻返回）。"""
+    summary: Runner = request.app.state.summary
+    return summary.trigger()
+
+
 @app.get("/api/product-category-sync/status")
 def status(request: Request, _: Annotated[None, Depends(require_service_token)]) -> dict[str, Any]:
     """调度状态 + 最近一轮结果（页面用）。"""
     runner: Runner = request.app.state.runner
     reminder: Runner = request.app.state.reminder
+    checker: Runner = request.app.state.checker
+    summary: Runner = request.app.state.summary
     return {
         "runner": runner.snapshot(),
         "reminder": reminder.snapshot(),
+        "check_names": checker.snapshot(),
+        "name_summary": summary.snapshot(),
         "next_run": _next_run(getattr(request.app.state, "scheduler", None)),
-        "last_run": _read_json(work_root() / "schedule_last_run.json"),
-        "last_reminder": _read_json(work_root() / "review_last_run.json"),
-        "detail": _latest_detail(),
+        "last_run": read_work_json("schedule_last_run.json"),
+        "last_reminder": read_work_json("review_last_run.json"),
+        "last_name_check": read_work_json("name_check/last_run.json"),
+        "last_name_summary": read_work_json("name_check/summary_last_run.json"),
+        "detail": latest_detail(),
         "config": _config_status(),
     }
 
@@ -213,7 +226,7 @@ def api_meta(request: Request, _: Annotated[None, Depends(require_service_token)
         "tasks": [dict(item) for item in TASKS],
         "timezone": TIMEZONE,
         "weekdays": "周一至周六",
-        "dry_run": _dry_run_state(),
+        "dry_run": dry_run_state(),
         "scheduler": {"enabled": alive, "alive": alive},
     }
 
@@ -225,7 +238,7 @@ async def run_task(
     """执行一个任务（body `{dry_run: bool}` 可省；异步跑，立刻返回）。"""
     if task_id not in TASK_IDS:
         raise HTTPException(status_code=404, detail=f"未知任务：{task_id}")
-    runner: Runner = request.app.state.runner if task_id == "run_once" else request.app.state.reminder
+    runner = _runner_of(request, task_id)
     dry_run: bool | None = None
     try:
         payload = await request.json()

@@ -41,7 +41,7 @@ services:
       args:
         NODE_BASE: ${AIS_NODE_BASE:-node:22-bookworm-slim}
         PYTHON_BASE: ${AIS_PYTHON_BASE:-python:3.12-slim}
-    image: automatic-inquiry-system:2.3.0
+    image: automatic-inquiry-system:2.5.1
     restart: unless-stopped
     expose:
       - "${APP_PORT:-6900}"
@@ -99,6 +99,9 @@ services:
       AI_CONFIG_KEY: ${AI_CONFIG_KEY:-}
       AI_GATEWAY_URL: http://127.0.0.1:${APP_PORT:-6900}
       AI_GATEWAY_TOKEN: ${HOST_AGENT_TOKEN}
+      DSH_BRIDGE_BASE_URL: ${DSH_BRIDGE_BASE_URL:-}
+      DSH_BRIDGE_TOKEN: ${DSH_BRIDGE_TOKEN:-}
+      DSH_BRIDGE_TIMEOUT: ${DSH_BRIDGE_TIMEOUT:-300}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
       DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}

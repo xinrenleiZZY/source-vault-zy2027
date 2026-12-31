@@ -24,6 +24,7 @@ from automation_portal_common.feishu import (
     SpreadsheetWriter,
 )
 
+from .feishu_common import build_api
 from .llm_client import ChatClient
 from ..utils.secrets import expand_env
 
@@ -63,6 +64,7 @@ class PortalClients:
         reader: 飞书在线表读取器（同时暴露 `auth` / `api` 供其他客户端复用）。
         writer: 电子表格回写器（只在写回阶段使用）。
         media: 图片下载器。
+        notify_api: 公共包 `feishu_msg_common.FeishuApi`（发消息 / 拉群成员用）。
         dify: Dify 工作流客户端；没配 `dify_base_url` / `dify_api_key` 时为 None，
             此时全部产品走「未处理」，链路仍能跑通前五步。
         table_url: 分类表地址（召回与写回共用同一张表）。
@@ -72,6 +74,7 @@ class PortalClients:
     reader: FeishuOnlineTableReader
     writer: SpreadsheetWriter
     media: MediaClient
+    notify_api: Any
     dify: DifyClient | None
     llm: ChatClient | None
     table_url: str
@@ -270,28 +273,25 @@ def _llm_temperature(ctx: Any) -> float:
 
 
 def build_clients(ctx: Any) -> PortalClients:
-    """按平台配置装配全部外部客户端。
+    """按平台配置装配全部外部客户端，返回可直接使用的客户端集合。
 
     Args:
         ctx: 平台 `ToolContext`，提供 `config(key, default)`。
-
-    Returns:
-        可直接使用的客户端集合。
 
     Raises:
         ValueError: 表地址或飞书凭证缺失。
     """
     table_url = _require(ctx, *_KEYS_TABLE_URL)
     dry_run = _resolve_dry_run(ctx)
-    credentials = FeishuAppCredentials(
-        app_id=_require(ctx, *_KEYS_APP_ID),
-        app_secret=_require(ctx, *_KEYS_APP_SECRET),
-    )
+    app_id = _require(ctx, *_KEYS_APP_ID)
+    app_secret = _require(ctx, *_KEYS_APP_SECRET)
+    credentials = FeishuAppCredentials(app_id=app_id, app_secret=app_secret)
     reader = FeishuOnlineTableReader(credentials=credentials)
     return PortalClients(
         reader=reader,
         writer=SpreadsheetWriter(reader.api),
         media=MediaClient(reader.auth, settings=reader.settings),
+        notify_api=build_api(app_id, app_secret),
         dify=_dify_client(ctx),
         llm=_llm_client(ctx),
         table_url=table_url,

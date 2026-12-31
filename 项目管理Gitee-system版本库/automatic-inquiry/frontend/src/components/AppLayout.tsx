@@ -62,6 +62,7 @@ const NAV_TEXT: Record<string, { label: string; desc: string }> = {
   '/task-center': { label: '任务监控中心', desc: '全自动大流程与小步骤状态' },
   '/logs': { label: '日志中心', desc: '排队中 / 执行中 / 历史任务与运行日志' },
   '/compare': { label: '比价表', desc: '页面价与真实报价对照' },
+  '/message-center': { label: '消息中心', desc: '多账户实时会话与人工回复' },
   '/customers': { label: '客户中心', desc: '客户台账与往来记录' },
   '/customer-admin': { label: '客户管理', desc: '白名单 / 黑名单 / 终止追踪' },
   '/images': { label: '图片库', desc: '产品图片与短语绑定' },
@@ -84,6 +85,7 @@ const NAV_KEYS: Record<string, string> = {
   '/task-center': 'navTaskCenter',
   '/logs': 'navLogs',
   '/compare': 'navCompare',
+  '/message-center': '/message-center',
   '/customers': 'navCustomers',
   '/customer-admin': 'navCustomerAdmin',
   '/images': 'navImages',
@@ -104,6 +106,7 @@ const NAV_DESC_KEYS: Record<string, string> = {
   '/task-center': 'navTaskCenterDesc',
   '/logs': 'navLogsDesc',
   '/compare': 'navCompareDesc',
+  '/message-center': '/message-center',
   '/customers': 'navCustomersDesc',
   '/customer-admin': 'navCustomerAdminDesc',
   '/images': 'navImagesDesc',
@@ -299,7 +302,7 @@ export default function AppLayout() {
                 : undefined}
             >
               <span>
-                Automatic Inquiry {cfg.data?.version_label || 'V2.3.0'}
+                Automatic Inquiry {cfg.data?.version_label || 'V2.5.1'}
                 {cfg.data?.version_updated_at ? ` · ${cfg.data.version_updated_at}` : ''}
               </span>
             </Tooltip>

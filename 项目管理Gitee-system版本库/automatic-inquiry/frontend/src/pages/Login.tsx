@@ -131,9 +131,9 @@ export default function Login() {
           <Typography.Text className="ais-muted">
             推荐使用企业门户账号单点登录
             <Tag color="blue" style={{ marginLeft: 8 }}>
-              {cfg?.version_label || 'V2.3.0'}
+              {cfg?.version_label || 'V2.5.1'}
               {' · '}
-              {cfg?.version_updated_at || '2026-12-07'}
+              {cfg?.version_updated_at || '2026-12-31'}
             </Tag>
           </Typography.Text>
 

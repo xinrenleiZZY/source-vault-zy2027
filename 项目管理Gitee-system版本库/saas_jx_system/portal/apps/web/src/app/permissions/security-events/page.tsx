@@ -27,6 +27,38 @@ const CASE_LABELS: Record<string, string> = {
   employee_profile_identity_violation: "违规获取他人员工档案资料",
 };
 
+function employeeProfileViolationDetail(item: SecurityCase): string | null {
+  if (item.case_type !== "employee_profile_identity_violation") return null;
+  const metadata = item.metadata || {};
+  const attemptedName = String(metadata.attempted_real_name || "—");
+  const currentBinding = (
+    metadata.current_binding &&
+    typeof metadata.current_binding === "object"
+      ? (metadata.current_binding as Record<string, unknown>)
+      : null
+  );
+  const confirmedHistory = Array.isArray(metadata.confirmed_history)
+    ? metadata.confirmed_history
+    : [];
+  const confirmedNames = [
+    ...(currentBinding?.real_name ? [String(currentBinding.real_name)] : []),
+    ...confirmedHistory.map((value) =>
+      value && typeof value === "object"
+        ? String((value as Record<string, unknown>).real_name || "")
+        : ""
+    ),
+  ].filter(Boolean);
+  const flow = String(metadata.flow || "");
+  const flowText =
+    flow === "change_while_bound"
+      ? "已绑定状态下尝试更换姓名"
+      : flow === "rebind_different_employee"
+      ? "解绑后尝试确认其他员工"
+      : "更换员工档案资料";
+  const original = [...new Set(confirmedNames)].join("、") || "—";
+  return `尝试获取：${attemptedName}；原确认员工：${original}；场景：${flowText}`;
+}
+
 export default function SecurityEventsPage() {
   const [items, setItems] = useState<SecurityCase[]>([]);
   const [status, setStatus] = useState("open");
@@ -236,7 +268,17 @@ export default function SecurityEventsPage() {
                       {item.target_type} · {item.target_id}
                     </div>
                   </td>
-                  <td className="max-w-[320px]">{item.reason}</td>
+                  <td className="max-w-[360px]">
+                    <div>{item.reason}</div>
+                    {employeeProfileViolationDetail(item) ? (
+                      <div
+                        className="skill-center-muted mt-1"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
+                        {employeeProfileViolationDetail(item)}
+                      </div>
+                    ) : null}
+                  </td>
                   <td>
                     <span
                       className={`skill-center-status-pill ${
@@ -328,6 +370,12 @@ export default function SecurityEventsPage() {
                 {action.kind === "unlock" && action.item.target_type === "ip"
                   ? "解除 IP 锁定会影响该 IP 的全部账号，请确认操作范围。"
                   : action.item.reason}
+                {employeeProfileViolationDetail(action.item) ? (
+                  <>
+                    <br />
+                    {employeeProfileViolationDetail(action.item)}
+                  </>
+                ) : null}
               </p>
               <label>
                 <span className="label">处理原因 *</span>

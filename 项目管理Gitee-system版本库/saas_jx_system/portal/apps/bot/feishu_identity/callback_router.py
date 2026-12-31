@@ -16,7 +16,12 @@ def build_card_action_handler(service: IdentityService):
             parsed = extract_card_action(event)
             action = str(parsed.get("action") or "")
             if action.startswith(
-                ("identity_manage_", "identity_auth_", "group_member_")
+                (
+                    "identity_manage_",
+                    "identity_auth_",
+                    "identity_admin_",
+                    "group_member_",
+                )
             ):
                 return service.handle_management_action(event)
             result = service.bind_from_card(event)

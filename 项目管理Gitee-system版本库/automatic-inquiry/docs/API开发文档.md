@@ -1,8 +1,8 @@
 # 自动询价系统 API 开发文档
 
 > 系统：Automatic Inquiry System（1688 比价议价统一工作台）  
-> 文档版本：v2.3.0  
-> 对应服务版本：FastAPI `2.3.0`  
+> 文档版本：v2.5.1  
+> 对应服务版本：FastAPI `2.5.1`  
 > 核对日期：2026-12-07  
 > 代码基线：当前 `Automatic_Inquiry_System/backend` 实际路由
 

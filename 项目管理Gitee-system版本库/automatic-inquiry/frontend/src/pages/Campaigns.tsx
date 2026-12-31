@@ -117,6 +117,7 @@ export default function Campaigns() {
   const [autoSubmitting, setAutoSubmitting] = useState(false);
   const [feishuPushing, setFeishuPushing] = useState<number | null>(null);
   const [refreshingList, setRefreshingList] = useState(false);
+  const [tabsEnforcing, setTabsEnforcing] = useState(false);
   const [autoForm] = Form.useForm();
   /* 任务列表默认隐藏已归档（归档 = 任务结束，只读留档）；勾上才显示 */
   const [showArchived, setShowArchived] = useState(false);
@@ -716,11 +717,21 @@ export default function Campaigns() {
   };
 
   const refreshTabs = async () => {
+    setTabsEnforcing(true);
     try {
-      const r = await post<{ summary?: unknown }>('/api/flows/tabs/enforce', {});
-      message.success('标签页已收敛：' + JSON.stringify(r?.summary || {}));
+      const r = await post<{
+        jobs?: Array<{ account_id: string; account_name: string; job: Job }>;
+        count?: number;
+      }>('/api/flows/tabs/enforce', {});
+      const names = (r.jobs || []).map((item) => item.account_name || item.account_id).join('、');
+      message.success(
+        `已提交 ${r.count ?? r.jobs?.length ?? 0} 个账户的标签收敛任务${names ? `（${names}）` : ''}，完成后可在日志中心查看关闭数量`
+      );
+      void qc.invalidateQueries({ queryKey: ['job-alerts'] });
     } catch (e) {
       message.error(detailOf(e));
+    } finally {
+      setTabsEnforcing(false);
     }
   };
 
@@ -1050,12 +1061,13 @@ export default function Campaigns() {
             </Tooltip>
             <Popconfirm
               title={tf('确认收敛标签页？')}
-              description={tf('仅保留当前任务需要的页面，可能关闭其他标签页，请确认是否继续。')}
+              description={tf('将对全部启用账户分别提交标签治理任务：聊天、搜索、结果、工作台、订单和首页各保留一个，其它页面不处理。')}
               okText={tf('确认收敛')}
               cancelText={tf('取消')}
+              okButtonProps={{ loading: tabsEnforcing }}
               onConfirm={refreshTabs}
             >
-              <Button icon={<ReloadOutlined />}>
+              <Button icon={<ReloadOutlined />} loading={tabsEnforcing}>
                 {tf('收敛标签页')}
               </Button>
             </Popconfirm>

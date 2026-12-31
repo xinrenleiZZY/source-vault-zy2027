@@ -3,20 +3,19 @@
 飞书给群成员接口的 `name` 是「群昵称」，业务表里的操作人是姓名，两边不一定
 100% 一致；所以匹配顺序是：完全相等 → 归一化后相等 → 唯一包含。找不到就返回
 空串（调用方退化成「只写名字不 @」），不抛异常。
+
+拉成员走公共包 `FeishuApi.page`（`feishu_common.chat_members`）：不用公共包的
+`Directory`（它反查姓名要通讯录权限，而 `list_chat_members` 只回 open_id 不保留姓名）。
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from automation_portal_common.errors import FeishuError
-
+from .feishu_common import chat_members
 from ..utils.text_normalize import normalize
 
 __all__ = ["ChatMemberDirectory"]
-
-_MEMBERS_PATH = "im/v1/chats/%s/members"
-_PAGE_SIZE = 100
 
 
 class ChatMemberDirectory:
@@ -26,8 +25,8 @@ class ChatMemberDirectory:
         """初始化。
 
         Args:
-            api: `FeishuApiClient`（提供 `get(path, params=...)`）。
-            chat_id: 群 id。
+            api: 公共包 `FeishuApi`（`PortalClients.notify_api`）。
+            chat_id: 群 id；空串表示不查。
             logger: 日志器；None 时不记。
         """
         self._api = api
@@ -64,27 +63,5 @@ class ChatMemberDirectory:
         """拉一次群成员并缓存（失败时缓存空表，不抛）。"""
         if self._members is not None:
             return self._members
-        self._members = {}
-        if not self._chat_id:
-            return self._members
-        params: dict[str, Any] = {
-            "member_id_type": "open_id",
-            "page_size": _PAGE_SIZE,
-        }
-        try:
-            while True:
-                data = self._api.get(_MEMBERS_PATH % self._chat_id, params=params)
-                for item in data.get("items") or []:
-                    name = str(item.get("name") or "").strip()
-                    open_id = str(item.get("member_id") or "").strip()
-                    if name and open_id:
-                        self._members.setdefault(name, open_id)
-                token = str(data.get("page_token") or "")
-                if not token or not data.get("has_more"):
-                    break
-                params["page_token"] = token
-        except FeishuError as exc:
-            if self._log is not None:
-                self._log.warning(f"拉群成员失败，本次不 @ 人：{exc}")
-            self._members = {}
+        self._members = chat_members(self._api, self._chat_id, logger=self._log)
         return self._members

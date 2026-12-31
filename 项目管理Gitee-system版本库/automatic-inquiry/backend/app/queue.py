@@ -305,6 +305,18 @@ class JobQueue:
         except Exception as exc:  # noqa: BLE001
             self._failed += 1
             detail = str(exc) or exc.__class__.__name__
+            if job.get("type") == "send.text":
+                try:
+                    from . import message_center_service
+
+                    raw_payload = dict(job.get("payload") or {})
+                    raw_payload.setdefault("_accountId", account_id)
+                    if raw_payload.get("_messageCenterMessageId"):
+                        await message_center_service.fail_manual_send(
+                            raw_payload, detail,
+                        )
+                except Exception:
+                    pass
             if job.get("type") == "flow.step":
                 step_id = str((job.get("payload") or {}).get("step_id") or "")
                 if step_id:

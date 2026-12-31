@@ -280,7 +280,14 @@ async def status() -> dict:
 @app.post("/rpc", dependencies=[Depends(require_token)])
 async def rpc(body: RpcBody) -> dict:
     try:
-        target = bridge_for(body.account_id) if body.account_id else bridge
+        if body.cmd.startswith("messageCenter."):
+            if not body.account_id:
+                raise HTTPException(status_code=422, detail="消息中心命令缺少账户")
+            from .message_center_bridge import bridge_for as message_bridge_for
+
+            target = message_bridge_for(body.account_id)
+        else:
+            target = bridge_for(body.account_id) if body.account_id else bridge
         data = await target.call(body.cmd, body.args)
     except BridgeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc

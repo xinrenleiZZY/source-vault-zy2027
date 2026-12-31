@@ -23,6 +23,32 @@ class AIGatewayError(RuntimeError):
     pass
 
 
+def _final_message_content(message: dict[str, Any]) -> str:
+    """Return only the provider's customer-visible final content.
+
+    ``reasoning_content`` is private model analysis and must never be used as a
+    fallback for an empty final answer. Some providers expose it alongside an
+    empty ``content`` field; forwarding it caused internal analysis to be sent
+    verbatim to suppliers.
+    """
+    content = message.get("content")
+    if content is None:
+        content = ""
+    if isinstance(content, list):
+        content = "".join(
+            str(item.get("text") or "")
+            if isinstance(item, dict) else str(item)
+            for item in content
+        )
+    elif not isinstance(content, str):
+        content = str(content)
+    if not content.strip():
+        raise AIGatewayError(
+            "AI 厂商未返回最终答案（content 为空；reasoning_content 不会作为答案）"
+        )
+    return content
+
+
 def _sanitize_request(body: dict[str, Any]) -> str:
     text = json.dumps(body, ensure_ascii=False)
     return re.sub(
@@ -238,19 +264,9 @@ async def chat(
             data = response.json()
             try:
                 message = data["choices"][0]["message"]
-                content = (
-                    message.get("content")
-                    or message.get("reasoning_content")
-                    or ""
-                )
+                content = _final_message_content(message)
             except (KeyError, IndexError, TypeError) as exc:
                 raise AIGatewayError("AI 厂商返回格式不正确") from exc
-            if isinstance(content, list):
-                content = "".join(
-                    str(item.get("text") or "")
-                    if isinstance(item, dict) else str(item)
-                    for item in content
-                )
             usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
             trace_id = _record_call(
                 trace=trace,

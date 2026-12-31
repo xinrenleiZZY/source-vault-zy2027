@@ -328,6 +328,13 @@ AI_CONFIG_KEY = (
 AI_GATEWAY_URL = _env_str("AI_GATEWAY_URL", f"http://127.0.0.1:{APP_PORT}") or f"http://127.0.0.1:{APP_PORT}"
 AI_GATEWAY_TOKEN = _env_str("AI_GATEWAY_TOKEN", HOST_AGENT_TOKEN) or HOST_AGENT_TOKEN
 
+# DSH Host 采购分析桥。Token 只保留在服务端环境，不下发前端。
+DSH_BRIDGE_BASE_URL = (
+    _env_str("DSH_BRIDGE_BASE_URL", "") or ""
+).rstrip("/")
+DSH_BRIDGE_TOKEN = _env_str("DSH_BRIDGE_TOKEN", "") or ""
+DSH_BRIDGE_TIMEOUT = max(1, _env_int("DSH_BRIDGE_TIMEOUT", 300))
+
 
 def ensure_dirs() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -393,6 +400,12 @@ def summary() -> dict:
         ),
         "host_agent_url": HOST_AGENT_URL,
         "host_agent_token_configured": bool(HOST_AGENT_TOKEN),
+        "dsh_bridge": {
+            "configured": bool(DSH_BRIDGE_BASE_URL and DSH_BRIDGE_TOKEN),
+            "base_url": DSH_BRIDGE_BASE_URL,
+            "token_configured": bool(DSH_BRIDGE_TOKEN),
+            "timeout_sec": DSH_BRIDGE_TIMEOUT,
+        },
         "feishu_enabled": bool(FEISHU_APP_ID and FEISHU_APP_SECRET) or bool(FEISHU_WEBHOOK_URL),
         "feishu_app_configured": bool(FEISHU_APP_ID and FEISHU_APP_SECRET),
         "feishu_chat_configured": bool(FEISHU_CHAT_ID or FEISHU_GROUP_WHITELIST),

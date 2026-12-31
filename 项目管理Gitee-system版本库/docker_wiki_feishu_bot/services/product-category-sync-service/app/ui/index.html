@@ -47,7 +47,7 @@
   <div class="head">
     <div>
       <h1>🏷️ 新品产品分类</h1>
-      <p class="sub">开发部 · 定时读分类表待分类新品 → 视觉识别与判定 → 试算/写回 → 飞书群提醒；16:00 审核提醒（群 + 私聊孙玥）</p>
+      <p class="sub">开发部 · 定时读分类表待分类新品 → 视觉识别与判定 → 试算/写回 → 飞书群提醒；16:00 审核提醒（群 + 私聊）；8:00–21:00 品名检查 + 17:40 汇总私聊</p>
     </div>
     <div class="head-actions">
       <button class="btn" id="refresh">刷新</button>
@@ -103,6 +103,8 @@
         <select id="log-task" class="btn">
           <option value="run_once">新品分类</option>
           <option value="remind">审核提醒</option>
+          <option value="check_names">品名检查</option>
+          <option value="name_summary">品名汇总</option>
         </select>
         <span class="hint" id="log-src"></span>
       </h2>
@@ -131,7 +133,12 @@ function renderStats() {
 }
 
 function renderTasks() {
-  const runners = { run_once: STATE.status.runner || {}, remind: STATE.status.reminder || {} };
+  const runners = {
+    run_once: STATE.status.runner || {},
+    remind: STATE.status.reminder || {},
+    check_names: STATE.status.check_names || {},
+    name_summary: STATE.status.name_summary || {},
+  };
   const tasks = STATE.meta.tasks || [];
   document.getElementById("task-grid").innerHTML = tasks.map((t) => {
     const st = runners[t.id] || {};
@@ -163,6 +170,8 @@ function renderLast() {
   const last = st.last_run || {};
   const detail = st.detail || {};
   const rem = st.last_reminder || {};
+  const chk = st.last_name_check || {};
+  const sum = st.last_name_summary || {};
   document.getElementById("last-ts").textContent = last.ts || detail.ts || "—";
   const parts = [
     `待分类 ${last.pending ?? "—"}`, `建议 ${last.plans ?? "—"}`, `未处理 ${last.unprocessed ?? "—"}`,
@@ -170,6 +179,8 @@ function renderLast() {
     `群提醒：${last.notified ? "已发" : (last.silent ? "无新品，未发" : "未发")}`,
     detail.writeback ? `写回：计划 ${detail.writeback.planned} 格 / 写入 ${detail.writeback.written} 格（dry_run=${detail.writeback.dry_run}）` : "",
     rem.ts ? `上次审核提醒：${rem.ts}（待审 ${rem.pending} 个，${rem.notified ? "已发" : (rem.dry_run ? "预览未发" : (rem.silent ? "无待审" : "未发"))}）` : "",
+    chk.ts ? `上次品名检查：${chk.ts}（查 ${chk.checked} 条，不合格 ${chk.issues} 条，${chk.notified ? "已发群" : (chk.dry_run ? "预览未发" : (chk.silent ? "全部合格" : "未发"))}）` : "",
+    sum.ts ? `上次品名汇总：${sum.ts}（${sum.day} 共 ${sum.total} 条，${sum.dm_notified ? "已私聊" : (sum.dry_run ? "预览未发" : (sum.silent ? "无问题" : "未发"))}）` : "",
   ].filter(Boolean);
   document.getElementById("last-summary").innerHTML = parts.map(esc).join("　·　");
   const plans = detail.plans || [];

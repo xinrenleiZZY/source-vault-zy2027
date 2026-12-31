@@ -18,6 +18,7 @@ const TaskCenter = lazy(() => import('./pages/TaskCenter'));
 const Compare = lazy(() => import('./pages/Compare'));
 const Logs = lazy(() => import('./pages/Logs'));
 const Customers = lazy(() => import('./pages/Customers'));
+const MessageCenter = lazy(() => import('./pages/MessageCenter'));
 const CustomerAdmin = lazy(() => import('./pages/CustomerAdmin'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
 const Images = lazy(() => import('./pages/Images'));
@@ -69,6 +70,7 @@ export default function App() {
           <Route path="/task-center" element={<TaskCenter />} />
           <Route path="/compare" element={<Compare />} />
           <Route path="/logs" element={<Logs />} />
+          <Route path="/message-center" element={<MessageCenter />} />
           <Route path="/customers" element={<Customers />} />
           <Route path="/customer-admin" element={<CustomerAdmin />} />
           <Route path="/images" element={<Images />} />

@@ -131,7 +131,10 @@ async def _reject_identity_violation(
         target_type="user",
         target_id=str(principal.user_id),
         target_label=current_user.display_name or current_user.username,
-        reason="违规获取他人员工档案资料",
+        reason=(
+            "违规获取他人员工档案资料："
+            f"尝试确认员工「{attempted_name}」"
+        ),
         severity="critical",
         metadata={
             "flow": flow,

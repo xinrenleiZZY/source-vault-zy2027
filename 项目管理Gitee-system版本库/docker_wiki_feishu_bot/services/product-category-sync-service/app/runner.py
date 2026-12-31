@@ -16,10 +16,20 @@ _RUN_ERRORS = (OSError, RuntimeError, ValueError)
 
 
 def _outcome_dict(outcome: Any) -> dict[str, Any]:
-    """dataclass 结果 → 字段字典（去掉 message，免得挤占 /status 响应）。"""
-    if not is_dataclass(outcome):
+    """dataclass / pydantic 结果 → 字段字典（去掉 message，免得挤占 /status 响应）。
+
+    Args:
+        outcome: 一轮执行的返回值（可能是 dataclass、pydantic 模型或别的）。
+
+    Returns:
+        字段字典；认不出来就返回空字典。
+    """
+    if is_dataclass(outcome) and not isinstance(outcome, type):
+        data = asdict(outcome)
+    elif hasattr(outcome, "model_dump"):
+        data = dict(outcome.model_dump())
+    else:
         return {}
-    data = asdict(outcome)
     data.pop("message", None)
     return data
 

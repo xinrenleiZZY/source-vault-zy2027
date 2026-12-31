@@ -46,4 +46,4 @@ EXPOSE 6900
 WORKDIR /app/backend
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 CMD ["python", "healthcheck.py"]
 
-CMD ["sh", "-c", "alembic -c alembic.ini upgrade head && python -m uvicorn main:app --host 0.0.0.0 --port ${APP_PORT:-6900}"]
+CMD ["sh", "-c", "python migrate.py && python -m uvicorn main:app --host 0.0.0.0 --port ${APP_PORT:-6900}"]

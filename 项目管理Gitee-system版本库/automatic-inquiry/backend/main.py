@@ -24,9 +24,11 @@ from app import (
     knowledge_store, rbac, store,
 )
 from app import handlers  # noqa: F401  导入即注册全部作业处理器
-from app.api import (account, ai, audit as audit_api, auth, browser, campaigns, data, flows, internal_ai,
+from app.api import (account, ai, audit as audit_api, auth, browser, campaigns, data, dsh, flows, internal_ai,
+                      internal_dsh, message_center,
                       library, orders_1688, outreach, it_config, knowledge, notifications,
                       pricing_templates, send, settings, system)
+from app import message_center_bridge, message_center_service
 from app.bridge import bridge
 from app.bridge_pool import start_all as start_account_bridges, stop_all as stop_account_bridges
 from app.knowledge_service import knowledge_service
@@ -219,6 +221,21 @@ async def lifespan(_: FastAPI):
             "info", "1688-token",
             f"1688 token 定时检查已启动（每 {config.ORDERS_1688_REFRESH_CHECK_SEC}s）",
         )
+    message_sync_task = None
+    message_dsh_task = None
+    if config.QUEUE_AUTOSTART:
+        message_sync_task = asyncio.create_task(
+            message_center_service.sync_loop(_INSTANCE_ID),
+            name="message-center-sync",
+        )
+        message_dsh_task = asyncio.create_task(
+            message_center_service.dsh_outbox_loop(_INSTANCE_ID),
+            name="message-center-dsh",
+        )
+        store.add_log(
+            "info", "message-center",
+            "消息中心 SDK 同步器与 DSH 回传器已启动",
+        )
     knowledge_service.start()
     store.add_log("info", "knowledge", "知识库安全发布协调器已启动")
     store.add_log("info", "app", f"服务已启动，端口 {config.APP_PORT}")
@@ -249,15 +266,25 @@ async def lifespan(_: FastAPI):
                 await token_refresh_task
             except (asyncio.CancelledError, Exception):  # noqa: BLE001
                 pass
+        for task in (message_sync_task, message_dsh_task):
+            if task:
+                task.cancel()
+                try:
+                    await task
+                except (asyncio.CancelledError, Exception):  # noqa: BLE001
+                    pass
         await queue.stop()
         for role in (
             "event-pump",
             "flow-scheduler",
             "feishu-delivery",
+            "message-center-sync",
+            "message-center-dsh",
             TOKEN_REFRESH_ROLE,
         ):
             store.release_runtime_lease(role, _INSTANCE_ID)
         await knowledge_service.stop()
+        await message_center_bridge.stop_all()
         await stop_account_bridges()
         await bridge.stop()
         await hostcontrol.host_agent.stop()
@@ -293,6 +320,8 @@ app.include_router(orders_1688.router)
 app.include_router(account.router, dependencies=_business_guard)
 app.include_router(system.router, dependencies=_business_guard)
 app.include_router(browser.router, dependencies=_business_guard)
+app.include_router(dsh.router, dependencies=_business_guard)
+app.include_router(message_center.router, dependencies=_business_guard)
 app.include_router(settings.router, dependencies=_business_guard)
 app.include_router(campaigns.router, dependencies=_business_guard)
 app.include_router(flows.router, dependencies=_business_guard)
@@ -307,6 +336,7 @@ app.include_router(knowledge.router, dependencies=_business_guard)
 app.include_router(it_config.router, dependencies=_business_guard)
 # 内部 AI 网关由宿主桥接服务调用，使用独立内部凭据，不走浏览器会话 RBAC。
 app.include_router(internal_ai.router)
+app.include_router(internal_dsh.router)
 
 
 @app.get("/api/health", tags=["system"])

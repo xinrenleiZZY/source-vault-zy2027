@@ -238,7 +238,7 @@ def run_once(env_path: Path | None = None, dry_run: bool | None = None) -> Sched
         missing=failed,
         operators=operator_map(groups),
         open_ids=_mention_ids(
-            clients.reader.api,
+            clients.notify_api,
             ctx.config("ALERT_CHAT_ID"),
             {g.operator or _DEFAULT_MENTION for g in groups} | {_DEFAULT_MENTION},
             logger=logger,
@@ -247,7 +247,7 @@ def run_once(env_path: Path | None = None, dry_run: bool | None = None) -> Sched
         write_note=write_note(report, blocked, dry_run=clients.dry_run),
         synonym_notes=synonym_notes,
     )
-    notifier = ChatNotifier(clients.reader.api, ctx.config("ALERT_CHAT_ID"), logger=logger)
+    notifier = ChatNotifier(clients.notify_api, ctx.config("ALERT_CHAT_ID"), logger=logger)
     sent = notifier.send(message)
     outcome = ScheduleOutcome(
         pending=len(groups),
